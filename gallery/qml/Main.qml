@@ -111,6 +111,7 @@ AppWindow {
             out.push({ theme: theme, page: 3, extra: "dialog", file: theme + "-08-dialog" });
             out.push({ theme: theme, page: 2, extra: "menu", file: theme + "-09-menu" });
             out.push({ theme: theme, page: 3, extra: "toasts", file: theme + "-10-toasts", wait: 700 });
+            out.push({ theme: theme, page: 1, extra: "pink", file: theme + "-11-host-brand" });
         }
         return out;
     }
@@ -120,9 +121,11 @@ AppWindow {
         if (shot.extra === "dialog") pageLoader.item.openConfirm();
         else if (shot.extra === "menu") pageLoader.item.openMenu();
         else if (shot.extra === "toasts") pageLoader.item.burst();
+        else if (shot.extra === "pink") Theme.brandOverride = "#ff88ff"; // a host brand, e.g. Studio's pink
     }
     function finishShot(shot) {
         if (pageLoader.item && pageLoader.item.closeAll) pageLoader.item.closeAll();
         clearToasts();
+        Theme.brandOverride = "transparent";
     }
 }
