@@ -32,6 +32,8 @@ DERIVED = {
     "scrim": ("#99000000", "#4d0e0f12", "modal dialog backdrop"),
     "popoverHover": ("#ff1f2125", "#fff3f4f5", "hovered item inside menus and popovers"),
     "onSolid": ("#fffafafa", "#fffafafa", "ink on solid destructive / success / info fills"),
+    "latencyFair": ("#ffa3d63c", "#ff5f9a0c", "latency 200-299 ms: lime between success and warning"),
+    "latencySlow": ("#fffb8a3c", "#ffe5600f", "latency 500 ms and up: orange between warning and destructive"),
 }
 # 4 px grid; HX-UI uses Tailwind spacing, these are the steps the desktop components use.
 SPACING = {"space1": 4, "space2": 8, "space3": 12, "space4": 16, "space5": 20, "space6": 24, "space8": 32}

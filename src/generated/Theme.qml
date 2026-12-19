@@ -76,6 +76,8 @@ QtObject {
     readonly property color scrim: dark ? "#99000000" : "#4d0e0f12" // modal dialog backdrop
     readonly property color popoverHover: dark ? "#ff1f2125" : "#fff3f4f5" // hovered item inside menus and popovers
     readonly property color onSolid: dark ? "#fffafafa" : "#fffafafa" // ink on solid destructive / success / info fills
+    readonly property color latencyFair: dark ? "#ffa3d63c" : "#ff5f9a0c" // latency 200-299 ms: lime between success and warning
+    readonly property color latencySlow: dark ? "#fffb8a3c" : "#ffe5600f" // latency 500 ms and up: orange between warning and destructive
     readonly property color successSoft: Qt.rgba(success.r, success.g, success.b, 0.14)
     readonly property color warningSoft: Qt.rgba(warning.r, warning.g, warning.b, 0.14)
     readonly property color infoSoft: Qt.rgba(info.r, info.g, info.b, 0.14)

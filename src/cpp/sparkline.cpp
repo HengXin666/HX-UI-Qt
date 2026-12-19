@@ -26,6 +26,7 @@ void Sparkline::setFillBase(const QColor &c) { set(fillBase_, c); }
 void Sparkline::setLineWidth(qreal v) { set(lineWidth_, v); }
 void Sparkline::setMaxValue(qreal v) { set(maxValue_, v); }
 void Sparkline::setMinValue(qreal v) { set(minValue_, v); }
+void Sparkline::setExactScale(bool v) { set(exactScale_, v); }
 void Sparkline::setCapacity(int v) { set(capacity_, v); }
 void Sparkline::setSmoothCurve(bool v) { set(smooth_, v); }
 void Sparkline::setShowLastPoint(bool v) { set(showLastPoint_, v); }
@@ -67,7 +68,7 @@ void Sparkline::paint(QPainter *p) {
     if (n < 2 || width() <= 0 || height() <= 0)
         return;
     const qreal pad = lineWidth_ + 1;
-    qreal top = std::max(maxValue_, dataMax() * 1.12);
+    qreal top = exactScale_ ? maxValue_ : std::max(maxValue_, dataMax() * 1.12);
     if (top <= minValue_)
         top = minValue_ + 1;
     const qsizetype slotCount = std::max<qsizetype>(capacity_, n);

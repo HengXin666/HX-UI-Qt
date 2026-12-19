@@ -1,4 +1,4 @@
-// Pure helpers: avatar initial and colour bucket, byte formatting, semver / SHA256SUMS / asset names,
+// Pure helpers: avatar initial and colour bucket, byte formatting, axis ticks, semver / SHA256SUMS / asset names,
 // and the monotone tangents behind Sparkline's smooth curve.
 #include "sparkline.h"
 #include "update/version.h"
@@ -49,6 +49,24 @@ private slots:
         QCOMPARE(HxUtil::formatBytes(1536), QStringLiteral("1.5 KB"));
         QCOMPARE(HxUtil::formatBytes(248.9 * 1048576), QStringLiteral("249 MB"));
         QCOMPARE(HxUtil::formatBytes(29.0 * 1048576), QStringLiteral("29.0 MB"));
+    }
+
+    void niceTicks() {
+        using L = QList<qreal>;
+        QCOMPARE(HxUtil::niceTicks(900), (L{0, 500, 1000}));
+        QCOMPARE(HxUtil::niceTicks(73), (L{0, 20, 40, 60, 80}));
+        QCOMPARE(HxUtil::niceTicks(100), (L{0, 50, 100}));
+        QCOMPARE(HxUtil::niceTicks(0.37), (L{0, 0.1, 0.2, 0.3, 0.4}));
+        QCOMPARE(HxUtil::niceTicks(0), (L{0, 1}));
+        QCOMPARE(HxUtil::niceTicks(59, 5), (L{0, 20, 40, 60}));
+        // bytes: steps are nice in KB / MB, never 1.5 MB
+        QCOMPARE(HxUtil::niceTicks(5200, 5, 1024), (L{0, 2048, 4096, 6144}));
+        QCOMPARE(HxUtil::niceTicks(1010, 5, 1024), (L{0, 512, 1024}));
+        for (qreal m : {1.0, 3.3, 47.0, 999.0, 12345.0, 0.004}) {
+            const L t = HxUtil::niceTicks(m);
+            QVERIFY2(t.size() >= 3 && t.size() <= 5, qPrintable(QString::number(m)));
+            QVERIFY(t.last() >= m);
+        }
     }
 
     void versions() {

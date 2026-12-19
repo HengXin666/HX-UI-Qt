@@ -3,13 +3,15 @@
 
 set(HXUI_QML
     qml/AppWindow.qml qml/AreaChart.qml qml/Avatar.qml qml/Badge.qml qml/Banner.qml qml/Button.qml
-    qml/Card.qml qml/CodeEditor.qml qml/Collapsible.qml qml/ConfirmDialog.qml qml/DataTable.qml
+    qml/Card.qml qml/ChartTooltip.qml qml/CodeEditor.qml qml/Collapsible.qml qml/ConfirmDialog.qml qml/DataTable.qml
     qml/Dialog.qml qml/EmptyState.qml qml/FocusRing.qml qml/Icon.qml qml/IconButton.qml
     qml/KeyValueRow.qml qml/Menu.qml qml/MenuItem.qml qml/MenuSeparator.qml qml/Page.qml
     qml/PopupSurface.qml qml/ProgressBar.qml qml/ScrollBar.qml qml/SearchField.qml qml/SegmentedControl.qml
     qml/SelectableTile.qml qml/SettingRow.qml qml/SpeedBar.qml qml/SpeedBarContent.qml qml/Sidebar.qml qml/SidebarItem.qml qml/SidebarSection.qml qml/Spinner.qml
     qml/StatTile.qml qml/StatusLine.qml qml/TabBar.qml qml/Tag.qml qml/TextField.qml qml/TitleBar.qml qml/Toaster.qml qml/ToggleSwitch.qml
     qml/Tooltip.qml qml/UpdateStatus.qml
+    qml/BrandIcon.qml qml/LatencyPill.qml
+    qml/TopologyGraph.qml qml/TopologyLink.qml qml/TopologyNode.qml
     generated/Theme.qml generated/Icons.qml
 )
 set_source_files_properties(generated/Theme.qml generated/Icons.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
@@ -31,10 +33,12 @@ qt_add_qml_module(HxUi
     QML_FILES ${HXUI_QML}
     SOURCES
         cpp/util.h cpp/util.cpp
+        cpp/brands.h cpp/brands.cpp generated/brands_data.h
         cpp/fonts.h cpp/fonts.cpp
         cpp/roundedimage.h cpp/roundedimage.cpp
         cpp/desktop/trayindicator.h cpp/desktop/trayindicator.cpp
         cpp/sparkline.h cpp/sparkline.cpp
+        cpp/topology_layout.h cpp/topology_layout.cpp
         cpp/tablemodel.h cpp/tablemodel.cpp
         cpp/listtablemodel.h cpp/listtablemodel.cpp
         cpp/update/updater.h cpp/update/updater.cpp

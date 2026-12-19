@@ -3,6 +3,7 @@
 #pragma once
 
 #include <QColor>
+#include <QList>
 #include <QObject>
 #include <QString>
 #include <QtQml/qqmlregistration.h>
@@ -30,6 +31,10 @@ public:
     Q_INVOKABLE static int bucketOf(const QString &name, int count);
     // 1536 -> "1.5 KB"; binary units, one decimal under 100
     Q_INVOKABLE static QString formatBytes(double bytes);
+    // Axis ticks 0, s, 2s, ... up to the first multiple of s >= max, s a 1/2/5 x 10^n step chosen so there are
+    // at most maxTicks ticks. base > 1 (e.g. 1024 for bytes): s is nice in the largest power of base <= max,
+    // so the labels read 200 KB, 1 MB rather than 1.5 MB
+    Q_INVOKABLE static QList<qreal> niceTicks(qreal max, int maxTicks = 5, qreal base = 10);
     Q_INVOKABLE static void copyText(const QString &text);
     // Font fallback checks (fonts.h): sample strings, tofu count of a text in the application font, full report
     Q_INVOKABLE static QStringList fontSamples();

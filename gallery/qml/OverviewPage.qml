@@ -34,6 +34,9 @@ Page {
             page.down = page.down.slice(1).concat([Math.max(80, page.down[page.down.length - 1] + (r() - 0.5) * 900)]);
         }
     }
+    // screenshots: pin a hover so the tooltip, crosshair and dots show
+    function pinHover() { netChart.hoverIndex = 44; stackChart.hoverIndex = 52; }
+    function closeAll() { netChart.hoverIndex = -1; stackChart.hoverIndex = -1; }
     function avg(a) { let s = 0; for (const v of a) s += v; return s / Math.max(1, a.length); }
 
     RowLayout {
@@ -73,15 +76,19 @@ Page {
             StatTile { value: "38"; caption: "活动连接" }
         }
         AreaChart {
+            id: netChart
             Layout.fillWidth: true
             chartHeight: 110
+            yTickBase: 1024
             capacity: 60
             series: [{ name: "下载", values: page.down, color: Theme.chart2 }, { name: "上传", values: page.up, color: Theme.chart1 }]
             label: v => HxUtil.formatBytes(v * 1024) + "/s"
         }
         AreaChart {
+            id: stackChart
             Layout.fillWidth: true
             chartHeight: 80
+            yTickBase: 1024
             capacity: 60
             stacked: true
             series: [{ name: "直连", values: page.up, color: Theme.success }, { name: "代理", values: page.down, color: Theme.brand }]

@@ -21,3 +21,12 @@ Gallery images
 --------------------------------------------------------------------------------
 gallery/assets/hx-pxy.png and gallery/assets/hxloli-studio.png are the app icons of hx-pxy and HXLoLi Studio,
 used as sample images in the gallery only.
+
+--------------------------------------------------------------------------------
+Simple Icons
+--------------------------------------------------------------------------------
+third_party/simple-icons/icons/*.svg and the path data in src/generated/brands_data.h come from Simple Icons
+(simple-icons 16.41.0, https://simpleicons.org, https://github.com/simple-icons/simple-icons), CC0 1.0
+(third_party/simple-icons/LICENSE.md). The marks are trademarks of their owners; Simple Icons' disclaimer
+applies (https://github.com/simple-icons/simple-icons/blob/develop/DISCLAIMER.md). Brands Simple Icons does not
+carry (OpenAI, Microsoft, Amazon / Prime Video, Disney+, Xbox, Nintendo, Slack, ...) are not bundled.

@@ -1,11 +1,15 @@
-// AreaChart: one or more smooth series over the same window, with faint grid lines, a top label and
-// an optional legend. Each series is a Sparkline (C++, repaints only when its values change).
+// AreaChart: one or more smooth series over the same window, with a y axis of nice ticks, an x axis, hover
+// values (crosshair, a dot per series, a tooltip card) and a legend with each series' latest value.
+// Each series is a Sparkline (C++, repaints only when its values or the scale change).
 //   AreaChart {
 //       series: [{ name: "上传", values: up, color: Theme.chart1 }, { name: "下载", values: down, color: Theme.chart2 }]
-//       capacity: 60; maxValue: 0; label: v => HxUtil.formatBytes(v) + "/s"
+//       capacity: 60; maxValue: 0; label: v => HxUtil.formatBytes(v) + "/s"; yTickBase: 1024
 //   }
 // stacked: each series is drawn on top of the ones before it (series[0] at the bottom), so the top edge is the
 // total; values of different lengths are aligned at their newest sample.
+// x positions are slots 0 .. count-1, oldest first, newest at the right edge; xLabel(index, count) names one,
+// by default as time ago (sampleSeconds per slot) or, with timestamps (ms, one per sample), as hh:mm:ss.
+// hoverIndex is the hovered slot (-1 none); set it to pin the tooltip. When focused, Left / Right move it.
 import QtQuick
 import QtQuick.Layouts
 
@@ -21,8 +25,29 @@ ColumnLayout {
     property bool stacked: false
     // stacked: what lies under the chart (a Card by default); each band is laid on it so bands do not mix
     property color stackBase: Theme.card
+    property bool axes: true
+    property bool hoverEnabled: true
+    // y ticks; empty = nice ticks from the data (yTickBase 1024 keeps byte steps nice in KB / MB)
+    property var yTicks: []
+    property real yTickBase: 10
+    property var timestamps: []
+    property real sampleSeconds: 1
+    property var xLabel: (index, count) => {
+        const age = count - 1 - index;
+        if (root.timestamps.length) {
+            const i = root.timestamps.length - 1 - age;
+            return i >= 0 ? Qt.formatTime(new Date(root.timestamps[i]), "hh:mm:ss") : "";
+        }
+        const s = Math.round(age * root.sampleSeconds);
+        return s === 0 ? "现在" : s < 120 ? s + "s" : s < 7200 ? Math.round(s / 60) + "m" : Math.round(s / 3600) + "h";
+    }
+    property int hoverIndex: -1
     spacing: Theme.space2
+    activeFocusOnTab: hoverEnabled
+    z: hoverIndex >= 0 ? 1 : 0
 
+    readonly property int longest: series.reduce((m, s) => Math.max(m, (s.values || []).length), 0)
+    readonly property int slots: Math.max(capacity, longest, 2)
     // the values each Sparkline draws: as given, or running sums when stacked
     readonly property var drawn: {
         if (!stacked) return series.map(s => s.values || []);
@@ -41,13 +66,33 @@ ColumnLayout {
         }
         return out;
     }
-    readonly property real scaleTop: {
+    readonly property real dataTop: {
         let m = maxValue;
         for (const d of drawn)
             for (const v of d)
                 m = Math.max(m, v);
-        return m * 1.12 || 1;
+        return m;
     }
+    readonly property var ticks: yTicks.length ? yTicks : HxUtil.niceTicks(dataTop * 1.04, 5, yTickBase)
+    readonly property real scaleTop: axes ? ticks[ticks.length - 1] : dataTop * 1.12 || 1
+    // the scale the plot draws at: glides to scaleTop so a new peak does not jump the lines
+    property real shownTop: scaleTop
+    Behavior on shownTop { NumberAnimation { duration: Theme.durBase; easing.type: Easing.OutCubic } }
+
+    readonly property int hoverAge: hoverIndex < 0 ? -1 : slots - 1 - hoverIndex
+    readonly property bool hovering: hoverAge >= 0 && hoverAge < longest
+    function at(values, age) {
+        const i = (values || []).length - 1 - age;
+        return i >= 0 ? values[i] : undefined;
+    }
+    function step(d) {
+        const first = slots - longest;
+        hoverIndex = Math.max(first, Math.min(slots - 1, hoverIndex < 0 ? slots - 1 : hoverIndex + d));
+    }
+    Keys.onLeftPressed: step(-1)
+    Keys.onRightPressed: step(1)
+    Keys.onEscapePressed: hoverIndex = -1
+    onActiveFocusChanged: if (!activeFocus && !mouse.containsMouse) hoverIndex = -1
 
     RowLayout {
         visible: root.legend && root.series.length > 0
@@ -59,45 +104,162 @@ ColumnLayout {
                 spacing: 6
                 Rectangle { implicitWidth: 8; implicitHeight: 8; radius: 4; color: modelData.color }
                 Text { text: modelData.name || ""; color: Theme.mutedForeground; font.pixelSize: Theme.fontCaption }
+                Text {
+                    readonly property var last: root.at(modelData.values, 0)
+                    visible: last !== undefined
+                    text: last !== undefined ? root.label(last) : ""
+                    color: Theme.foreground
+                    font.pixelSize: Theme.fontCaption
+                    font.weight: Font.Medium
+                    font.features: { "tnum": 1 }
+                }
             }
         }
     }
     Item {
+        id: chart
         Layout.fillWidth: true
-        Layout.preferredHeight: root.chartHeight
+        Layout.preferredHeight: root.chartHeight + (root.axes ? fm.height + Theme.space1 : 0)
+        FontMetrics { id: fm; font.pixelSize: Theme.fontCaption; font.features: { "tnum": 1 } }
+        readonly property real gutter: root.axes
+            ? Math.ceil(root.ticks.reduce((m, t) => Math.max(m, fm.advanceWidth(root.label(t))), 0)) + Theme.space2 : 0
+
+        FocusRing { shown: root.activeFocus; radius: Theme.radiusSm }
+
+        // y labels, right-aligned in the gutter, centred on their grid line
         Repeater {
-            model: root.gridLines
-            delegate: Rectangle {
-                required property int index
-                width: parent.width
-                height: 1
-                y: Math.round(parent.height * index / root.gridLines)
-                color: Theme.border
-                opacity: 0.6
+            model: root.axes ? root.ticks : []
+            delegate: Text {
+                required property real modelData
+                width: chart.gutter - Theme.space2
+                y: plot.y + plot.yOf(modelData) - height / 2
+                visible: modelData <= root.shownTop * 1.0001
+                horizontalAlignment: Text.AlignRight
+                text: root.label(modelData)
+                color: Theme.textFaint
+                font: fm.font
             }
         }
-        Text {
-            text: root.label(root.scaleTop)
-            color: Theme.textFaint
-            font.pixelSize: Theme.fontCaption - 1
-            anchors.right: parent.right
-            y: 3
-        }
+        // x labels under the plot, kept inside it at the edges
         Repeater {
-            model: root.series
-            delegate: Sparkline {
-                required property var modelData
-                required property int index
+            model: root.axes ? HxUtil.niceTicks(root.slots - 1, 5, 10).filter(a => a <= root.slots - 1) : []
+            delegate: Text {
+                required property real modelData
+                x: plot.x + Math.max(0, Math.min(plot.width - width, plot.xOfAge(modelData) - width / 2))
+                y: plot.y + plot.height + Theme.space1
+                text: root.xLabel(root.slots - 1 - modelData, root.slots)
+                color: Theme.textFaint
+                font: fm.font
+            }
+        }
+
+        Item {
+            id: plot
+            x: chart.gutter
+            y: root.axes ? Math.ceil(fm.height / 2) : 0
+            width: chart.width - x
+            height: root.chartHeight - y
+            readonly property real dx: width / (root.slots - 1)
+            function xOfAge(a) { return width - dx * a; }
+            function yOf(v) { return height * (1 - v / root.shownTop); }
+
+            Repeater {
+                model: root.axes ? root.ticks : root.gridLines
+                delegate: Rectangle {
+                    required property var modelData
+                    required property int index
+                    width: plot.width
+                    height: 1
+                    y: root.axes ? Math.round(plot.yOf(modelData)) : Math.round(plot.height * index / root.gridLines)
+                    visible: !root.axes || modelData <= root.shownTop * 1.0001
+                    color: Theme.border
+                    opacity: root.axes && modelData === 0 ? 1 : 0.6
+                }
+            }
+            Text {
+                visible: !root.axes
+                text: root.label(root.scaleTop)
+                color: Theme.textFaint
+                font.pixelSize: Theme.fontCaption - 1
+                anchors.right: parent.right
+                y: 3
+            }
+            Repeater {
+                model: root.series
+                delegate: Sparkline {
+                    required property var modelData
+                    required property int index
+                    // the line's inner padding sits outside the plot, so values map onto the axis exactly
+                    anchors.fill: parent
+                    anchors.topMargin: -(lineWidth + 1)
+                    anchors.bottomMargin: -(lineWidth + 1)
+                    // stacked: the total (last series) is painted first, each lower layer over it
+                    z: root.stacked ? root.series.length - index : 0
+                    values: root.drawn[index] || []
+                    color: modelData.color
+                    capacity: root.slots
+                    exactScale: true
+                    maxValue: root.shownTop
+                    fillOpacity: root.stacked ? 0.32 : index === 0 ? 0.24 : 0.14
+                    fillBase: root.stacked ? root.stackBase : "transparent"
+                    showLastPoint: !root.hovering
+                }
+            }
+
+            Rectangle {
+                visible: root.hovering
+                z: 10
+                x: Math.round(plot.xOfAge(root.hoverAge))
+                width: 1
+                height: plot.height
+                color: Theme.borderStrong
+            }
+            Repeater {
+                model: root.hovering ? root.series : []
+                delegate: Rectangle {
+                    required property var modelData
+                    required property int index
+                    readonly property var v: root.at(root.drawn[index], root.hoverAge)
+                    visible: v !== undefined
+                    z: 11
+                    width: 9
+                    height: 9
+                    radius: 4.5
+                    x: plot.xOfAge(root.hoverAge) - width / 2
+                    y: plot.yOf(v || 0) - height / 2
+                    color: modelData.color
+                    border.width: 2
+                    border.color: root.stackBase
+                }
+            }
+            ChartTooltip {
+                id: tip
+                z: 12
+                readonly property real cx: plot.xOfAge(Math.max(0, root.hoverAge))
+                x: cx + Theme.space3 + width <= plot.width ? cx + Theme.space3 : Math.max(-chart.gutter, cx - Theme.space3 - width)
+                y: Math.max(0, Math.min(plot.height - height, (plot.height - height) / 2))
+                opacity: root.hovering ? 1 : 0
+                visible: opacity > 0
+                Behavior on x { enabled: tip.opacity > 0; NumberAnimation { duration: Theme.durFast; easing.type: Easing.OutCubic } }
+                Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
+                title: root.hovering ? root.xLabel(root.hoverIndex, root.slots) : ""
+                rows: root.hovering ? root.series.map(s => {
+                    const v = root.at(s.values, root.hoverAge);
+                    return { name: s.name, color: s.color, value: v === undefined ? "—" : root.label(v) };
+                }) : []
+                total: root.hovering && root.stacked ? root.label(root.at(root.drawn[root.drawn.length - 1], root.hoverAge) || 0) : ""
+            }
+            MouseArea {
+                id: mouse
                 anchors.fill: parent
-                // stacked: the total (last series) is painted first, each lower layer over it
-                z: root.stacked ? root.series.length - index : 0
-                values: root.drawn[index] || []
-                color: modelData.color
-                capacity: root.capacity
-                maxValue: root.scaleTop / 1.12
-                fillOpacity: root.stacked ? 0.32 : index === 0 ? 0.24 : 0.14
-                fillBase: root.stacked ? root.stackBase : "transparent"
-                showLastPoint: true
+                enabled: root.hoverEnabled
+                hoverEnabled: true
+                acceptedButtons: Qt.NoButton
+                onPositionChanged: m => {
+                    const age = Math.round((plot.width - m.x) / plot.dx);
+                    root.hoverIndex = Math.max(root.slots - root.longest, Math.min(root.slots - 1, root.slots - 1 - age));
+                }
+                onExited: if (!root.activeFocus) root.hoverIndex = -1
             }
         }
     }

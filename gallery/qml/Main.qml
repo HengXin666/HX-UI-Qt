@@ -19,7 +19,9 @@ AppWindow {
         { title: "编辑与详情", icon: "code", file: "editor" },
         { title: "自动更新", icon: "download", file: "update" },
         { title: "图标", icon: "sparkles", file: "icons" },
-        { title: "桌面", icon: "monitor", file: "desktop" }
+        { title: "桌面", icon: "monitor", file: "desktop" },
+        { title: "品牌图标", icon: "tag", file: "brands" },
+        { title: "拓扑", icon: "route", file: "topology" }
     ]
 
     width: shooting ? 1268 : 1200
@@ -82,7 +84,7 @@ AppWindow {
     Loader {
         id: pageLoader
         anchors.fill: parent
-        sourceComponent: [overview, controls, data, feedback, editor, update, icons, desktop][win.page]
+        sourceComponent: [overview, controls, data, feedback, editor, update, icons, desktop, brands, topology][win.page]
     }
     Component { id: overview; OverviewPage { live: !win.shooting && win.visible } }
     Component { id: controls; ControlsPage {} }
@@ -92,6 +94,8 @@ AppWindow {
     Component { id: update; UpdatePage {} }
     Component { id: icons; IconsPage {} }
     Component { id: desktop; DesktopPage {} }
+    Component { id: brands; BrandsPage {} }
+    Component { id: topology; TopologyPage { live: !win.shooting && win.visible } }
 
     Dialog {
         id: about
@@ -114,6 +118,10 @@ AppWindow {
             out.push({ theme: theme, page: 2, extra: "menu", file: theme + "-10-menu" });
             out.push({ theme: theme, page: 3, extra: "toasts", file: theme + "-11-toasts", wait: 700 });
             out.push({ theme: theme, page: 1, extra: "pink", file: theme + "-12-host-brand" });
+            out.push({ theme: theme, page: 0, extra: "chartHover", file: theme + "-13-chart-hover" });
+            out.push({ theme: theme, page: 8, extra: "wall", file: theme + "-14-brand-wall" });
+            out.push({ theme: theme, page: 9, extra: "pin", file: theme + "-15-topology-hover" });
+            out.push({ theme: theme, page: 9, extra: "fold", file: theme + "-16-topology-fold" });
         }
         return out;
     }
@@ -123,6 +131,10 @@ AppWindow {
         if (shot.extra === "dialog") pageLoader.item.openConfirm();
         else if (shot.extra === "menu") pageLoader.item.openMenu();
         else if (shot.extra === "toasts") pageLoader.item.burst();
+        else if (shot.extra === "chartHover") pageLoader.item.pinHover();
+        else if (shot.extra === "wall") pageLoader.item.showWall();
+        else if (shot.extra === "pin") pageLoader.item.pin();
+        else if (shot.extra === "fold") pageLoader.item.showFold();
         else if (shot.extra === "pink") Theme.brandOverride = "#ff88ff"; // a host brand, e.g. Studio's pink
     }
     function finishShot(shot) {
