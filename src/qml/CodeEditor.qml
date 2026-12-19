@@ -79,7 +79,7 @@ Rectangle {
 
                 Rectangle {
                     visible: root.errorLine > 0 && root.errorLine <= area.lineCount
-                    width: flick.contentWidth
+                    width: Math.max(flick.width, flick.contentWidth) // the TextArea drives contentWidth to the text
                     height: root.lineH
                     y: area.topPadding + (root.errorLine - 1) * root.lineH
                     color: Theme.destructiveSoft

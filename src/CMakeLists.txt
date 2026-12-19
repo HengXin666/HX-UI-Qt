@@ -7,8 +7,8 @@ set(HXUI_QML
     qml/Dialog.qml qml/EmptyState.qml qml/FocusRing.qml qml/Icon.qml qml/IconButton.qml
     qml/KeyValueRow.qml qml/Menu.qml qml/MenuItem.qml qml/MenuSeparator.qml qml/Page.qml
     qml/PopupSurface.qml qml/ProgressBar.qml qml/ScrollBar.qml qml/SearchField.qml qml/SegmentedControl.qml
-    qml/SelectableTile.qml qml/Sidebar.qml qml/SidebarItem.qml qml/SidebarSection.qml qml/Spinner.qml
-    qml/StatTile.qml qml/Tag.qml qml/TextField.qml qml/TitleBar.qml qml/Toaster.qml qml/ToggleSwitch.qml
+    qml/SelectableTile.qml qml/SettingRow.qml qml/Sidebar.qml qml/SidebarItem.qml qml/SidebarSection.qml qml/Spinner.qml
+    qml/StatTile.qml qml/StatusLine.qml qml/TabBar.qml qml/Tag.qml qml/TextField.qml qml/TitleBar.qml qml/Toaster.qml qml/ToggleSwitch.qml
     qml/Tooltip.qml qml/UpdateStatus.qml
     generated/Theme.qml generated/Icons.qml
 )
@@ -33,6 +33,7 @@ qt_add_qml_module(HxUi
         cpp/util.h cpp/util.cpp
         cpp/sparkline.h cpp/sparkline.cpp
         cpp/tablemodel.h cpp/tablemodel.cpp
+        cpp/listtablemodel.h cpp/listtablemodel.cpp
         cpp/update/updater.h cpp/update/updater.cpp
         cpp/update/version.h cpp/update/version.cpp
         cpp/update/github.h cpp/update/github.cpp

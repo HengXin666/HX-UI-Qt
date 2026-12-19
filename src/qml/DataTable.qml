@@ -8,6 +8,11 @@
 //   }
 // Column keys: key, title, width (px) or flex (share of the rest), align (left|right|center), mono,
 // format(value, rowData) -> text, color(value, rowData) -> colour. Cells elide; delegates are reused.
+// An action column ({ key: "close", icon: "x", tip: "关闭", width: 40 }) draws an IconButton per row and
+// emits cellAction(row, key, rowData). Right click emits rowMenuRequested(row, rowData) (pop a Menu).
+// Live models: sourceModel takes a list model instead of `rows`; column keys are its role names. The host
+// sorts it (set sortLocally: false and handle sortRequested); inserts, removals and updates stream in
+// without a reset, so scroll position holds. `count` is the number of rows shown.
 import QtQuick
 import QtQuick.Controls.Basic as B
 import QtQuick.Layouts
@@ -16,15 +21,19 @@ Rectangle {
     id: root
     property var columns: []
     property var rows: []
+    property var sourceModel: null
     property string sortKey: ""
     property bool sortAscending: true
     property bool sortLocally: true
     property int selectedRow: -1
     property int rowHeight: 36
     property int hoveredRow: -1
-    readonly property alias model: tm
+    readonly property var model: sourceModel ? ltm : tm
+    readonly property int count: sourceModel ? ltm.count : tm.count
     signal sortRequested(string key, bool ascending)
     signal rowActivated(int row, var rowData)
+    signal cellAction(int row, string key, var rowData)
+    signal rowMenuRequested(int row, var rowData)
 
     readonly property var widths: {
         const w = view.width;
@@ -45,7 +54,7 @@ Rectangle {
     function sortBy(key) {
         sortAscending = key === sortKey ? !sortAscending : true;
         sortKey = key;
-        if (sortLocally)
+        if (sortLocally && !sourceModel)
             tm.sortBy(key, sortAscending);
         sortRequested(key, sortAscending);
     }
@@ -57,7 +66,8 @@ Rectangle {
     border.color: Theme.border
     clip: true
 
-    TableRowsModel { id: tm; columns: root.columns.map(c => c.key) }
+    TableRowsModel { id: tm; columns: root.sourceModel ? [] : root.columns.map(c => c.key) }
+    ListTableModel { id: ltm; source: root.sourceModel; columns: root.sourceModel ? root.columns.map(c => c.key) : [] }
 
     // header
     Rectangle {
@@ -88,7 +98,7 @@ Rectangle {
                         spacing: 4
                         layoutDirection: head.modelData.align === "right" ? Qt.RightToLeft : Qt.LeftToRight
                         Text {
-                            text: head.modelData.title || head.modelData.key
+                            text: head.modelData.icon ? (head.modelData.title || "") : (head.modelData.title || head.modelData.key)
                             color: head.sorted || headArea.containsMouse ? Theme.foreground : Theme.mutedForeground
                             font.pixelSize: Theme.fontSmall
                             font.weight: Font.Medium
@@ -106,6 +116,7 @@ Rectangle {
                     MouseArea {
                         id: headArea
                         anchors.fill: parent
+                        enabled: !head.modelData.icon && head.modelData.sortable !== false
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: root.sortBy(head.modelData.key)
@@ -121,7 +132,7 @@ Rectangle {
         anchors.topMargin: header.height + 1
         anchors.margins: 1
         clip: true
-        model: tm
+        model: root.model
         reuseItems: true
         boundsBehavior: Flickable.StopAtBounds
         columnWidthProvider: c => root.widths[c] || 0
@@ -137,16 +148,39 @@ Rectangle {
             required property int row
             required property int column
             readonly property var col: root.columns[column] || ({})
+            // a reused delegate gets its new column and value one property at a time, so a column's format /
+            // color may briefly see another column's value: fall back instead of throwing
+            function cellText() {
+                if (!col.format) return display;
+                try { return col.format(value, rowData || ({})); } catch (e) { return display; }
+            }
+            function cellColor() {
+                const base = column === 0 ? Theme.foreground : Theme.mutedForeground;
+                if (!col.color) return base;
+                try { return col.color(value, rowData || ({})) || base; } catch (e) { return base; }
+            }
             color: row === root.selectedRow ? Theme.brandSoft : row === root.hoveredRow ? Theme.hover : "transparent"
             Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.border; opacity: 0.7 }
+            IconButton {
+                visible: !!cell.col.icon
+                anchors.centerIn: parent
+                size: 26
+                iconSize: 14
+                iconName: cell.col.icon || ""
+                tip: cell.col.tip || ""
+                kind: cell.col.danger ? "danger" : "ghost"
+                opacity: cell.row === root.hoveredRow || hovered ? 1 : 0.45
+                onClicked: root.cellAction(cell.row, cell.col.key, cell.rowData)
+            }
             Text {
+                visible: !cell.col.icon
                 anchors.fill: parent
                 anchors.leftMargin: 12
                 anchors.rightMargin: 12
                 verticalAlignment: Text.AlignVCenter
                 horizontalAlignment: cell.col.align === "right" ? Text.AlignRight : cell.col.align === "center" ? Text.AlignHCenter : Text.AlignLeft
-                text: cell.col.format ? cell.col.format(cell.value, cell.rowData) : cell.display
-                color: cell.col.color ? cell.col.color(cell.value, cell.rowData) : (cell.column === 0 ? Theme.foreground : Theme.mutedForeground)
+                text: cell.cellText()
+                color: cell.cellColor()
                 font.pixelSize: Theme.fontBody
                 font.family: cell.col.mono ? Theme.fontMono : Theme.fontSans
                 font.features: { "tnum": 1 }
@@ -156,6 +190,10 @@ Rectangle {
             TapHandler {
                 onTapped: root.selectedRow = cell.row
                 onDoubleTapped: root.rowActivated(cell.row, cell.rowData)
+            }
+            TapHandler {
+                acceptedButtons: Qt.RightButton
+                onTapped: { root.selectedRow = cell.row; root.rowMenuRequested(cell.row, cell.rowData); }
             }
         }
     }

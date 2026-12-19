@@ -15,6 +15,7 @@ FocusScope {
     implicitHeight: h
     implicitWidth: row.implicitWidth + 6
     activeFocusOnTab: true
+    opacity: enabled ? 1 : 0.5
 
     function select(i) {
         if (i < 0 || i >= repeater.count || i === currentIndex)

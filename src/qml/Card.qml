@@ -3,6 +3,8 @@
 //   title / subtitle: small caption header;  actions: items placed at the right of the header
 //   Card { title: "CPU (本进程)"; actions: [IconButton { iconName: "refresh-cw" }]; StatTile { ... } }
 // Children stack in a ColumnLayout with `spacing`; give them Layout.fillWidth to stretch.
+// fillContent: the body takes the card's whole height (a card stretched by its layout), so a child with
+// Layout.fillHeight (an editor, a list) grows with it. Off by default: content stays at the top.
 import QtQuick
 import QtQuick.Layouts
 
@@ -14,6 +16,7 @@ Rectangle {
     property int padding: Theme.space5
     property int spacing: Theme.space3
     property bool hoverable: false
+    property bool fillContent: false
     property alias actions: actionRow.data
     default property alias content: body.data
     readonly property bool hovered: hoverHandler.hovered
@@ -36,6 +39,7 @@ Rectangle {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.margins: card.padding
+        height: card.fillContent ? card.height - 2 * card.padding : implicitHeight
         spacing: card.spacing
         RowLayout {
             visible: card.title.length > 0 || actionRow.children.length > 0
@@ -67,6 +71,7 @@ Rectangle {
         ColumnLayout {
             id: body
             Layout.fillWidth: true
+            Layout.fillHeight: card.fillContent
             spacing: card.spacing
         }
     }
