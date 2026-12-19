@@ -2,6 +2,16 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.2.1
+
+- `SpeedBar` / `SpeedBarContent`: `upColor` / `downColor` (arrows and graph, default chart1 / chart2) and
+  `tintedText` (coloured digits, idle rate dimmed, >= 1 MB/s DemiBold).
+- `DataTable` column `badge(value, rowData) -> tone`: the cell shows its text as a Badge.
+- `AreaChart.stacked`: series drawn on top of each other, the top edge is the total (直连 / 代理 split);
+  each band is laid on `stackBase` (default `Theme.card`, via the new `Sparkline.fillBase`) so bands keep their colour.
+- `PopupSurface` (menus, dialogs, toasts) draws flat without its shadow on the software scene graph, where the
+  layer effect made the whole card vanish. Gallery speed-bar examples wrap instead of overflowing the card.
+
 ## 0.2.0
 
 - Fonts: `hxui::init` registers installed CJK (微软雅黑 first), Thai, colour emoji and symbol fonts as per-script

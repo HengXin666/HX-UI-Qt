@@ -55,7 +55,7 @@ Page {
 
     Section {
         name: "DataTable"
-        note: "TableView + 表头排序 (点表头), 委托复用, 文字省略; 双击行发出 rowActivated"
+        note: "TableView + 表头排序 (点表头), 委托复用, 文字省略, 徽章列 (出口); 双击行发出 rowActivated"
         DataTable {
             Layout.fillWidth: true
             implicitHeight: 300
@@ -65,7 +65,7 @@ Page {
             columns: [
                 { key: "host", title: "主机", flex: 2 },
                 { key: "rule", title: "规则", flex: 1.4, mono: true },
-                { key: "chain", title: "出口", width: 120, color: v => v === "DIRECT" ? Theme.mutedForeground : Theme.brand },
+                { key: "chain", title: "出口", width: 120, badge: v => v === "DIRECT" ? "success" : v === "REJECT" ? "danger" : "brand" },
                 { key: "down", title: "下载", width: 100, align: "right", format: v => HxUtil.formatBytes(v) },
                 { key: "up", title: "上传", width: 96, align: "right", format: v => HxUtil.formatBytes(v) },
                 { key: "time", title: "时长", width: 80, align: "right", format: v => Math.floor(v / 60) + ":" + String(v % 60).padStart(2, "0") }

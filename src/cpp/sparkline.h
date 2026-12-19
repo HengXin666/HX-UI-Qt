@@ -17,6 +17,9 @@ class Sparkline : public QQuickPaintedItem {
     Q_PROPERTY(QList<qreal> values READ values WRITE setValues NOTIFY valuesChanged)
     Q_PROPERTY(QColor color READ color WRITE setColor NOTIFY styleChanged)
     Q_PROPERTY(qreal fillOpacity READ fillOpacity WRITE setFillOpacity NOTIFY styleChanged)
+    // opaque colour laid under the fill (stacked charts: a lower band hides the bands above it instead of
+    // mixing with them); transparent = none
+    Q_PROPERTY(QColor fillBase READ fillBase WRITE setFillBase NOTIFY styleChanged)
     Q_PROPERTY(qreal lineWidth READ lineWidth WRITE setLineWidth NOTIFY styleChanged)
     Q_PROPERTY(qreal maxValue READ maxValue WRITE setMaxValue NOTIFY styleChanged)
     Q_PROPERTY(qreal minValue READ minValue WRITE setMinValue NOTIFY styleChanged)
@@ -34,6 +37,8 @@ public:
     void setColor(const QColor &c);
     qreal fillOpacity() const { return fillOpacity_; }
     void setFillOpacity(qreal v);
+    QColor fillBase() const { return fillBase_; }
+    void setFillBase(const QColor &c);
     qreal lineWidth() const { return lineWidth_; }
     void setLineWidth(qreal v);
     qreal maxValue() const { return maxValue_; }
@@ -66,6 +71,7 @@ private:
     QList<qreal> values_;
     QColor color_{0x79, 0x89, 0xff};
     qreal fillOpacity_ = 0.22;
+    QColor fillBase_{Qt::transparent};
     qreal lineWidth_ = 2;
     qreal maxValue_ = 0;
     qreal minValue_ = 0;

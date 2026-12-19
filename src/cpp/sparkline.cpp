@@ -22,6 +22,7 @@ void Sparkline::setValues(const QList<qreal> &v) {
 }
 void Sparkline::setColor(const QColor &c) { set(color_, c); }
 void Sparkline::setFillOpacity(qreal v) { set(fillOpacity_, v); }
+void Sparkline::setFillBase(const QColor &c) { set(fillBase_, c); }
 void Sparkline::setLineWidth(qreal v) { set(lineWidth_, v); }
 void Sparkline::setMaxValue(qreal v) { set(maxValue_, v); }
 void Sparkline::setMinValue(qreal v) { set(minValue_, v); }
@@ -96,6 +97,8 @@ void Sparkline::paint(QPainter *p) {
         area.lineTo(xs[n - 1], height());
         area.lineTo(xs[0], height());
         area.closeSubpath();
+        if (fillBase_.alpha() > 0)
+            p->fillPath(area, fillBase_);
         QLinearGradient g(0, 0, 0, height());
         QColor c0 = color_, c1 = color_;
         c0.setAlphaF(float(fillOpacity_));
