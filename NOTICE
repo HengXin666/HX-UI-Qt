@@ -1,0 +1,23 @@
+HX-UI-Qt
+Copyright 2026 Heng_Xin
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The design tokens in tokens/hx-ui-tokens.json and the generated src/generated/Theme.qml come from HX-UI
+(@hx/ui), Apache License 2.0.
+
+src/cpp/update/ (HxUpdater) is derived from the self-updater of HXLoLi Studio (HXLoLi-DeskLyrics,
+src/update/), by the same author.
+
+--------------------------------------------------------------------------------
+Lucide icons
+--------------------------------------------------------------------------------
+src/generated/Icons.qml holds path data converted from Lucide (lucide-static 1.94.0), https://lucide.dev
+ISC License, Copyright (c) Lucide Icons and Contributors. Some icons derive from Feather,
+MIT License, Copyright (c) 2013-present Cole Bemis. Full texts: third_party/lucide/LICENSE.
+
+--------------------------------------------------------------------------------
+Gallery images
+--------------------------------------------------------------------------------
+gallery/assets/hx-pxy.png and gallery/assets/hxloli-studio.png are the app icons of hx-pxy and HXLoLi Studio,
+used as sample images in the gallery only.
