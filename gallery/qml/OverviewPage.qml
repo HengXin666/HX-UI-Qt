@@ -79,6 +79,14 @@ Page {
             series: [{ name: "下载", values: page.down, color: Theme.chart2 }, { name: "上传", values: page.up, color: Theme.chart1 }]
             label: v => HxUtil.formatBytes(v * 1024) + "/s"
         }
+        AreaChart {
+            Layout.fillWidth: true
+            chartHeight: 80
+            capacity: 60
+            stacked: true
+            series: [{ name: "直连", values: page.up, color: Theme.success }, { name: "代理", values: page.down, color: Theme.brand }]
+            label: v => HxUtil.formatBytes(v * 1024) + "/s"
+        }
     }
 
     Card {

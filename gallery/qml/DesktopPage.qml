@@ -83,12 +83,13 @@ Page {
     Section {
         name: "SpeedBar / SpeedBarContent"
         note: "置顶无边框的悬浮网速窗 (可拖动, 记住位置, 可鼠标穿透, 可调透明度); 这里画它的内容"
-        RowLayout {
+        Flow {
+            Layout.fillWidth: true
             spacing: Theme.space4
             SpeedBarContent { up: 1.31e6; down: 8.4e6; upValues: page.ups; downValues: page.downs }
             SpeedBarContent { up: 2048; down: 61440; upValues: page.ups; downValues: page.downs; showGraph: false }
+            SpeedBarContent { up: 300; down: 2.6e6; tintedText: true; upColor: Theme.warning; downColor: Theme.chart2 }
             SpeedBarContent { offline: true }
-            Item { Layout.fillWidth: true }
             Button {
                 kind: "secondary"
                 size: "sm"

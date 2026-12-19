@@ -7,7 +7,8 @@
 //       onRowActivated: (row, data) => ...
 //   }
 // Column keys: key, title, width (px) or flex (share of the rest), align (left|right|center), mono,
-// format(value, rowData) -> text, color(value, rowData) -> colour. Cells elide; delegates are reused.
+// format(value, rowData) -> text, color(value, rowData) -> colour, badge(value, rowData) -> Badge tone (the cell
+// draws its text as a Badge of that tone; "" falls back to plain text). Cells elide; delegates are reused.
 // An action column ({ key: "close", icon: "x", tip: "关闭", width: 40 }) draws an IconButton per row and
 // emits cellAction(row, key, rowData). Right click emits rowMenuRequested(row, rowData) (pop a Menu).
 // Live models: sourceModel takes a list model instead of `rows`; column keys are its role names. The host
@@ -154,6 +155,11 @@ Rectangle {
                 if (!col.format) return display;
                 try { return col.format(value, rowData || ({})); } catch (e) { return display; }
             }
+            function badgeTone() {
+                if (!col.badge || col.icon) return "";
+                try { return col.badge(value, rowData || ({})) || ""; } catch (e) { return ""; }
+            }
+            readonly property string tone: badgeTone()
             function cellColor() {
                 const base = column === 0 ? Theme.foreground : Theme.mutedForeground;
                 if (!col.color) return base;
@@ -172,8 +178,17 @@ Rectangle {
                 opacity: cell.row === root.hoveredRow || hovered ? 1 : 0.45
                 onClicked: root.cellAction(cell.row, cell.col.key, cell.rowData)
             }
+            Badge {
+                visible: cell.tone !== ""
+                anchors.verticalCenter: parent.verticalCenter
+                x: cell.col.align === "right" ? parent.width - width - 12 : cell.col.align === "center" ? (parent.width - width) / 2 : 12
+                width: Math.min(implicitWidth, parent.width - 24)
+                clip: true
+                text: cell.tone !== "" ? cell.cellText() : ""
+                tone: cell.tone || "neutral"
+            }
             Text {
-                visible: !cell.col.icon
+                visible: !cell.col.icon && cell.tone === ""
                 anchors.fill: parent
                 anchors.leftMargin: 12
                 anchors.rightMargin: 12

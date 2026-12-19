@@ -15,6 +15,9 @@ Window {
     property alias downValues: face.downValues
     property alias showGraph: face.showGraph
     property alias offline: face.offline
+    property alias upColor: face.upColor
+    property alias downColor: face.downColor
+    property alias tintedText: face.tintedText
     property bool clickThrough: false
     property real barOpacity: 0.95
     property string settingsCategory: "speedBar"
