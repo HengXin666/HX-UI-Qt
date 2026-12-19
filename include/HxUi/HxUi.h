@@ -11,8 +11,11 @@ Q_IMPORT_QML_PLUGIN(HxUiPlugin)
 #endif
 
 namespace hxui {
-// Picks the first installed family of the HX-UI font stack as the application font.
+// Application font = the first installed family of the HX-UI stack plus every installed CJK, script, emoji and
+// symbol fallback (see src/cpp/fonts.h), so mixed-script text never draws tofu.
 void init(QGuiApplication &app);
 // Library version, e.g. "0.1.0"
 QString version();
+// Font diagnostics for an app's --font-report: font lists and the tofu count of sample (or given) texts.
+QString fontReport(const QStringList &samples = {});
 } // namespace hxui

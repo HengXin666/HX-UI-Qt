@@ -2,6 +2,19 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.2.0
+
+- Fonts: `hxui::init` registers installed CJK (微软雅黑 first), Thai, colour emoji and symbol fonts as per-script
+  fallbacks, so node names with flags, kana, hangul and symbols render; `hxui::fontReport()` and
+  `HxUtil.missingGlyphs` count tofu.
+- `Avatar` draws local pictures through a CPU-painted `RoundedImage` instead of a `MultiEffect` mask (fixes a blank
+  avatar on some GPUs).
+- `TrayIndicator` (C++): tray icon readable at 22 px, upload/download columns on a log scale, idle/busy/slow/offline,
+  dark/light, hi-DPI; exact rates in `tooltip()`; `image://hxtray` provider.
+- `SpeedBar` / `SpeedBarContent`: frameless always-on-top floating speed window, draggable, remembered position,
+  optional click-through and opacity.
+- Gallery page 「桌面」; eight more Lucide icons.
+
 ## 0.1.0
 
 First release.

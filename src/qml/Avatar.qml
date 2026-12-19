@@ -1,9 +1,9 @@
 // Avatar: picture in a circle (or rounded square), with a fallback initial on a stable colour.
 // The initial is the first letter or digit of `name` (CJK and accented letters kept whole); emoji and
-// symbols are skipped (HxUtil.initialOf). Without any letter it shows a user icon.
+// symbols are skipped (HxUtil.initialOf). Without any letter it shows a user icon. Local pictures (qrc:/, file:)
+// are clipped on the CPU (RoundedImage, works on every GPU); remote ones go through Image with a square-ish crop.
 //   Avatar { source: user.photo; name: user.name; size: 32 }
 import QtQuick
-import QtQuick.Effects
 
 Item {
     id: root
@@ -14,7 +14,7 @@ Item {
     property color statusColor: "transparent" // a small status dot at the bottom right when set
 
     readonly property string initial: HxUtil.initialOf(name)
-    readonly property bool hasImage: img.status === Image.Ready
+    readonly property bool hasImage: local.ready || img.status === Image.Ready
     readonly property color tint: Theme.chartPalette[HxUtil.bucketOf(name, Theme.chartPalette.length)]
     readonly property real cornerRadius: round ? size / 2 : Math.max(6, size / 4)
 
@@ -43,30 +43,21 @@ Item {
             color: root.tint
         }
     }
+    RoundedImage {
+        id: local
+        anchors.fill: parent
+        source: root.source
+        radius: root.cornerRadius
+    }
+    // remote pictures (rare: avatars from the web): plain Image, no mask
     Image {
         id: img
         anchors.fill: parent
-        source: root.source
+        source: String(root.source).startsWith("http") ? root.source : ""
         sourceSize: Qt.size(root.size * 2, root.size * 2)
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
-        visible: false
-    }
-    Rectangle {
-        id: mask
-        anchors.fill: parent
-        radius: root.cornerRadius
-        layer.enabled: true
-        visible: false
-    }
-    MultiEffect {
-        anchors.fill: parent
-        visible: root.hasImage
-        source: img
-        maskEnabled: true
-        maskSource: mask
-        maskThresholdMin: 0.5
-        maskSpreadAtMin: 1.0
+        visible: !local.ready && status === Image.Ready
     }
     Rectangle {
         visible: root.statusColor.a > 0
