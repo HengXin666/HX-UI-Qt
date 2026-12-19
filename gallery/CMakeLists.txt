@@ -1,0 +1,24 @@
+# hxui-gallery: every HxUi component in dark and light; --screenshot-dir D --screenshot-all writes PNGs.
+qt_add_executable(hxui-gallery main.cpp shooter.h shooter.cpp)
+set_target_properties(hxui-gallery PROPERTIES AUTOMOC ON)
+
+qt_add_qml_module(hxui-gallery
+    URI Gallery
+    VERSION 1.0
+    QML_FILES
+        qml/Main.qml
+        qml/OverviewPage.qml
+        qml/ControlsPage.qml
+        qml/DataPage.qml
+        qml/FeedbackPage.qml
+        qml/EditorPage.qml
+        qml/UpdatePage.qml
+        qml/IconsPage.qml
+        qml/Section.qml
+        qml/demo.js
+    RESOURCES
+        assets/hx-pxy.png
+        assets/hxloli-studio.png
+)
+target_link_libraries(hxui-gallery PRIVATE Qt6::Quick)
+hxui_link(hxui-gallery)

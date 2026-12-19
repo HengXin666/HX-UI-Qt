@@ -1,0 +1,160 @@
+// 按钮与输入: Button, IconButton, ToggleSwitch, SegmentedControl, TextField, SearchField, Badge, Tag, Avatar,
+// SettingRow, StatusLine.
+import QtQuick
+import QtQuick.Layouts
+import HxUi
+import "demo.js" as Demo
+
+Page {
+    title: "按钮与输入"
+    subtitle: "所有颜色都来自 Theme (HX-UI 令牌); 键盘 Tab 可达, 有焦点环; 悬停与按下有过渡, 减弱动效时直接到终态."
+
+    Section {
+        name: "Button"
+        note: "primary / secondary / ghost / soft / outline / danger, 三种尺寸, 可带图标与加载态"
+        Flow {
+            Layout.fillWidth: true
+            spacing: Theme.space2
+            Button { kind: "primary"; iconName: "download"; text: "下载并安装" }
+            Button { kind: "secondary"; iconName: "refresh-cw"; text: "检查更新" }
+            Button { kind: "ghost"; text: "稍后" }
+            Button { kind: "soft"; iconName: "sparkles"; text: "试试新功能" }
+            Button { kind: "outline"; iconName: "external-link"; text: "更新说明" }
+            Button { kind: "danger"; iconName: "trash"; text: "删除订阅" }
+            Button { kind: "primary"; loading: true; text: "正在连接" }
+            Button { kind: "secondary"; enabled: false; text: "已禁用" }
+        }
+        Flow {
+            Layout.fillWidth: true
+            spacing: Theme.space2
+            Button { kind: "primary"; size: "sm"; text: "小号" }
+            Button { kind: "primary"; size: "md"; text: "中号" }
+            Button { kind: "primary"; size: "lg"; text: "大号" }
+            Button { kind: "secondary"; size: "sm"; iconName: "plus"; text: "添加" }
+            Button { kind: "secondary"; iconName: "settings"; tip: "只有图标的按钮" }
+        }
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: Theme.space4
+        Section {
+            name: "IconButton"
+            note: "工具栏与行内操作; filled 用于播放键, danger 用于关闭"
+            Layout.preferredWidth: 1
+            Layout.fillHeight: true
+            Row {
+                spacing: 4
+                IconButton { iconName: "skip-back"; tip: "上一首" }
+                IconButton { iconName: "pause"; kind: "filled"; size: 40; iconSize: 18; tip: "暂停" }
+                IconButton { iconName: "skip-forward"; tip: "下一首" }
+                IconButton { iconName: "lock"; active: true; tip: "锁定 (打开)" }
+                IconButton { iconName: "ellipsis"; tip: "更多" }
+                IconButton { iconName: "x"; kind: "danger"; tip: "关闭" }
+                IconButton { iconName: "zap"; busy: true; tip: "测速中 (busy)" }
+            }
+        }
+        Section {
+            name: "ToggleSwitch · SegmentedControl"
+            note: "开关与单选分段"
+            Layout.preferredWidth: 1
+            Layout.fillHeight: true
+            RowLayout {
+                spacing: Theme.space3
+                ToggleSwitch { checked: true }
+                Text { text: "开机启动"; color: Theme.foreground; font.pixelSize: Theme.fontBody }
+                ToggleSwitch { checked: false; Layout.leftMargin: Theme.space3 }
+                Text { text: "系统代理"; color: Theme.foreground; font.pixelSize: Theme.fontBody }
+            }
+            SegmentedControl { model: [{ text: "规则", icon: "route" }, { text: "全局", icon: "globe" }, { text: "直连", icon: "zap" }] }
+        }
+    }
+
+    Section {
+        name: "TextField · SearchField"
+        note: "输入框带前置图标, 错误态与聚焦光晕; 搜索框带清除按钮, Esc 清空"
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.space3
+            TextField { Layout.fillWidth: true; iconName: "link"; placeholderText: "订阅地址 https://…" }
+            TextField { Layout.fillWidth: true; iconName: "key"; text: "not-a-token"; error: true }
+            SearchField { Layout.fillWidth: true; text: "香港" }
+        }
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: Theme.space4
+        Section {
+            name: "Badge · Tag"
+            note: "状态, 数量与类型; Tag 可选中, 可移除"
+            Layout.preferredWidth: 1
+            Layout.fillHeight: true
+            Flow {
+                Layout.fillWidth: true
+                spacing: 6
+                Badge { text: "中性" }
+                Badge { text: "品牌"; tone: "brand" }
+                Badge { text: "在线"; tone: "success"; dot: true }
+                Badge { text: "即将过期"; tone: "warning" }
+                Badge { text: "失败"; tone: "danger"; iconName: "circle-x" }
+                Badge { text: "UDP"; tone: "info" }
+                Badge { text: "3"; tone: "danger"; solid: true }
+                Badge { text: "NEW"; tone: "brand"; solid: true }
+            }
+            Flow {
+                Layout.fillWidth: true
+                spacing: 6
+                Tag { text: "全部"; selected: true }
+                Tag { text: "香港"; iconName: "globe" }
+                Tag { text: "日本"; removable: true }
+                Tag { text: "低延迟 < 100 ms"; removable: true; selected: true }
+            }
+        }
+        Section {
+            name: "Avatar"
+            note: "图片圆形遮罩; 没有图片时取名字首字 (跳过 emoji), 颜色按名字固定"
+            Layout.preferredWidth: 1
+            Layout.fillHeight: true
+            Row {
+                spacing: Theme.space3
+                Avatar { size: 40; source: Demo.studioIcon; name: "Studio"; statusColor: Theme.success }
+                Avatar { size: 40; source: Demo.icon; name: "HX Proxy" }
+                Avatar { size: 40; name: "Heng_Xin" }
+                Avatar { size: 40; name: "东方 Project" }
+                Avatar { size: 40; name: "🎵 miku" }
+                Avatar { size: 40; name: "ヨスガノソラ"; round: false }
+                Avatar { size: 40; name: "🌸🌸" }
+            }
+        }
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: Theme.space4
+        Section {
+            name: "SettingRow"
+            note: "设置页的一行: 标题与说明在左, 控件在右; divider 画分隔线"
+            Layout.preferredWidth: 3
+            Layout.fillHeight: true
+            spacing: Theme.space4
+            SettingRow { iconName: "power"; title: "登录时启动"; text: "写入 ~/.config/autostart, 启动后只在托盘"; ToggleSwitch { checked: true } }
+            SettingRow {
+                iconName: "palette"
+                divider: true
+                title: "主题"
+                text: "跟随系统时随桌面切换"
+                SegmentedControl { size: "sm"; model: ["跟随系统", "深色", "浅色"] }
+            }
+        }
+        Section {
+            name: "StatusLine"
+            note: "卡片里的状态标题, 按 tone 着色"
+            Layout.preferredWidth: 2
+            Layout.fillHeight: true
+            StatusLine { iconName: "shield"; text: "已开启 · tun0"; tone: "success" }
+            StatusLine { iconName: "triangle-alert"; text: "不可用"; tone: "warning" }
+            StatusLine { iconName: "cpu"; text: "已关闭" }
+        }
+    }
+}

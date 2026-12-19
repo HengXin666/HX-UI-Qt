@@ -1,0 +1,112 @@
+#include "util.h"
+
+#include "theme_fonts.h"
+
+#include <QClipboard>
+#include <QFontDatabase>
+#include <QGuiApplication>
+#include <QSettings>
+#include <QStandardPaths>
+#include <QTextBoundaryFinder>
+
+namespace hxui {
+
+namespace {
+
+bool isNameChar(char32_t c) {
+    switch (QChar::category(c)) {
+    case QChar::Letter_Uppercase:
+    case QChar::Letter_Lowercase:
+    case QChar::Letter_Titlecase:
+    case QChar::Letter_Other:
+    case QChar::Number_DecimalDigit:
+        return true;
+    default:
+        return false;
+    }
+}
+
+QString firstInstalled(const char *const *stack, size_t n) {
+    const QStringList have = QFontDatabase::families();
+    for (size_t i = 0; i < n; ++i)
+        if (have.contains(QString::fromUtf8(stack[i]), Qt::CaseInsensitive))
+            return QString::fromUtf8(stack[i]);
+    return {};
+}
+
+} // namespace
+
+QString HxUtil::initialOf(const QString &name) {
+    QTextBoundaryFinder f(QTextBoundaryFinder::Grapheme, name);
+    qsizetype start = 0;
+    while (start < name.size()) {
+        qsizetype end = f.toNextBoundary();
+        if (end < 0)
+            end = name.size();
+        const QString g = name.mid(start, end - start);
+        const char32_t c = g.toUcs4().value(0);
+        // a letter followed by an emoji presentation selector (e.g. "Ⓜ️") is a symbol, not a letter
+        if (isNameChar(c) && !g.contains(QChar(0xFE0F)))
+            return g.toUpper();
+        start = end;
+    }
+    return {};
+}
+
+int HxUtil::bucketOf(const QString &name, int count) {
+    if (count <= 0)
+        return 0;
+    quint32 h = 2166136261u; // FNV-1a over UTF-16 units: stable across runs and platforms
+    for (const QChar c : name) {
+        h ^= c.unicode();
+        h *= 16777619u;
+    }
+    return int(h % quint32(count));
+}
+
+QString HxUtil::formatBytes(double bytes) {
+    static const char *units[] = {"B", "KB", "MB", "GB", "TB"};
+    int u = 0;
+    while (bytes >= 1024 && u < 4) {
+        bytes /= 1024;
+        ++u;
+    }
+    if (u == 0)
+        return QStringLiteral("%1 B").arg(qint64(bytes));
+    return QStringLiteral("%1 %2").arg(QString::number(bytes, 'f', bytes < 100 ? 1 : 0), QLatin1String(units[u]));
+}
+
+void HxUtil::copyText(const QString &text) {
+    if (auto *cb = QGuiApplication::clipboard())
+        cb->setText(text);
+}
+
+QString HxUtil::version() { return QStringLiteral(HXUI_VERSION); }
+QString HxUtil::tokensVersion() { return QString::fromLatin1(tokens::kTokensVersion); }
+
+bool HxUtil::systemReducedMotion() {
+    const QByteArray env = qgetenv("HXUI_REDUCED_MOTION");
+    if (!env.isEmpty())
+        return env != "0";
+    const QString kde = QStandardPaths::locate(QStandardPaths::GenericConfigLocation, QStringLiteral("kdeglobals"));
+    if (!kde.isEmpty()) {
+        QSettings s(kde, QSettings::IniFormat);
+        bool ok = false;
+        const double factor = s.value(QStringLiteral("KDE/AnimationDurationFactor")).toDouble(&ok);
+        if (ok && factor == 0)
+            return true;
+    }
+    return false;
+}
+
+QString HxUtil::monoFamily() {
+    static const QString fam = [] {
+        const QString f = firstInstalled(tokens::kMonoStack, std::size(tokens::kMonoStack));
+        return f.isEmpty() ? QFontDatabase::systemFont(QFontDatabase::FixedFont).family() : f;
+    }();
+    return fam;
+}
+
+QString HxUtil::sansFamily() { return firstInstalled(tokens::kSansStack, std::size(tokens::kSansStack)); }
+
+} // namespace hxui

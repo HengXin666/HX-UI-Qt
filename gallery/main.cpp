@@ -1,0 +1,65 @@
+// hxui-gallery: shows every HxUi component. Options:
+//   --theme dark|light       start in this theme (default: dark)
+//   --page N                 start on page N
+//   --screenshot-dir DIR     with --screenshot-all: render every page in dark and light (plus the open
+//   --screenshot-all         dialog, menu and toasts) to DIR/<theme>-<NN>-<name>.png, then quit.
+//                            Runs under Xvfb or QT_QPA_PLATFORM=offscreen; motion is reduced so each shot is
+//                            the final state.
+//   --qml FILE               load FILE instead of the gallery (component experiments)
+#include "shooter.h"
+
+#include <HxUi/HxUi.h>
+
+#include <QCommandLineParser>
+#include <QGuiApplication>
+#include <QQmlApplicationEngine>
+#include <QQuickWindow>
+
+int main(int argc, char *argv[]) {
+    QGuiApplication app(argc, argv);
+    QGuiApplication::setApplicationName(QStringLiteral("hxui-gallery"));
+    QGuiApplication::setApplicationDisplayName(QStringLiteral("HX-UI Qt"));
+    QGuiApplication::setApplicationVersion(hxui::version());
+    QGuiApplication::setOrganizationName(QStringLiteral("HXLoLi"));
+
+    QCommandLineParser cli;
+    cli.addHelpOption();
+    const QCommandLineOption themeOpt(QStringLiteral("theme"), QStringLiteral("dark or light"), QStringLiteral("theme"),
+                                      QStringLiteral("dark"));
+    const QCommandLineOption pageOpt(QStringLiteral("page"), QStringLiteral("start page"), QStringLiteral("n"),
+                                     QStringLiteral("0"));
+    const QCommandLineOption dirOpt(QStringLiteral("screenshot-dir"), QStringLiteral("where to write shots"),
+                                    QStringLiteral("dir"));
+    const QCommandLineOption allOpt(QStringLiteral("screenshot-all"), QStringLiteral("shoot every page and quit"));
+    const QCommandLineOption qmlOpt(QStringLiteral("qml"), QStringLiteral("load this QML file instead (debugging)"),
+                                    QStringLiteral("file"));
+    cli.addOptions({themeOpt, pageOpt, dirOpt, allOpt, qmlOpt});
+    cli.process(app);
+
+    const bool shooting = cli.isSet(allOpt) && cli.isSet(dirOpt);
+    if (shooting)
+        qputenv("HXUI_REDUCED_MOTION", "1"); // every Behavior lands on its end state at once
+
+    hxui::init(app);
+
+    QQmlApplicationEngine engine;
+    QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); },
+                     Qt::QueuedConnection);
+    engine.setInitialProperties({{QStringLiteral("startTheme"), cli.value(themeOpt)},
+                                 {QStringLiteral("page"), cli.value(pageOpt).toInt()},
+                                 {QStringLiteral("shooting"), shooting}});
+    if (cli.isSet(qmlOpt))
+        engine.load(QUrl::fromLocalFile(cli.value(qmlOpt)));
+    else
+        engine.loadFromModule("Gallery", "Main");
+    if (engine.rootObjects().isEmpty())
+        return 1;
+    auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
+
+    if (shooting) {
+        auto *shooter = new Shooter(window, cli.value(dirOpt), &app);
+        QObject::connect(shooter, &Shooter::finished, &app, [](int failures) { QCoreApplication::exit(failures ? 2 : 0); });
+        shooter->start();
+    }
+    return app.exec();
+}

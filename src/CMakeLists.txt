@@ -1,0 +1,73 @@
+# The HxUi QML module: a static library (backing target HxUi + plugin HxUiplugin).
+# HxUi::HxUi links both; the consumer's main.cpp includes <HxUi/HxUi.h> to import the plugin.
+
+set(HXUI_QML
+    qml/AppWindow.qml qml/AreaChart.qml qml/Avatar.qml qml/Badge.qml qml/Banner.qml qml/Button.qml
+    qml/Card.qml qml/CodeEditor.qml qml/Collapsible.qml qml/ConfirmDialog.qml qml/DataTable.qml
+    qml/Dialog.qml qml/EmptyState.qml qml/FocusRing.qml qml/Icon.qml qml/IconButton.qml
+    qml/KeyValueRow.qml qml/Menu.qml qml/MenuItem.qml qml/MenuSeparator.qml qml/Page.qml
+    qml/PopupSurface.qml qml/ProgressBar.qml qml/ScrollBar.qml qml/SearchField.qml qml/SegmentedControl.qml
+    qml/SelectableTile.qml qml/SettingRow.qml qml/Sidebar.qml qml/SidebarItem.qml qml/SidebarSection.qml qml/Spinner.qml
+    qml/StatTile.qml qml/StatusLine.qml qml/TabBar.qml qml/Tag.qml qml/TextField.qml qml/TitleBar.qml qml/Toaster.qml qml/ToggleSwitch.qml
+    qml/Tooltip.qml qml/UpdateStatus.qml
+    generated/Theme.qml generated/Icons.qml
+)
+set_source_files_properties(generated/Theme.qml generated/Icons.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(generated/Theme.qml PROPERTIES QT_RESOURCE_ALIAS Theme.qml)
+set_source_files_properties(generated/Icons.qml PROPERTIES QT_RESOURCE_ALIAS Icons.qml)
+foreach(f IN LISTS HXUI_QML)
+    if(f MATCHES "^qml/")
+        get_filename_component(n "${f}" NAME)
+        set_source_files_properties(${f} PROPERTIES QT_RESOURCE_ALIAS ${n})
+    endif()
+endforeach()
+
+qt_add_library(HxUi STATIC)
+set_target_properties(HxUi PROPERTIES AUTOMOC ON POSITION_INDEPENDENT_CODE ON)
+
+qt_add_qml_module(HxUi
+    URI HxUi
+    VERSION 1.0
+    QML_FILES ${HXUI_QML}
+    SOURCES
+        cpp/util.h cpp/util.cpp
+        cpp/sparkline.h cpp/sparkline.cpp
+        cpp/tablemodel.h cpp/tablemodel.cpp
+        cpp/listtablemodel.h cpp/listtablemodel.cpp
+        cpp/update/updater.h cpp/update/updater.cpp
+        cpp/update/version.h cpp/update/version.cpp
+        cpp/update/github.h cpp/update/github.cpp
+        cpp/update/installer.h cpp/update/installer.cpp
+        cpp/hxui.cpp
+        generated/theme_fonts.h
+        ${PROJECT_SOURCE_DIR}/include/HxUi/HxUi.h
+    IMPORTS QtQuick QtQuick.Controls.Basic QtQuick.Layouts QtQuick.Shapes QtQuick.Effects
+    NO_PLUGIN_OPTIONAL
+    OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/qml/HxUi
+)
+
+target_compile_definitions(HxUi PRIVATE HXUI_VERSION="${PROJECT_VERSION}")
+target_include_directories(HxUi
+    PUBLIC
+        $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/cpp>
+    PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/generated
+        ${CMAKE_CURRENT_SOURCE_DIR}/cpp/update
+)
+target_link_libraries(HxUi PUBLIC Qt6::Core Qt6::Gui Qt6::Network Qt6::Qml Qt6::Quick Qt6::QuickControls2)
+
+# One target for consumers: library + its static QML plugin.
+add_library(HxUiQt INTERFACE)
+target_link_libraries(HxUiQt INTERFACE HxUi HxUiplugin)
+add_library(HxUi::HxUi ALIAS HxUiQt)
+
+# hxui_link(<target>): link HxUi::HxUi into an app. With a shared Qt it also turns off the QML import
+# scan that a static QML plugin would otherwise trigger (it only warns about Qt's own plugins there).
+function(hxui_link target)
+    target_link_libraries(${target} PRIVATE HxUi::HxUi)
+    get_target_property(_qt_core_type Qt6::Core TYPE)
+    if(_qt_core_type STREQUAL "SHARED_LIBRARY")
+        set_target_properties(${target} PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
+    endif()
+endfunction()

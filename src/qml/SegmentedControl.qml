@@ -1,0 +1,91 @@
+// SegmentedControl: pick one of a few options; a sliding thumb marks the current one.
+//   SegmentedControl { model: ["规则", "全局", "直连"]; currentIndex: 0; onActivated: i => mode = i }
+// model items may be strings or { text, icon } objects. Keyboard: Left / Right move the selection.
+import QtQuick
+import QtQuick.Layouts
+
+FocusScope {
+    id: root
+    property var model: []
+    property int currentIndex: 0
+    property string size: "md" // sm | md
+    signal activated(int index)
+
+    readonly property int h: size === "sm" ? 28 : 32
+    implicitHeight: h
+    implicitWidth: row.implicitWidth + 6
+    activeFocusOnTab: true
+    opacity: enabled ? 1 : 0.5
+
+    function select(i) {
+        if (i < 0 || i >= repeater.count || i === currentIndex)
+            return;
+        currentIndex = i;
+        activated(i);
+    }
+    Keys.onLeftPressed: select(currentIndex - 1)
+    Keys.onRightPressed: select(currentIndex + 1)
+
+    Rectangle {
+        anchors.fill: parent
+        radius: Theme.radiusMd
+        color: Theme.muted
+        border.color: Theme.border
+        FocusRing { shown: root.activeFocus; radius: Theme.radiusMd + 3 }
+    }
+    Rectangle {
+        id: thumb
+        readonly property Item cur: repeater.count > root.currentIndex ? repeater.itemAt(root.currentIndex) : null
+        x: cur ? row.x + cur.x : 3
+        y: 3
+        width: cur ? cur.width : 0
+        height: root.h - 6
+        radius: Theme.radiusSm - 1
+        color: Theme.dark ? Theme.accent : Theme.card
+        border.color: Theme.border
+        Behavior on x { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
+        Behavior on width { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
+    }
+    Row {
+        id: row
+        x: 3
+        y: 3
+        height: root.h - 6
+        Repeater {
+            id: repeater
+            model: root.model
+            delegate: Item {
+                id: seg
+                required property var modelData
+                required property int index
+                readonly property string label: typeof modelData === "string" ? modelData : (modelData.text || "")
+                readonly property string iconName: typeof modelData === "string" ? "" : (modelData.icon || "")
+                readonly property bool current: index === root.currentIndex
+                width: content.implicitWidth + (root.size === "sm" ? 18 : 24)
+                height: row.height
+                RowLayout {
+                    id: content
+                    anchors.centerIn: parent
+                    spacing: 6
+                    Icon { visible: seg.iconName !== ""; name: seg.iconName; size: 14; color: label.color }
+                    Text {
+                        id: label
+                        text: seg.label
+                        visible: text.length > 0
+                        font.pixelSize: root.size === "sm" ? Theme.fontSmall : Theme.fontBody
+                        font.weight: seg.current ? Font.Medium : Font.Normal
+                        color: seg.current ? Theme.foreground : (area.containsMouse ? Theme.foreground : Theme.mutedForeground)
+                        Behavior on color { ColorAnimation { duration: Theme.durFast } }
+                    }
+                }
+                MouseArea {
+                    id: area
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: { root.forceActiveFocus(); root.select(seg.index); }
+                }
+            }
+        }
+    }
+}
