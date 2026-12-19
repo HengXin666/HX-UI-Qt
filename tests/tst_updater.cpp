@@ -1,7 +1,9 @@
 // HxUpdater against a fake release on disk: newer version offered, same version = latest, checksum
 // mismatch rejected (original kept, no partial file), a good download installed with a backup, monorepo
 // tag prefixes resolved from a release list, the test URL variable, and the unsupported state; the stable
-// symlink and .desktop files repointed, $APPIMAGE resolved through a link, same-name replacement, missing asset.
+// symlink and .desktop files repointed, $APPIMAGE resolved through a link, same-name replacement, missing asset;
+// the releases feed that avoids the API quota.
+#include "update/github.h"
 #include "update/updater.h"
 #include "update/installer.h"
 #include "update/version.h"
@@ -246,6 +248,28 @@ private slots:
         qputenv("HXUI_TEST_UPDATE_URL", "file:///tmp/fake.json");
         QCOMPARE(u.effectiveReleaseUrl(), QUrl(QStringLiteral("file:///tmp/fake.json")));
         qunsetenv("HXUI_TEST_UPDATE_URL");
+    }
+
+    // The releases feed needs no API quota: tags come out newest first, one per entry, and assets have fixed URLs
+    void releasesFeedGivesTagsWithoutTheApi() {
+        const QByteArray atom =
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+            "<feed xmlns=\"http://www.w3.org/2005/Atom\">\n"
+            "  <link type=\"text/html\" rel=\"alternate\" href=\"https://github.com/HengXin666/hx-pxy/releases\"/>\n"
+            "  <entry><id>tag:github.com,2008:Repository/1/client-v0.3.1</id>\n"
+            "    <link rel=\"alternate\" type=\"text/html\" href=\"https://github.com/HengXin666/hx-pxy/releases/tag/client-v0.3.1\"/>\n"
+            "    <title>client-v0.3.1</title></entry>\n"
+            "  <entry><link rel=\"alternate\" type=\"text/html\" href=\"https://github.com/HengXin666/hx-pxy/releases/tag/v0.16.0\"/></entry>\n"
+            "  <entry><link rel=\"alternate\" type=\"text/html\" href=\"https://github.com/HengXin666/hx-pxy/releases/tag/client-v0.3.0\"/></entry>\n"
+            "</feed>\n";
+        QCOMPARE(hxui::update::tagsFromReleasesFeed(atom),
+                 (QStringList{QStringLiteral("client-v0.3.1"), QStringLiteral("v0.16.0"), QStringLiteral("client-v0.3.0")}));
+        QVERIFY(hxui::update::tagsFromReleasesFeed("not xml").isEmpty());
+        QCOMPARE(hxui::update::releasesFeedUrl(QStringLiteral("HengXin666"), QStringLiteral("hx-pxy")),
+                 QUrl(QStringLiteral("https://github.com/HengXin666/hx-pxy/releases.atom")));
+        QCOMPARE(hxui::update::webAssetUrl(QStringLiteral("o"), QStringLiteral("r"), QStringLiteral("client-v0.3.1"),
+                                           QStringLiteral("SHA256SUMS")),
+                 QUrl(QStringLiteral("https://github.com/o/r/releases/download/client-v0.3.1/SHA256SUMS")));
     }
 };
 

@@ -202,8 +202,49 @@ void HxUpdater::check() {
     if (!supported() || state_ == State::Checking || state_ == State::Downloading || state_ == State::Ready)
         return;
     setState(State::Checking, tr("正在检查更新…"));
+    // The releases feed and download pages cost no API quota, so they come first; the API is used when the
+    // caller pinned a release URL, when a token is set, or when the feed could not be read.
+    const bool pinned = !releaseUrl_.isEmpty() ||
+                        (!urlEnv_.isEmpty() && !qEnvironmentVariable(urlEnv_.toUtf8().constData()).isEmpty());
+    if (pinned || !githubToken().isEmpty() || owner_.isEmpty() || repo_.isEmpty())
+        return checkApi();
+    checkFeed();
+}
+
+void HxUpdater::checkApi() {
     reply_ = get(effectiveReleaseUrl());
     connect(reply_, &QNetworkReply::finished, this, [this, r = reply_.data()] { onRelease(r); });
+}
+
+void HxUpdater::checkFeed() {
+    QNetworkRequest req = request(releasesFeedUrl(owner_, repo_));
+    req.setRawHeader("Accept", "application/atom+xml");
+    reply_ = net_->get(req);
+    connect(reply_, &QNetworkReply::finished, this, [this, r = reply_.data()] {
+        r->deleteLater();
+        if (r->error() != QNetworkReply::NoError) {
+            qWarning("[update] releases feed failed (%s), asking the API", qPrintable(r->errorString()));
+            return checkApi();
+        }
+        QString tag;
+        for (const QString &t : tagsFromReleasesFeed(r->readAll())) {
+            const QString v = versionFromTag(t, tagPrefix_.isEmpty() ? QStringLiteral("v") : tagPrefix_);
+            const auto parsed = parseVersion(v);
+            if (!parsed || (!parsed->pre.isEmpty() && !allowPrerelease_))
+                continue;
+            tag = t;
+            break;
+        }
+        if (tag.isEmpty()) {
+            qWarning("[update] no matching tag in the releases feed, asking the API");
+            return checkApi();
+        }
+        if (!takeTag(tag, QStringLiteral("https://github.com/%1/%2/releases/tag/%3").arg(owner_, repo_, tag)))
+            return;
+        assetUrl_ = webAssetUrl(owner_, repo_, tag, wantedAsset());
+        sumsUrl_ = webAssetUrl(owner_, repo_, tag, sumsName_);
+        offer(tag);
+    });
 }
 
 QJsonObject HxUpdater::pickRelease(const QByteArray &body) const {

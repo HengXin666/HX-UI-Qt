@@ -1,5 +1,7 @@
 #include "github.h"
 
+#include <QXmlStreamReader>
+
 namespace hxui::update {
 
 namespace {
@@ -43,6 +45,33 @@ QUrl assetDownloadUrl(const QUrl &webUrl, const QString &tag, const QString &nam
 QByteArray githubToken() {
     const QByteArray token = qgetenv("GITHUB_TOKEN");
     return token.isEmpty() ? qgetenv("GH_TOKEN") : token;
+}
+
+QUrl releasesFeedUrl(const QString &owner, const QString &repo) {
+    return QUrl(QStringLiteral("https://github.com/%1/%2/releases.atom").arg(owner, repo));
+}
+
+QStringList tagsFromReleasesFeed(const QByteArray &atom) {
+    QStringList tags;
+    QXmlStreamReader xml(atom);
+    bool inEntry = false;
+    while (!xml.atEnd()) {
+        xml.readNext();
+        if (xml.isStartElement() && xml.name() == QLatin1String("entry")) {
+            inEntry = true;
+        } else if (xml.isEndElement() && xml.name() == QLatin1String("entry")) {
+            inEntry = false;
+        } else if (inEntry && xml.isStartElement() && xml.name() == QLatin1String("link")) {
+            const QString tag = tagFromReleaseUrl(QUrl(xml.attributes().value(QLatin1String("href")).toString()));
+            if (!tag.isEmpty() && !tags.contains(tag))
+                tags << tag;
+        }
+    }
+    return tags;
+}
+
+QUrl webAssetUrl(const QString &owner, const QString &repo, const QString &tag, const QString &name) {
+    return QUrl(QStringLiteral("https://github.com/%1/%2/releases/download/%3/%4").arg(owner, repo, tag, name));
 }
 
 } // namespace hxui::update

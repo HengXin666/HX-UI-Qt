@@ -4,6 +4,7 @@
 
 #include <QByteArray>
 #include <QString>
+#include <QStringList>
 #include <QUrl>
 
 namespace hxui::update {
@@ -19,5 +20,12 @@ QString tagFromReleaseUrl(const QUrl &url);
 QUrl assetDownloadUrl(const QUrl &webUrl, const QString &tag, const QString &name);
 // GITHUB_TOKEN, else GH_TOKEN
 QByteArray githubToken();
+
+// The web side needs no API quota: github.com/<o>/<r>/releases.atom lists published releases newest first,
+// and github.com/<o>/<r>/releases/download/<tag>/<name> serves a fixed asset name.
+QUrl releasesFeedUrl(const QString &owner, const QString &repo);
+// Tags of the feed's entries in feed order (newest first), from each entry's releases/tag/<tag> link
+QStringList tagsFromReleasesFeed(const QByteArray &atom);
+QUrl webAssetUrl(const QString &owner, const QString &repo, const QString &tag, const QString &name);
 
 } // namespace hxui::update
