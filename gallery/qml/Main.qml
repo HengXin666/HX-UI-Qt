@@ -18,7 +18,8 @@ AppWindow {
         { title: "反馈与浮层", icon: "bell", file: "feedback" },
         { title: "编辑与详情", icon: "code", file: "editor" },
         { title: "自动更新", icon: "download", file: "update" },
-        { title: "图标", icon: "sparkles", file: "icons" }
+        { title: "图标", icon: "sparkles", file: "icons" },
+        { title: "桌面", icon: "monitor", file: "desktop" }
     ]
 
     width: shooting ? 1268 : 1200
@@ -81,7 +82,7 @@ AppWindow {
     Loader {
         id: pageLoader
         anchors.fill: parent
-        sourceComponent: [overview, controls, data, feedback, editor, update, icons][win.page]
+        sourceComponent: [overview, controls, data, feedback, editor, update, icons, desktop][win.page]
     }
     Component { id: overview; OverviewPage { live: !win.shooting && win.visible } }
     Component { id: controls; ControlsPage {} }
@@ -90,6 +91,7 @@ AppWindow {
     Component { id: editor; EditorPage {} }
     Component { id: update; UpdatePage {} }
     Component { id: icons; IconsPage {} }
+    Component { id: desktop; DesktopPage {} }
 
     Dialog {
         id: about
@@ -108,10 +110,10 @@ AppWindow {
         for (const theme of ["dark", "light"]) {
             for (let i = 0; i < pages.length; ++i)
                 out.push({ theme: theme, page: i, file: theme + "-" + String(i + 1).padStart(2, "0") + "-" + pages[i].file });
-            out.push({ theme: theme, page: 3, extra: "dialog", file: theme + "-08-dialog" });
-            out.push({ theme: theme, page: 2, extra: "menu", file: theme + "-09-menu" });
-            out.push({ theme: theme, page: 3, extra: "toasts", file: theme + "-10-toasts", wait: 700 });
-            out.push({ theme: theme, page: 1, extra: "pink", file: theme + "-11-host-brand" });
+            out.push({ theme: theme, page: 3, extra: "dialog", file: theme + "-09-dialog" });
+            out.push({ theme: theme, page: 2, extra: "menu", file: theme + "-10-menu" });
+            out.push({ theme: theme, page: 3, extra: "toasts", file: theme + "-11-toasts", wait: 700 });
+            out.push({ theme: theme, page: 1, extra: "pink", file: theme + "-12-host-brand" });
         }
         return out;
     }

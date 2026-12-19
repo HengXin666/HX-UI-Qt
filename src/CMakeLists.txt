@@ -7,7 +7,7 @@ set(HXUI_QML
     qml/Dialog.qml qml/EmptyState.qml qml/FocusRing.qml qml/Icon.qml qml/IconButton.qml
     qml/KeyValueRow.qml qml/Menu.qml qml/MenuItem.qml qml/MenuSeparator.qml qml/Page.qml
     qml/PopupSurface.qml qml/ProgressBar.qml qml/ScrollBar.qml qml/SearchField.qml qml/SegmentedControl.qml
-    qml/SelectableTile.qml qml/SettingRow.qml qml/Sidebar.qml qml/SidebarItem.qml qml/SidebarSection.qml qml/Spinner.qml
+    qml/SelectableTile.qml qml/SettingRow.qml qml/SpeedBar.qml qml/SpeedBarContent.qml qml/Sidebar.qml qml/SidebarItem.qml qml/SidebarSection.qml qml/Spinner.qml
     qml/StatTile.qml qml/StatusLine.qml qml/TabBar.qml qml/Tag.qml qml/TextField.qml qml/TitleBar.qml qml/Toaster.qml qml/ToggleSwitch.qml
     qml/Tooltip.qml qml/UpdateStatus.qml
     generated/Theme.qml generated/Icons.qml
@@ -31,6 +31,9 @@ qt_add_qml_module(HxUi
     QML_FILES ${HXUI_QML}
     SOURCES
         cpp/util.h cpp/util.cpp
+        cpp/fonts.h cpp/fonts.cpp
+        cpp/roundedimage.h cpp/roundedimage.cpp
+        cpp/desktop/trayindicator.h cpp/desktop/trayindicator.cpp
         cpp/sparkline.h cpp/sparkline.cpp
         cpp/tablemodel.h cpp/tablemodel.cpp
         cpp/listtablemodel.h cpp/listtablemodel.cpp
@@ -41,7 +44,7 @@ qt_add_qml_module(HxUi
         cpp/hxui.cpp
         generated/theme_fonts.h
         ${PROJECT_SOURCE_DIR}/include/HxUi/HxUi.h
-    IMPORTS QtQuick QtQuick.Controls.Basic QtQuick.Layouts QtQuick.Shapes QtQuick.Effects
+    IMPORTS QtQuick QtQuick.Controls.Basic QtQuick.Layouts QtQuick.Shapes QtQuick.Effects QtQuick.Window QtCore
     NO_PLUGIN_OPTIONAL
     OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/qml/HxUi
 )

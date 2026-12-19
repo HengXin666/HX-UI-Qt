@@ -14,6 +14,7 @@ qt_add_qml_module(hxui-gallery
         qml/EditorPage.qml
         qml/UpdatePage.qml
         qml/IconsPage.qml
+        qml/DesktopPage.qml
         qml/Section.qml
         qml/demo.js
     RESOURCES

@@ -27,3 +27,11 @@ if(Python3_FOUND)
     add_test(NAME theme_generated_up_to_date
              COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/gen_theme.py --check)
 endif()
+
+# font fallback lists, tofu counting, QML font.families from Theme
+hxui_add_test(tst_fonts tst_fonts.cpp)
+hxui_link(tst_fonts)
+
+# tray speed indicator renderer and RoundedImage
+hxui_add_test(tst_desktop tst_desktop.cpp)
+target_link_libraries(tst_desktop PRIVATE HxUi)

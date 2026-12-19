@@ -17,6 +17,9 @@ class HxUtil : public QObject {
     Q_PROPERTY(QString tokensVersion READ tokensVersion CONSTANT)
     Q_PROPERTY(bool systemReducedMotion READ systemReducedMotion CONSTANT)
     Q_PROPERTY(QString monoFamily READ monoFamily CONSTANT)
+    // family + every installed CJK / script / emoji / symbol fallback (fonts.h); bind to font.families
+    Q_PROPERTY(QStringList sansFamilies READ sansFamilies CONSTANT)
+    Q_PROPERTY(QStringList monoFamilies READ monoFamilies CONSTANT)
 public:
     explicit HxUtil(QObject *parent = nullptr) : QObject(parent) {}
 
@@ -28,6 +31,10 @@ public:
     // 1536 -> "1.5 KB"; binary units, one decimal under 100
     Q_INVOKABLE static QString formatBytes(double bytes);
     Q_INVOKABLE static void copyText(const QString &text);
+    // Font fallback checks (fonts.h): sample strings, tofu count of a text in the application font, full report
+    Q_INVOKABLE static QStringList fontSamples();
+    Q_INVOKABLE static int missingGlyphs(const QString &text);
+    Q_INVOKABLE static QString fontReport();
 
     static QString version();
     static QString tokensVersion();
@@ -37,6 +44,8 @@ public:
     static QString monoFamily();
     // First installed family of the HX-UI sans stack (empty when none is installed)
     static QString sansFamily();
+    static QStringList sansFamilies();
+    static QStringList monoFamilies();
 };
 
 } // namespace hxui

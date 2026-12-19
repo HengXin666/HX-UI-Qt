@@ -9,6 +9,7 @@
 #include "shooter.h"
 
 #include <HxUi/HxUi.h>
+#include <desktop/trayindicator.h>
 
 #include <QCommandLineParser>
 #include <QGuiApplication>
@@ -43,6 +44,7 @@ int main(int argc, char *argv[]) {
     hxui::init(app);
 
     QQmlApplicationEngine engine;
+    hxui::TrayIndicator::registerProvider(&engine);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); },
                      Qt::QueuedConnection);
     engine.setInitialProperties({{QStringLiteral("startTheme"), cli.value(themeOpt)},

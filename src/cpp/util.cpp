@@ -1,5 +1,6 @@
 #include "util.h"
 
+#include "fonts.h"
 #include "theme_fonts.h"
 
 #include <QClipboard>
@@ -108,5 +109,10 @@ QString HxUtil::monoFamily() {
 }
 
 QString HxUtil::sansFamily() { return firstInstalled(tokens::kSansStack, std::size(tokens::kSansStack)); }
+QStringList HxUtil::sansFamilies() { return fonts::sansFamilies(); }
+QStringList HxUtil::fontSamples() { return fonts::sampleTexts(); }
+int HxUtil::missingGlyphs(const QString &text) { return fonts::coverage(text, QGuiApplication::font()).missing; }
+QString HxUtil::fontReport() { return fonts::report(); }
+QStringList HxUtil::monoFamilies() { return fonts::monoFamilies(); }
 
 } // namespace hxui
