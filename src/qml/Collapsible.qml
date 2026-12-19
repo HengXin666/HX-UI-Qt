@@ -1,0 +1,80 @@
+// Collapsible: a header row that shows or hides its content with a height animation.
+//   Collapsible { title: "高级"; subtitle: "DNS 与 TUN"; iconName: "sliders-horizontal"; expanded: false; ... }
+// Header: Tab focus, Space / Enter toggle. Content stays loaded (state kept) while collapsed.
+import QtQuick
+import QtQuick.Controls.Basic as B
+import QtQuick.Layouts
+
+ColumnLayout {
+    id: root
+    property string title
+    property string subtitle: ""
+    property string iconName: ""
+    property bool expanded: false
+    default property alias content: inner.data
+    property alias trailing: trail.data
+    spacing: 0
+    Layout.fillWidth: true
+
+    B.AbstractButton {
+        id: header
+        Layout.fillWidth: true
+        implicitHeight: Math.max(40, headRow.implicitHeight + 12)
+        hoverEnabled: true
+        focusPolicy: Qt.StrongFocus
+        onClicked: root.expanded = !root.expanded
+        Accessible.role: Accessible.Button
+        Accessible.name: root.title
+        background: Rectangle {
+            radius: Theme.radiusMd
+            color: header.hovered ? Theme.hover : "transparent"
+            Behavior on color { ColorAnimation { duration: Theme.durFast } }
+            FocusRing { shown: header.visualFocus; radius: Theme.radiusMd + 3 }
+        }
+        contentItem: RowLayout {
+            id: headRow
+            spacing: 10
+            Icon { visible: root.iconName !== ""; name: root.iconName; size: 16; color: Theme.mutedForeground }
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 1
+                Text { text: root.title; color: Theme.foreground; font.pixelSize: Theme.fontBody; font.weight: Font.Medium }
+                Text {
+                    visible: text.length > 0
+                    text: root.subtitle
+                    color: Theme.textFaint
+                    font.pixelSize: Theme.fontCaption
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                }
+            }
+            Row { id: trail; spacing: 6 }
+            Icon {
+                name: "chevron-down"
+                size: 16
+                color: Theme.mutedForeground
+                rotation: root.expanded ? 180 : 0
+                Behavior on rotation { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
+            }
+        }
+        leftPadding: 10
+        rightPadding: 10
+    }
+    Item {
+        id: clipper
+        Layout.fillWidth: true
+        implicitHeight: root.expanded ? inner.implicitHeight + Theme.space2 : 0
+        visible: implicitHeight > 0.5
+        clip: true
+        opacity: root.expanded ? 1 : 0
+        Behavior on implicitHeight { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
+        Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
+        ColumnLayout {
+            id: inner
+            x: 10
+            y: Theme.space1
+            width: parent.width - 20
+            spacing: Theme.space2
+        }
+    }
+}

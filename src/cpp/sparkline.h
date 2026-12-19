@@ -1,0 +1,77 @@
+// Sparkline: a smooth line + soft area fill for a short series (CPU, speed, frame time).
+// QQuickPaintedItem: repaints only when values, size or colours change, never per frame. The curve is a
+// monotone cubic (Fritsch-Carlson), so it never overshoots between samples. With `capacity` set the
+// series is right-aligned in that many slots, so a growing history scrolls in from the right like Studio's.
+#pragma once
+
+#include <QColor>
+#include <QList>
+#include <QQuickPaintedItem>
+#include <QtQml/qqmlregistration.h>
+
+namespace hxui {
+
+class Sparkline : public QQuickPaintedItem {
+    Q_OBJECT
+    QML_ELEMENT
+    Q_PROPERTY(QList<qreal> values READ values WRITE setValues NOTIFY valuesChanged)
+    Q_PROPERTY(QColor color READ color WRITE setColor NOTIFY styleChanged)
+    Q_PROPERTY(qreal fillOpacity READ fillOpacity WRITE setFillOpacity NOTIFY styleChanged)
+    Q_PROPERTY(qreal lineWidth READ lineWidth WRITE setLineWidth NOTIFY styleChanged)
+    Q_PROPERTY(qreal maxValue READ maxValue WRITE setMaxValue NOTIFY styleChanged)
+    Q_PROPERTY(qreal minValue READ minValue WRITE setMinValue NOTIFY styleChanged)
+    Q_PROPERTY(int capacity READ capacity WRITE setCapacity NOTIFY styleChanged)
+    Q_PROPERTY(bool smooth READ smoothCurve WRITE setSmoothCurve NOTIFY styleChanged)
+    Q_PROPERTY(bool showLastPoint READ showLastPoint WRITE setShowLastPoint NOTIFY styleChanged)
+    Q_PROPERTY(qreal dataMax READ dataMax NOTIFY valuesChanged)
+public:
+    explicit Sparkline(QQuickItem *parent = nullptr);
+    void paint(QPainter *p) override;
+
+    QList<qreal> values() const { return values_; }
+    void setValues(const QList<qreal> &v);
+    QColor color() const { return color_; }
+    void setColor(const QColor &c);
+    qreal fillOpacity() const { return fillOpacity_; }
+    void setFillOpacity(qreal v);
+    qreal lineWidth() const { return lineWidth_; }
+    void setLineWidth(qreal v);
+    qreal maxValue() const { return maxValue_; }
+    void setMaxValue(qreal v);
+    qreal minValue() const { return minValue_; }
+    void setMinValue(qreal v);
+    int capacity() const { return capacity_; }
+    void setCapacity(int v);
+    bool smoothCurve() const { return smooth_; }
+    void setSmoothCurve(bool v);
+    bool showLastPoint() const { return showLastPoint_; }
+    void setShowLastPoint(bool v);
+    qreal dataMax() const;
+
+    // Tangents of the monotone cubic through (xs, ys); public for tests
+    static QList<qreal> monotoneTangents(const QList<qreal> &xs, const QList<qreal> &ys);
+
+signals:
+    void valuesChanged();
+    void styleChanged();
+
+private:
+    template <typename T> void set(T &field, const T &v) {
+        if (field == v)
+            return;
+        field = v;
+        emit styleChanged();
+        update();
+    }
+    QList<qreal> values_;
+    QColor color_{0x79, 0x89, 0xff};
+    qreal fillOpacity_ = 0.22;
+    qreal lineWidth_ = 2;
+    qreal maxValue_ = 0;
+    qreal minValue_ = 0;
+    int capacity_ = 0;
+    bool smooth_ = true;
+    bool showLastPoint_ = false;
+};
+
+} // namespace hxui

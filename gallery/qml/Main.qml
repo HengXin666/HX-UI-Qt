@@ -1,0 +1,127 @@
+// Gallery window: AppWindow + Sidebar + one page per component group. Also the screenshot script
+// (shotList / prepareShot / finishShot) the C++ Shooter drives.
+import QtQuick
+import QtQuick.Layouts
+import HxUi
+import "demo.js" as Demo
+
+AppWindow {
+    id: win
+    property string startTheme: "dark"
+    property int page: 0
+    property bool shooting: false
+
+    readonly property var pages: [
+        { title: "概览", icon: "layout-dashboard", file: "overview" },
+        { title: "按钮与输入", icon: "sliders-horizontal", file: "controls" },
+        { title: "数据展示", icon: "table", file: "data" },
+        { title: "反馈与浮层", icon: "bell", file: "feedback" },
+        { title: "编辑与详情", icon: "code", file: "editor" },
+        { title: "自动更新", icon: "download", file: "update" },
+        { title: "图标", icon: "sparkles", file: "icons" }
+    ]
+
+    width: shooting ? 1268 : 1200
+    height: shooting ? 828 : 780
+    visible: true
+    title: "HX-UI Qt Gallery"
+    titleText: "HX-UI-Qt " + HxUtil.version + "  ·  HX-UI tokens " + HxUtil.tokensVersion
+    Component.onCompleted: Theme.mode = startTheme
+
+    titleActions: [
+        IconButton {
+            iconName: Theme.dark ? "sun" : "moon"
+            tip: Theme.dark ? "亮色" : "暗色"
+            onClicked: Theme.mode = Theme.dark ? "light" : "dark"
+        },
+        IconButton {
+            id: brandButton
+            iconName: "palette"
+            tip: "品牌色"
+            onClicked: brandMenu.popup(brandButton, 0, brandButton.height + 4)
+        }
+    ]
+
+    Menu {
+        id: brandMenu
+        MenuItem { text: "默认 (HX-UI)"; checkable: true; checked: Theme.skin === "default" && Theme.brandOverride.a === 0; onTriggered: { Theme.brandOverride = "transparent"; Theme.skin = "default"; } }
+        MenuItem { text: "Emerald"; checkable: true; checked: Theme.skin === "emerald" && Theme.brandOverride.a === 0; onTriggered: { Theme.brandOverride = "transparent"; Theme.skin = "emerald"; } }
+        MenuItem { text: "Rose"; checkable: true; checked: Theme.skin === "rose" && Theme.brandOverride.a === 0; onTriggered: { Theme.brandOverride = "transparent"; Theme.skin = "rose"; } }
+        MenuItem { text: "Amber"; checkable: true; checked: Theme.skin === "amber" && Theme.brandOverride.a === 0; onTriggered: { Theme.brandOverride = "transparent"; Theme.skin = "amber"; } }
+        MenuSeparator {}
+        MenuItem { text: "Studio 粉 (宿主覆盖)"; iconName: "heart"; onTriggered: Theme.brandOverride = "#ff88ff" }
+    }
+
+    sidebar: Sidebar {
+        appName: "HX-UI Qt"
+        appVersion: "v" + HxUtil.version
+        appIcon: Demo.icon
+        SidebarSection { text: "组件" }
+        Repeater {
+            model: win.pages
+            delegate: SidebarItem {
+                required property var modelData
+                required property int index
+                text: modelData.title
+                iconName: modelData.icon
+                selected: win.page === index
+                onClicked: win.page = index
+            }
+        }
+        SidebarSection { text: "示例分组" }
+        SidebarItem { text: "HXLoLi Studio"; image: Demo.studioIcon; count: 12 }
+        SidebarItem { text: "HX Proxy"; image: Demo.icon; count: 3; badge: "新" }
+        footer: [
+            SidebarItem { text: "设置与性能"; iconName: "gauge"; onClicked: win.page = 0 },
+            SidebarItem { text: "关于"; iconName: "info"; onClicked: about.open() }
+        ]
+    }
+
+    // one page at a time: a page is created when shown (and its live sampling stops when hidden)
+    Loader {
+        id: pageLoader
+        anchors.fill: parent
+        sourceComponent: [overview, controls, data, feedback, editor, update, icons][win.page]
+    }
+    Component { id: overview; OverviewPage { live: !win.shooting && win.visible } }
+    Component { id: controls; ControlsPage {} }
+    Component { id: data; DataPage {} }
+    Component { id: feedback; FeedbackPage {} }
+    Component { id: editor; EditorPage {} }
+    Component { id: update; UpdatePage {} }
+    Component { id: icons; IconsPage {} }
+
+    Dialog {
+        id: about
+        title: "HX-UI Qt"
+        iconName: "sparkles"
+        text: "HX-UI 的 Qt Quick 版本: 同一套令牌 (颜色, 圆角, 动效), 组件只在这里维护, 各个桌面程序共用."
+        KeyValueRow { key: "版本"; value: HxUtil.version; mono: true }
+        KeyValueRow { key: "HX-UI 令牌"; value: HxUtil.tokensVersion; mono: true }
+        KeyValueRow { key: "图标"; value: "Lucide (ISC)" }
+        buttons: [ Button { text: "好的"; kind: "primary"; onClicked: about.close() } ]
+    }
+
+    // ---- screenshot script ----
+    function shotList() {
+        const out = [];
+        for (const theme of ["dark", "light"]) {
+            for (let i = 0; i < pages.length; ++i)
+                out.push({ theme: theme, page: i, file: theme + "-" + String(i + 1).padStart(2, "0") + "-" + pages[i].file });
+            out.push({ theme: theme, page: 3, extra: "dialog", file: theme + "-08-dialog" });
+            out.push({ theme: theme, page: 2, extra: "menu", file: theme + "-09-menu" });
+            out.push({ theme: theme, page: 3, extra: "toasts", file: theme + "-10-toasts", wait: 700 });
+        }
+        return out;
+    }
+    function prepareShot(shot) {
+        Theme.mode = shot.theme;
+        page = shot.page;
+        if (shot.extra === "dialog") pageLoader.item.openConfirm();
+        else if (shot.extra === "menu") pageLoader.item.openMenu();
+        else if (shot.extra === "toasts") pageLoader.item.burst();
+    }
+    function finishShot(shot) {
+        if (pageLoader.item && pageLoader.item.closeAll) pageLoader.item.closeAll();
+    }
+}
