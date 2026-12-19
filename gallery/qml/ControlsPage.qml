@@ -1,4 +1,5 @@
-// 按钮与输入: Button, IconButton, ToggleSwitch, SegmentedControl, TextField, SearchField, Badge, Tag, Avatar.
+// 按钮与输入: Button, IconButton, ToggleSwitch, SegmentedControl, TextField, SearchField, Badge, Tag, Avatar,
+// SettingRow, StatusLine.
 import QtQuick
 import QtQuick.Layouts
 import HxUi
@@ -50,6 +51,7 @@ Page {
                 IconButton { iconName: "lock"; active: true; tip: "锁定 (打开)" }
                 IconButton { iconName: "ellipsis"; tip: "更多" }
                 IconButton { iconName: "x"; kind: "danger"; tip: "关闭" }
+                IconButton { iconName: "zap"; busy: true; tip: "测速中 (busy)" }
             }
         }
         Section {
@@ -124,6 +126,35 @@ Page {
                 Avatar { size: 40; name: "ヨスガノソラ"; round: false }
                 Avatar { size: 40; name: "🌸🌸" }
             }
+        }
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: Theme.space4
+        Section {
+            name: "SettingRow"
+            note: "设置页的一行: 标题与说明在左, 控件在右; divider 画分隔线"
+            Layout.preferredWidth: 3
+            Layout.fillHeight: true
+            spacing: Theme.space4
+            SettingRow { iconName: "power"; title: "登录时启动"; text: "写入 ~/.config/autostart, 启动后只在托盘"; ToggleSwitch { checked: true } }
+            SettingRow {
+                iconName: "palette"
+                divider: true
+                title: "主题"
+                text: "跟随系统时随桌面切换"
+                SegmentedControl { size: "sm"; model: ["跟随系统", "深色", "浅色"] }
+            }
+        }
+        Section {
+            name: "StatusLine"
+            note: "卡片里的状态标题, 按 tone 着色"
+            Layout.preferredWidth: 2
+            Layout.fillHeight: true
+            StatusLine { iconName: "shield"; text: "已开启 · tun0"; tone: "success" }
+            StatusLine { iconName: "triangle-alert"; text: "不可用"; tone: "warning" }
+            StatusLine { iconName: "cpu"; text: "已关闭" }
         }
     }
 }

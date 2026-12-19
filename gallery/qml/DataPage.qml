@@ -1,4 +1,5 @@
-// 数据展示: SelectableTile grid (Clash Verge style proxy nodes), DataTable, context Menu.
+// 数据展示: SelectableTile grid (Clash Verge style proxy nodes), DataTable (array rows, and a live list
+// model with an action column), context Menu.
 import QtQuick
 import QtQuick.Layouts
 import HxUi
@@ -69,6 +70,31 @@ Page {
                 { key: "up", title: "上传", width: 96, align: "right", format: v => HxUtil.formatBytes(v) },
                 { key: "time", title: "时长", width: 80, align: "right", format: v => Math.floor(v / 60) + ":" + String(v % 60).padStart(2, "0") }
             ]
+        }
+    }
+
+    Section {
+        name: "DataTable · sourceModel"
+        note: "直接显示一个列表模型 (这里是 ListModel; 宿主的 C++ 模型同理): 增删改流式更新不重置, 行尾操作列, 右键行"
+        DataTable {
+            id: live
+            Layout.fillWidth: true
+            implicitHeight: 190
+            sortLocally: false
+            sourceModel: ListModel {
+                id: liveRows
+                ListElement { host: "github.com"; process: "firefox"; speed: 182300 }
+                ListElement { host: "api.telegram.org"; process: "telegram-desktop"; speed: 5120 }
+                ListElement { host: "i0.hdslb.com"; process: "firefox"; speed: 1203000 }
+                ListElement { host: "update.code.visualstudio.com"; process: "code"; speed: 0 }
+            }
+            columns: [
+                { key: "host", title: "主机", flex: 2 },
+                { key: "process", title: "进程", flex: 1 },
+                { key: "speed", title: "↓ 速率", width: 110, align: "right", format: v => v > 0 ? HxUtil.formatBytes(v) + "/s" : "—" },
+                { key: "close", icon: "x", tip: "关闭", danger: true, width: 44 }
+            ]
+            onCellAction: row => liveRows.remove(row)
         }
     }
 

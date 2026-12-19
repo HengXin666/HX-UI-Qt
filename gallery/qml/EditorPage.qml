@@ -1,4 +1,4 @@
-// 编辑与详情: CodeEditor, KeyValueRow, Collapsible.
+// 编辑与详情: TabBar, CodeEditor, KeyValueRow, Collapsible.
 import QtQuick
 import QtQuick.Layouts
 import HxUi
@@ -9,8 +9,12 @@ Page {
     subtitle: "等宽编辑器带行号与错误行高亮; 键值行可复制; 折叠区块保留内容状态."
 
     Section {
-        name: "CodeEditor"
-        note: "config.yaml · 第 10 行缩进错误被标出"
+        name: "TabBar · CodeEditor"
+        note: "标签切换文件, 圆点标出未保存; config.yaml 第 10 行缩进错误被标出"
+        TabBar {
+            Layout.fillWidth: true
+            model: [{ text: "config.yaml", icon: "file-text", dot: true }, "Merge", "Rules", { text: "Script", icon: "code" }, { text: "日志", count: 12 }]
+        }
         CodeEditor {
             Layout.fillWidth: true
             implicitHeight: 300
@@ -55,6 +59,13 @@ Page {
                 iconName: "network"
                 trailing: [ Badge { text: "已开启"; tone: "success"; dot: true } ]
                 Text { text: "stack: gvisor"; color: Theme.mutedForeground }
+            }
+            Collapsible {
+                title: "香港 IPLC"
+                subtitle: "手动选择 · 12 个节点 (leading 放头像)"
+                leading: [ Avatar { name: "香港 IPLC"; size: 28; round: false } ]
+                trailing: [ Badge { text: "48 ms"; tone: "success" } ]
+                Text { text: "节点网格放在这里"; color: Theme.mutedForeground }
             }
             Collapsible {
                 title: "高级"

@@ -20,4 +20,12 @@ First release.
 - `HxUpdater`: HXLoLi Studio's GitHub-Release AppImage updater, generalised (repository, asset pattern, tag
   prefix with release-list lookup, checksum file name, test URL variable, QSettings preferences, restart),
   and the `UpdateStatus` row.
+- Added for hx-pxy's client (all generic): `TabBar`, `SettingRow`, `StatusLine`; `ListTableModel` (C++) and
+  `DataTable.sourceModel` to show a live list model without resets, action columns (`cellAction`), right click
+  (`rowMenuRequested`) and non-sortable columns; `IconButton.busy`; `Collapsible.leading`, `autoToggle` /
+  `toggled(want)` for model-held state and `headerPadding`; `Card.fillContent`; `Page.scrollable: false` for
+  table and log pages.
+- `HxUpdater` install side: `$APPIMAGE` resolved through symlinks, `stableLink` (an install script's symlink
+  next to the AppImage is repointed), `{config}` / `{data}` / `{home}` in `desktopFiles`, `installed(old, new)`,
+  and `startDetachedClean()` (restart without the old mount's `LD_LIBRARY_PATH`, `APPDIR`, ...).
 - `hxui-gallery` with `--screenshot-dir D --screenshot-all`; Qt Test suite; CI on Ubuntu with Qt 6.8.
