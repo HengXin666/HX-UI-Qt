@@ -50,7 +50,7 @@ B.AbstractButton {
             radius: parent.radius
             color: root.kind === "ghost" || root.kind === "outline" || root.kind === "secondary"
                    ? (root.pressed ? Theme.pressed : root.hovered ? Theme.hover : "transparent")
-                   : (root.pressed ? Qt.rgba(0, 0, 0, 0.12) : "transparent")
+                   : (root.pressed ? Theme.pressed : "transparent")
             Behavior on color { ColorAnimation { duration: Theme.durFast } }
         }
         FocusRing { shown: root.visualFocus; radius: Theme.radiusMd + 3 }

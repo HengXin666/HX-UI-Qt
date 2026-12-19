@@ -51,7 +51,7 @@ Item {
         Row { id: actionRow; spacing: 2; Layout.alignment: Qt.AlignVCenter }
         Rectangle {
             visible: actionRow.children.length > 0
-            width: 1; height: 16
+            implicitWidth: 1; implicitHeight: 16
             color: Theme.border
             Layout.leftMargin: 4
             Layout.rightMargin: 4

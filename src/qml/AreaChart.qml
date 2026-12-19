@@ -34,7 +34,7 @@ ColumnLayout {
             delegate: RowLayout {
                 required property var modelData
                 spacing: 6
-                Rectangle { width: 8; height: 8; radius: 4; color: modelData.color }
+                Rectangle { implicitWidth: 8; implicitHeight: 8; radius: 4; color: modelData.color }
                 Text { text: modelData.name || ""; color: Theme.mutedForeground; font.pixelSize: Theme.fontCaption }
             }
         }

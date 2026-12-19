@@ -52,7 +52,7 @@ B.Popup {
             spacing: Theme.space3
             Rectangle {
                 visible: dlg.iconName !== ""
-                width: 36; height: 36; radius: 18
+                implicitWidth: 36; implicitHeight: 36; radius: 18
                 color: Qt.rgba(dlg.iconColor.r, dlg.iconColor.g, dlg.iconColor.b, 0.14)
                 Icon { anchors.centerIn: parent; name: dlg.iconName; size: 18; color: dlg.iconColor }
             }

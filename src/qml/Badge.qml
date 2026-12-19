@@ -33,7 +33,7 @@ Rectangle {
         id: row
         anchors.centerIn: parent
         spacing: 4
-        Rectangle { visible: root.dot; width: 6; height: 6; radius: 3; color: root.solid ? root.ink : root.toneColor }
+        Rectangle { visible: root.dot; implicitWidth: 6; implicitHeight: 6; radius: 3; color: root.solid ? root.ink : root.toneColor }
         Icon { visible: root.iconName !== ""; name: root.iconName; size: 12; color: root.ink }
         Text {
             text: root.text

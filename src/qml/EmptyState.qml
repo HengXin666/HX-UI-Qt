@@ -16,8 +16,8 @@ ColumnLayout {
     Rectangle {
         Layout.alignment: Qt.AlignHCenter
         Layout.bottomMargin: Theme.space2
-        width: 52
-        height: 52
+        implicitWidth: 52
+        implicitHeight: 52
         radius: 26
         color: Theme.muted
         border.color: Theme.border

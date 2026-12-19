@@ -62,7 +62,7 @@ B.ApplicationWindow {
         id: shadowSource
         anchors.fill: frame
         radius: frame.radius
-        color: "black"
+        color: Theme.shadow // only its shape matters: the effect draws the blurred shadow of it
         visible: false
         layer.enabled: win.frameMargin > 0
     }

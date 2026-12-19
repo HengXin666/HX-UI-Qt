@@ -34,7 +34,7 @@ Rectangle {
     Behavior on implicitWidth { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
 
     // square off the right corners and draw the divider
-    Rectangle { anchors.right: parent.right; width: parent.radius; height: parent.height; color: parent.color }
+    Rectangle { anchors.right: parent.right; width: root.radius; height: parent.height; color: root.color }
     Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.sidebarBorder }
 
     // fixed-width content pinned to the right edge: collapsing slides it out instead of squeezing it
