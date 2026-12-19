@@ -7,6 +7,13 @@ project(HxUiQt VERSION 0.1.0 LANGUAGES CXX
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# Qt targets a consumer has not found yet: created here, promoted to global below so the consumer sees them
+set(_hxui_new_qt_targets "")
+foreach(_qt Core Gui Network Qml Quick QuickControls2)
+    if(NOT TARGET Qt6::${_qt})
+        list(APPEND _hxui_new_qt_targets Qt6::${_qt})
+    endif()
+endforeach()
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Network Qml Quick QuickControls2)
 
 if(PROJECT_IS_TOP_LEVEL)
@@ -14,11 +21,8 @@ if(PROJECT_IS_TOP_LEVEL)
 else()
     qt_policy(SET QTP0001 NEW)
     # the consumer links HxUi, so it must see the Qt targets HxUi links even if it never found them itself
-    foreach(_qt Network Qml Quick QuickControls2)
-        get_target_property(_global Qt6::${_qt} IMPORTED_GLOBAL)
-        if(NOT _global)
-            set_target_properties(Qt6::${_qt} PROPERTIES IMPORTED_GLOBAL TRUE)
-        endif()
+    foreach(_t IN LISTS _hxui_new_qt_targets)
+        set_target_properties(${_t} PROPERTIES IMPORTED_GLOBAL TRUE)
     endforeach()
 endif()
 
