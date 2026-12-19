@@ -77,11 +77,15 @@ Rectangle {
                 B.ScrollBar.vertical: ScrollBar {}
                 B.ScrollBar.horizontal: ScrollBar {}
 
+                // drawn under the content item (not inside it) so it spans the visible width however short
+                // the lines are; follows vertical scrolling like the gutter
                 Rectangle {
+                    parent: flick
+                    z: -1
                     visible: root.errorLine > 0 && root.errorLine <= area.lineCount
-                    width: Math.max(flick.width, flick.contentWidth) // the TextArea drives contentWidth to the text
+                    width: flick.width
                     height: root.lineH
-                    y: area.topPadding + (root.errorLine - 1) * root.lineH
+                    y: area.topPadding + (root.errorLine - 1) * root.lineH - flick.contentY
                     color: Theme.destructiveSoft
                     Rectangle { width: 2; height: parent.height; color: Theme.destructive }
                 }
