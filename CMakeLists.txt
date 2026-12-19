@@ -13,6 +13,13 @@ if(PROJECT_IS_TOP_LEVEL)
     qt_standard_project_setup(REQUIRES 6.8)
 else()
     qt_policy(SET QTP0001 NEW)
+    # the consumer links HxUi, so it must see the Qt targets HxUi links even if it never found them itself
+    foreach(_qt Network Qml Quick QuickControls2)
+        get_target_property(_global Qt6::${_qt} IMPORTED_GLOBAL)
+        if(NOT _global)
+            set_target_properties(Qt6::${_qt} PROPERTIES IMPORTED_GLOBAL TRUE)
+        endif()
+    endforeach()
 endif()
 
 option(HXUI_BUILD_GALLERY "Build the hxui-gallery demo app" ${PROJECT_IS_TOP_LEVEL})
