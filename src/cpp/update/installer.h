@@ -20,6 +20,10 @@ struct InstallResult {
 InstallResult installAppImage(const QString &part, const QString &current, const QString &oldVersion,
                               const QString &newVersion, const QString &backupPrefix);
 
+// Repoint the symlink `link` to newPath (relative target, swapped in atomically) when it currently points at
+// oldPath; returns whether it changed. Missing links and links to other files are left alone.
+bool repointStableLink(const QString &link, const QString &oldPath, const QString &newPath);
+
 // Replace oldExe with newExe in .desktop files (autostart entries...); returns how many files changed
 int repointDesktopFiles(const QStringList &files, const QString &oldExe, const QString &newExe);
 

@@ -1,7 +1,9 @@
 // HxUpdater against a fake release on disk: newer version offered, same version = latest, checksum
 // mismatch rejected (original kept, no partial file), a good download installed with a backup, monorepo
-// tag prefixes resolved from a release list, the test URL variable, and the unsupported state.
+// tag prefixes resolved from a release list, the test URL variable, and the unsupported state; the stable
+// symlink and .desktop files repointed, $APPIMAGE resolved through a link, same-name replacement, missing asset.
 #include "update/updater.h"
+#include "update/installer.h"
 #include "update/version.h"
 
 #include <QCryptographicHash>
@@ -146,6 +148,89 @@ private slots:
         u.check();
         QTRY_COMPARE(u.state(), QStringLiteral("available"));
         QCOMPARE(u.latest(), QStringLiteral("1.3.0"));
+    }
+
+    // what an install script sets up: a stable symlink, a menu entry and an autostart entry pointing at it
+    void stableLinkAndDesktopFilesRepointed() {
+        const QString link = tmp_.filePath(QStringLiteral("App.AppImage"));
+        QVERIFY(QFile::link(QFileInfo(app_).fileName(), link));
+        const QString cfg = tmp_.filePath(QStringLiteral("cfg")), data = tmp_.filePath(QStringLiteral("data"));
+        QDir().mkpath(cfg + "/autostart");
+        QDir().mkpath(data + "/applications");
+        write(cfg + "/autostart/app.desktop", ("[Desktop Entry]\nExec=" + app_ + " --hidden\n").toUtf8());
+        write(data + "/applications/app.desktop", "[Desktop Entry]\nExec=/somewhere/else\n");
+        qputenv("XDG_CONFIG_HOME", cfg.toUtf8());
+        qputenv("XDG_DATA_HOME", data.toUtf8());
+
+        HxUpdater u;
+        configure(u, publish(QStringLiteral("v1.2.0"), "new build"));
+        u.setProperty("stableLink", QStringLiteral("App.AppImage"));
+        u.setProperty("desktopFiles", QStringList{QStringLiteral("{config}/autostart/app.desktop"),
+                                                  QStringLiteral("{data}/applications/app.desktop"),
+                                                  QStringLiteral("{config}/missing.desktop")});
+        QSignalSpy installed(&u, &HxUpdater::installed);
+        u.check();
+        QTRY_COMPARE(u.state(), QStringLiteral("available"));
+        u.install();
+        QTRY_COMPARE(u.state(), QStringLiteral("ready"));
+        qunsetenv("XDG_CONFIG_HOME");
+        qunsetenv("XDG_DATA_HOME");
+
+        const QString fresh = tmp_.filePath(QStringLiteral("App-1.2.0-%1.AppImage").arg(arch_));
+        QVERIFY(QFileInfo(link).isSymLink());
+        QCOMPARE(QFileInfo(link).symLinkTarget(), fresh);
+        QCOMPARE(read(link), QByteArray("new build"));
+        QVERIFY(read(cfg + "/autostart/app.desktop").contains((fresh + " --hidden").toUtf8()));
+        QCOMPARE(read(data + "/applications/app.desktop"), QByteArray("[Desktop Entry]\nExec=/somewhere/else\n"));
+        QCOMPARE(installed.count(), 1);
+        QCOMPARE(installed.at(0).at(1).toString(), fresh);
+    }
+
+    // launched through the stable link: $APPIMAGE is the link, the versioned file is what is replaced
+    void appImageResolvedThroughLink() {
+        const QString link = tmp_.filePath(QStringLiteral("App.AppImage"));
+        QVERIFY(QFile::link(QFileInfo(app_).fileName(), link));
+        qputenv("APPIMAGE", link.toUtf8());
+        HxUpdater u;
+        qunsetenv("APPIMAGE");
+        QCOMPARE(u.appImage(), QFileInfo(app_).canonicalFilePath());
+    }
+
+    // a link that points elsewhere (another install) is left alone
+    void foreignLinkLeftAlone() {
+        write(tmp_.filePath(QStringLiteral("other.AppImage")), "other");
+        const QString link = tmp_.filePath(QStringLiteral("App.AppImage"));
+        QVERIFY(QFile::link(QStringLiteral("other.AppImage"), link));
+        QVERIFY(!hxui::update::repointStableLink(link, app_, tmp_.filePath(QStringLiteral("App-2.0.0.AppImage"))));
+        QCOMPARE(read(link), QByteArray("other"));
+    }
+
+    // a file renamed by the user (no version in its name) is replaced under the same name
+    void unversionedNameReplacedInPlace() {
+        const QString plain = tmp_.filePath(QStringLiteral("App.AppImage"));
+        QVERIFY(QFile::rename(app_, plain));
+        app_ = plain;
+        HxUpdater u;
+        configure(u, publish(QStringLiteral("v1.2.0"), "new build"));
+        u.check();
+        QTRY_COMPARE(u.state(), QStringLiteral("available"));
+        u.install();
+        QTRY_COMPARE(u.state(), QStringLiteral("ready"));
+        QCOMPARE(u.installedPath(), plain);
+        QCOMPARE(read(plain), QByteArray("new build"));
+        QCOMPARE(read(tmp_.filePath(QStringLiteral(".old/App.AppImage"))), QByteArray("old build"));
+    }
+
+    void missingAssetIsAnError() {
+        publish(QStringLiteral("v1.2.0"), "new build");
+        const QJsonObject rel{{"tag_name", "v1.2.0"},
+                              {"assets", QJsonArray{QJsonObject{{"name", "SHA256SUMS"}, {"browser_download_url", url("SHA256SUMS")}}}}};
+        write(tmp_.filePath(QStringLiteral("noasset.json")), QJsonDocument(rel).toJson());
+        HxUpdater u;
+        configure(u, QUrl(url(QStringLiteral("noasset.json"))));
+        u.check();
+        QTRY_COMPARE(u.state(), QStringLiteral("error"));
+        QVERIFY2(u.message().contains(QStringLiteral("App-1.2.0")), qPrintable(u.message()));
     }
 
     void envOverridesReleaseUrl() {

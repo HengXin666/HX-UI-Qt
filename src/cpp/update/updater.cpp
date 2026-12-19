@@ -5,6 +5,7 @@
 #include "version.h"
 
 #include <QCoreApplication>
+#include <QDir>
 #include <QDateTime>
 #include <QFileInfo>
 #include <QJsonArray>
@@ -22,12 +23,26 @@ using namespace update;
 namespace {
 
 constexpr qint64 kCheckInterval = 24 * 3600;
+
+// launched through a symlink, the versioned file it points at is what gets replaced
+QString resolvedAppImage() {
+    const QString env = qEnvironmentVariable("APPIMAGE");
+    if (env.isEmpty())
+        return {};
+    const QString real = QFileInfo(env).canonicalFilePath();
+    return real.isEmpty() ? env : real;
+}
+
+QString xdgDir(const char *var, const QString &fallback) {
+    const QString v = qEnvironmentVariable(var);
+    return v.isEmpty() ? QDir::homePath() + fallback : v;
+}
 const QString kRateLimited = QStringLiteral("GitHub 接口达到访问次数上限 (未登录每小时 60 次)");
 
 } // namespace
 
 HxUpdater::HxUpdater(QObject *parent)
-    : QObject(parent), appImage_(qEnvironmentVariable("APPIMAGE")), net_(new QNetworkAccessManager(this)) {}
+    : QObject(parent), appImage_(resolvedAppImage()), net_(new QNetworkAccessManager(this)) {}
 
 HxUpdater::~HxUpdater() {
     if (reply_)
@@ -351,7 +366,10 @@ void HxUpdater::onDownloaded() {
         return fail(res.error);
     }
     installedPath_ = res.newPath;
-    repointDesktopFiles(desktopFiles_, oldPath, res.newPath);
+    if (!stableLink_.isEmpty())
+        repointStableLink(QDir(QFileInfo(oldPath).absolutePath()).filePath(stableLink_), oldPath, res.newPath);
+    repointDesktopFiles(expandedDesktopFiles(), oldPath, res.newPath);
+    emit installed(oldPath, res.newPath);
     qInfo("[update] installed %s (backup %s)", qPrintable(res.newPath), qPrintable(res.backupPath));
     progress_ = 1;
     emit progressChanged();
@@ -362,8 +380,31 @@ void HxUpdater::restart() {
     if (state_ != State::Ready)
         return;
     emit restartRequested(installedPath_);
-    if (handleRestart_ && QProcess::startDetached(installedPath_, QCoreApplication::arguments().mid(1)))
+    if (handleRestart_ && startDetachedClean(installedPath_, QCoreApplication::arguments().mid(1)))
         QCoreApplication::quit();
+}
+
+bool HxUpdater::startDetachedClean(const QString &path, const QStringList &args) {
+    QProcess p;
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    for (const char *k : {"LD_LIBRARY_PATH", "QT_PLUGIN_PATH", "QML_IMPORT_PATH", "QML2_IMPORT_PATH", "APPDIR",
+                          "APPIMAGE", "ARGV0", "OWD"})
+        env.remove(QString::fromLatin1(k));
+    p.setProgram(path);
+    p.setArguments(args);
+    p.setProcessEnvironment(env);
+    return p.startDetached();
+}
+
+QStringList HxUpdater::expandedDesktopFiles() const {
+    QStringList out;
+    for (QString f : desktopFiles_) {
+        f.replace(QLatin1String("{config}"), xdgDir("XDG_CONFIG_HOME", QStringLiteral("/.config")));
+        f.replace(QLatin1String("{data}"), xdgDir("XDG_DATA_HOME", QStringLiteral("/.local/share")));
+        f.replace(QLatin1String("{home}"), QDir::homePath());
+        out << f;
+    }
+    return out;
 }
 
 } // namespace hxui

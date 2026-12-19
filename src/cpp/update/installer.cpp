@@ -73,6 +73,25 @@ InstallResult installAppImage(const QString &part, const QString &current, const
     return r;
 }
 
+bool repointStableLink(const QString &link, const QString &oldPath, const QString &newPath) {
+    const QFileInfo l(link);
+    const QFileInfo target(newPath);
+    // symLinkTarget resolves a relative target against the link's directory
+    if (!l.isSymLink() || l.absoluteFilePath() == target.absoluteFilePath() ||
+        l.symLinkTarget() != QFileInfo(oldPath).absoluteFilePath())
+        return false;
+    const bool sameDir = l.absolutePath() == target.absolutePath();
+    const QString tmp = link + QStringLiteral(".new");
+    QFile::remove(tmp);
+    if (!QFile::link(sameDir ? target.fileName() : target.absoluteFilePath(), tmp))
+        return false;
+    if (!renameOver(tmp, link)) {
+        QFile::remove(tmp);
+        return false;
+    }
+    return true;
+}
+
 int repointDesktopFiles(const QStringList &files, const QString &oldExe, const QString &newExe) {
     int changed = 0;
     if (oldExe == newExe)

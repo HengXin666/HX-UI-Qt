@@ -20,6 +20,11 @@
 // Release lookup: tagPrefix "" or "v" reads /releases/latest; any other prefix (monorepo tags such as
 // "hx-pxy-v1.2.0") reads /releases and takes the newest non-draft release whose tag has the prefix.
 // A test URL may return either shape.
+//
+// Install side: $APPIMAGE is resolved through symlinks, so the versioned file is what gets replaced.
+// stableLink names a symlink next to it (e.g. "MyApp.AppImage", made by an install script) that is
+// repointed to the new file when it pointed at the old one; desktopFiles (autostart entries, menu
+// entries; {config} {data} {home} expand to the XDG directories) get the old path replaced by the new.
 #pragma once
 
 #include <QCryptographicHash>
@@ -51,6 +56,7 @@ class HxUpdater : public QObject {
     Q_PROPERTY(QUrl releaseUrl READ releaseUrl WRITE setReleaseUrl NOTIFY configChanged)
     Q_PROPERTY(QString appImage READ appImage WRITE setAppImage NOTIFY configChanged)
     Q_PROPERTY(QStringList desktopFiles MEMBER desktopFiles_ NOTIFY configChanged)
+    Q_PROPERTY(QString stableLink MEMBER stableLink_ NOTIFY configChanged)
     Q_PROPERTY(bool allowPrerelease MEMBER allowPrerelease_ NOTIFY configChanged)
     Q_PROPERTY(bool handleRestart MEMBER handleRestart_ NOTIFY configChanged)
     Q_PROPERTY(int startupDelay MEMBER startupDelayMs_ NOTIFY configChanged)
@@ -82,6 +88,11 @@ public:
     Q_INVOKABLE void install();
     // Emits restartRequested; with handleRestart (default) also starts the new file and quits
     Q_INVOKABLE void restart();
+    // Start an AppImage detached without this AppImage's runtime variables (LD_LIBRARY_PATH, APPDIR,
+    // QT_PLUGIN_PATH, ...), so the new file does not load the old mount's libraries. restart() uses it.
+    static bool startDetachedClean(const QString &path, const QStringList &args = {});
+    // desktopFiles with {config}, {data} and {home} expanded ($XDG_CONFIG_HOME, $XDG_DATA_HOME, $HOME)
+    QStringList expandedDesktopFiles() const;
 
     State stateValue() const;
     QString state() const;
@@ -111,6 +122,8 @@ signals:
     void prefsChanged();
     // the new version is installed; quit this process and start `path`
     void restartRequested(const QString &path);
+    // the new file is in place (stable link and .desktop files repointed)
+    void installed(const QString &oldPath, const QString &newPath);
 
 private:
     QString unsupportedReason() const;
@@ -136,6 +149,7 @@ private:
     QUrl releaseUrl_;
     QString appImage_;
     QStringList desktopFiles_;
+    QString stableLink_;
     bool allowPrerelease_ = false;
     bool handleRestart_ = true;
     int startupDelayMs_ = 20000; // let the tray, library and network come up first
