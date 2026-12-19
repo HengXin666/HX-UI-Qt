@@ -132,6 +132,8 @@ private:
     void onRelease(QNetworkReply *reply);
     QJsonObject pickRelease(const QByteArray &body) const;
     void checkWeb();
+    void checkFeed();
+    void checkApi();
     bool takeTag(const QString &tag, const QString &notesUrl);
     void offer(const QString &tag);
     void onSums(QNetworkReply *reply);

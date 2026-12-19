@@ -2,6 +2,14 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.3.1
+
+- `HxUpdater` checks without the GitHub API quota: it reads `github.com/<owner>/<repo>/releases.atom` (newest
+  first, the first tag with `tagPrefix` and no pre-release unless `allowPrerelease`) and downloads the asset and
+  `SHA256SUMS` from `releases/download/<tag>/<name>`. Unauthenticated API calls (60 an hour, shared by everything
+  behind the same exit IP) are now only a fallback, or used when `releaseUrl`, the URL variable or
+  `GITHUB_TOKEN` / `GH_TOKEN` is set. Fixes "GitHub 接口达到访问次数上限" on every check for apps with a tag prefix.
+
 ## 0.3.0
 
 Behaviour change: `AreaChart` now draws a y axis, an x axis and hover values, and takes a Tab stop, by default.
