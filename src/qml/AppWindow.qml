@@ -33,6 +33,7 @@ B.ApplicationWindow {
 
     function toggleMaximized() { if (maximized) showNormal(); else showMaximized(); }
     function toast(text, kind, ms) { toaster.show(text, kind, ms); }
+    function clearToasts() { toaster.clear(); }
 
     width: 1160
     height: 740

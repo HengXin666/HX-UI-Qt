@@ -1,0 +1,168 @@
+// HxUpdater against a fake release on disk: newer version offered, same version = latest, checksum
+// mismatch rejected (original kept, no partial file), a good download installed with a backup, monorepo
+// tag prefixes resolved from a release list, the test URL variable, and the unsupported state.
+#include "update/updater.h"
+#include "update/version.h"
+
+#include <QCryptographicHash>
+#include <QDir>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QSignalSpy>
+#include <QTemporaryDir>
+#include <QTest>
+
+using hxui::HxUpdater;
+
+class TestUpdater : public QObject {
+    Q_OBJECT
+
+    QTemporaryDir tmp_;
+    QString app_;     // the "installed" AppImage
+    QString arch_ = hxui::update::releaseArch();
+
+    static void write(const QString &path, const QByteArray &data) {
+        QFile f(path);
+        QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        f.write(data);
+    }
+    static QByteArray read(const QString &path) {
+        QFile f(path);
+        return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+    }
+    QString url(const QString &name) const { return QUrl::fromLocalFile(tmp_.filePath(name)).toString(); }
+
+    // release.json for `tag` whose asset holds `payload`; SHA256SUMS lists `sumFor` (default: payload)
+    QUrl publish(const QString &tag, const QByteArray &payload, const QByteArray &sumFor = {}) {
+        const QString version = hxui::update::versionFromTag(tag, QStringLiteral("v")).mid(tag.startsWith('v') ? 1 : 0);
+        const QString asset = QStringLiteral("App-%1-%2.AppImage").arg(version, arch_);
+        write(tmp_.filePath(QStringLiteral("dl-") + asset), payload);
+        const QByteArray sha = QCryptographicHash::hash(sumFor.isEmpty() ? payload : sumFor, QCryptographicHash::Sha256).toHex();
+        write(tmp_.filePath(QStringLiteral("SHA256SUMS")), sha + "  " + asset.toUtf8() + "\n");
+        const QJsonObject rel{
+            {"tag_name", tag},
+            {"html_url", "https://example.invalid/releases/" + tag},
+            {"assets", QJsonArray{QJsonObject{{"name", asset}, {"browser_download_url", url("dl-" + asset)}, {"size", payload.size()}},
+                                  QJsonObject{{"name", "SHA256SUMS"}, {"browser_download_url", url("SHA256SUMS")}}}}};
+        write(tmp_.filePath(QStringLiteral("release.json")), QJsonDocument(rel).toJson());
+        return QUrl(url(QStringLiteral("release.json")));
+    }
+
+    void configure(HxUpdater &u, const QUrl &release) {
+        u.setProperty("repo", QStringLiteral("App"));
+        u.setProperty("currentVersion", QStringLiteral("1.0.0"));
+        u.setProperty("assetPattern", QStringLiteral("App-{version}-{arch}.AppImage"));
+        u.setProperty("urlEnv", QString());
+        u.setReleaseUrl(release);
+        u.setAppImage(app_);
+    }
+
+private slots:
+    void init() {
+        QVERIFY(tmp_.isValid());
+        QDir(tmp_.path()).removeRecursively();
+        QDir().mkpath(tmp_.path());
+        app_ = tmp_.filePath(QStringLiteral("App-1.0.0-%1.AppImage").arg(arch_));
+        write(app_, "old build");
+    }
+
+    void unsupportedWithoutAppImage() {
+        HxUpdater u;
+        u.setAppImage(QString());
+        QCOMPARE(u.state(), QStringLiteral("unsupported"));
+        QVERIFY(!u.supported());
+        QVERIFY(u.message().contains(QStringLiteral("AppImage")));
+    }
+
+    void newerVersionIsOffered() {
+        HxUpdater u;
+        configure(u, publish(QStringLiteral("v1.2.0"), "new build"));
+        QCOMPARE(u.state(), QStringLiteral("idle"));
+        u.check();
+        QTRY_COMPARE(u.state(), QStringLiteral("available"));
+        QCOMPARE(u.latest(), QStringLiteral("1.2.0"));
+        QVERIFY(u.notesUrl().endsWith(QStringLiteral("v1.2.0")));
+        QVERIFY(u.lastCheck() > 0);
+    }
+
+    void sameVersionIsLatest() {
+        HxUpdater u;
+        configure(u, publish(QStringLiteral("v1.0.0"), "same build"));
+        u.check();
+        QTRY_COMPARE(u.state(), QStringLiteral("latest"));
+        QVERIFY(u.message().contains(QStringLiteral("1.0.0")));
+    }
+
+    void checksumMismatchIsRejected() {
+        HxUpdater u;
+        configure(u, publish(QStringLiteral("v1.2.0"), "tampered build", "the real build"));
+        u.check();
+        QTRY_COMPARE(u.state(), QStringLiteral("available"));
+        u.install();
+        QTRY_COMPARE(u.state(), QStringLiteral("error"));
+        QVERIFY2(u.message().contains(QStringLiteral("校验不符")), qPrintable(u.message()));
+        QCOMPARE(read(app_), QByteArray("old build"));
+        const QStringList left = QDir(tmp_.path()).entryList({QStringLiteral("*.part")}, QDir::Files | QDir::Hidden);
+        QVERIFY2(left.isEmpty(), qPrintable(left.join(',')));
+    }
+
+    void goodDownloadIsInstalled() {
+        HxUpdater u;
+        configure(u, publish(QStringLiteral("v1.2.0"), "new build"));
+        QSignalSpy restart(&u, &HxUpdater::restartRequested);
+        u.setProperty("handleRestart", false);
+        u.check();
+        QTRY_COMPARE(u.state(), QStringLiteral("available"));
+        u.install();
+        QTRY_COMPARE(u.state(), QStringLiteral("ready"));
+        const QString installed = tmp_.filePath(QStringLiteral("App-1.2.0-%1.AppImage").arg(arch_));
+        QCOMPARE(u.installedPath(), installed);
+        QCOMPARE(read(installed), QByteArray("new build"));
+        QVERIFY(QFileInfo(installed).isExecutable());
+        QVERIFY(!QFile::exists(app_));
+        QCOMPARE(read(tmp_.filePath(QStringLiteral(".old/App-1.0.0-%1.AppImage").arg(arch_))), QByteArray("old build"));
+        QCOMPARE(u.progress(), 1.0);
+        u.restart();
+        QCOMPARE(restart.count(), 1);
+        QCOMPARE(restart.at(0).at(0).toString(), installed);
+    }
+
+    void tagPrefixPicksFromList() {
+        publish(QStringLiteral("v9.9.9"), "unused"); // writes the asset files we point at below
+        const QString asset = QStringLiteral("App-1.3.0-%1.AppImage").arg(arch_);
+        const QJsonArray list{
+            QJsonObject{{"tag_name", "studio-v5.0.0"}, {"assets", QJsonArray{}}},
+            QJsonObject{{"tag_name", "app-v2.0.0"}, {"draft", true}, {"assets", QJsonArray{}}},
+            QJsonObject{{"tag_name", "app-v1.4.0-rc.1"}, {"prerelease", true}, {"assets", QJsonArray{}}},
+            QJsonObject{{"tag_name", "app-v1.3.0"},
+                        {"assets", QJsonArray{QJsonObject{{"name", asset}, {"browser_download_url", url("x")}},
+                                              QJsonObject{{"name", "SHA256SUMS"}, {"browser_download_url", url("SHA256SUMS")}}}}}};
+        write(tmp_.filePath(QStringLiteral("list.json")), QJsonDocument(list).toJson());
+        HxUpdater u;
+        configure(u, QUrl(url(QStringLiteral("list.json"))));
+        u.setProperty("tagPrefix", QStringLiteral("app-v"));
+        u.check();
+        QTRY_COMPARE(u.state(), QStringLiteral("available"));
+        QCOMPARE(u.latest(), QStringLiteral("1.3.0"));
+    }
+
+    void envOverridesReleaseUrl() {
+        HxUpdater u;
+        u.setProperty("owner", QStringLiteral("HengXin666"));
+        u.setProperty("repo", QStringLiteral("HXLoLi-Studio"));
+        u.setProperty("urlEnv", QStringLiteral("HXUI_TEST_UPDATE_URL"));
+        QCOMPARE(u.effectiveReleaseUrl(),
+                 QUrl(QStringLiteral("https://api.github.com/repos/HengXin666/HXLoLi-Studio/releases/latest")));
+        u.setProperty("tagPrefix", QStringLiteral("studio-v"));
+        QCOMPARE(u.effectiveReleaseUrl(),
+                 QUrl(QStringLiteral("https://api.github.com/repos/HengXin666/HXLoLi-Studio/releases?per_page=30")));
+        qputenv("HXUI_TEST_UPDATE_URL", "file:///tmp/fake.json");
+        QCOMPARE(u.effectiveReleaseUrl(), QUrl(QStringLiteral("file:///tmp/fake.json")));
+        qunsetenv("HXUI_TEST_UPDATE_URL");
+    }
+};
+
+QTEST_GUILESS_MAIN(TestUpdater)
+#include "tst_updater.moc"

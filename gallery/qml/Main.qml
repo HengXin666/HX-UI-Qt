@@ -123,5 +123,6 @@ AppWindow {
     }
     function finishShot(shot) {
         if (pageLoader.item && pageLoader.item.closeAll) pageLoader.item.closeAll();
+        clearToasts();
     }
 }

@@ -1,6 +1,6 @@
 // Toaster: stacks short notifications at the bottom centre of its parent; each fades out on its own.
 //   Toaster { id: toaster }   toaster.show("已复制", "success")   toaster.show("连接失败: 超时", "error", 6000)
-// kind: info | success | warning | error. At most `maxCount` stay visible; the oldest leaves first.
+// kind: info | success | warning | error. clear() drops them all. At most `maxCount` stay visible; the oldest leaves first.
 // AppWindow has one built in: window.toast(text, kind).
 import QtQuick
 import QtQuick.Layouts
@@ -18,6 +18,8 @@ Item {
         while (toasts.count > maxCount)
             toasts.remove(0);
     }
+
+    function clear() { toasts.clear(); }
 
     ListModel { id: toasts }
 

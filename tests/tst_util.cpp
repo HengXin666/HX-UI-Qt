@@ -1,0 +1,96 @@
+// Pure helpers: avatar initial and colour bucket, byte formatting, semver / SHA256SUMS / asset names,
+// and the monotone tangents behind Sparkline's smooth curve.
+#include "sparkline.h"
+#include "update/version.h"
+#include "util.h"
+
+#include <QTest>
+
+using hxui::HxUtil;
+using namespace hxui::update;
+
+class TestUtil : public QObject {
+    Q_OBJECT
+private slots:
+    void initial_data() {
+        QTest::addColumn<QString>("name");
+        QTest::addColumn<QString>("initial");
+        QTest::newRow("latin") << "heng" << "H";
+        QTest::newRow("cjk") << "东方 Project" << "东";
+        QTest::newRow("kana") << "ヨスガノソラ" << "ヨ";
+        QTest::newRow("emoji first") << "🎵 miku" << "M";
+        QTest::newRow("zwj emoji") << "👩‍💻Dev" << "D";
+        QTest::newRow("flag") << "🇯🇵 Tokyo" << "T";
+        QTest::newRow("symbols and spaces") << "  ★☆ (alice)" << "A";
+        QTest::newRow("digit") << "42 club" << "4";
+        QTest::newRow("accented") << "élan" << "É";
+        QTest::newRow("combining") << QString::fromUtf8("e\u0301tude") << QString::fromUtf8("E\u0301");
+        QTest::newRow("enclosed emoji letter") << "Ⓜ️ metro" << "M";
+        QTest::newRow("emoji only") << "🌸🌸" << "";
+        QTest::newRow("empty") << "" << "";
+    }
+    void initial() {
+        QFETCH(QString, name);
+        QFETCH(QString, initial);
+        QCOMPARE(HxUtil::initialOf(name), initial);
+    }
+
+    void bucketIsStable() {
+        QCOMPARE(HxUtil::bucketOf(QStringLiteral("Heng_Xin"), 5), HxUtil::bucketOf(QStringLiteral("Heng_Xin"), 5));
+        for (const QString &n : {QStringLiteral("a"), QStringLiteral("东方"), QString()}) {
+            const int b = HxUtil::bucketOf(n, 5);
+            QVERIFY(b >= 0 && b < 5);
+        }
+        QCOMPARE(HxUtil::bucketOf(QStringLiteral("x"), 0), 0);
+    }
+
+    void formatBytes() {
+        QCOMPARE(HxUtil::formatBytes(512), QStringLiteral("512 B"));
+        QCOMPARE(HxUtil::formatBytes(1536), QStringLiteral("1.5 KB"));
+        QCOMPARE(HxUtil::formatBytes(248.9 * 1048576), QStringLiteral("249 MB"));
+        QCOMPARE(HxUtil::formatBytes(29.0 * 1048576), QStringLiteral("29.0 MB"));
+    }
+
+    void versions() {
+        QVERIFY(isNewer(QStringLiteral("1.2.0"), QStringLiteral("1.1.9")));
+        QVERIFY(isNewer(QStringLiteral("v1.2.0"), QStringLiteral("1.2.0-rc.2")));
+        QVERIFY(isNewer(QStringLiteral("1.2.0-rc.10"), QStringLiteral("1.2.0-rc.2")));
+        QVERIFY(!isNewer(QStringLiteral("1.2.0"), QStringLiteral("1.2.0")));
+        QVERIFY(!isNewer(QStringLiteral("garbage"), QStringLiteral("1.0.0")));
+        QCOMPARE(versionFromTag(QStringLiteral("hx-pxy-v1.2.0"), QStringLiteral("hx-pxy-v")), QStringLiteral("1.2.0"));
+        QCOMPARE(versionFromTag(QStringLiteral("studio-v1.2.0"), QStringLiteral("hx-pxy-v")), QString());
+        QCOMPARE(versionFromTag(QStringLiteral("v1.2.0"), QStringLiteral("v")), QStringLiteral("v1.2.0"));
+    }
+
+    void sums() {
+        const QByteArray text = QByteArray(64, 'A') + "  App-1.0.0.AppImage\n" + QByteArray(64, 'b') +
+                                " *SHA256SUMS.sig\nnot a line\n";
+        const auto m = parseSha256Sums(text);
+        QCOMPARE(m.size(), 2);
+        QCOMPARE(m.value(QStringLiteral("App-1.0.0.AppImage")), QByteArray(64, 'a'));
+    }
+
+    void assetNames() {
+        QCOMPARE(assetName(QStringLiteral("HXLoLi_Studio-{version}-{arch}.AppImage"), QStringLiteral("1.2.0")),
+                 QStringLiteral("HXLoLi_Studio-1.2.0-%1.AppImage").arg(releaseArch()));
+        QCOMPARE(targetFileName(QStringLiteral("HXLoLi_Studio-1.0.0-x86_64.AppImage"), QStringLiteral("1.0.0"),
+                                QStringLiteral("1.2.0")),
+                 QStringLiteral("HXLoLi_Studio-1.2.0-x86_64.AppImage"));
+        QCOMPARE(targetFileName(QStringLiteral("studio.AppImage"), QStringLiteral("1.0.0"), QStringLiteral("1.2.0")),
+                 QStringLiteral("studio.AppImage"));
+    }
+
+    void monotoneTangentsDoNotOvershoot() {
+        const QList<qreal> xs{0, 1, 2, 3, 4}, ys{0, 0, 5, 10, 10};
+        const auto m = hxui::Sparkline::monotoneTangents(xs, ys);
+        QCOMPARE(m.size(), 5);
+        QCOMPARE(m[1], 0.0); // flat before the rise: no dip below 0
+        QCOMPARE(m[3], 0.0); // flat after: no bump above 10
+        QCOMPARE(m[2], 5.0); // steady rise keeps its slope
+        // a peak gets a flat tangent, so the curve does not overshoot it
+        QCOMPARE(hxui::Sparkline::monotoneTangents(xs, {0, 4, 8, 4, 0})[2], 0.0);
+    }
+};
+
+QTEST_MAIN(TestUtil)
+#include "tst_util.moc"
