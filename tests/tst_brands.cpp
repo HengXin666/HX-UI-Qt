@@ -17,6 +17,13 @@ private slots:
             QVERIFY2(HxBrands::color(s).isValid(), qPrintable(s));
             QVERIFY2(!HxBrands::title(s).isEmpty(), qPrintable(s));
         }
+        QVERIFY(HxBrands::evenOdd(QStringLiteral("openai")));
+        QVERIFY(!HxBrands::evenOdd(QStringLiteral("netflix")));
+        QCOMPARE(HxBrands::layers(QStringLiteral("netflix")).size(), 1);
+        const QVariantList doubao = HxBrands::layers(QStringLiteral("doubao"));
+        QCOMPARE(doubao.size(), 3); // one opaque, two at 0.5, kept apart
+        QCOMPARE(doubao.last().toMap().value(QStringLiteral("opacity")).toDouble(), 0.5);
+        QVERIFY(HxBrands::layers(QStringLiteral("nope")).isEmpty());
         QVERIFY(!HxBrands::has(QStringLiteral("nope")));
         QCOMPARE(HxBrands::path(QStringLiteral("nope")), QString());
     }
@@ -40,6 +47,20 @@ private slots:
         QTest::newRow("apple music beats apple") << QStringLiteral("🎶 Apple Music") << QStringLiteral("applemusic");
         QTest::newRow("推送") << QStringLiteral("Apple 推送") << QStringLiteral("apple");
         QTest::newRow("游戏") << QStringLiteral("🎮 游戏平台") << QStringLiteral("steam");
+        QTest::newRow("chatgpt") << QStringLiteral("🤖 ChatGPT") << QStringLiteral("openai");
+        QTest::newRow("gpt word") << QStringLiteral("GPT-4o") << QStringLiteral("openai");
+        QTest::newRow("openai") << QStringLiteral("OpenAI") << QStringLiteral("openai");
+        QTest::newRow("深度求索") << QStringLiteral("深度求索") << QStringLiteral("deepseek");
+        QTest::newRow("通义") << QStringLiteral("通义千问") << QStringLiteral("qwen");
+        QTest::newRow("kimi") << QStringLiteral("Kimi") << QStringLiteral("moonshot");
+        QTest::newRow("月之暗面") << QStringLiteral("月之暗面") << QStringLiteral("moonshot");
+        QTest::newRow("豆包") << QStringLiteral("🫘 豆包") << QStringLiteral("doubao");
+        QTest::newRow("xai") << QStringLiteral("xAI") << QStringLiteral("grok");
+        QTest::newRow("grok") << QStringLiteral("Grok") << QStringLiteral("grok");
+        QTest::newRow("perplexity") << QStringLiteral("Perplexity") << QStringLiteral("perplexity");
+        QTest::newRow("copilot") << QStringLiteral("Copilot") << QStringLiteral("copilot");
+        QTest::newRow("github copilot") << QStringLiteral("GitHub Copilot") << QStringLiteral("githubcopilot");
+        QTest::newRow("微软") << QStringLiteral("微软服务") << QStringLiteral("microsoft");
         QTest::newRow("claude") << QStringLiteral("🧠 Claude") << QStringLiteral("claude");
         QTest::newRow("抖音") << QStringLiteral("抖音") << QStringLiteral("tiktok");
         QTest::newRow("camel case word") << QStringLiteral("TikTok国际版") << QStringLiteral("tiktok");

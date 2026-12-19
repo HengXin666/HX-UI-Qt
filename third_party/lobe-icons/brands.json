@@ -1,0 +1,77 @@
+{
+ "package": "@lobehub/icons-static-svg",
+ "version": "1.107.0",
+ "license": "MIT",
+ "brands": [
+  {
+   "slug": "openai",
+   "title": "OpenAI",
+   "hex": "000000"
+  },
+  {
+   "slug": "microsoft",
+   "title": "Microsoft",
+   "hex": "5E5E5E"
+  },
+  {
+   "slug": "copilot",
+   "title": "Copilot",
+   "hex": "109DF2"
+  },
+  {
+   "slug": "qwen",
+   "title": "Qwen",
+   "hex": "082DFF"
+  },
+  {
+   "slug": "moonshot",
+   "title": "Moonshot AI",
+   "hex": "000000"
+  },
+  {
+   "slug": "doubao",
+   "title": "Doubao",
+   "hex": "1E37FC"
+  },
+  {
+   "slug": "zhipu",
+   "title": "Zhipu",
+   "hex": "3859FF"
+  },
+  {
+   "slug": "grok",
+   "title": "Grok",
+   "hex": "000000"
+  },
+  {
+   "slug": "mistral",
+   "title": "Mistral",
+   "hex": "FFAF00"
+  },
+  {
+   "slug": "ollama",
+   "title": "Ollama",
+   "hex": "000000"
+  },
+  {
+   "slug": "minimax",
+   "title": "Minimax",
+   "hex": "E2167E"
+  },
+  {
+   "slug": "hunyuan",
+   "title": "Hunyuan",
+   "hex": "0055E9"
+  },
+  {
+   "slug": "wenxin",
+   "title": "Wenxin",
+   "hex": "012F8D"
+  },
+  {
+   "slug": "cursor",
+   "title": "Cursor",
+   "hex": "000000"
+  }
+ ]
+}

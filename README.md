@@ -27,7 +27,7 @@ Requires Qt 6.8 or newer (Quick, QuickControls2, Network; Shapes and Effects shi
 include(FetchContent)
 FetchContent_Declare(HxUiQt
     GIT_REPOSITORY https://github.com/HengXin666/HX-UI-Qt.git
-    GIT_TAG        v0.2.1          # pin a tag; never track a branch
+    GIT_TAG        v0.3.0          # pin a tag; never track a branch
     GIT_SHALLOW    TRUE)
 FetchContent_MakeAvailable(HxUiQt)
 
@@ -111,10 +111,11 @@ python3 tools/gen_theme.py
 | --- | --- |
 | Shell | `AppWindow`, `TitleBar`, `Sidebar`, `SidebarSection`, `SidebarItem`, `Page`, `ScrollBar` |
 | Surfaces | `Card`, `PopupSurface`, `Collapsible`, `KeyValueRow`, `SettingRow` |
-| Data | `StatTile`, `Sparkline` (C++), `AreaChart`, `DataTable` (+ `TableRowsModel`, `ListTableModel`, C++), `SelectableTile` |
+| Data | `StatTile`, `Sparkline` (C++), `AreaChart` (axes, hover tooltip), `ChartTooltip`, `DataTable` (+ `TableRowsModel`, `ListTableModel`, C++), `SelectableTile` |
+| Topology | `TopologyGraph` (+ `TopologyLayout`, C++), `TopologyNode`, `TopologyLink` |
 | Actions | `Button`, `IconButton`, `ToggleSwitch`, `SegmentedControl`, `TabBar`, `Tag` |
 | Input | `TextField`, `SearchField`, `CodeEditor` |
-| Display | `Icon`, `Badge`, `Avatar`, `Tooltip`, `ProgressBar`, `Spinner`, `EmptyState`, `Banner`, `StatusLine` |
+| Display | `Icon`, `BrandIcon` (+ `HxBrands`, C++), `LatencyPill`, `Badge`, `Avatar`, `Tooltip`, `ProgressBar`, `Spinner`, `EmptyState`, `Banner`, `StatusLine` |
 | Overlays | `Toaster`, `Dialog`, `ConfirmDialog`, `Menu`, `MenuItem`, `MenuSeparator` |
 | Update | `HxUpdater` (C++), `UpdateStatus` |
 | Helpers | `Theme`, `Icons` (singletons), `HxUtil` (C++ singleton), `FocusRing` |
@@ -127,6 +128,13 @@ Each file starts with a short usage comment. The gallery shows every component i
 [Lucide](https://lucide.dev) icons (ISC) as a tinted stroke shape: no SVG plugin, sharp at every size.
 `Icons.names` lists them; add one by name in `tools/gen_icons.py` and rerun it on Lucide's `icon-nodes.json`
 (`npm pack lucide-static`).
+
+`BrandIcon { name: "🎥 奈飞 Netflix"; size: 20 }` draws a product mark found from a free-form proxy group, rule
+or site name (keywords with Chinese aliases, longest match wins; `brand: "telegram"` names one directly; a
+tinted letter tile when nothing matches; `colored` for the brand colour). Marks come from
+[Simple Icons](https://simpleicons.org) (CC0) and, for AI brands Simple Icons dropped (OpenAI, Microsoft,
+Copilot, Qwen, Kimi, 豆包, Grok, ...), from [lobe-icons](https://github.com/lobehub/lobe-icons) (MIT).
+`tools/gen_brands.py --import` / `--import-lobe` refresh them; the keyword table lives in that script.
 
 ### Self-update
 
@@ -171,15 +179,16 @@ and a host brand colour, then quits. CI uploads them as the `gallery-screenshots
 ```
 include/HxUi/HxUi.h     consumer header (plugin import, hxui::init)
 src/qml/                one file per component
-src/cpp/                HxUtil, Sparkline, TableRowsModel, ListTableModel, update/ (HxUpdater)
-src/generated/          Theme.qml, theme_fonts.h, Icons.qml (generated, committed)
+src/cpp/                HxUtil, Sparkline, TableRowsModel, ListTableModel, HxBrands, TopologyLayout, update/
+src/generated/          Theme.qml, theme_fonts.h, Icons.qml, brands_data.h (generated, committed)
 tokens/                 copy of HX-UI dist/tokens.json
-tools/                  gen_theme.py, gen_icons.py
+tools/                  gen_theme.py, gen_icons.py, gen_brands.py
 gallery/                hxui-gallery
-tests/                  Qt Test: updater, helpers, theme
+tests/                  Qt Test: updater, helpers, theme, fonts, brands, topology
 ```
 
 ## License
 
-Apache-2.0, like HX-UI. Lucide icons are ISC (see `NOTICE` and `third_party/lucide/LICENSE`). `HxUpdater`
+Apache-2.0, like HX-UI. Lucide icons are ISC (see `NOTICE` and `third_party/lucide/LICENSE`); brand marks are
+Simple Icons (CC0) and lobe-icons (MIT, `third_party/lobe-icons/LICENSE`) and stay their owners' trademarks. `HxUpdater`
 is derived from HXLoLi Studio's updater.

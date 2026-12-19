@@ -1,6 +1,7 @@
-// TopologyNode: the default content of a TopologyGraph node: an icon (Lucide `icon`, else the label's first
-// letter) on a tone tint, the label and sublabel, and the value at the right. A custom nodeDelegate declares the
-// same three properties and the graph fills them; it may reuse this and change one part.
+// TopologyNode: the default content of a TopologyGraph node: a mark on a tone tint (the brand's BrandIcon when
+// `brand` is set or the label names a known brand, else the Lucide `icon`, else the label's first letter), the
+// label and sublabel, and the value at the right. A custom nodeDelegate declares the same three properties and the
+// graph fills them; it may reuse this and change one part.
 //   nodeDelegate: Component { TopologyNode {} }
 // node: { id, label, sublabel, icon, brand, tone, value, folded, data (the input node object) }
 import QtQuick
@@ -12,6 +13,11 @@ Item {
     property string valueText: ""
     property color toneColor: Theme.brand
     readonly property bool roomy: height >= 46
+    readonly property string brandSlug: {
+        const b = root.node.brand || HxBrands.brandFor(root.node.label || "")
+        return b !== "" && HxBrands.has(b) ? b : ""
+    }
+    readonly property string iconName: brandSlug === "" ? (root.node.icon || "") : ""
 
     RowLayout {
         anchors.fill: parent
@@ -25,16 +31,23 @@ Item {
             implicitHeight: 22
             radius: Theme.radiusSm - 2
             color: Qt.rgba(root.toneColor.r, root.toneColor.g, root.toneColor.b, Theme.dark ? 0.2 : 0.14)
+            BrandIcon {
+                anchors.centerIn: parent
+                visible: root.brandSlug !== ""
+                brand: root.brandSlug
+                size: 14
+                colored: true
+            }
             Icon {
                 anchors.centerIn: parent
-                visible: (root.node.icon || "") !== ""
-                name: root.node.icon || ""
+                visible: root.iconName !== ""
+                name: root.iconName
                 size: 13
                 color: root.toneColor
             }
             Text {
                 anchors.centerIn: parent
-                visible: (root.node.icon || "") === ""
+                visible: root.brandSlug === "" && root.iconName === ""
                 text: HxUtil.initialOf(root.node.label || "") || "·"
                 color: root.toneColor
                 font.pixelSize: Theme.fontSmall

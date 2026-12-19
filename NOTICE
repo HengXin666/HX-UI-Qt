@@ -28,5 +28,13 @@ Simple Icons
 third_party/simple-icons/icons/*.svg and the path data in src/generated/brands_data.h come from Simple Icons
 (simple-icons 16.41.0, https://simpleicons.org, https://github.com/simple-icons/simple-icons), CC0 1.0
 (third_party/simple-icons/LICENSE.md). The marks are trademarks of their owners; Simple Icons' disclaimer
-applies (https://github.com/simple-icons/simple-icons/blob/develop/DISCLAIMER.md). Brands Simple Icons does not
-carry (OpenAI, Microsoft, Amazon / Prime Video, Disney+, Xbox, Nintendo, Slack, ...) are not bundled.
+applies (https://github.com/simple-icons/simple-icons/blob/develop/DISCLAIMER.md).
+
+--------------------------------------------------------------------------------
+lobe-icons
+--------------------------------------------------------------------------------
+third_party/lobe-icons/icons/*.svg and the matching path data in src/generated/brands_data.h (OpenAI, Microsoft,
+Copilot, Qwen, Moonshot AI, Doubao, Zhipu, Grok, Mistral, Ollama, MiniMax, Hunyuan, Wenxin, Cursor) come from
+LobeHub lobe-icons (@lobehub/icons-static-svg 1.107.0, https://github.com/lobehub/lobe-icons), MIT License,
+Copyright (c) 2023 LobeHub. Full text: third_party/lobe-icons/LICENSE. The marks are trademarks of their owners.
+Brands neither source carries (Amazon / Prime Video, Disney+, Xbox, Nintendo, Slack, ...) are not bundled.

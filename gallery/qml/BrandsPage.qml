@@ -8,15 +8,15 @@ Page {
     id: page
     property string filter: ""
     readonly property var groups: ["🎥 奈飞 Netflix", "📹 油管视频", "📲 电报消息", "🐦 推特", "📺 哔哩哔哩",
-        "🤖 ChatGPT", "🧠 Claude", "✨ Gemini", "🎵 TikTok 国际版", "🍎 苹果服务", "🎶 Apple Music", "🎮 游戏平台",
-        "🛑 广告拦截", "🇭🇰 香港节点", "🚀 节点选择", "🐟"]
+        "🤖 ChatGPT", "🧠 Claude", "✨ Gemini", "🐋 DeepSeek", "☁️ 通义千问", "🌙 Kimi", "🫘 豆包", "🪟 微软服务", "🎵 TikTok 国际版", "🍎 苹果服务", "🎶 Apple Music", "🎮 游戏平台",
+        "🛑 广告拦截", "🇭🇰 香港节点", "🚀 节点选择", "🐟", "⚡ Grok"]
     readonly property string longVersion: "Mihomo Meta alpha-g4b3c2a1 linux amd64 with go1.23.4 built at 2026-12-18T10:00:00Z"
 
     function showWall() { wallTimer.start(); }
     Timer { id: wallTimer; interval: 120; onTriggered: page.scrollTo(wall) } // after the page has laid out
 
     title: "品牌图标"
-    subtitle: HxBrands.slugs.length + " 个品牌 (Simple Icons, CC0). BrandIcon { name: \"🎥 奈飞 Netflix\" } 按关键词匹配, 没有匹配时画字母块"
+    subtitle: HxBrands.slugs.length + " 个品牌 (Simple Icons, CC0; AI 品牌来自 lobe-icons, MIT). BrandIcon { name: \"🎥 奈飞 Netflix\" } 按关键词匹配, 没有匹配时画字母块"
     actions: [ SearchField { width: 220; size: "sm"; placeholderText: "搜索品牌"; onTextChanged: page.filter = text.toLowerCase() } ]
 
     RowLayout {

@@ -104,7 +104,7 @@ AppWindow {
         text: "HX-UI 的 Qt Quick 版本: 同一套令牌 (颜色, 圆角, 动效), 组件只在这里维护, 各个桌面程序共用."
         KeyValueRow { key: "版本"; value: HxUtil.version; mono: true }
         KeyValueRow { key: "HX-UI 令牌"; value: HxUtil.tokensVersion; mono: true }
-        KeyValueRow { key: "图标"; value: "Lucide (ISC)" }
+        KeyValueRow { key: "图标"; value: "Lucide (ISC) · Simple Icons (CC0) · lobe-icons (MIT)" }
         buttons: [ Button { text: "好的"; kind: "primary"; onClicked: about.close() } ]
     }
 
@@ -114,14 +114,15 @@ AppWindow {
         for (const theme of ["dark", "light"]) {
             for (let i = 0; i < pages.length; ++i)
                 out.push({ theme: theme, page: i, file: theme + "-" + String(i + 1).padStart(2, "0") + "-" + pages[i].file });
-            out.push({ theme: theme, page: 3, extra: "dialog", file: theme + "-09-dialog" });
-            out.push({ theme: theme, page: 2, extra: "menu", file: theme + "-10-menu" });
-            out.push({ theme: theme, page: 3, extra: "toasts", file: theme + "-11-toasts", wait: 700 });
-            out.push({ theme: theme, page: 1, extra: "pink", file: theme + "-12-host-brand" });
-            out.push({ theme: theme, page: 0, extra: "chartHover", file: theme + "-13-chart-hover" });
-            out.push({ theme: theme, page: 8, extra: "wall", file: theme + "-14-brand-wall" });
-            out.push({ theme: theme, page: 9, extra: "pin", file: theme + "-15-topology-hover" });
-            out.push({ theme: theme, page: 9, extra: "fold", file: theme + "-16-topology-fold" });
+            // extras are numbered after the pages, so a new page never collides with them
+            const extras = [
+                { page: 3, extra: "dialog", file: "dialog" }, { page: 2, extra: "menu", file: "menu" },
+                { page: 3, extra: "toasts", file: "toasts", wait: 700 }, { page: 1, extra: "pink", file: "host-brand" },
+                { page: 0, extra: "chartHover", file: "chart-hover" }, { page: 8, extra: "wall", file: "brand-wall" },
+                { page: 9, extra: "pin", file: "topology-hover" }, { page: 9, extra: "fold", file: "topology-fold" }
+            ];
+            extras.forEach((e, k) => out.push(Object.assign({}, e, { theme: theme,
+                file: theme + "-" + String(pages.length + k + 1).padStart(2, "0") + "-" + e.file })));
         }
         return out;
     }

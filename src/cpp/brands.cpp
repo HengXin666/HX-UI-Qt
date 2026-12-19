@@ -17,6 +17,9 @@ struct Entry {
     QString title;
     QString path;
     QColor color;
+    QString soft;
+    double softOpacity;
+    bool evenOdd;
 };
 
 struct Key {
@@ -30,7 +33,8 @@ const QHash<QString, Entry> &table() {
         QHash<QString, Entry> h;
         for (const auto &b : brands::kBrands)
             h.insert(QString::fromLatin1(b.slug),
-                     {QString::fromUtf8(b.title), QString::fromLatin1(b.path), QColor(QLatin1String(b.hex))});
+                     {QString::fromUtf8(b.title), QString::fromLatin1(b.path), QColor(QLatin1String(b.hex)),
+                      QString::fromLatin1(b.soft), b.softOpacity, b.evenOdd});
         return h;
     }();
     return t;
@@ -110,11 +114,27 @@ QString HxBrands::brandFor(const QString &name) {
 
 bool HxBrands::has(const QString &slug) { return table().contains(slug); }
 
-QString HxBrands::path(const QString &slug) { return table().value(slug).path; }
+QString HxBrands::path(const QString &slug) { return table().value(slug).path.section(QLatin1Char('|'), 0, 0); }
 
 QString HxBrands::title(const QString &slug) { return table().value(slug).title; }
 
 QColor HxBrands::color(const QString &slug) { return table().value(slug).color; }
+
+QVariantList HxBrands::layers(const QString &slug) {
+    const auto it = table().constFind(slug);
+    if (it == table().constEnd())
+        return {};
+    QVariantList out;
+    const auto add = [&out](const QString &joined, double opacity) {
+        for (const QString &p : joined.split(QLatin1Char('|'), Qt::SkipEmptyParts))
+            out << QVariantMap{{QStringLiteral("path"), p}, {QStringLiteral("opacity"), opacity}};
+    };
+    add(it->path, 1.0);
+    add(it->soft, it->softOpacity);
+    return out;
+}
+
+bool HxBrands::evenOdd(const QString &slug) { return table().value(slug).evenOdd; }
 
 QString HxBrands::fallbackGlyph(const QString &name) {
     const QString initial = HxUtil::initialOf(name);

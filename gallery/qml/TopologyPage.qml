@@ -16,7 +16,8 @@ Page {
         ["sys", "r-cn", "g-direct", "direct", 310e3], ["tun", "r-cn", "g-direct", "direct", 540e3],
         ["tun", "r-netflix", "g-netflix", "jp03", 2.4e6], ["tun", "r-openai", "g-openai", "us05", 62e3],
         ["mixed", "r-openai", "g-openai", "us05", 18e3], ["sys", "r-match", "g-select", "hk01", 44e3],
-        ["mixed", "r-match", "g-select", "jp03", 12e3], ["tun", "r-ads", "", "reject", 3e3]
+        ["mixed", "r-match", "g-select", "jp03", 12e3], ["tun", "r-ads", "", "reject", 3e3],
+        ["sys", "r-telegram", "g-telegram", "hk01", 140e3]
     ]
     readonly property var baseNodes: [
         { id: "sys", column: 0, label: "系统代理", sublabel: "127.0.0.1:7890", icon: "monitor", tone: "brand" },
@@ -25,12 +26,14 @@ Page {
         { id: "r-google", column: 1, label: "DOMAIN-SUFFIX", sublabel: "google.com", icon: "link", brand: "google" },
         { id: "r-openai", column: 1, label: "RULE-SET", sublabel: "openai", icon: "sparkles", brand: "openai" },
         { id: "r-netflix", column: 1, label: "RULE-SET", sublabel: "netflix", icon: "play", brand: "netflix" },
+        { id: "r-telegram", column: 1, label: "RULE-SET", sublabel: "telegram", icon: "send", brand: "telegram" },
         { id: "r-cn", column: 1, label: "GEOIP", sublabel: "CN", icon: "globe" },
         { id: "r-ads", column: 1, label: "RULE-SET", sublabel: "reject-ads", icon: "shield", tone: "danger" },
         { id: "r-match", column: 1, label: "MATCH", sublabel: "兜底", icon: "filter" },
         { id: "g-select", column: 2, label: "🚀 节点选择", sublabel: "select · 香港 01" },
         { id: "g-netflix", column: 2, label: "🎥 Netflix", sublabel: "select · 日本 03" },
         { id: "g-openai", column: 2, label: "🤖 OpenAI", sublabel: "url-test · 美国 05" },
+        { id: "g-telegram", column: 2, label: "📲 Telegram", sublabel: "select · 香港 01" },
         { id: "g-direct", column: 2, label: "🎯 直连", sublabel: "select · DIRECT" },
         { id: "hk01", column: 3, label: "🇭🇰 香港 01", sublabel: "Trojan · 38 ms" },
         { id: "jp03", column: 3, label: "🇯🇵 日本 03", sublabel: "VMess · 72 ms" },
