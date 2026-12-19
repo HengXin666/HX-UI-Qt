@@ -23,6 +23,8 @@ class Sparkline : public QQuickPaintedItem {
     Q_PROPERTY(qreal lineWidth READ lineWidth WRITE setLineWidth NOTIFY styleChanged)
     Q_PROPERTY(qreal maxValue READ maxValue WRITE setMaxValue NOTIFY styleChanged)
     Q_PROPERTY(qreal minValue READ minValue WRITE setMinValue NOTIFY styleChanged)
+    // true: the top of the scale is maxValue exactly (charts with axes); false: max(maxValue, data max * 1.12)
+    Q_PROPERTY(bool exactScale READ exactScale WRITE setExactScale NOTIFY styleChanged)
     Q_PROPERTY(int capacity READ capacity WRITE setCapacity NOTIFY styleChanged)
     Q_PROPERTY(bool smooth READ smoothCurve WRITE setSmoothCurve NOTIFY styleChanged)
     Q_PROPERTY(bool showLastPoint READ showLastPoint WRITE setShowLastPoint NOTIFY styleChanged)
@@ -45,6 +47,8 @@ public:
     void setMaxValue(qreal v);
     qreal minValue() const { return minValue_; }
     void setMinValue(qreal v);
+    bool exactScale() const { return exactScale_; }
+    void setExactScale(bool v);
     int capacity() const { return capacity_; }
     void setCapacity(int v);
     bool smoothCurve() const { return smooth_; }
@@ -75,6 +79,7 @@ private:
     qreal lineWidth_ = 2;
     qreal maxValue_ = 0;
     qreal minValue_ = 0;
+    bool exactScale_ = false;
     int capacity_ = 0;
     bool smooth_ = true;
     bool showLastPoint_ = false;

@@ -19,7 +19,9 @@ AppWindow {
         { title: "编辑与详情", icon: "code", file: "editor" },
         { title: "自动更新", icon: "download", file: "update" },
         { title: "图标", icon: "sparkles", file: "icons" },
-        { title: "桌面", icon: "monitor", file: "desktop" }
+        { title: "桌面", icon: "monitor", file: "desktop" },
+        { title: "品牌图标", icon: "tag", file: "brands" },
+        { title: "拓扑", icon: "route", file: "topology" }
     ]
 
     width: shooting ? 1268 : 1200
@@ -82,7 +84,7 @@ AppWindow {
     Loader {
         id: pageLoader
         anchors.fill: parent
-        sourceComponent: [overview, controls, data, feedback, editor, update, icons, desktop][win.page]
+        sourceComponent: [overview, controls, data, feedback, editor, update, icons, desktop, brands, topology][win.page]
     }
     Component { id: overview; OverviewPage { live: !win.shooting && win.visible } }
     Component { id: controls; ControlsPage {} }
@@ -92,6 +94,8 @@ AppWindow {
     Component { id: update; UpdatePage {} }
     Component { id: icons; IconsPage {} }
     Component { id: desktop; DesktopPage {} }
+    Component { id: brands; BrandsPage {} }
+    Component { id: topology; TopologyPage { live: !win.shooting && win.visible } }
 
     Dialog {
         id: about
@@ -100,7 +104,7 @@ AppWindow {
         text: "HX-UI 的 Qt Quick 版本: 同一套令牌 (颜色, 圆角, 动效), 组件只在这里维护, 各个桌面程序共用."
         KeyValueRow { key: "版本"; value: HxUtil.version; mono: true }
         KeyValueRow { key: "HX-UI 令牌"; value: HxUtil.tokensVersion; mono: true }
-        KeyValueRow { key: "图标"; value: "Lucide (ISC)" }
+        KeyValueRow { key: "图标"; value: "Lucide (ISC) · Simple Icons (CC0) · lobe-icons (MIT)" }
         buttons: [ Button { text: "好的"; kind: "primary"; onClicked: about.close() } ]
     }
 
@@ -110,10 +114,15 @@ AppWindow {
         for (const theme of ["dark", "light"]) {
             for (let i = 0; i < pages.length; ++i)
                 out.push({ theme: theme, page: i, file: theme + "-" + String(i + 1).padStart(2, "0") + "-" + pages[i].file });
-            out.push({ theme: theme, page: 3, extra: "dialog", file: theme + "-09-dialog" });
-            out.push({ theme: theme, page: 2, extra: "menu", file: theme + "-10-menu" });
-            out.push({ theme: theme, page: 3, extra: "toasts", file: theme + "-11-toasts", wait: 700 });
-            out.push({ theme: theme, page: 1, extra: "pink", file: theme + "-12-host-brand" });
+            // extras are numbered after the pages, so a new page never collides with them
+            const extras = [
+                { page: 3, extra: "dialog", file: "dialog" }, { page: 2, extra: "menu", file: "menu" },
+                { page: 3, extra: "toasts", file: "toasts", wait: 700 }, { page: 1, extra: "pink", file: "host-brand" },
+                { page: 0, extra: "chartHover", file: "chart-hover" }, { page: 8, extra: "wall", file: "brand-wall" },
+                { page: 9, extra: "pin", file: "topology-hover" }, { page: 9, extra: "fold", file: "topology-fold" }
+            ];
+            extras.forEach((e, k) => out.push(Object.assign({}, e, { theme: theme,
+                file: theme + "-" + String(pages.length + k + 1).padStart(2, "0") + "-" + e.file })));
         }
         return out;
     }
@@ -123,6 +132,10 @@ AppWindow {
         if (shot.extra === "dialog") pageLoader.item.openConfirm();
         else if (shot.extra === "menu") pageLoader.item.openMenu();
         else if (shot.extra === "toasts") pageLoader.item.burst();
+        else if (shot.extra === "chartHover") pageLoader.item.pinHover();
+        else if (shot.extra === "wall") pageLoader.item.showWall();
+        else if (shot.extra === "pin") pageLoader.item.pin();
+        else if (shot.extra === "fold") pageLoader.item.showFold();
         else if (shot.extra === "pink") Theme.brandOverride = "#ff88ff"; // a host brand, e.g. Studio's pink
     }
     function finishShot(shot) {

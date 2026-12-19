@@ -35,3 +35,14 @@ hxui_link(tst_fonts)
 # tray speed indicator renderer and RoundedImage
 hxui_add_test(tst_desktop tst_desktop.cpp)
 target_link_libraries(tst_desktop PRIVATE HxUi)
+
+# brand marks: keyword matching (zh aliases, whole words, longest wins), table, fallback glyph; generated header
+hxui_add_test(tst_brands tst_brands.cpp)
+target_link_libraries(tst_brands PRIVATE HxUi)
+if(Python3_FOUND)
+    add_test(NAME brands_generated_up_to_date
+             COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/gen_brands.py --check)
+endif()
+# TopologyGraph layout: stable slots, folding, heights ∝ value, no overlap, fewer crossings
+hxui_add_test(tst_topology tst_topology.cpp)
+target_link_libraries(tst_topology PRIVATE HxUi)

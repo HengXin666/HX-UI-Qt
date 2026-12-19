@@ -9,6 +9,8 @@
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTextBoundaryFinder>
+#include <algorithm>
+#include <cmath>
 
 namespace hxui {
 
@@ -75,6 +77,43 @@ QString HxUtil::formatBytes(double bytes) {
     if (u == 0)
         return QStringLiteral("%1 B").arg(qint64(bytes));
     return QStringLiteral("%1 %2").arg(QString::number(bytes, 'f', bytes < 100 ? 1 : 0), QLatin1String(units[u]));
+}
+
+namespace {
+
+QList<qreal> ticksIn(qreal m, int maxTicks, qreal unit) {
+    const int e0 = int(std::floor(std::log10(m / qreal(maxTicks - 1)))) - 1;
+    for (int e = e0;; ++e) {
+        for (const int k : {1, 2, 5}) {
+            // step = k * 10^e, kept as k * 10^e or k / 10^-e so the products stay exact decimals
+            const qreal p = std::pow(10.0, std::abs(e));
+            const qreal step = e >= 0 ? k * p : k / p;
+            const qint64 n = qint64(std::ceil(m / step - 1e-9));
+            if (n + 1 > maxTicks)
+                continue;
+            QList<qreal> out;
+            for (qint64 i = 0; i <= n; ++i)
+                out.append((e >= 0 ? qreal(i * k) * p : qreal(i * k) / p) * unit);
+            return out;
+        }
+    }
+}
+
+} // namespace
+
+QList<qreal> HxUtil::niceTicks(qreal max, int maxTicks, qreal base) {
+    maxTicks = std::max(maxTicks, 3);
+    if (!(max > 0) || !std::isfinite(max))
+        return {0, 1};
+    qreal unit = 1;
+    if (base > 1)
+        while (max / unit >= base)
+            unit *= base;
+    QList<qreal> out = ticksIn(max / unit, maxTicks, unit);
+    // 1010 KB would end at 1500 KB; one unit up it ends at 1 MB
+    if (base > 1 && out.last() / unit >= base)
+        out = ticksIn(max / (unit * base), maxTicks, unit * base);
+    return out;
 }
 
 void HxUtil::copyText(const QString &text) {
