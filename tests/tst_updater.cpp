@@ -2,7 +2,7 @@
 // mismatch rejected (original kept, no partial file), a good download installed with a backup, monorepo
 // tag prefixes resolved from a release list, the test URL variable, and the unsupported state; the stable
 // symlink and .desktop files repointed, $APPIMAGE resolved through a link, same-name replacement, missing asset;
-// the releases feed that avoids the API quota.
+// the releases feed that avoids the API quota; the proxy setting.
 #include "update/github.h"
 #include "update/updater.h"
 #include "update/installer.h"
@@ -15,6 +15,8 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSignalSpy>
+#include <QTcpServer>
+#include <QTcpSocket>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -270,6 +272,36 @@ private slots:
         QCOMPARE(hxui::update::webAssetUrl(QStringLiteral("o"), QStringLiteral("r"), QStringLiteral("client-v0.3.1"),
                                            QStringLiteral("SHA256SUMS")),
                  QUrl(QStringLiteral("https://github.com/o/r/releases/download/client-v0.3.1/SHA256SUMS")));
+    }
+
+    // the check goes through the proxy: release.invalid resolves nowhere else
+    void proxyCarriesTheCheck() {
+        publish(QStringLiteral("v1.3.0"), "via proxy");
+        const QByteArray body = read(tmp_.filePath(QStringLiteral("release.json")));
+        QTcpServer proxy;
+        QVERIFY(proxy.listen(QHostAddress::LocalHost));
+        QByteArray seen;
+        connect(&proxy, &QTcpServer::newConnection, this, [&proxy, &seen, body] {
+            QTcpSocket *s = proxy.nextPendingConnection();
+            connect(s, &QTcpSocket::readyRead, s, [s, &seen, body] {
+                seen += s->readAll();
+                if (!seen.contains("\r\n\r\n")) return;
+                s->write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\nContent-Length: "
+                         + QByteArray::number(body.size()) + "\r\n\r\n" + body);
+                s->disconnectFromHost();
+            });
+        });
+        HxUpdater u;
+        configure(u, QUrl(QStringLiteral("http://release.invalid/release.json")));
+        const QString address = QStringLiteral("127.0.0.1:%1").arg(proxy.serverPort());
+        u.setProxy(address);
+        QCOMPARE(u.proxy(), address);
+        u.check();
+        QTRY_COMPARE(u.state(), QStringLiteral("available"));
+        QCOMPARE(u.latest(), QStringLiteral("1.3.0"));
+        QVERIFY(seen.startsWith("GET http://release.invalid/release.json"));
+        u.setProxy(QStringLiteral("not a proxy"));
+        QVERIFY(u.proxy().isEmpty());
     }
 };
 

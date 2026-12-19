@@ -61,6 +61,8 @@ class HxUpdater : public QObject {
     Q_PROPERTY(bool handleRestart MEMBER handleRestart_ NOTIFY configChanged)
     Q_PROPERTY(int startupDelay MEMBER startupDelayMs_ NOTIFY configChanged)
     Q_PROPERTY(QString settingsGroup READ settingsGroup WRITE setSettingsGroup NOTIFY configChanged)
+    // HTTP proxy "host:port" for the check and the download; empty uses the application proxy
+    Q_PROPERTY(QString proxy READ proxy WRITE setProxy NOTIFY configChanged)
     // state
     Q_PROPERTY(QString state READ state NOTIFY changed)
     Q_PROPERTY(QString message READ message NOTIFY changed)
@@ -98,6 +100,8 @@ public:
     QString state() const;
     QString message() const;
     QString latest() const { return latest_; }
+    QString proxy() const { return proxy_; }
+    void setProxy(const QString &hostPort);
     QString notesUrl() const { return notesUrl_; }
     double progress() const { return progress_; }
     bool supported() const { return unsupportedReason().isEmpty(); }
@@ -160,6 +164,7 @@ private:
     bool autoInstall_ = false; // install what the check finds, else only offer it
     qint64 lastCheck_ = 0;    // seconds since epoch
 
+    QString proxy_;
     QNetworkAccessManager *net_;
     State state_ = State::Idle;
     QString message_;

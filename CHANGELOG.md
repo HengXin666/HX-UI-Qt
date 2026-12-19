@@ -2,6 +2,11 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.3.2
+
+- `HxUpdater.proxy`: an HTTP proxy `host:port` for the check and the download; empty (the default) keeps the
+  application proxy. Lets an app send its update through a dedicated route, such as the fastest node of a proxy client.
+
 ## 0.3.1
 
 - `HxUpdater` checks without the GitHub API quota: it reads `github.com/<owner>/<repo>/releases.atom` (newest

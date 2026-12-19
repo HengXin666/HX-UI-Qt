@@ -11,6 +11,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QNetworkAccessManager>
+#include <QNetworkProxy>
 #include <QNetworkReply>
 #include <QProcess>
 #include <QSettings>
@@ -183,6 +184,22 @@ QNetworkRequest HxUpdater::request(const QUrl &url) const {
     if (url == effectiveReleaseUrl() && url.host().endsWith(QLatin1String("github.com")) && !token.isEmpty())
         req.setRawHeader("Authorization", "Bearer " + token);
     return req;
+}
+
+void HxUpdater::setProxy(const QString &hostPort) {
+    const QString value = hostPort.trimmed();
+    if (value == proxy_) return;
+    const qsizetype colon = value.lastIndexOf(QLatin1Char(':'));
+    bool ok = false;
+    const int port = colon > 0 ? value.mid(colon + 1).toInt(&ok) : 0;
+    if (value.isEmpty() || !ok || port <= 0 || port > 65535) {
+        proxy_.clear();
+        net_->setProxy(QNetworkProxy(QNetworkProxy::DefaultProxy));
+    } else {
+        proxy_ = value;
+        net_->setProxy(QNetworkProxy(QNetworkProxy::HttpProxy, value.left(colon), quint16(port)));
+    }
+    emit configChanged();
 }
 
 QNetworkReply *HxUpdater::get(const QUrl &url) { return net_->get(request(url)); }
