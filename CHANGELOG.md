@@ -2,6 +2,17 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.3.4
+
+- `Sidebar` collapse no longer relays out the app every animation frame. The content area takes its final
+  width once, at the start of a collapse or an expand, and the sidebar slides and fades on render-thread
+  Animators (`XAnimator` + `OpacityAnimator`, `Theme.durBase` / `Theme.easeOut`), over the content, and is
+  hidden once collapsed. Under reduced motion it lands on the end state at once.
+- Behaviour change: `Sidebar.width` and `implicitWidth` stay `expandedWidth` when `collapsed`; they no longer
+  animate to 0. Read `collapsed` (or `visible`, false once the slide out ends) instead. A Sidebar laid out
+  outside `AppWindow` reserves `collapsed ? 0 : width` and clips its slide. `AppWindow` does both.
+- Gallery: a title bar button collapses the sidebar; the shots add `<theme>-19-sidebar-collapsed`.
+
 ## 0.3.3
 
 - Gaps in charts: a NaN in `Sparkline.values` is a slot with no data; the line and the area break there and a lone

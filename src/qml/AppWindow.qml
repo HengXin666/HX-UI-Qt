@@ -89,15 +89,14 @@ B.ApplicationWindow {
         border.color: Theme.dark ? Theme.borderStrong : Theme.border
 
         RowLayout {
+            id: row
             anchors.fill: parent
             anchors.margins: frame.border.width
             spacing: 0
+            // the sidebar's column: changes once per collapse or expand, the sidebar slides in sideLayer
             Item {
-                id: sideSlot
                 Layout.fillHeight: true
-                Layout.preferredWidth: win.sidebar ? win.sidebar.width : 0
-                visible: win.sidebar !== null
-                children: win.sidebar ? [win.sidebar] : []
+                Layout.preferredWidth: !win.sidebar || win.sidebar.collapsed === true ? 0 : win.sidebar.width
             }
             ColumnLayout {
                 Layout.fillWidth: true
@@ -116,6 +115,17 @@ B.ApplicationWindow {
                     Layout.fillHeight: true
                 }
             }
+        }
+        // over the content, clipped to the frame so the slide never paints into the shadow margin
+        Item {
+            id: sideLayer
+            x: row.x
+            y: row.y
+            width: win.sidebar ? win.sidebar.width : 0
+            height: row.height
+            clip: true
+            visible: win.sidebar !== null
+            children: win.sidebar ? [win.sidebar] : []
         }
         Toaster { id: toaster }
     }
