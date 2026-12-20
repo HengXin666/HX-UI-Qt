@@ -32,7 +32,26 @@ void Sparkline::setSmoothCurve(bool v) { set(smooth_, v); }
 void Sparkline::setShowLastPoint(bool v) { set(showLastPoint_, v); }
 
 qreal Sparkline::dataMax() const {
-    return values_.isEmpty() ? 0 : *std::max_element(values_.cbegin(), values_.cend());
+    qreal m = 0;
+    for (qreal v : values_)
+        if (std::isfinite(v))
+            m = std::max(m, v);
+    return m;
+}
+
+QList<QPair<qsizetype, qsizetype>> Sparkline::finiteRuns(const QList<qreal> &values) {
+    QList<QPair<qsizetype, qsizetype>> runs;
+    qsizetype start = -1;
+    for (qsizetype i = 0; i <= values.size(); ++i) {
+        const bool ok = i < values.size() && std::isfinite(values[i]);
+        if (ok && start < 0)
+            start = i;
+        else if (!ok && start >= 0) {
+            runs.append({start, i});
+            start = -1;
+        }
+    }
+    return runs;
 }
 
 QList<qreal> Sparkline::monotoneTangents(const QList<qreal> &xs, const QList<qreal> &ys) {
@@ -76,41 +95,53 @@ void Sparkline::paint(QPainter *p) {
     const qreal x0 = width() - dx * qreal(n - 1);
     QList<qreal> xs(n), ys(n);
     for (qsizetype i = 0; i < n; ++i) {
-        const qreal v = std::clamp(values_[i], minValue_, top);
+        const qreal v = std::isfinite(values_[i]) ? std::clamp(values_[i], minValue_, top) : minValue_;
         xs[i] = x0 + dx * qreal(i);
         ys[i] = height() - pad - (height() - 2 * pad) * (v - minValue_) / (top - minValue_);
     }
-    QPainterPath line;
-    line.moveTo(xs[0], ys[0]);
-    if (smooth_) {
-        const QList<qreal> m = monotoneTangents(xs, ys);
-        for (qsizetype i = 0; i < n - 1; ++i) {
-            const qreal h = (xs[i + 1] - xs[i]) / 3;
-            line.cubicTo(xs[i] + h, ys[i] + m[i] * h, xs[i + 1] - h, ys[i + 1] - m[i + 1] * h, xs[i + 1], ys[i + 1]);
-        }
-    } else {
-        for (qsizetype i = 1; i < n; ++i)
-            line.lineTo(xs[i], ys[i]);
-    }
     p->setRenderHint(QPainter::Antialiasing);
-    if (fillOpacity_ > 0) {
-        QPainterPath area = line;
-        area.lineTo(xs[n - 1], height());
-        area.lineTo(xs[0], height());
-        area.closeSubpath();
-        if (fillBase_.alpha() > 0)
-            p->fillPath(area, fillBase_);
-        QLinearGradient g(0, 0, 0, height());
-        QColor c0 = color_, c1 = color_;
-        c0.setAlphaF(float(fillOpacity_));
-        c1.setAlphaF(float(fillOpacity_ * 0.15));
-        g.setColorAt(0, c0);
-        g.setColorAt(1, c1);
-        p->fillPath(area, g);
+    QLinearGradient g(0, 0, 0, height());
+    QColor c0 = color_, c1 = color_;
+    c0.setAlphaF(float(fillOpacity_));
+    c1.setAlphaF(float(fillOpacity_ * 0.15));
+    g.setColorAt(0, c0);
+    g.setColorAt(1, c1);
+    const QPen pen(color_, lineWidth_, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
+    // a NaN is a gap: each run of real values is its own line and area; a lone value is a dot
+    for (const auto &[a, b] : finiteRuns(values_)) {
+        if (b - a == 1) {
+            p->setPen(Qt::NoPen);
+            p->setBrush(color_);
+            p->drawEllipse(QPointF(xs[a], ys[a]), lineWidth_ * 0.75, lineWidth_ * 0.75);
+            p->setBrush(Qt::NoBrush);
+            continue;
+        }
+        QPainterPath line;
+        line.moveTo(xs[a], ys[a]);
+        if (smooth_) {
+            const QList<qreal> rx = xs.mid(a, b - a), ry = ys.mid(a, b - a);
+            const QList<qreal> m = monotoneTangents(rx, ry);
+            for (qsizetype i = 0; i + 1 < rx.size(); ++i) {
+                const qreal h = (rx[i + 1] - rx[i]) / 3;
+                line.cubicTo(rx[i] + h, ry[i] + m[i] * h, rx[i + 1] - h, ry[i + 1] - m[i + 1] * h, rx[i + 1], ry[i + 1]);
+            }
+        } else {
+            for (qsizetype i = a + 1; i < b; ++i)
+                line.lineTo(xs[i], ys[i]);
+        }
+        if (fillOpacity_ > 0) {
+            QPainterPath area = line;
+            area.lineTo(xs[b - 1], height());
+            area.lineTo(xs[a], height());
+            area.closeSubpath();
+            if (fillBase_.alpha() > 0)
+                p->fillPath(area, fillBase_);
+            p->fillPath(area, g);
+        }
+        p->setPen(pen);
+        p->drawPath(line);
     }
-    p->setPen(QPen(color_, lineWidth_, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
-    p->drawPath(line);
-    if (showLastPoint_) {
+    if (showLastPoint_ && std::isfinite(values_[n - 1])) {
         p->setPen(Qt::NoPen);
         p->setBrush(color_);
         p->drawEllipse(QPointF(xs[n - 1], ys[n - 1]), lineWidth_ + 1.5, lineWidth_ + 1.5);

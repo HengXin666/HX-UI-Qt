@@ -10,6 +10,8 @@
 // x positions are slots 0 .. count-1, oldest first, newest at the right edge; xLabel(index, count) names one,
 // by default as time ago (sampleSeconds per slot) or, with timestamps (ms, one per sample), as hh:mm:ss.
 // hoverIndex is the hovered slot (-1 none); set it to pin the tooltip. When focused, Left / Right move it.
+// Gaps: a value that is NaN, null or undefined was not recorded. The line and area break there, the tooltip
+// shows "—" for it, and the legend shows the latest recorded value (stacked: a gap in any band is a gap above it).
 import QtQuick
 import QtQuick.Layouts
 
@@ -50,7 +52,8 @@ ColumnLayout {
     readonly property int slots: Math.max(capacity, longest, 2)
     // the values each Sparkline draws: as given, or running sums when stacked
     readonly property var drawn: {
-        if (!stacked) return series.map(s => s.values || []);
+        const real = v => typeof v === "number" && isFinite(v);
+        if (!stacked) return series.map(s => (s.values || []).map(v => real(v) ? v : NaN));
         const out = [];
         let acc = [];
         for (const s of series) {
@@ -58,8 +61,9 @@ ColumnLayout {
             const n = Math.max(v.length, acc.length);
             const sum = [];
             for (let i = 0; i < n; ++i) {
-                const a = acc[i - (n - acc.length)] || 0, b = v[i - (n - v.length)] || 0;
-                sum.push(a + b);
+                const ia = i - (n - acc.length), ib = i - (n - v.length);
+                const a = ia < 0 ? 0 : acc[ia], b = ib < 0 ? 0 : v[ib];
+                sum.push(real(a) && real(b) ? a + b : NaN);
             }
             out.push(sum);
             acc = sum;
@@ -70,7 +74,8 @@ ColumnLayout {
         let m = maxValue;
         for (const d of drawn)
             for (const v of d)
-                m = Math.max(m, v);
+                if (isFinite(v))
+                    m = Math.max(m, v);
         return m;
     }
     readonly property var ticks: yTicks.length ? yTicks : HxUtil.niceTicks(dataTop * 1.04, 5, yTickBase)
@@ -81,9 +86,17 @@ ColumnLayout {
 
     readonly property int hoverAge: hoverIndex < 0 ? -1 : slots - 1 - hoverIndex
     readonly property bool hovering: hoverAge >= 0 && hoverAge < longest
+    // the value `age` slots before the newest; undefined outside the series or in a gap
     function at(values, age) {
         const i = (values || []).length - 1 - age;
-        return i >= 0 ? values[i] : undefined;
+        const v = i >= 0 ? values[i] : undefined;
+        return typeof v === "number" && isFinite(v) ? v : undefined;
+    }
+    function latest(values) {
+        for (let i = (values || []).length - 1; i >= 0; --i)
+            if (typeof values[i] === "number" && isFinite(values[i]))
+                return values[i];
+        return undefined;
     }
     function step(d) {
         const first = slots - longest;
@@ -105,7 +118,7 @@ ColumnLayout {
                 Rectangle { implicitWidth: 8; implicitHeight: 8; radius: 4; color: modelData.color }
                 Text { text: modelData.name || ""; color: Theme.mutedForeground; font.pixelSize: Theme.fontCaption }
                 Text {
-                    readonly property var last: root.at(modelData.values, 0)
+                    readonly property var last: root.latest(modelData.values)
                     visible: last !== undefined
                     text: last !== undefined ? root.label(last) : ""
                     color: Theme.foreground

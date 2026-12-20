@@ -94,6 +94,15 @@ Page {
             series: [{ name: "直连", values: page.up, color: Theme.success }, { name: "代理", values: page.down, color: Theme.brand }]
             label: v => HxUtil.formatBytes(v * 1024) + "/s"
         }
+        // gaps: NaN / null slots were not recorded, so the line and area break there
+        AreaChart {
+            Layout.fillWidth: true
+            chartHeight: 80
+            yTickBase: 1024
+            capacity: 60
+            series: [{ name: "有空缺", values: page.down.map((v, i) => i % 24 >= 10 && i % 24 < 15 || i % 24 === 18 ? NaN : v), color: Theme.chart3 }]
+            label: v => HxUtil.formatBytes(v * 1024) + "/s"
+        }
     }
 
     Card {

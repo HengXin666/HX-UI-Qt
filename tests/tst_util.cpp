@@ -108,6 +108,14 @@ private slots:
         // a peak gets a flat tangent, so the curve does not overshoot it
         QCOMPARE(hxui::Sparkline::monotoneTangents(xs, {0, 4, 8, 4, 0})[2], 0.0);
     }
+    void finiteRunsSplitAtGaps() {
+        using Runs = QList<QPair<qsizetype, qsizetype>>;
+        const qreal gap = qQNaN();
+        QCOMPARE(hxui::Sparkline::finiteRuns({1, 2, 3}), (Runs{{0, 3}}));
+        QCOMPARE(hxui::Sparkline::finiteRuns({gap, 1, 2, gap, gap, 3, gap}), (Runs{{1, 3}, {5, 6}}));
+        QCOMPARE(hxui::Sparkline::finiteRuns({gap, gap}), Runs{});
+        QCOMPARE(hxui::Sparkline::finiteRuns({}), Runs{});
+    }
 };
 
 QTEST_MAIN(TestUtil)

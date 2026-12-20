@@ -2,10 +2,12 @@
 // QQuickPaintedItem: repaints only when values, size or colours change, never per frame. The curve is a
 // monotone cubic (Fritsch-Carlson), so it never overshoots between samples. With `capacity` set the
 // series is right-aligned in that many slots, so a growing history scrolls in from the right like Studio's.
+// A NaN value is a gap (nothing was recorded): the line and the area break there, a lone value between gaps is a dot.
 #pragma once
 
 #include <QColor>
 #include <QList>
+#include <QPair>
 #include <QQuickPaintedItem>
 #include <QtQml/qqmlregistration.h>
 
@@ -59,6 +61,8 @@ public:
 
     // Tangents of the monotone cubic through (xs, ys); public for tests
     static QList<qreal> monotoneTangents(const QList<qreal> &xs, const QList<qreal> &ys);
+    // [begin, end) index ranges of consecutive finite values; NaN (and inf) marks a gap; public for tests
+    static QList<QPair<qsizetype, qsizetype>> finiteRuns(const QList<qreal> &values);
 
 signals:
     void valuesChanged();
