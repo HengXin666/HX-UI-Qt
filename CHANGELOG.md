@@ -2,6 +2,13 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.3.3
+
+- Gaps in charts: a NaN in `Sparkline.values` is a slot with no data; the line and the area break there and a lone
+  value between gaps is a dot. `AreaChart` also takes `null` / `undefined` as a gap (stacked: a gap in a band is a
+  gap in every band above it), shows "—" for it in the tooltip, hides the hover dot, and its legend shows the
+  latest recorded value. `Sparkline.finiteRuns(values)` gives the drawn runs (tested). `dataMax` ignores gaps.
+
 ## 0.3.2
 
 - `HxUpdater.proxy`: an HTTP proxy `host:port` for the check and the download; empty (the default) keeps the
