@@ -1,7 +1,7 @@
 # HX-UI-Qt: the Qt Quick counterpart of HX-UI (@hx/ui). One QML module `HxUi` + C++ helpers.
 # Consumers: add_subdirectory() or FetchContent, then link HxUi::HxUi (see README).
 cmake_minimum_required(VERSION 3.21)
-project(HxUiQt VERSION 0.3.3 LANGUAGES CXX
+project(HxUiQt VERSION 0.3.4 LANGUAGES CXX
     DESCRIPTION "Qt Quick component library sharing HX-UI design tokens")
 
 set(CMAKE_CXX_STANDARD 20)

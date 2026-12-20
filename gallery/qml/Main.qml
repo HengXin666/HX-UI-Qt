@@ -31,6 +31,13 @@ AppWindow {
     titleText: "HX-UI-Qt " + HxUtil.version + "  ·  HX-UI tokens " + HxUtil.tokensVersion
     Component.onCompleted: Theme.mode = startTheme
 
+    titleLeading: [
+        IconButton {
+            iconName: "panel-left"
+            tip: win.sidebar.collapsed ? "展开侧栏" : "收起侧栏"
+            onClicked: win.sidebar.collapsed = !win.sidebar.collapsed
+        }
+    ]
     titleActions: [
         IconButton {
             iconName: Theme.dark ? "sun" : "moon"
@@ -119,7 +126,8 @@ AppWindow {
                 { page: 3, extra: "dialog", file: "dialog" }, { page: 2, extra: "menu", file: "menu" },
                 { page: 3, extra: "toasts", file: "toasts", wait: 700 }, { page: 1, extra: "pink", file: "host-brand" },
                 { page: 0, extra: "chartHover", file: "chart-hover" }, { page: 8, extra: "wall", file: "brand-wall" },
-                { page: 9, extra: "pin", file: "topology-hover" }, { page: 9, extra: "fold", file: "topology-fold" }
+                { page: 9, extra: "pin", file: "topology-hover" }, { page: 9, extra: "fold", file: "topology-fold" },
+                { page: 2, extra: "collapsed", file: "sidebar-collapsed" }
             ];
             extras.forEach((e, k) => out.push(Object.assign({}, e, { theme: theme,
                 file: theme + "-" + String(pages.length + k + 1).padStart(2, "0") + "-" + e.file })));
@@ -136,11 +144,13 @@ AppWindow {
         else if (shot.extra === "wall") pageLoader.item.showWall();
         else if (shot.extra === "pin") pageLoader.item.pin();
         else if (shot.extra === "fold") pageLoader.item.showFold();
+        else if (shot.extra === "collapsed") sidebar.collapsed = true;
         else if (shot.extra === "pink") Theme.brandOverride = "#ff88ff"; // a host brand, e.g. Studio's pink
     }
     function finishShot(shot) {
         if (pageLoader.item && pageLoader.item.closeAll) pageLoader.item.closeAll();
         clearToasts();
+        sidebar.collapsed = false;
         Theme.brandOverride = "transparent";
     }
 }

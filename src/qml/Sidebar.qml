@@ -6,7 +6,9 @@
 //       SidebarItem { text: "节点"; iconName: "globe"; selected: page === 0; onClicked: page = 0 }
 //       footer: [ SidebarItem { text: "设置"; iconName: "settings" } ]
 //   }
-// In an AppWindow the window gives it the window's corner radius; `collapsed` slides it to zero width.
+// In an AppWindow the window gives it the window's corner radius. `collapsed` slides it out to the left and
+// hides it; its width stays `expandedWidth`, so whoever lays it out reserves `collapsed ? 0 : width` once
+// (AppWindow does) and the slide runs on render-thread Animators without relaying out anything.
 import QtQuick
 import QtQuick.Controls.Basic as B
 import QtQuick.Layouts
@@ -24,26 +26,48 @@ Rectangle {
     property alias headerExtra: headerRow.data
     signal headerClicked()
 
-    implicitWidth: collapsed ? 0 : expandedWidth
-    width: implicitWidth
+    implicitWidth: expandedWidth
+    width: expandedWidth
     height: parent ? parent.height : implicitHeight
-    visible: width > 0
-    clip: true
     color: Theme.sidebar
     radius: cornerRadius
-    Behavior on implicitWidth { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
+
+    function land(shown) {
+        x = shown ? 0 : -width;
+        opacity = shown ? 1 : 0;
+        visible = shown;
+    }
+    function slide() {
+        const shown = !collapsed;
+        slideX.stop();
+        fade.stop();
+        if (Theme.durBase === 0) // reduced motion
+            return land(shown);
+        visible = true;
+        slideX.to = shown ? 0 : -width;
+        fade.to = shown ? 1 : 0;
+        slideX.start();
+        fade.start();
+    }
+    onCollapsedChanged: slide()
+    Component.onCompleted: land(!collapsed)
+    XAnimator { id: slideX; target: root; duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }
+    OpacityAnimator {
+        id: fade
+        target: root
+        duration: Theme.durBase
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Theme.easeOut
+        onFinished: if (root.collapsed) root.visible = false
+    }
 
     // square off the right corners and draw the divider
     Rectangle { anchors.right: parent.right; width: root.radius; height: parent.height; color: root.color }
     Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.sidebarBorder }
 
-    // fixed-width content pinned to the right edge: collapsing slides it out instead of squeezing it
     ColumnLayout {
-        anchors.right: parent.right
+        anchors.fill: parent
         anchors.rightMargin: 1
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        width: root.expandedWidth - 1
         spacing: 0
 
         RowLayout {

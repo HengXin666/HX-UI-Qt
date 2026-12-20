@@ -46,3 +46,7 @@ endif()
 # TopologyGraph layout: stable slots, folding, heights ∝ value, no overlap, fewer crossings
 hxui_add_test(tst_topology tst_topology.cpp)
 target_link_libraries(tst_topology PRIVATE HxUi)
+
+# Sidebar collapse in an AppWindow: one content relayout per toggle, render-thread slide, reduced motion
+hxui_add_test(tst_sidebar tst_sidebar.cpp)
+hxui_link(tst_sidebar)
