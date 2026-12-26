@@ -21,7 +21,9 @@ AppWindow {
         { title: "图标", icon: "sparkles", file: "icons" },
         { title: "桌面", icon: "monitor", file: "desktop" },
         { title: "品牌图标", icon: "tag", file: "brands" },
-        { title: "拓扑", icon: "route", file: "topology" }
+        { title: "拓扑", icon: "route", file: "topology" },
+        { title: "看图", icon: "image", file: "viewer" },
+        { title: "播放器", icon: "play", file: "player" }
     ]
 
     width: shooting ? 1268 : 1200
@@ -91,7 +93,7 @@ AppWindow {
     Loader {
         id: pageLoader
         anchors.fill: parent
-        sourceComponent: [overview, controls, data, feedback, editor, update, icons, desktop, brands, topology][win.page]
+        sourceComponent: [overview, controls, data, feedback, editor, update, icons, desktop, brands, topology, viewer, player][win.page]
     }
     Component { id: overview; OverviewPage { live: !win.shooting && win.visible } }
     Component { id: controls; ControlsPage {} }
@@ -103,6 +105,8 @@ AppWindow {
     Component { id: desktop; DesktopPage {} }
     Component { id: brands; BrandsPage {} }
     Component { id: topology; TopologyPage { live: !win.shooting && win.visible } }
+    Component { id: viewer; ViewerPage {} }
+    Component { id: player; PlayerPage {} }
 
     Dialog {
         id: about
@@ -127,7 +131,8 @@ AppWindow {
                 { page: 3, extra: "toasts", file: "toasts", wait: 700 }, { page: 1, extra: "pink", file: "host-brand" },
                 { page: 0, extra: "chartHover", file: "chart-hover" }, { page: 8, extra: "wall", file: "brand-wall" },
                 { page: 9, extra: "pin", file: "topology-hover" }, { page: 9, extra: "fold", file: "topology-fold" },
-                { page: 2, extra: "collapsed", file: "sidebar-collapsed" }
+                { page: 2, extra: "collapsed", file: "sidebar-collapsed" },
+                { page: 11, extra: "tracks", file: "player-tracks", wait: 600 }
             ];
             extras.forEach((e, k) => out.push(Object.assign({}, e, { theme: theme,
                 file: theme + "-" + String(pages.length + k + 1).padStart(2, "0") + "-" + e.file })));
@@ -145,6 +150,7 @@ AppWindow {
         else if (shot.extra === "pin") pageLoader.item.pin();
         else if (shot.extra === "fold") pageLoader.item.showFold();
         else if (shot.extra === "collapsed") sidebar.collapsed = true;
+        else if (shot.extra === "tracks") pageLoader.item.openTracks();
         else if (shot.extra === "pink") Theme.brandOverride = "#ff88ff"; // a host brand, e.g. Studio's pink
     }
     function finishShot(shot) {

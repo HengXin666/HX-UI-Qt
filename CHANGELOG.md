@@ -2,6 +2,42 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.4.0
+
+Media components for image viewers and players. No existing API changes.
+
+- `ZoomPanView`: zooms and pans one child item. Wheel zoom anchored at the cursor (`wheelZooms: false` makes
+  the plain wheel pan and Ctrl+wheel zoom), pinch, drag to pan, double click toggles the rest zoom and 100%,
+  keys + / - / 0 / 1 and arrows. `zoom`, `minZoom`, `maxZoom`, `zoomStep`, `fitMode` (fit | fill | actual,
+  followed on resize while at rest), `fitUpscale`, `contentWidth` / `contentHeight` (default: the child's
+  implicit size), `fitZoom`, `fillZoom`, `restZoom`, `atRest`, `panning`; `zoomTo(z, x, y)`, `zoomIn()`,
+  `zoomOut()`, `actualSize()`, `fit()`, `toggleFit()`, `panBy()`. One `Behavior` on the canvas scale
+  (`Theme.durFast`); the offset follows it, so the point under the cursor stays put. `visibleRect` (content
+  coordinates) is published once a zoom or pan settles, not every frame.
+- `ThumbnailGrid`: a virtualised `GridView` of thumbnails. Role names `sourceRole` / `titleRole` / `badgeRole`;
+  `cellSize`, `aspect`, stretched columns; async decode at the cell size (`sourceSize` in 32 px steps x device
+  pixel ratio) behind a placeholder (broken files show `image-off`), fade in; `cacheBuffer` two rows; arrows,
+  Home / End, PageUp / PageDown, Enter → `activated(index)`; Ctrl / Shift multi-select with `selection`,
+  `selectionCount`, `select(i, modifiers)`, `selectAll()`, `clearSelection()`, `isSelected(i)`.
+- `SeekBar`: position / duration, buffered ranges `[{ start, end }]`, chapter marks (`[seconds]` or
+  `[{ time, title }]`), hover time card with the chapter title and a `previewDelegate` slot (its root gets
+  `time` / `chapter`), drag to seek with live `seekRequested(seconds)` while `pressed` (the bar shows the dragged
+  time), Left / Right by `step` (Shift x6), Home / End, focus ring. `formatTime` makes it a plain slider too.
+- `MediaControlBar`: play / pause, previous / next, time (`h:mm:ss`), SeekBar, mute + volume, speed menu, audio
+  and subtitle track menus from models `{ id, title, lang, selected }` (`trackSelected(kind, id)`, off entry
+  `subtitleOffId`), fullscreen. Request signals only (`playPauseRequested`, `seekRequested`, `volumeRequested`,
+  `muteRequested`, `speedRequested`, `fullscreenRequested`, ...); `menuOpen`, `openMenu(kind)`, `closeMenus()`.
+- `AutoHideOverlay`: fills its parent and fades its content out (OpacityAnimator, `Theme.durBase`) after
+  `timeout` ms without pointer movement; optional blank cursor while hidden; shows on a move or a key press
+  inside, stays while the pointer is over the content or `hold` is true; `wake()` / `hide()`. The timer runs only
+  while shown, and Qt's per-frame hover re-sends under a still cursor do not count as movement.
+- `HxUtil.formatDuration(seconds, reference)`: `1:05`, `1:02:03`, `0:04:05` beside an hour-long duration.
+- Icons: `audio-lines`, `captions`, `expand`, `shrink`, `image`, `image-off`, `volume`, `volume-1`,
+  `volume-2`, `volume-x`, `zoom-in`, `zoom-out` (Lucide, same version as before: existing paths unchanged).
+- Gallery: pages 看图 and 播放器 (shots `<theme>-11-viewer`, `<theme>-12-player`, extra
+  `<theme>-22-player-tracks`; the older extras renumber after the pages). Tests: `tst_zoompanview`,
+  `tst_thumbnailgrid`, `tst_seekbar`, `tst_autohideoverlay`.
+
 ## 0.3.4
 
 - `Sidebar` collapse no longer relays out the app every animation frame. The content area takes its final

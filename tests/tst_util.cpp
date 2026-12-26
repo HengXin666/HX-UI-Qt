@@ -44,6 +44,16 @@ private slots:
         QCOMPARE(HxUtil::bucketOf(QStringLiteral("x"), 0), 0);
     }
 
+    void formatDuration() {
+        QCOMPARE(HxUtil::formatDuration(0), QStringLiteral("0:00"));
+        QCOMPARE(HxUtil::formatDuration(65.9), QStringLiteral("1:05"));
+        QCOMPARE(HxUtil::formatDuration(599), QStringLiteral("9:59"));
+        QCOMPARE(HxUtil::formatDuration(3723), QStringLiteral("1:02:03"));
+        QCOMPARE(HxUtil::formatDuration(245, 4800), QStringLiteral("0:04:05"));
+        QCOMPARE(HxUtil::formatDuration(-3), QStringLiteral("0:00"));
+        QCOMPARE(HxUtil::formatDuration(qQNaN()), QStringLiteral("0:00"));
+        QCOMPARE(HxUtil::formatDuration(qInf()), QStringLiteral("0:00"));
+    }
     void formatBytes() {
         QCOMPARE(HxUtil::formatBytes(512), QStringLiteral("512 B"));
         QCOMPARE(HxUtil::formatBytes(1536), QStringLiteral("1.5 KB"));

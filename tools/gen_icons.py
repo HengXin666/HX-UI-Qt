@@ -27,6 +27,7 @@ radar refresh-cw rocket rotate-ccw route save search send server settings shield
 skip-back skip-forward sliders-horizontal sparkles square star sun table tag terminal timer trash triangle-alert
 unplug upload user users wifi x zap
 arrow-down-wide-narrow arrow-down-a-z chevrons-down-up eye-closed list-tree picture-in-picture-2 pin trophy
+audio-lines captions expand image image-off shrink volume volume-1 volume-2 volume-x zoom-in zoom-out
 """.split()
 # names other libraries (and Studio) use, mapped onto the Lucide name
 ALIASES = {"close": "x", "restore": "copy", "maximize": "square", "minimize": "minus", "more": "ellipsis",

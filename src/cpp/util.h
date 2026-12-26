@@ -31,6 +31,9 @@ public:
     Q_INVOKABLE static int bucketOf(const QString &name, int count);
     // 1536 -> "1.5 KB"; binary units, one decimal under 100
     Q_INVOKABLE static QString formatBytes(double bytes);
+    // Media time: 65 -> "1:05", 3723 -> "1:02:03"; hours also shown when reference >= 1 h, so "0:04:05" lines
+    // up with a "1:20:00" duration. Fractions are floored; negative, NaN and infinite read "0:00"
+    Q_INVOKABLE static QString formatDuration(double seconds, double reference = 0);
     // Axis ticks 0, s, 2s, ... up to the first multiple of s >= max, s a 1/2/5 x 10^n step chosen so there are
     // at most maxTicks ticks. base > 1 (e.g. 1024 for bytes): s is nice in the largest power of base <= max,
     // so the labels read 200 KB, 1 MB rather than 1.5 MB
