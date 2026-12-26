@@ -57,6 +57,11 @@ private slots:
         QCOMPARE(grid_->property("columns").toInt(), 4); // floor(500 / 108)
         QCOMPARE(grid_->property("cellWidth").toReal(), 125.0);
         QVERIFY(grid_->property("cacheBuffer").toInt() >= grid_->property("cellHeight").toInt());
+        const int h = grid_->property("cellHeight").toInt();
+        grid_->setProperty("showSubtitles", true); // a second caption line makes the cell taller
+        QVERIFY(grid_->property("cellHeight").toInt() > h);
+        grid_->setProperty("showSubtitles", false);
+        QCOMPARE(grid_->property("cellHeight").toInt(), h);
     }
 
     void keyboardSelection() {

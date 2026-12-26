@@ -96,6 +96,14 @@ private slots:
         QCOMPARE(visible().topLeft(), QPointF(100, 100));
         QTest::mouseDClick(window_, Qt::LeftButton, Qt::NoModifier, QPoint(100, 100));
         QCOMPARE(zoom(), 0.5);
+        // doubleClickZooms: false hands double click to the host
+        QSignalSpy dbl(view_, SIGNAL(doubleClicked(double, double)));
+        view_->setProperty("doubleClickZooms", false);
+        QTest::mouseDClick(window_, Qt::LeftButton, Qt::NoModifier, QPoint(100, 100));
+        QCOMPARE(zoom(), 0.5);
+        QCOMPARE(dbl.count(), 1);
+        QCOMPARE(dbl.at(0).at(0).toDouble(), 100.0);
+        view_->setProperty("doubleClickZooms", true);
 
         const QPointF at(40, 60);
         QWheelEvent wheel(at, window_->mapToGlobal(at), QPoint(), QPoint(0, 120), Qt::NoButton, Qt::NoModifier,
