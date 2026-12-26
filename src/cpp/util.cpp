@@ -79,6 +79,14 @@ QString HxUtil::formatBytes(double bytes) {
     return QStringLiteral("%1 %2").arg(QString::number(bytes, 'f', bytes < 100 ? 1 : 0), QLatin1String(units[u]));
 }
 
+QString HxUtil::formatDuration(double seconds, double reference) {
+    const qint64 t = std::isfinite(seconds) && seconds > 0 ? qint64(std::floor(seconds)) : 0;
+    const bool hours = t >= 3600 || (std::isfinite(reference) && reference >= 3600);
+    const QString mmss = QStringLiteral("%1:%2").arg(hours ? (t / 60) % 60 : t / 60, hours ? 2 : 1, 10, QLatin1Char('0'))
+                             .arg(t % 60, 2, 10, QLatin1Char('0'));
+    return hours ? QStringLiteral("%1:%2").arg(t / 3600).arg(mmss) : mmss;
+}
+
 namespace {
 
 QList<qreal> ticksIn(qreal m, int maxTicks, qreal unit) {

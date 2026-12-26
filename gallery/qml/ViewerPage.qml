@@ -1,0 +1,92 @@
+// 看图: ZoomPanView and ThumbnailGrid (an image viewer's two halves).
+import QtQuick
+import QtQuick.Layouts
+import HxUi
+
+Page {
+    id: page
+    readonly property string assets: "qrc:/qt/qml/Gallery/assets/"
+    readonly property var photos: {
+        const titles = ["黄昏.jpg", "晴空.jpg", "夜色.jpg", "晚霞.jpg", "薄荷.jpg", "远山.jpg"];
+        const badges = ["", "4K", "", "GIF", "", "12P"];
+        const out = [];
+        for (let i = 0; i < 18; ++i)
+            out.push({ source: assets + "photo-" + (i % 6 + 1) + ".jpg", title: titles[i % 6].replace(".", "-" + (i + 1) + "."),
+                       badge: badges[i % 6] });
+        out.splice(7, 0, { source: assets + "missing.jpg", title: "损坏的文件.jpg", badge: "" });
+        return out;
+    }
+
+    title: "看图"
+    subtitle: "缩放平移容器与缩略图网格: 滚轮在光标处缩放, 拖动平移, 双击在适应和 100% 之间切换; 网格按需解码小图."
+
+    Section {
+        name: "ZoomPanView"
+        note: "滚轮 / Ctrl+滚轮 / 捏合缩放, 拖动平移, 双击 适应 ⇄ 100%, + - 0 1 与方向键; visibleRect 是屏幕上的内容区域"
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 240
+            radius: Theme.radiusMd
+            color: Theme.muted
+            border.color: Theme.border
+            ZoomPanView {
+                id: zoomer
+                anchors.fill: parent
+                anchors.margins: 1
+                Image { anchors.fill: parent; source: page.assets + "photo-large.jpg"; smooth: true; mipmap: true }
+            }
+            Rectangle {
+                anchors.left: parent.left
+                anchors.bottom: parent.bottom
+                anchors.margins: Theme.space3
+                width: info.implicitWidth + 16
+                height: 26
+                radius: Theme.radiusSm
+                color: Theme.popover
+                border.color: Theme.borderStrong
+                Text {
+                    id: info
+                    anchors.centerIn: parent
+                    readonly property rect r: zoomer.visibleRect
+                    text: Math.round(zoomer.zoom * 100) + "%  ·  " + (zoomer.atRest ? zoomer.fitMode : "自由")
+                          + "  ·  可见 " + Math.round(r.x) + "," + Math.round(r.y) + "  " + Math.round(r.width) + "×" + Math.round(r.height)
+                    color: Theme.popoverForeground
+                    font.pixelSize: Theme.fontCaption
+                    font.family: Theme.fontMono
+                }
+            }
+        }
+        RowLayout {
+            spacing: Theme.space2
+            SegmentedControl {
+                size: "sm"
+                model: ["fit", "fill", "actual"]
+                currentIndex: ["fit", "fill", "actual"].indexOf(zoomer.fitMode)
+                onActivated: i => zoomer.fitMode = ["fit", "fill", "actual"][i]
+            }
+            IconButton { iconName: "zoom-out"; tip: "缩小 (-)"; onClicked: zoomer.zoomOut() }
+            IconButton { iconName: "zoom-in"; tip: "放大 (+)"; onClicked: zoomer.zoomIn() }
+            Button { size: "sm"; kind: "ghost"; text: "100%"; onClicked: zoomer.actualSize() }
+            Button { size: "sm"; kind: "ghost"; text: "适应"; onClicked: zoomer.fit() }
+        }
+    }
+
+    Section {
+        name: "ThumbnailGrid"
+        note: "虚拟化网格, 异步加载 + 占位 + 淡入; 方向键 / Home / End / PageUp / PageDown, Ctrl / Shift 多选, Enter 打开"
+        ThumbnailGrid {
+            id: grid
+            Layout.fillWidth: true
+            Layout.preferredHeight: 300
+            cellSize: 150
+            model: page.photos
+            onActivated: i => win.toast("打开 " + page.photos[i].title, "info")
+            Component.onCompleted: { select(1, 0); select(4, Qt.ControlModifier); select(5, Qt.ControlModifier); }
+        }
+        Text {
+            text: "已选 " + grid.selectionCount + " 项: " + grid.selection.join(", ")
+            color: Theme.mutedForeground
+            font.pixelSize: Theme.fontSmall
+        }
+    }
+}

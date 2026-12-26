@@ -27,7 +27,7 @@ Requires Qt 6.8 or newer (Quick, QuickControls2, Network; Shapes and Effects shi
 include(FetchContent)
 FetchContent_Declare(HxUiQt
     GIT_REPOSITORY https://github.com/HengXin666/HX-UI-Qt.git
-    GIT_TAG        v0.3.0          # pin a tag; never track a branch
+    GIT_TAG        v0.4.0          # pin a tag; never track a branch
     GIT_SHALLOW    TRUE)
 FetchContent_MakeAvailable(HxUiQt)
 
@@ -117,6 +117,7 @@ python3 tools/gen_theme.py
 | Input | `TextField`, `SearchField`, `CodeEditor` |
 | Display | `Icon`, `BrandIcon` (+ `HxBrands`, C++), `LatencyPill`, `Badge`, `Avatar`, `Tooltip`, `ProgressBar`, `Spinner`, `EmptyState`, `Banner`, `StatusLine` |
 | Overlays | `Toaster`, `Dialog`, `ConfirmDialog`, `Menu`, `MenuItem`, `MenuSeparator` |
+| Media | `ZoomPanView`, `ThumbnailGrid`, `SeekBar`, `MediaControlBar`, `AutoHideOverlay` |
 | Update | `HxUpdater` (C++), `UpdateStatus` |
 | Helpers | `Theme`, `Icons` (singletons), `HxUtil` (C++ singleton), `FocusRing` |
 
@@ -135,6 +136,35 @@ tinted letter tile when nothing matches; `colored` for the brand colour). Marks 
 [Simple Icons](https://simpleicons.org) (CC0) and, for AI brands Simple Icons dropped (OpenAI, Microsoft,
 Copilot, Qwen, Kimi, 豆包, Grok, ...), from [lobe-icons](https://github.com/lobehub/lobe-icons) (MIT).
 `tools/gen_brands.py --import` / `--import-lobe` refresh them; the keyword table lives in that script.
+
+### Media
+
+For image viewers and players. Each one shows state and asks for changes through signals; the app owns the
+decoder or player and feeds the properties back.
+
+```qml
+ZoomPanView {                      // wheel at the cursor, pinch, drag, double click fit ⇄ 100%, + - 0 1
+    anchors.fill: parent; fitMode: "fit"
+    Image { anchors.fill: parent; source: current }
+    onVisibleRectChanged: tiles.request(visibleRect, zoom)   // content coordinates, once a zoom settles
+}
+ThumbnailGrid { model: files; cellSize: 160; onActivated: i => open(i) }   // roles: source / title / badge
+Item {                             // video area
+    AutoHideOverlay {              // fades out after 2.5 s still, hides the cursor
+        hold: !player.playing || bar.menuOpen
+        MediaControlBar {
+            id: bar; anchors.bottom: parent.bottom; width: parent.width
+            playing: player.playing; position: player.position; duration: player.duration
+            audioTracks: player.audioTracks; subtitleTracks: player.subtitleTracks   // [{ id, title, lang, selected }]
+            onPlayPauseRequested: player.toggle(); onSeekRequested: s => player.seek(s)
+            onTrackSelected: (kind, id) => player.setTrack(kind, id)
+        }
+    }
+}
+```
+
+`SeekBar` also works alone (buffered ranges, chapter marks, hover time with a `previewDelegate` slot) and as a
+plain slider. `HxUtil.formatDuration(seconds, reference)` gives the `h:mm:ss` text.
 
 ### Self-update
 
@@ -184,7 +214,7 @@ src/generated/          Theme.qml, theme_fonts.h, Icons.qml, brands_data.h (gene
 tokens/                 copy of HX-UI dist/tokens.json
 tools/                  gen_theme.py, gen_icons.py, gen_brands.py
 gallery/                hxui-gallery
-tests/                  Qt Test: updater, helpers, theme, fonts, brands, topology
+tests/                  Qt Test: updater, helpers, theme, fonts, brands, topology, sidebar, media components
 ```
 
 ## License

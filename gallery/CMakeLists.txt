@@ -17,11 +17,15 @@ qt_add_qml_module(hxui-gallery
         qml/DesktopPage.qml
         qml/BrandsPage.qml
         qml/TopologyPage.qml
+        qml/ViewerPage.qml
+        qml/PlayerPage.qml
         qml/Section.qml
         qml/demo.js
     RESOURCES
         assets/hx-pxy.png
         assets/hxloli-studio.png
+        assets/photo-1.jpg assets/photo-2.jpg assets/photo-3.jpg assets/photo-4.jpg assets/photo-5.jpg assets/photo-6.jpg
+        assets/photo-large.jpg
 )
 target_link_libraries(hxui-gallery PRIVATE Qt6::Quick)
 hxui_link(hxui-gallery)
