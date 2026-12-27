@@ -1,5 +1,6 @@
 // ZoomPanView: rest zoom per fitMode follows resizes, zoom keeps the point under the cursor, visibleRect is in
-// content coordinates and published once a zoom settles, keys / double click / wheel, clamping.
+// content coordinates and published once a zoom settles, keys / double click / wheel, clamping; new content and
+// resizes snap while user zooms animate.
 #include <HxUi/HxUi.h>
 
 #include <QQmlComponent>
@@ -20,6 +21,12 @@ class TestZoomPanView : public QObject {
 
     qreal zoom() const { return view_->property("zoom").toReal(); }
     QRectF visible() const { return view_->property("visibleRect").toRectF(); }
+    QQuickItem *content() const { return view_->findChild<QQuickItem *>(QStringLiteral("content")); }
+    qreal shownScale() const { return content()->parentItem()->scale(); }
+    void setContentSize(qreal w, qreal h) {
+        content()->setImplicitWidth(w);
+        content()->setImplicitHeight(h);
+    }
     void key(int k, Qt::KeyboardModifiers m = Qt::NoModifier) { QTest::keyClick(window_, Qt::Key(k), m); }
 
 private slots:
@@ -32,7 +39,7 @@ private slots:
                 width: 400; height: 300; visible: true
                 ZoomPanView {
                     objectName: "view"; anchors.fill: parent
-                    Rectangle { anchors.fill: parent; implicitWidth: 800; implicitHeight: 600; color: "gray" }
+                    Rectangle { objectName: "content"; anchors.fill: parent; implicitWidth: 800; implicitHeight: 600; color: "gray" }
                 }
             })",
                   QUrl());
@@ -129,6 +136,41 @@ private slots:
         QCOMPARE(rect.count(), 0); // still animating
         QTRY_COMPARE(rect.count(), 1);
         QCOMPARE(visible(), QRectF(300, 225, 200, 150));
+        theme_->setProperty("reducedMotion", true);
+    }
+
+    void newContentSnapsUserZoomAnimates() {
+        theme_->setProperty("reducedMotion", false);
+        setContentSize(1600, 600);
+        QCOMPARE(zoom(), 0.25);
+        QCOMPARE(shownScale(), 0.25);
+        QCOMPARE(visible(), QRectF(0, 0, 1600, 600));
+
+        // a new image while a user zoom is still animating lands on its fit at once
+        QMetaObject::invokeMethod(view_, "zoomTo", Q_ARG(QVariant, 2.0), Q_ARG(QVariant, QVariant()), Q_ARG(QVariant, QVariant()));
+        QVERIFY(shownScale() < 2.0);
+        setContentSize(800, 600);
+        QCOMPARE(zoom(), 0.5);
+        QCOMPARE(shownScale(), 0.5);
+        QVERIFY(view_->property("atRest").toBool());
+        QTest::qWait(250);
+        QCOMPARE(shownScale(), 0.5);
+
+        window_->resize(200, 150);
+        QTRY_COMPARE(view_->width(), 200.0);
+        QCOMPARE(shownScale(), 0.25);
+        window_->resize(400, 300);
+        QTRY_COMPARE(view_->width(), 400.0);
+        QCOMPARE(shownScale(), 0.5);
+
+        view_->setProperty("animateContentChange", true);
+        setContentSize(1600, 600);
+        QCOMPARE(zoom(), 0.25);
+        QVERIFY(shownScale() > 0.25);
+        QTRY_COMPARE(shownScale(), 0.25);
+        QTRY_COMPARE(visible(), QRectF(0, 0, 1600, 600));
+        view_->setProperty("animateContentChange", false);
+        setContentSize(800, 600);
         theme_->setProperty("reducedMotion", true);
     }
 };
