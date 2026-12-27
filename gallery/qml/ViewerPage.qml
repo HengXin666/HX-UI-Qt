@@ -22,7 +22,7 @@ Page {
 
     Section {
         name: "ZoomPanView"
-        note: "滚轮 / Ctrl+滚轮 / 捏合缩放, 拖动平移, 双击 适应 ⇄ 100% (doubleClickZooms: false 交给宿主), + - 0 1 与方向键; visibleRect 是屏幕上的内容区域"
+        note: "滚轮 / Ctrl+滚轮 / 捏合缩放, 拖动平移, 双击 适应 ⇄ 100% (doubleClickZooms: false 交给宿主), + - 0 1 与方向键; visibleRect 是屏幕上的内容区域; 换图直接贴合, animateContentChange 打开后换图也有缩放动画"
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 240
@@ -31,9 +31,10 @@ Page {
             border.color: Theme.border
             ZoomPanView {
                 id: zoomer
+                property bool small: false
                 anchors.fill: parent
                 anchors.margins: 1
-                Image { anchors.fill: parent; source: page.assets + "photo-large.jpg"; smooth: true; mipmap: true }
+                Image { anchors.fill: parent; source: page.assets + (zoomer.small ? "photo-1.jpg" : "photo-large.jpg"); smooth: true; mipmap: true }
             }
             Rectangle {
                 anchors.left: parent.left
@@ -68,6 +69,9 @@ Page {
             IconButton { iconName: "zoom-in"; tip: "放大 (+)"; onClicked: zoomer.zoomIn() }
             Button { size: "sm"; kind: "ghost"; text: "100%"; onClicked: zoomer.actualSize() }
             Button { size: "sm"; kind: "ghost"; text: "适应"; onClicked: zoomer.fit() }
+            Button { size: "sm"; kind: "ghost"; text: "换图"; onClicked: zoomer.small = !zoomer.small }
+            ToggleSwitch { checked: zoomer.animateContentChange; onToggled: zoomer.animateContentChange = checked }
+            Text { text: "换图动画"; color: Theme.mutedForeground; font.pixelSize: Theme.fontCaption }
         }
     }
 
