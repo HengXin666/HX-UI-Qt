@@ -51,8 +51,20 @@ target_link_libraries(tst_topology PRIVATE HxUi)
 hxui_add_test(tst_sidebar tst_sidebar.cpp)
 hxui_link(tst_sidebar)
 
-# media and viewer components: ZoomPanView, ThumbnailGrid, SeekBar + MediaControlBar, AutoHideOverlay; Toaster actions
-foreach(_t tst_zoompanview tst_thumbnailgrid tst_seekbar tst_autohideoverlay tst_toaster)
+# media and viewer components: ZoomPanView, ThumbnailGrid, SeekBar + MediaControlBar, AutoHideOverlay; Toaster actions;
+# PlayerBar with the Media* pieces
+foreach(_t tst_zoompanview tst_thumbnailgrid tst_seekbar tst_autohideoverlay tst_toaster tst_playerbar)
     hxui_add_test(${_t} ${_t}.cpp)
     hxui_link(${_t})
 endforeach()
+
+# NoticeHost: placement math (screens, scales, panels on every edge, removal, stacking), the ledger (handoff states,
+# once-only resolution, keyboard, expiry), and the host + NoticeWindow on a two-screen offscreen desktop
+foreach(_t tst_notice_placement tst_notice_ledger)
+    hxui_add_test(${_t} ${_t}.cpp)
+    target_link_libraries(${_t} PRIVATE HxUi)
+endforeach()
+hxui_add_test(tst_notice_host tst_notice_host.cpp)
+hxui_link(tst_notice_host)
+set_tests_properties(tst_notice_host PROPERTIES ENVIRONMENT
+    "QT_QPA_PLATFORM=offscreen:configfile=${CMAKE_CURRENT_SOURCE_DIR}/tst_notice_host.json;HXUI_REDUCED_MOTION=1")
