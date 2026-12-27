@@ -14,7 +14,9 @@
 #include <QCommandLineParser>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
+#include <QQmlContext>
 #include <QQuickWindow>
+#include <QStandardItemModel>
 
 int main(int argc, char *argv[]) {
     QGuiApplication app(argc, argv);
@@ -45,6 +47,20 @@ int main(int argc, char *argv[]) {
 
     QQmlApplicationEngine engine;
     hxui::TrayIndicator::registerProvider(&engine);
+    // a small folder tree for TreeList on the 文件 page
+    QStandardItemModel demoTree;
+    auto *home = new QStandardItem(QStringLiteral("hx"));
+    for (const char *dir : {"Pictures", "Documents", "Downloads", "Music", "Videos"}) {
+        auto *item = new QStandardItem(QString::fromUtf8(dir));
+        if (qstrcmp(dir, "Pictures") == 0) {
+            for (const char *sub : {"2026", "东京", "壁纸"})
+                item->appendRow(new QStandardItem(QString::fromUtf8(sub)));
+            item->child(1)->appendRow(new QStandardItem(QStringLiteral("夜景")));
+        }
+        home->appendRow(item);
+    }
+    demoTree.appendRow(home);
+    engine.rootContext()->setContextProperty(QStringLiteral("demoTree"), &demoTree);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); },
                      Qt::QueuedConnection);
     engine.setInitialProperties({{QStringLiteral("startTheme"), cli.value(themeOpt)},

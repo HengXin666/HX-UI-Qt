@@ -21,6 +21,7 @@ qt_add_qml_module(hxui-gallery
         qml/PlayerPage.qml
         qml/IslandPage.qml
         qml/NoticesPage.qml
+        qml/FilesPage.qml
         qml/Section.qml
         qml/demo.js
     RESOURCES

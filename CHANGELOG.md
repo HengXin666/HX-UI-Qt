@@ -2,6 +2,30 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.7.0
+
+New components for file pickers and managers (HX-Erabu); one additive ThumbnailGrid property.
+
+- `PathBar`: breadcrumb of an absolute path that turns into a text field. `segments` (absolute paths from the
+  shown root to the current folder; each crumb shows its last part), `rootLabel` / `rootIcon` for the first crumb,
+  `completer` (a function from typed text to paths), `placeholder`, `editing`; signal `activated(path)`; `edit(initial)`
+  and `leave()`. Click a crumb to go there, click the empty part to type; Enter activates, Esc leaves, Tab takes the
+  first completion, Up / Down move through completions. Long paths keep the current crumb in view.
+- Icons: `layout-grid`, `panel-right`, `file`, `film`, `file-music`, `usb`, `folder-tree` (Lucide).
+- `TreeList`: a lazily expanded tree over a QAbstractItemModel. Chevron, icon (`iconSource(index, label, expanded)`
+  url, else Lucide folder / folder-open or `iconName`), display text; `reveal(index)`, `currentIndex`, signal
+  `activated(index)`. Keys: Up / Down, Right expands or steps in, Left collapses or steps out, Enter / Space.
+- `DetailList`: a virtualised list with an icon, a title and sortable columns (`columns`: role, title, width,
+  align, sortKey); `sortKey` / `ascending` with `sortRequested(key, ascending)`; `dimRole` rows faded; selection
+  and keys as ThumbnailGrid; `dragData(rows)` drags the selection out of the window.
+- Fix: `Icon` redraws when its name changes in a delegate a ListView reuses (the curve renderer kept the old
+  path, so a reused row showed the icon of the row it came from).
+- `ThumbnailGrid`: `compactRole` draws rows whose role is true at half size and centred (file icons among
+  photos); unset, nothing changes.
+- `PathBar`: Tab moves focus on when there is nothing to complete; a click outside the completion list leaves
+  edit mode.
+- Gallery: 按钮与输入 shows a PathBar with completions; new page 文件 shows TreeList and DetailList.
+
 ## 0.6.1
 
 - `ZoomPanView`: only user zooms animate (wheel, pinch, keys, double click, `zoomTo`, `fit()`, `fitMode`). New

@@ -25,7 +25,8 @@ AppWindow {
         { title: "看图", icon: "image", file: "viewer" },
         { title: "播放器", icon: "play", file: "player" },
         { title: "灵动岛", icon: "audio-lines", file: "island" },
-        { title: "桌面通知", icon: "bell", file: "notices" }
+        { title: "桌面通知", icon: "bell", file: "notices" },
+        { title: "文件", icon: "folder-tree", file: "files" }
     ]
 
     width: shooting ? 1268 : 1200
@@ -95,7 +96,7 @@ AppWindow {
     Loader {
         id: pageLoader
         anchors.fill: parent
-        sourceComponent: [overview, controls, data, feedback, editor, update, icons, desktop, brands, topology, viewer, player, island, notices][win.page]
+        sourceComponent: [overview, controls, data, feedback, editor, update, icons, desktop, brands, topology, viewer, player, island, notices, filesPage][win.page]
     }
     Component { id: overview; OverviewPage { live: !win.shooting && win.visible } }
     Component { id: controls; ControlsPage {} }
@@ -111,6 +112,7 @@ AppWindow {
     Component { id: player; PlayerPage {} }
     Component { id: island; IslandPage {} }
     Component { id: notices; NoticesPage {} }
+    Component { id: filesPage; FilesPage {} }
 
     Dialog {
         id: about
