@@ -1,5 +1,5 @@
 // 按钮与输入: Button, IconButton, ToggleSwitch, SegmentedControl, TextField, SearchField, Badge, Tag, Avatar,
-// SettingRow, StatusLine.
+// SettingRow, StatusLine, PathBar.
 import QtQuick
 import QtQuick.Layouts
 import HxUi
@@ -80,6 +80,28 @@ Page {
             TextField { Layout.fillWidth: true; iconName: "key"; text: "not-a-token"; error: true }
             SearchField { Layout.fillWidth: true; text: "香港" }
         }
+    }
+
+    Section {
+        name: "PathBar"
+        note: "面包屑路径; 点一段前往, 点空白处 (或 Ctrl+L) 直接输入, Tab 补全, ↑↓ 选补全, Esc 退出"
+        PathBar {
+            id: crumbs
+            Layout.fillWidth: true
+            readonly property var folders: ["/home/hx/Pictures", "/home/hx/Pictures/2026", "/home/hx/Projects", "/home/hx/Downloads"]
+            property string folder: "/home/hx/Pictures/2026/东京"
+            segments: {
+                const out = ["/home/hx"];
+                let acc = "/home/hx";
+                for (const part of folder.slice(9).split("/").filter(x => x)) { acc += "/" + part; out.push(acc); }
+                return out;
+            }
+            rootLabel: "主目录"
+            rootIcon: "house"
+            completer: typed => folders.filter(f => f.startsWith(typed) && f !== typed)
+            onActivated: path => folder = path.replace(/\/+$/, "").startsWith("/home/hx") ? path.replace(/\/+$/, "") : "/home/hx"
+        }
+        StatusLine { Layout.fillWidth: true; text: "当前: " + crumbs.folder }
     }
 
     RowLayout {

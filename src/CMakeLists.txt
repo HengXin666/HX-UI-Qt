@@ -5,7 +5,7 @@ set(HXUI_QML
     qml/AppWindow.qml qml/AreaChart.qml qml/Avatar.qml qml/Badge.qml qml/Banner.qml qml/Button.qml
     qml/Card.qml qml/ChartTooltip.qml qml/CodeEditor.qml qml/Collapsible.qml qml/ConfirmDialog.qml qml/DataTable.qml
     qml/Dialog.qml qml/EmptyState.qml qml/FocusRing.qml qml/Icon.qml qml/IconButton.qml
-    qml/KeyValueRow.qml qml/Menu.qml qml/MenuItem.qml qml/MenuSeparator.qml qml/Page.qml
+    qml/KeyValueRow.qml qml/Menu.qml qml/MenuItem.qml qml/MenuSeparator.qml qml/Page.qml qml/PathBar.qml
     qml/PopupSurface.qml qml/ProgressBar.qml qml/ScrollBar.qml qml/SearchField.qml qml/SegmentedControl.qml
     qml/SelectableTile.qml qml/SettingRow.qml qml/SpeedBar.qml qml/SpeedBarContent.qml qml/Sidebar.qml qml/SidebarItem.qml qml/SidebarSection.qml qml/Spinner.qml
     qml/StatTile.qml qml/StatusLine.qml qml/TabBar.qml qml/Tag.qml qml/TextField.qml qml/TitleBar.qml qml/Toaster.qml qml/ToggleSwitch.qml

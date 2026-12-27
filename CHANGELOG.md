@@ -2,6 +2,18 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.7.0
+
+New component, no existing API changes.
+
+- `PathBar`: breadcrumb of an absolute path that turns into a text field. `segments` (absolute paths from the
+  shown root to the current folder; each crumb shows its last part), `rootLabel` / `rootIcon` for the first crumb,
+  `completer` (a function from typed text to paths), `placeholder`, `editing`; signal `activated(path)`; `edit(initial)`
+  and `leave()`. Click a crumb to go there, click the empty part to type; Enter activates, Esc leaves, Tab takes the
+  first completion, Up / Down move through completions. Long paths keep the current crumb in view.
+- Icons: `layout-grid`, `panel-right`, `file`, `film`, `file-music`, `usb`, `folder-tree` (Lucide).
+- Gallery: 按钮与输入 shows a PathBar with completions.
+
 ## 0.6.1
 
 - `ZoomPanView`: only user zooms animate (wheel, pinch, keys, double click, `zoomTo`, `fit()`, `fitMode`). New
