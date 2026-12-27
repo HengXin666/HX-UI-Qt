@@ -19,6 +19,7 @@ qt_add_qml_module(hxui-gallery
         qml/TopologyPage.qml
         qml/ViewerPage.qml
         qml/PlayerPage.qml
+        qml/IslandPage.qml
         qml/Section.qml
         qml/demo.js
     RESOURCES

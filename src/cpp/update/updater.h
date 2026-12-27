@@ -8,7 +8,7 @@
 // QML:
 //   HxUpdater {
 //       id: updater
-//       owner: "HengXin666"; repo: "HXLoLi-Studio"
+//       owner: "BileCig518"; repo: "HXLoLi-Studio"
 //       currentVersion: Qt.application.version
 //       assetPattern: "HXLoLi_Studio-{version}-{arch}.AppImage"
 //       urlEnv: "HXLOLI_STUDIO_UPDATE_URL"     // a fake release (http or file URL) for tests

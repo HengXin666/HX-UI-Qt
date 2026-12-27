@@ -2,9 +2,39 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.5.0
+
+Dynamic-island pieces for HX-Island. Black in both themes by design (the island imitates hardware), so these four
+carry their own documented black / white constants; every duration still comes from Theme. No existing API changes.
+
+- `IslandShape`: the black borderless morphing shape (pill, minimal bubble, expanded panel). `targetWidth`,
+  `targetHeight`, `radius` (animated, clamped to half the size), `shadow` (three stacked translucent rings, no
+  shader), `fill` (#000000), `animated`; `morphing`, `contentItem`; content is clipped only while morphing. Curve
+  [0.2, 0.9, 0.1, 1.05], durSlow x 0.8 growing, durBase x 1.3 shrinking.
+- `LevelBars`: rounded level bars (call / recording / song waveform). `level` or per-bar `values`, `bars`,
+  `barWidth`, `maxHeight`, `minHeight`, `color` / `color2` (left-to-right gradient), `seed` (a still song shape),
+  `pulseMs` (slow step, 0 = still), `active`. Moves only when its inputs change.
+- `GlyphButton`: a glyph with no background (press dims and shrinks it), or with `text` a label / `filled` white
+  pill. Filled transport glyphs `play-fill`, `pause-fill`, `backward-fill`, `forward-fill`, `stop-fill`, else any
+  Lucide `iconName`. `size`, `color`, `ink`, `tip`, focus ring.
+- `MenuPopup` (+ `MenuPopupRow`): a black context menu drawn inside its parent (works on layer-shell surfaces),
+  fed by a model of `{ id, label, icon | iconSource, enabled, separator, toggle, checked, shortcut, children }`;
+  mnemonics dropped, submenus drill in with a back row and follow a replaced model by id. `openAt(x, y)`,
+  `close()`, `triggered(entry)`, `submenuOpened(entry)`, `closed()`, keyboard Up / Down / Return / Left / Right /
+  Escape.
+
 ## 0.4.0
 
 Media components for image viewers and players. No existing API changes.
+
+- `Toaster` / `AppWindow.toast()`: optional action button, `show(text, kind, ms, actionText, callback)` (撤销 after a
+  delete; runs once, then dismisses), and `position` top | bottom (`AppWindow.toastPosition`), so a player can keep
+  toasts off the subtitle area.
+- `ZoomPanView`: `doubleClickZooms` (false leaves double click to the host, e.g. fullscreen) and
+  `doubleClicked(x, y)`.
+- `ThumbnailGrid`: `showSubtitles` / `subtitleRole`, a second fainter caption line (an episode list's 继续看 第 3 集).
+- `MediaControlBar`: `subtitleLoadText` adds a 加载字幕… entry to the subtitle menu (`subtitleLoadRequested()`), and
+  keeps the subtitle button shown before any track exists.
 
 - `ZoomPanView`: zooms and pans one child item. Wheel zoom anchored at the cursor (`wheelZooms: false` makes
   the plain wheel pan and Ctrl+wheel zoom), pinch, drag to pan, double click toggles the rest zoom and 100%,

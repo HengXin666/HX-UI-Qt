@@ -239,14 +239,14 @@ private slots:
 
     void envOverridesReleaseUrl() {
         HxUpdater u;
-        u.setProperty("owner", QStringLiteral("HengXin666"));
+        u.setProperty("owner", QStringLiteral("BileCig518"));
         u.setProperty("repo", QStringLiteral("HXLoLi-Studio"));
         u.setProperty("urlEnv", QStringLiteral("HXUI_TEST_UPDATE_URL"));
         QCOMPARE(u.effectiveReleaseUrl(),
-                 QUrl(QStringLiteral("https://api.github.com/repos/HengXin666/HXLoLi-Studio/releases/latest")));
+                 QUrl(QStringLiteral("https://api.github.com/repos/BileCig518/HXLoLi-Studio/releases/latest")));
         u.setProperty("tagPrefix", QStringLiteral("studio-v"));
         QCOMPARE(u.effectiveReleaseUrl(),
-                 QUrl(QStringLiteral("https://api.github.com/repos/HengXin666/HXLoLi-Studio/releases?per_page=30")));
+                 QUrl(QStringLiteral("https://api.github.com/repos/BileCig518/HXLoLi-Studio/releases?per_page=30")));
         qputenv("HXUI_TEST_UPDATE_URL", "file:///tmp/fake.json");
         QCOMPARE(u.effectiveReleaseUrl(), QUrl(QStringLiteral("file:///tmp/fake.json")));
         qunsetenv("HXUI_TEST_UPDATE_URL");
@@ -257,18 +257,18 @@ private slots:
         const QByteArray atom =
             "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
             "<feed xmlns=\"http://www.w3.org/2005/Atom\">\n"
-            "  <link type=\"text/html\" rel=\"alternate\" href=\"https://github.com/HengXin666/hx-pxy/releases\"/>\n"
+            "  <link type=\"text/html\" rel=\"alternate\" href=\"https://github.com/BileCig518/hx-pxy/releases\"/>\n"
             "  <entry><id>tag:github.com,2008:Repository/1/client-v0.3.1</id>\n"
-            "    <link rel=\"alternate\" type=\"text/html\" href=\"https://github.com/HengXin666/hx-pxy/releases/tag/client-v0.3.1\"/>\n"
+            "    <link rel=\"alternate\" type=\"text/html\" href=\"https://github.com/BileCig518/hx-pxy/releases/tag/client-v0.3.1\"/>\n"
             "    <title>client-v0.3.1</title></entry>\n"
-            "  <entry><link rel=\"alternate\" type=\"text/html\" href=\"https://github.com/HengXin666/hx-pxy/releases/tag/v0.16.0\"/></entry>\n"
-            "  <entry><link rel=\"alternate\" type=\"text/html\" href=\"https://github.com/HengXin666/hx-pxy/releases/tag/client-v0.3.0\"/></entry>\n"
+            "  <entry><link rel=\"alternate\" type=\"text/html\" href=\"https://github.com/BileCig518/hx-pxy/releases/tag/v0.16.0\"/></entry>\n"
+            "  <entry><link rel=\"alternate\" type=\"text/html\" href=\"https://github.com/BileCig518/hx-pxy/releases/tag/client-v0.3.0\"/></entry>\n"
             "</feed>\n";
         QCOMPARE(hxui::update::tagsFromReleasesFeed(atom),
                  (QStringList{QStringLiteral("client-v0.3.1"), QStringLiteral("v0.16.0"), QStringLiteral("client-v0.3.0")}));
         QVERIFY(hxui::update::tagsFromReleasesFeed("not xml").isEmpty());
-        QCOMPARE(hxui::update::releasesFeedUrl(QStringLiteral("HengXin666"), QStringLiteral("hx-pxy")),
-                 QUrl(QStringLiteral("https://github.com/HengXin666/hx-pxy/releases.atom")));
+        QCOMPARE(hxui::update::releasesFeedUrl(QStringLiteral("BileCig518"), QStringLiteral("hx-pxy")),
+                 QUrl(QStringLiteral("https://github.com/BileCig518/hx-pxy/releases.atom")));
         QCOMPARE(hxui::update::webAssetUrl(QStringLiteral("o"), QStringLiteral("r"), QStringLiteral("client-v0.3.1"),
                                            QStringLiteral("SHA256SUMS")),
                  QUrl(QStringLiteral("https://github.com/o/r/releases/download/client-v0.3.1/SHA256SUMS")));

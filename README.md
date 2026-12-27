@@ -26,7 +26,7 @@ Requires Qt 6.8 or newer (Quick, QuickControls2, Network; Shapes and Effects shi
 ```cmake
 include(FetchContent)
 FetchContent_Declare(HxUiQt
-    GIT_REPOSITORY https://github.com/HengXin666/HX-UI-Qt.git
+    GIT_REPOSITORY https://github.com/BileCig518/HX-UI-Qt.git
     GIT_TAG        v0.4.0          # pin a tag; never track a branch
     GIT_SHALLOW    TRUE)
 FetchContent_MakeAvailable(HxUiQt)
@@ -171,7 +171,7 @@ plain slider. `HxUtil.formatDuration(seconds, reference)` gives the `h:mm:ss` te
 ```qml
 HxUpdater {
     id: updater
-    owner: "HengXin666"; repo: "HXLoLi-Studio"
+    owner: "BileCig518"; repo: "HXLoLi-Studio"
     currentVersion: Qt.application.version
     assetPattern: "HXLoLi_Studio-{version}-{arch}.AppImage"   // {version} {arch} {tag} {repo}
     tagPrefix: "v"                         // "hx-pxy-v" for monorepo tags: reads /releases and filters

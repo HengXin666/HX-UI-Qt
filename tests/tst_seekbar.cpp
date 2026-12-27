@@ -107,6 +107,24 @@ private slots:
         QTRY_VERIFY(!bar_->property("menuOpen").toBool());
     }
 
+    void subtitleLoadEntry() {
+        QSignalSpy spy(bar_, SIGNAL(subtitleLoadRequested()));
+        bar_->setProperty("subtitleTracks", QVariantList());
+        bar_->setProperty("subtitleLoadText", QString::fromUtf8("加载字幕…"));
+        QMetaObject::invokeMethod(bar_, "openMenu", Q_ARG(QVariant, QStringLiteral("subtitle")));
+        QTRY_VERIFY(bar_->property("menuOpen").toBool());
+        QObject *load = nullptr;
+        for (QObject *o : win_->findChildren<QObject *>())
+            if (o->inherits("QQuickMenuItem") && o->property("text").toString() == QString::fromUtf8("加载字幕…"))
+                load = o;
+        QVERIFY(load);
+        QVERIFY(load->property("visible").toBool());
+        QMetaObject::invokeMethod(load, "triggered");
+        QCOMPARE(spy.count(), 1);
+        QMetaObject::invokeMethod(bar_, "closeMenus");
+        QTRY_VERIFY(!bar_->property("menuOpen").toBool());
+    }
+
     void mediaIconsBundled() {
         QObject *icons = engine_.singletonInstance<QObject *>("HxUi", "Icons");
         QVERIFY(icons);

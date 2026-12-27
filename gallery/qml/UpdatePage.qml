@@ -10,7 +10,7 @@ Page {
 
     HxUpdater {
         id: real
-        owner: "HengXin666"
+        owner: "BileCig518"
         repo: "HX-UI-Qt"
         currentVersion: HxUtil.version
         assetPattern: "hxui-gallery-{version}-{arch}.AppImage"
@@ -20,7 +20,7 @@ Page {
         property string state
         property string message
         property string latest: "0.2.0"
-        property string notesUrl: "https://github.com/HengXin666/HX-UI-Qt/releases"
+        property string notesUrl: "https://github.com/BileCig518/HX-UI-Qt/releases"
         property real progress: 0
         property bool supported: true
         property bool autoCheck: true
@@ -56,7 +56,7 @@ Page {
             Layout.fillWidth: true
             implicitHeight: 190
             readOnly: true
-            text: "HxUpdater {\n    id: updater\n    owner: \"HengXin666\"; repo: \"HXLoLi-Studio\"\n    currentVersion: Qt.application.version\n    assetPattern: \"HXLoLi_Studio-{version}-{arch}.AppImage\"\n    urlEnv: \"HXLOLI_STUDIO_UPDATE_URL\"\n    settingsGroup: \"update\"\n    Component.onCompleted: checkOnStartup()\n}\nUpdateStatus { updater: updater; showPrefs: true }"
+            text: "HxUpdater {\n    id: updater\n    owner: \"BileCig518\"; repo: \"HXLoLi-Studio\"\n    currentVersion: Qt.application.version\n    assetPattern: \"HXLoLi_Studio-{version}-{arch}.AppImage\"\n    urlEnv: \"HXLOLI_STUDIO_UPDATE_URL\"\n    settingsGroup: \"update\"\n    Component.onCompleted: checkOnStartup()\n}\nUpdateStatus { updater: updater; showPrefs: true }"
         }
     }
 }

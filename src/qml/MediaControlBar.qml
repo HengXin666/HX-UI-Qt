@@ -8,7 +8,8 @@
 // Tracks are arrays or models of { id, title, lang, selected }; trackSelected(kind, id) has kind "audio" or
 // "subtitle", and the subtitle menu's off entry sends subtitleOffId. A menu button shows only with tracks to
 // pick (two or more audio tracks, any subtitle track). Speeds come from `speeds`; volume is 0..1.
-// openMenu(kind) / closeMenus() drive the menus from host shortcuts. menuOpen: hold an AutoHideOverlay.
+// subtitleLoadText ("加载字幕…") adds a last subtitle menu entry that sends subtitleLoadRequested(), and keeps
+// the subtitle button shown with no tracks yet. openMenu(kind) / closeMenus() drive the menus from host shortcuts. menuOpen: hold an AutoHideOverlay.
 // floating: a rounded popover surface (over video); false draws no background, for a host's own bar.
 import QtQuick
 import QtQuick.Layouts
@@ -29,6 +30,7 @@ Item {
     property var subtitleTracks: []
     property var subtitleOffId: -1
     property string subtitleOffText: "关闭字幕"
+    property string subtitleLoadText: ""
     property bool fullscreen: false
     property bool showPrevNext: true
     property bool hasPrevious: true
@@ -45,6 +47,7 @@ Item {
     signal speedRequested(real speed)
     signal trackSelected(string kind, var id)
     signal fullscreenRequested(bool fullscreen)
+    signal subtitleLoadRequested()
 
     function trackCount(m) { return !m ? 0 : m.length !== undefined ? m.length : m.count !== undefined ? m.count : 0; }
     function noSubtitle() {
@@ -159,7 +162,7 @@ Item {
             }
             IconButton {
                 id: subButton
-                visible: root.trackCount(root.subtitleTracks) > 0
+                visible: root.trackCount(root.subtitleTracks) > 0 || root.subtitleLoadText.length > 0
                 iconName: "captions"
                 tip: "字幕"
                 onClicked: root.openMenu("subtitle")
@@ -210,6 +213,13 @@ Item {
             delegate: trackItem
             onObjectAdded: (i, o) => { o.kind = "subtitle"; subMenu.insertItem(i + 2, o); }
             onObjectRemoved: (i, o) => subMenu.removeItem(o)
+        }
+        MenuSeparator { visible: root.subtitleLoadText.length > 0; height: visible ? implicitHeight : 0 }
+        MenuItem {
+            visible: root.subtitleLoadText.length > 0
+            height: visible ? implicitHeight : 0
+            text: root.subtitleLoadText
+            onTriggered: root.subtitleLoadRequested()
         }
     }
     Component {

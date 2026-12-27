@@ -93,6 +93,8 @@ Page {
                     speed: page.speed
                     audioTracks: page.audio
                     subtitleTracks: page.subs
+                    subtitleLoadText: "加载字幕…"
+                    onSubtitleLoadRequested: win.toast("打开字幕文件对话框", "info")
                     fullscreen: page.fullscreen
                     previewDelegate: Rectangle {
                         property real time

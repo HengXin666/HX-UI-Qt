@@ -1,7 +1,7 @@
 // ThumbnailGrid: a virtualised grid of image thumbnails (a folder, an album, an episode list).
 //   ThumbnailGrid { anchors.fill: parent; model: files; cellSize: 160; onActivated: i => open(i) }
 // Model rows carry an image url, a title and an optional badge ("GIF", "12P"); the role names are
-// sourceRole / titleRole / badgeRole. Images load asynchronously, decoded at the cell's size (sourceSize, in
+// sourceRole / titleRole / badgeRole (showSubtitles adds a second, fainter line from subtitleRole). Images load asynchronously, decoded at the cell's size (sourceSize, in
 // 32 px steps times the screen's device pixel ratio), behind a placeholder, and fade in once ready.
 // Columns stretch to fill the width; aspect is the thumbnail's height / width; fillMode crops by default.
 // Keys: arrows, Home / End, PageUp / PageDown move the current cell; Shift extends the selection from the
@@ -21,6 +21,8 @@ GridView {
     property int fillMode: Image.PreserveAspectCrop
     property string sourceRole: "source"
     property string titleRole: "title"
+    property bool showSubtitles: false
+    property string subtitleRole: "subtitle"
     property string badgeRole: "badge"
     property bool multiSelect: true
     readonly property var selection: priv.list
@@ -56,7 +58,8 @@ GridView {
     }
 
     readonly property int columns: Math.max(1, Math.floor((width - leftMargin - rightMargin) / (cellSize + spacing)))
-    readonly property int titleHeight: showTitles ? Theme.fontSmall + Theme.space3 : 0
+    readonly property int titleHeight: (showTitles ? Theme.fontSmall + Theme.space3 : 0)
+                                       + (showTitles && showSubtitles ? Theme.fontCaption + Theme.space1 : 0)
     cellWidth: Math.floor((width - leftMargin - rightMargin) / columns)
     cellHeight: Math.round((cellWidth - spacing) * aspect) + titleHeight + spacing
     cacheBuffer: cellHeight * 2 // decode about two rows ahead in each direction
@@ -233,6 +236,18 @@ GridView {
             color: cell.current || cell.selected ? Theme.foreground : Theme.mutedForeground
             font.pixelSize: Theme.fontSmall
             elide: Text.ElideMiddle
+            horizontalAlignment: Text.AlignHCenter
+        }
+        Text {
+            visible: root.showTitles && root.showSubtitles
+            anchors.top: frame.bottom
+            anchors.topMargin: Theme.space1 + 2 + Theme.fontSmall + Theme.space1
+            x: frame.x
+            width: frame.width
+            text: cell.row[root.subtitleRole] || ""
+            color: Theme.textFaint
+            font.pixelSize: Theme.fontCaption
+            elide: Text.ElideRight
             horizontalAlignment: Text.AlignHCenter
         }
         HoverHandler { id: hover }

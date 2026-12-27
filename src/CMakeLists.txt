@@ -13,6 +13,7 @@ set(HXUI_QML
     qml/BrandIcon.qml qml/LatencyPill.qml
     qml/TopologyGraph.qml qml/TopologyLink.qml qml/TopologyNode.qml
     qml/ZoomPanView.qml qml/ThumbnailGrid.qml qml/SeekBar.qml qml/MediaControlBar.qml qml/AutoHideOverlay.qml
+    qml/IslandShape.qml qml/LevelBars.qml qml/GlyphButton.qml qml/MenuPopup.qml qml/MenuPopupRow.qml
     generated/Theme.qml generated/Icons.qml
 )
 set_source_files_properties(generated/Theme.qml generated/Icons.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)

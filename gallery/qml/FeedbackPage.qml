@@ -30,7 +30,7 @@ Page {
         spacing: Theme.space4
         Section {
             name: "Toaster · Tooltip"
-            note: "窗口底部堆叠的短通知 (AppWindow 自带, window.toast()); 悬停提示延迟出现"
+            note: "窗口底部 (或 toastPosition: top 时顶部) 堆叠的短通知, 可带一个操作按钮如 撤销; 悬停提示延迟出现"
             Layout.preferredWidth: 1
             Layout.fillHeight: true
             Flow {
@@ -38,6 +38,7 @@ Page {
                 spacing: Theme.space2
                 Button { text: "成功通知"; iconName: "circle-check"; onClicked: win.toast("已复制到剪贴板", "success") }
                 Button { text: "错误通知"; iconName: "circle-x"; onClicked: win.toast("下载失败: 校验不符", "error") }
+                Button { text: "可撤销通知"; iconName: "trash-2"; onClicked: win.toast("已移到回收站: 黄昏.jpg", "info", 6000, "撤销", () => win.toast("已恢复", "success")) }
                 Button { text: "悬停看提示"; kind: "ghost"; tip: "提示画在窗口 overlay 上" }
             }
         }
