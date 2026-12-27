@@ -84,7 +84,7 @@ Page {
 
     Section {
         name: "PathBar"
-        note: "面包屑路径; 点一段前往, 点空白处 (或 Ctrl+L) 直接输入, Tab 补全, ↑↓ 选补全, Esc 退出"
+        note: "面包屑路径; 点一段前往, 点空白处 (或聚焦后回车) 直接输入, Tab 补全, ↑↓ 选补全, Esc 退出"
         PathBar {
             id: crumbs
             Layout.fillWidth: true
@@ -101,7 +101,7 @@ Page {
             completer: typed => folders.filter(f => f.startsWith(typed) && f !== typed)
             onActivated: path => folder = path.replace(/\/+$/, "").startsWith("/home/hx") ? path.replace(/\/+$/, "") : "/home/hx"
         }
-        StatusLine { Layout.fillWidth: true; text: "当前: " + crumbs.folder }
+        Text { text: "当前: " + crumbs.folder; color: Theme.mutedForeground; font.pixelSize: Theme.fontSmall; font.family: Theme.fontMono }
     }
 
     RowLayout {
