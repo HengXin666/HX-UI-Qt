@@ -8,6 +8,9 @@
 // declare `property real time` and `property string chapter`, kept up to date. formatTime(seconds) makes the
 // card text (default h:mm:ss through HxUtil.formatDuration). Keys: Left / Right step by `step`, Shift x6,
 // Home / End. The same bar works as a plain slider (duration: 1, step: 0.05, formatTime: v => ...).
+// onMedia: the over-video palette (Theme.media*, dark in both themes), for a bar drawn straight on the picture.
+// chapterStyle: "line" draws a mark at each chapter, "gap" cuts the track into segments (as on Bilibili).
+// thickness / hoverThickness: the track height at rest and while hovered, pressed or focused.
 import QtQuick
 
 Item {
@@ -21,6 +24,11 @@ Item {
     property var formatTime: s => HxUtil.formatDuration(s, root.duration)
     property bool showTooltip: true
     property color fillColor: Theme.brand
+    property bool onMedia: false
+    property string chapterStyle: "line"
+    property real thickness: 4
+    property real hoverThickness: 6
+    property bool knobAlways: false
     readonly property bool pressed: area.pressed
     readonly property bool hovered: area.containsMouse
     readonly property real hoverTime: priv.timeAt(area.mouseX)
@@ -36,7 +44,31 @@ Item {
         id: priv
         property real dragTime: 0
         property bool mouseFocus: false
-        readonly property real thickness: area.containsMouse || area.pressed || root.activeFocus ? 6 : 4
+        readonly property bool lit: area.containsMouse || area.pressed || root.activeFocus
+        readonly property real thickness: lit ? root.hoverThickness : root.thickness
+        readonly property color trackColor: root.onMedia ? Theme.mediaTrack : Theme.muted
+        readonly property color bufferColor: root.onMedia ? Theme.mediaBuffered : Theme.borderStrong
+        readonly property bool gaps: root.chapterStyle === "gap"
+        // chapter starts inside (0, duration), sorted: the segment edges in gap style
+        readonly property var cuts: {
+            const out = [];
+            if (root.duration > 0)
+                for (let i = 0; i < root.chapters.length; ++i) {
+                    const t = chapterTime(root.chapters[i]);
+                    if (t > 0 && t < root.duration)
+                        out.push(t);
+                }
+            return out.sort((a, b) => a - b);
+        }
+        readonly property var segments: {
+            if (!gaps || cuts.length === 0)
+                return [{ a: 0, b: 1 }];
+            const edges = [0].concat(cuts.map(t => frac(t)), [1]);
+            const out = [];
+            for (let i = 0; i + 1 < edges.length; ++i)
+                out.push({ a: edges[i], b: edges[i + 1] });
+            return out;
+        }
         function frac(t) { return root.duration > 0 ? Math.max(0, Math.min(1, t / root.duration)) : 0; }
         function timeAt(x) { return root.duration > 0 ? Math.max(0, Math.min(1, x / Math.max(1, root.width))) * root.duration : 0; }
         function chapterTime(c) { return typeof c === "number" ? c : (c && c.time !== undefined ? Number(c.time) : NaN); }
@@ -62,51 +94,64 @@ Item {
         height: priv.thickness
         Behavior on height { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
 
-        Rectangle {
-            anchors.fill: parent
-            radius: height / 2
-            color: Theme.muted
-            border.color: Theme.border
-            clip: true
-            Repeater {
-                model: root.buffered
-                delegate: Rectangle {
-                    required property var modelData
-                    x: priv.frac(modelData.start) * track.width
-                    width: Math.max(0, priv.frac(modelData.end) * track.width - x)
-                    height: track.height
-                    color: Theme.borderStrong
-                }
-            }
-            Rectangle {
-                width: priv.frac(root.shownPosition) * track.width
+        // one clipped segment per chapter in gap style, else one: track, buffered ranges, played part
+        Repeater {
+            model: priv.segments
+            delegate: Item {
+                id: seg
+                required property var modelData
+                required property int index
+                readonly property real gap: priv.gaps && index > 0 ? 2 : 0
+                x: Math.round(modelData.a * track.width) + gap
+                width: Math.max(0, Math.round(modelData.b * track.width) - x)
                 height: track.height
-                radius: height / 2
-                color: root.fillColor
-            }
-            Repeater {
-                model: root.duration > 0 ? root.chapters : []
-                delegate: Rectangle {
-                    required property var modelData
-                    readonly property real t: priv.chapterTime(modelData)
-                    visible: t > 0 && t < root.duration
-                    x: Math.round(priv.frac(t) * track.width) - 1
-                    width: 2
-                    height: track.height
-                    color: Theme.background
+                clip: true
+                Rectangle {
+                    anchors.fill: parent
+                    radius: priv.gaps ? 1 : height / 2
+                    color: priv.trackColor
+                    border.color: root.onMedia ? "transparent" : Theme.border
                 }
+                Repeater {
+                    model: root.buffered
+                    delegate: Rectangle {
+                        required property var modelData
+                        x: priv.frac(modelData.start) * track.width - seg.x
+                        width: Math.max(0, priv.frac(modelData.end) * track.width - seg.x - x)
+                        height: track.height
+                        color: priv.bufferColor
+                    }
+                }
+                Rectangle {
+                    width: Math.max(0, Math.min(seg.width, priv.frac(root.shownPosition) * track.width - seg.x))
+                    height: track.height
+                    radius: priv.gaps ? 1 : height / 2
+                    color: root.fillColor
+                }
+            }
+        }
+        Repeater {
+            model: root.duration > 0 && !priv.gaps ? root.chapters : []
+            delegate: Rectangle {
+                required property var modelData
+                readonly property real t: priv.chapterTime(modelData)
+                visible: t > 0 && t < root.duration
+                x: Math.round(priv.frac(t) * track.width) - 1
+                width: 2
+                height: track.height
+                color: root.onMedia ? Theme.mediaScrim : Theme.background
             }
         }
         Rectangle {
             id: knob
-            readonly property bool shown: area.containsMouse || area.pressed || root.activeFocus
+            readonly property bool shown: priv.lit || root.knobAlways
             x: priv.frac(root.shownPosition) * track.width - width / 2
             anchors.verticalCenter: parent.verticalCenter
-            width: 14
-            height: 14
-            radius: 7
-            color: root.fillColor
-            border.width: 2
+            width: root.onMedia ? 12 : 14
+            height: width
+            radius: width / 2
+            color: root.onMedia ? Theme.mediaInk : root.fillColor
+            border.width: root.onMedia ? 0 : 2
             border.color: Theme.background
             scale: shown ? 1 : 0
             Behavior on scale { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
@@ -170,15 +215,15 @@ Item {
             width: tipText.implicitWidth + 14
             height: tipText.implicitHeight + 8
             radius: Theme.radiusSm - 2
-            color: Theme.popover
-            border.color: Theme.borderStrong
+            color: root.onMedia ? Theme.mediaSurface : Theme.popover
+            border.color: root.onMedia ? "transparent" : Theme.borderStrong
             Text {
                 id: tipText
                 anchors.centerIn: parent
                 readonly property real t: area.pressed ? priv.dragTime : root.hoverTime
                 readonly property string chapter: priv.chapterAt(t)
                 text: root.formatTime(t) + (chapter.length ? "  ·  " + chapter : "")
-                color: Theme.popoverForeground
+                color: root.onMedia ? Theme.mediaInk : Theme.popoverForeground
                 font.pixelSize: Theme.fontSmall
                 font.features: { "tnum": 1 }
             }

@@ -24,7 +24,8 @@ AppWindow {
         { title: "拓扑", icon: "route", file: "topology" },
         { title: "看图", icon: "image", file: "viewer" },
         { title: "播放器", icon: "play", file: "player" },
-        { title: "灵动岛", icon: "audio-lines", file: "island" }
+        { title: "灵动岛", icon: "audio-lines", file: "island" },
+        { title: "桌面通知", icon: "bell", file: "notices" }
     ]
 
     width: shooting ? 1268 : 1200
@@ -94,7 +95,7 @@ AppWindow {
     Loader {
         id: pageLoader
         anchors.fill: parent
-        sourceComponent: [overview, controls, data, feedback, editor, update, icons, desktop, brands, topology, viewer, player, island][win.page]
+        sourceComponent: [overview, controls, data, feedback, editor, update, icons, desktop, brands, topology, viewer, player, island, notices][win.page]
     }
     Component { id: overview; OverviewPage { live: !win.shooting && win.visible } }
     Component { id: controls; ControlsPage {} }
@@ -109,6 +110,7 @@ AppWindow {
     Component { id: viewer; ViewerPage {} }
     Component { id: player; PlayerPage {} }
     Component { id: island; IslandPage {} }
+    Component { id: notices; NoticesPage {} }
 
     Dialog {
         id: about
@@ -135,7 +137,9 @@ AppWindow {
                 { page: 9, extra: "pin", file: "topology-hover" }, { page: 9, extra: "fold", file: "topology-fold" },
                 { page: 2, extra: "collapsed", file: "sidebar-collapsed" },
                 { page: 11, extra: "tracks", file: "player-tracks", wait: 600 },
-                { page: 12, extra: "menu", file: "island-menu" }
+                { page: 12, extra: "menu", file: "island-menu" },
+                { page: 13, extra: "notices", file: "notices-live", wait: 600 },
+                { page: 11, extra: "barPopup", file: "player-bar-episodes", wait: 600 }
             ];
             extras.forEach((e, k) => out.push(Object.assign({}, e, { theme: theme,
                 file: theme + "-" + String(pages.length + k + 1).padStart(2, "0") + "-" + e.file })));
@@ -154,6 +158,8 @@ AppWindow {
         else if (shot.extra === "fold") pageLoader.item.showFold();
         else if (shot.extra === "collapsed") sidebar.collapsed = true;
         else if (shot.extra === "tracks") pageLoader.item.openTracks();
+        else if (shot.extra === "notices") pageLoader.item.seed();
+        else if (shot.extra === "barPopup") pageLoader.item.openBarPopup();
         else if (shot.extra === "pink") Theme.brandOverride = "#ff88ff"; // a host brand, e.g. Studio's pink
     }
     function finishShot(shot) {

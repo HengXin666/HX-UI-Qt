@@ -27,7 +27,7 @@ Requires Qt 6.8 or newer (Quick, QuickControls2, Network; Shapes and Effects shi
 include(FetchContent)
 FetchContent_Declare(HxUiQt
     GIT_REPOSITORY https://github.com/BileCig518/HX-UI-Qt.git
-    GIT_TAG        v0.4.0          # pin a tag; never track a branch
+    GIT_TAG        v0.6.0          # pin a tag; never track a branch
     GIT_SHALLOW    TRUE)
 FetchContent_MakeAvailable(HxUiQt)
 
@@ -117,7 +117,8 @@ python3 tools/gen_theme.py
 | Input | `TextField`, `SearchField`, `CodeEditor` |
 | Display | `Icon`, `BrandIcon` (+ `HxBrands`, C++), `LatencyPill`, `Badge`, `Avatar`, `Tooltip`, `ProgressBar`, `Spinner`, `EmptyState`, `Banner`, `StatusLine` |
 | Overlays | `Toaster`, `Dialog`, `ConfirmDialog`, `Menu`, `MenuItem`, `MenuSeparator` |
-| Media | `ZoomPanView`, `ThumbnailGrid`, `SeekBar`, `MediaControlBar`, `AutoHideOverlay` |
+| Desktop notices | `NoticeHost` (C++: screen choice, corner placement, stacking, island handoff), `NoticeWindow`, `NoticeStack`, `NoticeCard`, `NoticeHandoff` / `ScriptedHandoff` (C++) |
+| Media | `ZoomPanView`, `ThumbnailGrid`, `SeekBar`, `MediaControlBar`, `AutoHideOverlay`, `PlayerBar`, `MediaTopBar`, `MediaScrim`, `MediaOsd`, `MediaPopup`, `MediaOptionList`, `MediaEpisodeGrid`, `MediaTextButton`, `MediaVolumeButton`, `MediaUpNextChip` |
 | Update | `HxUpdater` (C++), `UpdateStatus` |
 | Helpers | `Theme`, `Icons` (singletons), `HxUtil` (C++ singleton), `FocusRing` |
 
@@ -166,6 +167,58 @@ Item {                             // video area
 `SeekBar` also works alone (buffered ranges, chapter marks, hover time with a `previewDelegate` slot) and as a
 plain slider. `HxUtil.formatDuration(seconds, reference)` gives the `h:mm:ss` text.
 
+A Bilibili-style player over full-bleed video uses `PlayerBar` instead: a thin seek bar along its top edge (chapter
+gaps, grows on hover), play / next / "00:06 / 00:30" on the left, the host's text buttons, 倍速, 字幕, volume
+(vertical slider on hover), settings and fullscreen on the right, each list opening upward in a `MediaPopup`.
+Everything drawn over video uses the `Theme.media*` colours, which are dark in both themes.
+
+```qml
+AutoHideOverlay {
+    timeout: 2000
+    hold: bar.popupOpen || episodes.opened
+    MediaScrim { edge: Qt.TopEdge; anchors.top: parent.top; width: parent.width; height: 96; strength: 0.7 }
+    MediaScrim { edge: Qt.BottomEdge; anchors.bottom: parent.bottom; width: parent.width; height: 180 }
+    MediaTopBar { window: win; width: parent.width; title: "魔法少女テスト · 第 1 話"; onBackRequested: back() }
+    PlayerBar {
+        id: bar; anchors.bottom: parent.bottom; width: parent.width
+        playing: player.playing; position: player.position; duration: player.duration; chapters: player.chapters
+        onPlayPauseRequested: player.toggle(); onSeekRequested: s => player.seek(s)
+        MediaTextButton { id: epButton; text: "选集"; onClicked: episodes.toggle() }   // goes before 倍速
+    }
+    MediaPopup { id: episodes; trigger: epButton; bounds: bar
+                 MediaEpisodeGrid { model: eps; current: index; onPicked: i => play(i) } }
+}
+MediaOsd { id: osd; anchors.fill: parent }       // osd.show("音量 60%", "volume-2"); osd.pulse("pause-fill")
+MediaUpNextChip { title: "第 2 話"; shown: nearEnd; counting: atEnd; onClicked: next() }
+```
+
+### Desktop notices
+
+Cards outside any app window (approval prompts, alerts), for tray-style apps. `NoticeHost` owns the notices and
+places one `NoticeWindow` in a corner of the screen the user works on (the active window's, else the cursor's,
+else primary; chosen each time the stack appears), inside `QScreen::availableGeometry` so panels on any edge are
+respected. On Wayland with LayerShellQt (optional at build time, `-DHXUI_LAYER_SHELL=OFF` to skip) it is a
+layer-shell surface anchored to that corner with exclusive zone 0 (the compositor keeps it off the panels and
+picks the active output), keyboard on demand; elsewhere a frameless tool window. It never takes focus unless a
+shown notice needs the keyboard.
+
+```qml
+NoticeHost {
+    id: host
+    corner: "top-right"            // top-left | bottom-right | bottom-left
+    handoff: island                // optional NoticeHandoff (C++ subclass): another surface that can show it
+    onResolved: (key, action, source) => answer(key, action)   // exactly once, from the card or the handoff
+}
+NoticeWindow { host: host }        // or NoticeStack { host: host } inside a page; delegate: for custom cards
+// host.post({ title, text, icon, tone, actions: [{ id, label, style }], timeoutMs, keyboard, handoff, data })
+```
+
+With a handoff that is `available`, each notice is offered to it first and the floating card waits up to
+`handoffTimeout` (300 ms) for `accepted(key)`; no answer, `declined`, or the surface going away shows the card.
+`revealRequested(key)` ("open" there) shows the card too; a notice that needs the keyboard is never handed off.
+`resolve()` answers a notice once and withdraws it from both surfaces. `NoticeHost.preview(...)` exposes the
+placement math for a described desktop (`src/cpp/notice/notice_placement.h` for C++ tests).
+
 ### Self-update
 
 ```qml
@@ -209,12 +262,12 @@ and a host brand colour, then quits. CI uploads them as the `gallery-screenshots
 ```
 include/HxUi/HxUi.h     consumer header (plugin import, hxui::init)
 src/qml/                one file per component
-src/cpp/                HxUtil, Sparkline, TableRowsModel, ListTableModel, HxBrands, TopologyLayout, update/
+src/cpp/                HxUtil, Sparkline, TableRowsModel, ListTableModel, HxBrands, TopologyLayout, update/, notice/
 src/generated/          Theme.qml, theme_fonts.h, Icons.qml, brands_data.h (generated, committed)
 tokens/                 copy of HX-UI dist/tokens.json
 tools/                  gen_theme.py, gen_icons.py, gen_brands.py
 gallery/                hxui-gallery
-tests/                  Qt Test: updater, helpers, theme, fonts, brands, topology, sidebar, media components
+tests/                  Qt Test: updater, helpers, theme, fonts, brands, topology, sidebar, media components, notices
 ```
 
 ## License

@@ -1,4 +1,6 @@
-// 播放器: SeekBar, MediaControlBar and AutoHideOverlay over a stand-in video frame.
+// 播放器: SeekBar, MediaControlBar and AutoHideOverlay over a stand-in video frame; then the Bilibili-style set:
+// PlayerBar, MediaTopBar, MediaScrim, MediaOsd, MediaPopup with MediaOptionList / MediaEpisodeGrid,
+// MediaVolumeButton and MediaUpNextChip.
 import QtQuick
 import QtQuick.Layouts
 import HxUi
@@ -19,11 +21,18 @@ Page {
     property var subs: [{ id: 1, title: "简体中文", lang: "chs", selected: true }, { id: 2, title: "繁體中文", lang: "cht", selected: false },
                         { id: 3, title: "English", lang: "eng", selected: false }]
 
+    property int episode: 4
+    property bool upNextOff: false
+    readonly property var episodes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => ({
+        label: String(n), title: "第 " + n + " 話", finished: n < 4, progress: n === 5 ? 0.35 : n < 4 ? 1 : 0 }))
+
     function openTracks() { bar.openMenu("subtitle"); }
-    function closeAll() { bar.closeMenus(); }
+    function openBarPopup() { page.scrollTo(barSection); episodes2.open(); }
+    function closeAll() { bar.closeMenus(); pbar.closePopups(); episodes2.close(); }
     function pick(list, id) { return list.map(t => Object.assign({}, t, { selected: t.id === id })); }
 
     title: "播放器"
+    Component.onCompleted: if (win.shooting) { osd.timeout = 60000; osd.show("音量 60%", "volume-2"); }
     subtitle: "进度条, 控制栏与自动隐藏浮层. 控制栏只显示状态并发出请求, 由播放器更新属性."
 
     Section {
@@ -132,6 +141,112 @@ Page {
                 repeat: true
                 running: page.playing && page.visible && !win.shooting
                 onTriggered: page.position = Math.min(page.duration, page.position + 1)
+            }
+        }
+    }
+
+    Section {
+        id: barSection
+        name: "PlayerBar · MediaTopBar · MediaOsd · MediaUpNextChip"
+        note: "Bilibili 风格: 进度条在控制栏上沿 (章节为小缺口, 悬停变粗并显示时间与预览); 倍速 / 字幕 / 设置 / 选集向上弹出紧凑列表; 音量悬停出竖直滑块; 中央小提示; 右下 即将播放. 视频上方的控件在亮色主题下也保持深色"
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 380
+            radius: Theme.radiusMd
+            color: "black"
+            clip: true
+            Image {
+                anchors.fill: parent
+                source: page.assets + "photo-large.jpg"
+                fillMode: Image.PreserveAspectCrop
+                sourceSize.width: 1280
+            }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: { osd.pulse(page.playing ? "pause-fill" : "play-fill"); page.playing = !page.playing; }
+            }
+            MediaOsd { id: osd; anchors.fill: parent }
+            AutoHideOverlay {
+                hold: !page.playing || pbar.popupOpen || episodes2.opened || win.shooting
+                timeout: 2000
+                MediaScrim { edge: Qt.TopEdge; anchors.top: parent.top; width: parent.width; height: 90; strength: 0.7 }
+                MediaScrim { edge: Qt.BottomEdge; anchors.bottom: parent.bottom; width: parent.width; height: 140 }
+                MediaTopBar {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    window: win
+                    title: "魔法少女テスト  ·  第 " + page.episode + " 話"
+                    subtitle: "はじまりの朝"
+                    showWindowButtons: false
+                    onBackRequested: win.toast("返回", "info")
+                }
+                PlayerBar {
+                    id: pbar
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: Theme.space1
+                    playing: page.playing
+                    position: page.position
+                    duration: page.duration
+                    buffered: [{ start: 0, end: 820 }]
+                    chapters: page.chapters
+                    volume: page.volume
+                    muted: page.muted
+                    speed: page.speed
+                    audioTracks: page.audio
+                    subtitleTracks: page.subs
+                    subtitleLoadText: "加载字幕…"
+                    fullscreen: page.fullscreen
+                    previewDelegate: Rectangle {
+                        property real time
+                        width: 160
+                        height: 90
+                        radius: Theme.radiusSm
+                        color: Theme.mediaSurface
+                        clip: true
+                        Image {
+                            anchors.fill: parent
+                            anchors.margins: 2
+                            source: page.assets + "photo-" + (Math.floor(parent.time / 240) % 6 + 1) + ".jpg"
+                            fillMode: Image.PreserveAspectCrop
+                            sourceSize.width: 160
+                        }
+                    }
+                    onPlayPauseRequested: { osd.pulse(page.playing ? "pause-fill" : "play-fill"); page.playing = !page.playing; }
+                    onSeekRequested: s => page.position = s
+                    onNextRequested: page.episode = Math.min(12, page.episode + 1)
+                    onVolumeRequested: v => { page.volume = v; page.muted = false; osd.show("音量 " + Math.round(v * 100) + "%", "volume-2"); }
+                    onMuteRequested: m => page.muted = m
+                    onSpeedRequested: s => { page.speed = s; osd.show(pbar.speedText(s), ""); }
+                    onTrackSelected: (kind, id) => {
+                        if (kind === "audio") page.audio = page.pick(page.audio, id);
+                        else page.subs = page.pick(page.subs, id);
+                    }
+                    onFullscreenRequested: f => page.fullscreen = f
+                    MediaTextButton { id: episodeButton; text: "选集"; active: episodes2.opened; onClicked: episodes2.toggle() }
+                }
+                MediaPopup {
+                    id: episodes2
+                    trigger: episodeButton
+                    bounds: pbar
+                    MediaEpisodeGrid {
+                        model: page.episodes
+                        current: page.episode - 1
+                        onPicked: i => { page.episode = i + 1; episodes2.close(); }
+                    }
+                }
+            }
+            MediaUpNextChip {
+                anchors.right: parent.right
+                anchors.rightMargin: Theme.space4
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: pbar.height + Theme.space3
+                shown: !page.upNextOff && !pbar.popupOpen && !episodes2.opened // never over an open popup
+                title: "第 " + (page.episode + 1) + " 話"
+                onClicked: page.episode = Math.min(12, page.episode + 1)
+                onCancelled: page.upNextOff = true
             }
         }
     }

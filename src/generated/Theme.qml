@@ -78,6 +78,13 @@ QtObject {
     readonly property color onSolid: dark ? "#fffafafa" : "#fffafafa" // ink on solid destructive / success / info fills
     readonly property color latencyFair: dark ? "#ffa3d63c" : "#ff5f9a0c" // latency 200-299 ms: lime between success and warning
     readonly property color latencySlow: dark ? "#fffb8a3c" : "#ffe5600f" // latency 500 ms and up: orange between warning and destructive
+    readonly property color mediaInk: dark ? "#fffafafa" : "#fffafafa" // icons and text over video
+    readonly property color mediaInkMuted: dark ? "#b8ffffff" : "#b8ffffff" // secondary text over video (time total, hints)
+    readonly property color mediaScrim: dark ? "#a6000000" : "#a6000000" // strongest stop of the gradient behind controls over video
+    readonly property color mediaSurface: dark ? "#eb18191c" : "#eb18191c" // popups, menus and the OSD over video
+    readonly property color mediaHover: dark ? "#1fffffff" : "#1fffffff" // hover fill inside media popups and on media buttons
+    readonly property color mediaTrack: dark ? "#40ffffff" : "#40ffffff" // seek / volume track at rest over video
+    readonly property color mediaBuffered: dark ? "#73ffffff" : "#73ffffff" // buffered range on a seek bar over video
     readonly property color successSoft: Qt.rgba(success.r, success.g, success.b, 0.14)
     readonly property color warningSoft: Qt.rgba(warning.r, warning.g, warning.b, 0.14)
     readonly property color infoSoft: Qt.rgba(info.r, info.g, info.b, 0.14)

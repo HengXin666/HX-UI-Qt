@@ -34,6 +34,14 @@ DERIVED = {
     "onSolid": ("#fffafafa", "#fffafafa", "ink on solid destructive / success / info fills"),
     "latencyFair": ("#ffa3d63c", "#ff5f9a0c", "latency 200-299 ms: lime between success and warning"),
     "latencySlow": ("#fffb8a3c", "#ffe5600f", "latency 500 ms and up: orange between warning and destructive"),
+    # over video the controls stay dark in both themes (video pixels are never themed)
+    "mediaInk": ("#fffafafa", "#fffafafa", "icons and text over video"),
+    "mediaInkMuted": ("#b8ffffff", "#b8ffffff", "secondary text over video (time total, hints)"),
+    "mediaScrim": ("#a6000000", "#a6000000", "strongest stop of the gradient behind controls over video"),
+    "mediaSurface": ("#eb18191c", "#eb18191c", "popups, menus and the OSD over video"),
+    "mediaHover": ("#1fffffff", "#1fffffff", "hover fill inside media popups and on media buttons"),
+    "mediaTrack": ("#40ffffff", "#40ffffff", "seek / volume track at rest over video"),
+    "mediaBuffered": ("#73ffffff", "#73ffffff", "buffered range on a seek bar over video"),
 }
 # 4 px grid; HX-UI uses Tailwind spacing, these are the steps the desktop components use.
 SPACING = {"space1": 4, "space2": 8, "space3": 12, "space4": 16, "space5": 20, "space6": 24, "space8": 32}

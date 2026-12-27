@@ -2,6 +2,57 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.6.0
+
+Desktop notification cards outside app windows. No existing API changes.
+
+- `NoticeHost` (C++, QML element): owns the notices (`model`, a list model: `key`, `title`, `text`, `icon`, `tone`,
+  `actions`, `timeoutMs`, `keyboard`, `payload`, `state`, `shown`) and places one stack window. `post(notice)` (an
+  existing key updates), `update`, `resolve(key, action)` (exactly once; `resolved(key, action, source)` with
+  source `card` or `handoff`), `withdraw` (gone without an answer), `hide` / `reveal`, `hold` (a hovered timed
+  notice waits), `stateOf`. Properties `corner` (top-right default), `screenPolicy` (active | cursor | primary),
+  `margin`, `layerScope`, `handoff`, `handoffTimeout` (300 ms), `windowWanted`, `shownCount`, `wantsKeyboard`,
+  `maxHeight`, `screenName`, `layerShell`.
+- Placement: the screen is chosen each time the stack appears (active window's screen, else the cursor's, else
+  primary; a cursor in a gap of a mixed-scale X11 layout picks the nearest screen) and kept while it is up; the
+  corner is inside `QScreen::availableGeometry` (bogus available areas fall back to the geometry); re-placed on
+  screen add / remove, geometry, available area and DPI changes; a stack whose screen goes away remaps on a fresh
+  choice. Cards stack away from the corner (the oldest keeps it; `newestAtCorner` flips it), the window is
+  clamped to the screen and the stack scrolls.
+- Wayland: with LayerShellQt found at build time (optional, `HXUI_LAYER_SHELL`), a layer-shell surface anchored to
+  the corner, exclusive zone 0 (the compositor keeps it off the panels on any edge and picks the active output
+  unless `screenPolicy` is primary), keyboard on demand, not activated on show (layer-shell-qt ≥ 6.4), not closed
+  when its output goes away. Elsewhere a frameless tool window that does not accept focus. Focus moves only when a
+  shown notice needs the keyboard (password entry). `NoticeHost.layerShellBuiltIn()`.
+- `NoticeHandoff` (C++ interface): hands notices to another surface (a dynamic island): `offer` / `withdraw`,
+  signals `accepted`, `declined`, `resolved`, `revealRequested`, `availableChanged`. Offered notices draw no card
+  until the handoff timeout passes without an answer; a late answer leaves the card where it is; the surface
+  going away shows everything it held; keyboard notices are never handed off. `ScriptedHandoff` plays one from
+  QML (gallery, tests).
+- QML: `NoticeWindow` (transparent window bound to a host), `NoticeStack` (the cards; custom `delegate`),
+  `NoticeCard` (tone stripe, icon, title, text, actions, close, extra content slot; fades in by `Theme.durBase`,
+  reduced motion lands at once).
+- Gallery: page 桌面通知 with a placement diagram of a two-screen desktop with panels on different edges (shots
+  `<theme>-14-notices`, extra `<theme>-26-notices-live`; the older extras renumber after the pages). Tests:
+  `tst_notice_placement`, `tst_notice_ledger`, `tst_notice_host` (two offscreen screens).
+
+### Player (0.6.0)
+
+Also Bilibili-style player pieces for HX-Miru. No existing API changes; SeekBar gains options only.
+
+- Theme: `mediaInk`, `mediaInkMuted`, `mediaScrim`, `mediaSurface`, `mediaHover`, `mediaTrack`, `mediaBuffered`
+  (DERIVED, the same in both themes: controls over video stay dark).
+- `SeekBar`: `onMedia` (the over-video palette), `chapterStyle: "gap"` (chapters cut the track into segments),
+  `thickness` / `hoverThickness`, `knobAlways`.
+- `GlyphButton`: `next-fill` glyph.
+- `PlayerBar`: seek bar on top; play / pause, next, time; host actions, 倍速, 字幕, volume, settings, fullscreen;
+  `popupOpen`, `openPopup(kind)`, `closePopups()`, `settingsContent`, `speedText(s)`, `clock(s, total)`.
+- `MediaPopup` (hover-open, linger, pin on click, kept inside `bounds`), `MediaOptionList`, `MediaEpisodeGrid`,
+  `MediaTextButton`, `MediaVolumeButton` (vertical slider), `MediaTopBar` (title row with window buttons),
+  `MediaScrim` (eased gradient), `MediaOsd` (centre pill and play / pause pulse, render-thread animators),
+  `MediaUpNextChip` (即将播放 with countdown and 取消).
+- Gallery: 播放器 page shows them over a photo; shot `player-bar-episodes`. Test `tst_playerbar`.
+
 ## 0.5.0
 
 Dynamic-island pieces for HX-Island. Black in both themes by design (the island imitates hardware), so these four

@@ -14,6 +14,9 @@ set(HXUI_QML
     qml/TopologyGraph.qml qml/TopologyLink.qml qml/TopologyNode.qml
     qml/ZoomPanView.qml qml/ThumbnailGrid.qml qml/SeekBar.qml qml/MediaControlBar.qml qml/AutoHideOverlay.qml
     qml/IslandShape.qml qml/LevelBars.qml qml/GlyphButton.qml qml/MenuPopup.qml qml/MenuPopupRow.qml
+    qml/NoticeCard.qml qml/NoticeStack.qml qml/NoticeWindow.qml
+    qml/MediaScrim.qml qml/MediaOsd.qml qml/MediaPopup.qml qml/MediaTextButton.qml qml/MediaOptionList.qml
+    qml/MediaEpisodeGrid.qml qml/MediaVolumeButton.qml qml/MediaUpNextChip.qml qml/MediaTopBar.qml qml/PlayerBar.qml
     generated/Theme.qml generated/Icons.qml
 )
 set_source_files_properties(generated/Theme.qml generated/Icons.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
@@ -47,6 +50,10 @@ qt_add_qml_module(HxUi
         cpp/update/version.h cpp/update/version.cpp
         cpp/update/github.h cpp/update/github.cpp
         cpp/update/installer.h cpp/update/installer.cpp
+        cpp/notice/notice_placement.h cpp/notice/notice_placement.cpp
+        cpp/notice/notice_handoff.h
+        cpp/notice/notice_ledger.h cpp/notice/notice_ledger.cpp
+        cpp/notice/notice_host.h cpp/notice/notice_host.cpp cpp/notice/notice_shell.cpp
         cpp/hxui.cpp
         generated/theme_fonts.h
         ${PROJECT_SOURCE_DIR}/include/HxUi/HxUi.h
@@ -63,8 +70,40 @@ target_include_directories(HxUi
     PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/generated
         ${CMAKE_CURRENT_SOURCE_DIR}/cpp/update
+        ${CMAKE_CURRENT_SOURCE_DIR}/cpp/notice
 )
 target_link_libraries(HxUi PUBLIC Qt6::Core Qt6::Gui Qt6::Network Qt6::Qml Qt6::Quick Qt6::QuickControls2)
+
+# NoticeHost places its window as a layer-shell surface on Wayland when LayerShellQt is installed (optional; without
+# it the notices are a frameless tool window, which a Wayland compositor positions itself)
+option(HXUI_LAYER_SHELL "use LayerShellQt for NoticeHost on Wayland when found" ON)
+if(HXUI_LAYER_SHELL AND NOT TARGET LayerShellQt::Interface)
+    find_package(LayerShellQt QUIET)
+    if(LayerShellQt_FOUND)
+        # the static HxUi carries the link to every target linking it (tests, gallery, consumers), which must see it
+        set_target_properties(LayerShellQt::Interface PROPERTIES IMPORTED_GLOBAL TRUE)
+    endif()
+endif()
+if(HXUI_LAYER_SHELL AND TARGET LayerShellQt::Interface)
+    target_link_libraries(HxUi PRIVATE LayerShellQt::Interface)
+    target_compile_definitions(HxUi PRIVATE HXUI_LAYER_SHELL=1)
+    # setActivateOnShow arrived after layer-shell-qt 6.3
+    include(CheckCXXSourceCompiles)
+    get_target_property(_ls_inc LayerShellQt::Interface INTERFACE_INCLUDE_DIRECTORIES)
+    get_target_property(_qt_inc Qt6::Gui INTERFACE_INCLUDE_DIRECTORIES)
+    get_target_property(_qtc_inc Qt6::Core INTERFACE_INCLUDE_DIRECTORIES)
+    set(CMAKE_REQUIRED_INCLUDES ${_ls_inc} ${_qt_inc} ${_qtc_inc})
+    set(CMAKE_REQUIRED_FLAGS "-std=c++20 -fPIC")
+    check_cxx_source_compiles("#include <LayerShellQt/Window>
+        void f(LayerShellQt::Window *w) { w->setActivateOnShow(false); }
+        int main() { return 0; }" HXUI_LAYER_SHELL_ACTIVATE_ON_SHOW)
+    unset(CMAKE_REQUIRED_INCLUDES)
+    unset(CMAKE_REQUIRED_FLAGS)
+    if(HXUI_LAYER_SHELL_ACTIVATE_ON_SHOW)
+        target_compile_definitions(HxUi PRIVATE HXUI_LAYER_SHELL_ACTIVATE_ON_SHOW=1)
+    endif()
+    message(STATUS "HxUi: NoticeHost uses LayerShellQt ${LayerShellQt_VERSION}")
+endif()
 
 # One target for consumers: library + its static QML plugin.
 add_library(HxUiQt INTERFACE)
