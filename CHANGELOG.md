@@ -18,6 +18,8 @@ New components for file pickers and managers (HX-Erabu); one additive ThumbnailG
 - `DetailList`: a virtualised list with an icon, a title and sortable columns (`columns`: role, title, width,
   align, sortKey); `sortKey` / `ascending` with `sortRequested(key, ascending)`; `dimRole` rows faded; selection
   and keys as ThumbnailGrid; `dragData(rows)` drags the selection out of the window.
+- Fix: `Icon` redraws when its name changes in a delegate a ListView reuses (the curve renderer kept the old
+  path, so a reused row showed the icon of the row it came from).
 - `ThumbnailGrid`: `compactRole` draws rows whose role is true at half size and centred (file icons among
   photos); unset, nothing changes.
 - `PathBar`: Tab moves focus on when there is nothing to complete; a click outside the completion list leaves

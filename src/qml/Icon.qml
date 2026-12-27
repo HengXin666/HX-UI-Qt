@@ -16,20 +16,25 @@ Item {
     implicitWidth: size
     implicitHeight: size
 
-    Shape {
-        width: 24
-        height: 24
-        scale: root.size / 24
-        transformOrigin: Item.TopLeft
-        visible: root.pathData !== ""
-        preferredRendererType: Shape.CurveRenderer
-        ShapePath {
-            strokeColor: root.color
-            strokeWidth: root.strokeWidth
-            fillColor: "transparent"
-            capStyle: ShapePath.RoundCap
-            joinStyle: ShapePath.RoundJoin
-            PathSvg { path: root.pathData }
+    // one Shape per path, made again when the name changes: the curve renderer does not redraw a changed
+    // PathSvg in a delegate a ListView reuses (a reused row kept the icon of the row it came from)
+    Repeater {
+        model: root.pathData !== "" ? [root.pathData] : []
+        Shape {
+            required property string modelData
+            width: 24
+            height: 24
+            scale: root.size / 24
+            transformOrigin: Item.TopLeft
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                strokeColor: root.color
+                strokeWidth: root.strokeWidth
+                fillColor: "transparent"
+                capStyle: ShapePath.RoundCap
+                joinStyle: ShapePath.RoundJoin
+                PathSvg { path: modelData }
+            }
         }
     }
 }
