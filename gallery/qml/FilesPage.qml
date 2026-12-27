@@ -32,6 +32,7 @@ Page {
             Layout.preferredWidth: 260
             Layout.fillHeight: true
             title: "文件夹"
+            fillContent: true
             TreeList {
                 id: tree
                 Layout.fillWidth: true
@@ -44,6 +45,7 @@ Page {
             Layout.fillWidth: true
             Layout.fillHeight: true
             title: "图片"
+            fillContent: true
             subtitle: files.count + " 项 · 选中 " + list.selectionCount
             DetailList {
                 id: list
