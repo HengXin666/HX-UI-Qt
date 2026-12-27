@@ -28,7 +28,7 @@ TreeView {
         if (row < 0)
             return;
         selectionModel.setCurrentIndex(index, ItemSelectionModel.ClearAndSelect);
-        positionViewAtRow(row, TableView.Contain);
+        positionViewAtRow(row, TableView.AlignVCenter); // the revealed row with its neighbours, not at an edge
     }
     function activateRow(row) {
         const idx = index(row, 0);

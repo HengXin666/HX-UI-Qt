@@ -3,7 +3,8 @@
 // Model rows carry an image url, a title and an optional badge ("GIF", "12P"); the role names are
 // sourceRole / titleRole / badgeRole (showSubtitles adds a second, fainter line from subtitleRole). Images load asynchronously, decoded at the cell's size (sourceSize, in
 // 32 px steps times the screen's device pixel ratio), behind a placeholder, and fade in once ready.
-// Columns stretch to fill the width; aspect is the thumbnail's height / width; fillMode crops by default.
+// Columns stretch to fill the width; aspect is the thumbnail's height / width; fillMode crops by default;
+// compactRole names a role whose true rows (file type icons among photos) draw at half size, centred.
 // Keys: arrows, Home / End, PageUp / PageDown move the current cell; Shift extends the selection from the
 // anchor, Ctrl moves without selecting (Ctrl+Space toggles), Ctrl+A selects all; Enter emits activated(index).
 // Mouse: click selects, Ctrl+click toggles, Shift+click selects a range, double click activates.
@@ -24,6 +25,7 @@ GridView {
     property bool showSubtitles: false
     property string subtitleRole: "subtitle"
     property string badgeRole: "badge"
+    property string compactRole: "" // rows where this role is true draw their image at half size, centred (file icons)
     property bool multiSelect: true
     readonly property var selection: priv.list
     readonly property int selectionCount: priv.list.length
@@ -145,6 +147,7 @@ GridView {
                                    ? model.modelData : model
         readonly property bool current: root.currentIndex === index
         readonly property bool selected: priv.map[index] === true
+        readonly property bool compact: root.compactRole !== "" && !!row[root.compactRole]
         readonly property string badge: row[root.badgeRole] !== undefined && row[root.badgeRole] !== null ? String(row[root.badgeRole]) : ""
         width: root.cellWidth
         height: root.cellHeight
@@ -169,10 +172,11 @@ GridView {
             Image {
                 id: thumb
                 anchors.fill: parent
+                anchors.margins: cell.compact ? frame.width / 4 : 0
                 source: cell.row[root.sourceRole] || ""
                 asynchronous: true
                 cache: true
-                fillMode: root.fillMode
+                fillMode: cell.compact ? Image.PreserveAspectFit : root.fillMode
                 // decode small: the cell's size in 32 px steps, so a window resize does not re-decode every image
                 sourceSize: Qt.size(Math.ceil(frame.width * Screen.devicePixelRatio / 32) * 32,
                                     Math.ceil(frame.height * Screen.devicePixelRatio / 32) * 32)

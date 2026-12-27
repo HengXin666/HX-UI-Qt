@@ -4,7 +4,7 @@ All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
 ## 0.7.0
 
-New components for file pickers and managers (HX-Erabu), no existing API changes.
+New components for file pickers and managers (HX-Erabu); one additive ThumbnailGrid property.
 
 - `PathBar`: breadcrumb of an absolute path that turns into a text field. `segments` (absolute paths from the
   shown root to the current folder; each crumb shows its last part), `rootLabel` / `rootIcon` for the first crumb,
@@ -18,6 +18,8 @@ New components for file pickers and managers (HX-Erabu), no existing API changes
 - `DetailList`: a virtualised list with an icon, a title and sortable columns (`columns`: role, title, width,
   align, sortKey); `sortKey` / `ascending` with `sortRequested(key, ascending)`; `dimRole` rows faded; selection
   and keys as ThumbnailGrid; `dragData(rows)` drags the selection out of the window.
+- `ThumbnailGrid`: `compactRole` draws rows whose role is true at half size and centred (file icons among
+  photos); unset, nothing changes.
 - `PathBar`: Tab moves focus on when there is nothing to complete; a click outside the completion list leaves
   edit mode.
 - Gallery: 按钮与输入 shows a PathBar with completions; new page 文件 shows TreeList and DetailList.
