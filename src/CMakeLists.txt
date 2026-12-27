@@ -16,7 +16,7 @@ set(HXUI_QML
     qml/IslandShape.qml qml/LevelBars.qml qml/GlyphButton.qml qml/MenuPopup.qml qml/MenuPopupRow.qml
     qml/NoticeCard.qml qml/NoticeStack.qml qml/NoticeWindow.qml
     qml/MediaScrim.qml qml/MediaOsd.qml qml/MediaPopup.qml qml/MediaTextButton.qml qml/MediaOptionList.qml
-    qml/MediaEpisodeGrid.qml qml/MediaVolumeButton.qml qml/MediaUpNextChip.qml qml/MediaTopBar.qml qml/PlayerBar.qml
+    qml/MediaEpisodeGrid.qml qml/MediaVolumeButton.qml qml/MediaUpNextChip.qml qml/MediaTopBar.qml qml/PlayerBar.qml qml/LyricsView.qml
     generated/Theme.qml generated/Icons.qml
 )
 set_source_files_properties(generated/Theme.qml generated/Icons.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)

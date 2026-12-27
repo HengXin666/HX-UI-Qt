@@ -29,6 +29,7 @@ unplug upload user users wifi x zap
 arrow-down-wide-narrow arrow-down-a-z chevrons-down-up eye-closed list-tree picture-in-picture-2 pin trophy
 audio-lines captions expand image image-off shrink volume volume-1 volume-2 volume-x zoom-in zoom-out
 layout-grid panel-right file film file-music usb folder-tree
+repeat repeat-1 shuffle
 """.split()
 # names other libraries (and Studio) use, mapped onto the Lucide name
 ALIASES = {"close": "x", "restore": "copy", "maximize": "square", "minimize": "minus", "more": "ellipsis",

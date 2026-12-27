@@ -27,7 +27,7 @@ Requires Qt 6.8 or newer (Quick, QuickControls2, Network; Shapes and Effects shi
 include(FetchContent)
 FetchContent_Declare(HxUiQt
     GIT_REPOSITORY https://github.com/BileCig518/HX-UI-Qt.git
-    GIT_TAG        v0.7.0          # pin a tag; never track a branch
+    GIT_TAG        v0.8.0          # pin a tag; never track a branch
     GIT_SHALLOW    TRUE)
 FetchContent_MakeAvailable(HxUiQt)
 
@@ -119,7 +119,7 @@ python3 tools/gen_theme.py
 | Display | `Icon`, `BrandIcon` (+ `HxBrands`, C++), `LatencyPill`, `Badge`, `Avatar`, `Tooltip`, `ProgressBar`, `Spinner`, `EmptyState`, `Banner`, `StatusLine` |
 | Overlays | `Toaster`, `Dialog`, `ConfirmDialog`, `Menu`, `MenuItem`, `MenuSeparator` |
 | Desktop notices | `NoticeHost` (C++: screen choice, corner placement, stacking, island handoff), `NoticeWindow`, `NoticeStack`, `NoticeCard`, `NoticeHandoff` / `ScriptedHandoff` (C++) |
-| Media | `ZoomPanView`, `ThumbnailGrid`, `SeekBar`, `MediaControlBar`, `AutoHideOverlay`, `PlayerBar`, `MediaTopBar`, `MediaScrim`, `MediaOsd`, `MediaPopup`, `MediaOptionList`, `MediaEpisodeGrid`, `MediaTextButton`, `MediaVolumeButton`, `MediaUpNextChip` |
+| Media | `ZoomPanView`, `ThumbnailGrid`, `SeekBar`, `MediaControlBar`, `AutoHideOverlay`, `PlayerBar`, `MediaTopBar`, `MediaScrim`, `MediaOsd`, `MediaPopup`, `MediaOptionList`, `MediaEpisodeGrid`, `MediaTextButton`, `MediaVolumeButton`, `MediaUpNextChip`, `LyricsView` |
 | Update | `HxUpdater` (C++), `UpdateStatus` |
 | Helpers | `Theme`, `Icons` (singletons), `HxUtil` (C++ singleton), `FocusRing` |
 
@@ -191,6 +191,15 @@ AutoHideOverlay {
 }
 MediaOsd { id: osd; anchors.fill: parent }       // osd.show("音量 60%", "volume-2"); osd.pulse("pause-fill")
 MediaUpNextChip { title: "第 2 話"; shown: nearEnd; counting: atEnd; onClicked: next() }
+```
+
+`LyricsView` shows synced lyrics: the sung line bright, the next ones dim, sliding up as each line starts; a click
+on a line asks to seek there. It needs a new `position` only when a line starts, so a host can wake once at
+`nextTime` instead of every frame.
+
+```qml
+LyricsView { lines: song.lyrics; position: song.position; rows: 2; color: "white"; dimColor: Qt.rgba(1, 1, 1, 0.4)
+             onSeekRequested: s => player.seek(s) }   // lines: [{ time: 12.4, text: "..." }], seconds
 ```
 
 ### Desktop notices

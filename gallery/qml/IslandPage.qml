@@ -1,5 +1,5 @@
 // 灵动岛: IslandShape states (idle pill, compact with a leading and a trailing element, minimal split bubble,
-// expanded), LevelBars variants, GlyphButton (glyphs and pills) and MenuPopup on a wallpaper-like strip. The island
+// expanded), LevelBars variants, GlyphButton (glyphs and pills), LyricsView and MenuPopup on a wallpaper-like strip. The island
 // is black in both themes, so the strip, not the app theme, is what changes between the dark and light shots.
 import QtQuick
 import QtQuick.Layouts
@@ -10,6 +10,10 @@ Page {
     title: "灵动岛"
     subtitle: "黑色形状, 电平条, 字形按钮, 岛内菜单 (两种主题下都是黑的)"
     property bool big: false
+    property real songAt: 14.2
+    readonly property var lyrics: [{ time: 0.5, text: "示例歌词 (演示用)" }, { time: 8.1, text: "清晨的风吹过安静的街角" },
+                                   { time: 13.6, text: "我把昨天折成一只纸飞机" }, { time: 19.8, text: "等它飞过屋顶 飞过云层" },
+                                   { time: 25.4, text: "落在你窗前的那一刻" }, { time: 31, text: "" }, { time: 33.2, text: "再唱一遍 那首没写完的歌" }]
     readonly property color strip: Theme.dark ? "#2b2f3a" : "#d9dde6"
     readonly property var menuModel: [
         { id: 1, label: "打开主窗口", icon: "external-link" }, { id: 2, label: "_静音通知", toggle: "checkmark", checked: true },
@@ -98,11 +102,37 @@ Page {
                 GlyphButton { glyph: "backward-fill"; size: 24; tip: "上一首" }
                 GlyphButton { glyph: "pause-fill"; size: 30; tip: "暂停" }
                 GlyphButton { glyph: "forward-fill"; size: 24; tip: "下一首" }
+                GlyphButton { iconName: "shuffle"; size: 18; color: Qt.rgba(1, 1, 1, 0.4); tip: "随机" }
+                GlyphButton { iconName: "repeat-1"; size: 18; tip: "单曲循环" }
                 GlyphButton { iconName: "volume-2"; size: 20 }
                 GlyphButton { text: "拒绝"; size: 14; color: Qt.rgba(1, 1, 1, 0.65) }
                 GlyphButton { text: "允许"; size: 14; filled: true }
                 GlyphButton { text: "打开菜单"; size: 13; onClicked: page.openMenu() }
             }
+        }
+    }
+    Section {
+        name: "LyricsView"
+        note: "同步歌词: 唱到的一行亮, 后面暗, 到下一行时上滑; 点一行跳到那里. 下面的滑块是播放位置"
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: lyricsBox.implicitHeight + 36; radius: 28; color: "black"
+            LyricsView {
+                id: lyricsBox
+                x: 28; y: 18; width: parent.width - 56
+                rows: 2
+                lines: page.lyrics
+                position: page.songAt
+                color: "white"
+                dimColor: Qt.rgba(1, 1, 1, 0.4)
+                onSeekRequested: s => page.songAt = s
+            }
+        }
+        SeekBar {
+            Layout.fillWidth: true
+            duration: 40; step: 1
+            position: page.songAt
+            onSeekRequested: s => page.songAt = s
         }
     }
 }

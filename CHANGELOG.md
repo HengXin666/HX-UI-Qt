@@ -2,6 +2,17 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.8.0
+
+Synced lyrics and the loop / shuffle icons, for HX-Island's music page.
+
+- `LyricsView`: `lines` ([{ time, text }], seconds, sorted), `position`, `rows`, `anchor` ("top" or "center"),
+  `fontSize`, `rowHeight`, `horizontalAlignment`, `color` / `dimColor`, `seekable`; read-only `current` (-1 before
+  the first line) and `nextTime` (when the next line starts, -1 after the last); signal `seekRequested(seconds)` on
+  a click on a line. The rows slide with `Theme.durBase`; reduced motion jumps.
+- Icons: `repeat`, `repeat-1`, `shuffle` (Lucide).
+- Gallery: 灵动岛 shows LyricsView on the black island with a position slider.
+
 ## 0.7.0
 
 New components for file pickers and managers (HX-Erabu); one additive ThumbnailGrid property.
