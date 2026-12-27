@@ -10,6 +10,8 @@
 // visibleRect: the part of the content on screen, in content coordinates, published when a zoom or pan settles
 // (not every animation frame), so a viewer can request sharper tiles for it.
 // doubleClickZooms: false leaves double click to the host (e.g. fullscreen); doubleClicked(x, y) fires either way.
+// Only user zooms animate: new content (a new image's size) and resizes land on the rest zoom at once, so flipping
+// through images never queues animations; animateContentChange: true animates the content change too.
 import QtQuick
 
 Item {
@@ -26,6 +28,7 @@ Item {
     property bool wheelZooms: true
     property bool interactive: true
     property bool doubleClickZooms: true
+    property bool animateContentChange: false
     signal doubleClicked(real x, real y)
     readonly property alias atRest: priv.atRest
     readonly property alias visibleRect: priv.rect
@@ -57,6 +60,7 @@ Item {
         property bool atRest: true
         property bool setting: false
         property bool mouseFocus: false
+        property bool instant: false // bypasses the scale Behavior
         // anchor: content point (cx, cy) shown at view point (vx, vy); canvas x / y follow the animated scale
         property real cx: 0
         property real cy: 0
@@ -93,7 +97,7 @@ Item {
         }
         // set the zoom; publish now, or when the scale animation it starts ends
         function settle(z) {
-            const animates = Theme.durFast > 0 && !pinch.active && Math.abs(canvas.scale - z) > 1e-6;
+            const animates = Theme.durFast > 0 && !pinch.active && !instant && Math.abs(canvas.scale - z) > 1e-6;
             setZoom(z);
             if (!animates)
                 publish();
@@ -124,6 +128,17 @@ Item {
             const y1 = Math.min(root.contentHeight, (root.height - oy) / s);
             rect = Qt.rect(x0, y0, Math.max(0, x1 - x0), Math.max(0, y1 - y0));
         }
+        function snap(f) {
+            instant = true;
+            f();
+            instant = false;
+        }
+        function contentChanged() {
+            if (root.animateContentChange)
+                rest();
+            else
+                snap(rest);
+        }
         function relayout() {
             if (atRest)
                 rest();
@@ -137,13 +152,13 @@ Item {
             return;
         priv.zoomAt(zoom, width / 2, height / 2, true); // set from outside: zoom about the centre, clamped
     }
-    onWidthChanged: priv.relayout()
-    onHeightChanged: priv.relayout()
-    onContentWidthChanged: priv.rest()
-    onContentHeightChanged: priv.rest()
+    onWidthChanged: priv.snap(priv.relayout)
+    onHeightChanged: priv.snap(priv.relayout)
+    onContentWidthChanged: priv.contentChanged()
+    onContentHeightChanged: priv.contentChanged()
     onFitModeChanged: priv.rest()
     onFitUpscaleChanged: priv.relayout()
-    Component.onCompleted: priv.rest()
+    Component.onCompleted: priv.snap(priv.rest)
 
     Item {
         id: canvas
@@ -154,7 +169,7 @@ Item {
         x: priv.place(priv.vx, priv.cx, scale, root.width, root.contentWidth)
         y: priv.place(priv.vy, priv.cy, scale, root.height, root.contentHeight)
         Behavior on scale {
-            enabled: !pinch.active
+            enabled: !pinch.active && !priv.instant
             NumberAnimation {
                 id: scaleAnim
                 duration: Theme.durFast

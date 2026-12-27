@@ -2,6 +2,16 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.6.1
+
+- `ZoomPanView`: only user zooms animate (wheel, pinch, keys, double click, `zoomTo`, `fit()`, `fitMode`). New
+  content (a new `contentWidth` / `contentHeight`, i.e. the next image) and view resizes land on the rest zoom at
+  once, stopping any zoom still running, so flipping through images never pops or queues animations. The first
+  fit on load no longer animates either. `animateContentChange: true` animates the content change as before.
+- Behaviour change: a viewer that relied on the zoom animating to each new image's fit sets
+  `animateContentChange: true`.
+- Gallery: the 看图 ZoomPanView demo swaps between two image sizes and toggles `animateContentChange`.
+
 ## 0.6.0
 
 Desktop notification cards outside app windows. No existing API changes.
