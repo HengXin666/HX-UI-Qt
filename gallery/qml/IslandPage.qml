@@ -22,6 +22,7 @@ Page {
     ]
     function openMenu() { menu.openAt(stage.width - 260, 20) }
     function closeAll() { menu.close() }
+    function showLyrics() { page.scrollTo(lyricsSection) }
 
     Section {
         name: "IslandShape"
@@ -112,6 +113,7 @@ Page {
         }
     }
     Section {
+        id: lyricsSection
         name: "LyricsView"
         note: "同步歌词: 唱到的一行亮, 后面暗, 到下一行时上滑; 点一行跳到那里. 下面的滑块是播放位置"
         Rectangle {

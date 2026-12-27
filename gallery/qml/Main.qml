@@ -141,7 +141,8 @@ AppWindow {
                 { page: 11, extra: "tracks", file: "player-tracks", wait: 600 },
                 { page: 12, extra: "menu", file: "island-menu" },
                 { page: 13, extra: "notices", file: "notices-live", wait: 600 },
-                { page: 11, extra: "barPopup", file: "player-bar-episodes", wait: 600 }
+                { page: 11, extra: "barPopup", file: "player-bar-episodes", wait: 600 },
+                { page: 12, extra: "lyrics", file: "island-lyrics", wait: 600 }
             ];
             extras.forEach((e, k) => out.push(Object.assign({}, e, { theme: theme,
                 file: theme + "-" + String(pages.length + k + 1).padStart(2, "0") + "-" + e.file })));
@@ -162,6 +163,7 @@ AppWindow {
         else if (shot.extra === "tracks") pageLoader.item.openTracks();
         else if (shot.extra === "notices") pageLoader.item.seed();
         else if (shot.extra === "barPopup") pageLoader.item.openBarPopup();
+        else if (shot.extra === "lyrics") pageLoader.item.showLyrics();
         else if (shot.extra === "pink") Theme.brandOverride = "#ff88ff"; // a host brand, e.g. Studio's pink
     }
     function finishShot(shot) {
