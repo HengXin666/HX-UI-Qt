@@ -10,7 +10,7 @@ Synced lyrics and the loop / shuffle icons, for HX-Island's music page.
   `fontSize`, `rowHeight`, `horizontalAlignment`, `color` / `dimColor`, `seekable`; read-only `current` (-1 before
   the first line) and `nextTime` (when the next line starts, -1 after the last); signal `seekRequested(seconds)` on
   a click on a line. The rows slide with `Theme.durBase`; reduced motion jumps.
-- Icons: `repeat`, `repeat-1`, `shuffle` (Lucide).
+- Icons: `repeat`, `repeat-1`, `shuffle`, `music` (Lucide `eighth-notes`).
 - Gallery: 灵动岛 shows LyricsView on the black island with a position slider.
 
 ## 0.7.0
