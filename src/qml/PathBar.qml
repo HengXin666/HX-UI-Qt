@@ -39,6 +39,11 @@ Item {
         refreshCompletions();
     }
     function leave() { field.visible = false; popup.close(); }
+    function commit() {
+        const t = list.currentIndex >= 0 ? list.model[list.currentIndex] : field.text;
+        leave();
+        activated(t);
+    }
     function refreshCompletions() {
         list.model = root.completer && field.visible ? root.completer(field.text) : [];
         list.currentIndex = -1;
@@ -146,17 +151,16 @@ Item {
         onTextEdited: root.refreshCompletions()
         onActiveFocusChanged: if (!activeFocus && !popup.opened) root.leave()
         Keys.onEscapePressed: root.leave()
-        Keys.onReturnPressed: {
-            const t = list.currentIndex >= 0 ? list.model[list.currentIndex] : text;
-            root.leave();
-            root.activated(t);
-        }
-        Keys.onEnterPressed: event => Keys.returnPressed(event)
-        Keys.onTabPressed: {
-            if (list.count > 0) {
-                text = list.model[Math.max(0, list.currentIndex)] + "/";
-                root.refreshCompletions();
+        Keys.onReturnPressed: root.commit()
+        Keys.onEnterPressed: root.commit()
+        // Tab completes while there are completions, otherwise moves focus on as usual
+        Keys.onTabPressed: event => {
+            if (list.count === 0) {
+                event.accepted = false;
+                return;
             }
+            text = list.model[Math.max(0, list.currentIndex)] + "/";
+            root.refreshCompletions();
         }
         Keys.onDownPressed: if (list.count) list.currentIndex = Math.min(list.count - 1, list.currentIndex + 1)
         Keys.onUpPressed: if (list.count) list.currentIndex = Math.max(-1, list.currentIndex - 1)
@@ -170,6 +174,8 @@ Item {
         padding: 4
         focus: false
         closePolicy: B.Popup.CloseOnEscape | B.Popup.CloseOnPressOutsideParent
+        // a click outside closes the list after the field already lost focus: leave edit mode then
+        onClosed: if (!field.activeFocus) root.leave()
         background: PopupSurface {}
         contentItem: ListView {
             id: list
