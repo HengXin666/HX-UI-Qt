@@ -23,7 +23,8 @@ AppWindow {
         { title: "品牌图标", icon: "tag", file: "brands" },
         { title: "拓扑", icon: "route", file: "topology" },
         { title: "看图", icon: "image", file: "viewer" },
-        { title: "播放器", icon: "play", file: "player" }
+        { title: "播放器", icon: "play", file: "player" },
+        { title: "灵动岛", icon: "audio-lines", file: "island" }
     ]
 
     width: shooting ? 1268 : 1200
@@ -93,7 +94,7 @@ AppWindow {
     Loader {
         id: pageLoader
         anchors.fill: parent
-        sourceComponent: [overview, controls, data, feedback, editor, update, icons, desktop, brands, topology, viewer, player][win.page]
+        sourceComponent: [overview, controls, data, feedback, editor, update, icons, desktop, brands, topology, viewer, player, island][win.page]
     }
     Component { id: overview; OverviewPage { live: !win.shooting && win.visible } }
     Component { id: controls; ControlsPage {} }
@@ -107,6 +108,7 @@ AppWindow {
     Component { id: topology; TopologyPage { live: !win.shooting && win.visible } }
     Component { id: viewer; ViewerPage {} }
     Component { id: player; PlayerPage {} }
+    Component { id: island; IslandPage {} }
 
     Dialog {
         id: about
@@ -132,7 +134,8 @@ AppWindow {
                 { page: 0, extra: "chartHover", file: "chart-hover" }, { page: 8, extra: "wall", file: "brand-wall" },
                 { page: 9, extra: "pin", file: "topology-hover" }, { page: 9, extra: "fold", file: "topology-fold" },
                 { page: 2, extra: "collapsed", file: "sidebar-collapsed" },
-                { page: 11, extra: "tracks", file: "player-tracks", wait: 600 }
+                { page: 11, extra: "tracks", file: "player-tracks", wait: 600 },
+                { page: 12, extra: "menu", file: "island-menu" }
             ];
             extras.forEach((e, k) => out.push(Object.assign({}, e, { theme: theme,
                 file: theme + "-" + String(pages.length + k + 1).padStart(2, "0") + "-" + e.file })));

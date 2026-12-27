@@ -9,6 +9,7 @@
 // small content up past 100%. Content smaller than the view is centred; larger content cannot leave a gap.
 // visibleRect: the part of the content on screen, in content coordinates, published when a zoom or pan settles
 // (not every animation frame), so a viewer can request sharper tiles for it.
+// doubleClickZooms: false leaves double click to the host (e.g. fullscreen); doubleClicked(x, y) fires either way.
 import QtQuick
 
 Item {
@@ -24,6 +25,8 @@ Item {
     property real zoomStep: 1.25 // per wheel notch and per + / - key
     property bool wheelZooms: true
     property bool interactive: true
+    property bool doubleClickZooms: true
+    signal doubleClicked(real x, real y)
     readonly property alias atRest: priv.atRest
     readonly property alias visibleRect: priv.rect
     readonly property real fitZoom: priv.modeZoom("fit")
@@ -184,7 +187,11 @@ Item {
             lastY = mouse.y;
         }
         onReleased: priv.publish()
-        onDoubleClicked: mouse => root.toggleFit(mouse.x, mouse.y)
+        onDoubleClicked: mouse => {
+            if (root.doubleClickZooms)
+                root.toggleFit(mouse.x, mouse.y);
+            root.doubleClicked(mouse.x, mouse.y);
+        }
         onWheel: wheel => {
             const zoomWheel = root.wheelZooms || (wheel.modifiers & Qt.ControlModifier);
             if (zoomWheel) {

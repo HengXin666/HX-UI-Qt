@@ -7,7 +7,8 @@
 //       titleActions: [ IconButton { iconName: "info" } ]
 //       Page { anchors.fill: parent; ... }          // content fills the area under the title bar
 //   }
-//   window.toast("已保存", "success")
+//   window.toast("已保存", "success")   window.toast("已删除", "info", 6000, "撤销", () => undo())
+// toastPosition: "bottom" (default) | "top" for the built-in Toaster.
 // closeHides: the close button hides the window (tray apps); otherwise it closes.
 // The shadow is a blurred copy of one plain rectangle, so it re-renders only on resize.
 import QtQuick
@@ -24,6 +25,7 @@ B.ApplicationWindow {
     property bool shadow: true
     property bool closeHides: false
     property bool showTitleBar: true
+    property alias toastPosition: toaster.position
     default property alias content: body.data
 
     readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen
@@ -32,7 +34,7 @@ B.ApplicationWindow {
     readonly property int resizeGrip: 6
 
     function toggleMaximized() { if (maximized) showNormal(); else showMaximized(); }
-    function toast(text, kind, ms) { toaster.show(text, kind, ms); }
+    function toast(text, kind, ms, actionText, action) { toaster.show(text, kind, ms, actionText, action); }
     function clearToasts() { toaster.clear(); }
 
     width: 1160

@@ -12,7 +12,7 @@ Page {
         const out = [];
         for (let i = 0; i < 18; ++i)
             out.push({ source: assets + "photo-" + (i % 6 + 1) + ".jpg", title: titles[i % 6].replace(".", "-" + (i + 1) + "."),
-                       badge: badges[i % 6] });
+                       badge: badges[i % 6], subtitle: (1.2 + i * 0.7).toFixed(1) + " MB" });
         out.splice(7, 0, { source: assets + "missing.jpg", title: "损坏的文件.jpg", badge: "" });
         return out;
     }
@@ -22,7 +22,7 @@ Page {
 
     Section {
         name: "ZoomPanView"
-        note: "滚轮 / Ctrl+滚轮 / 捏合缩放, 拖动平移, 双击 适应 ⇄ 100%, + - 0 1 与方向键; visibleRect 是屏幕上的内容区域"
+        note: "滚轮 / Ctrl+滚轮 / 捏合缩放, 拖动平移, 双击 适应 ⇄ 100% (doubleClickZooms: false 交给宿主), + - 0 1 与方向键; visibleRect 是屏幕上的内容区域"
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 240
@@ -73,12 +73,13 @@ Page {
 
     Section {
         name: "ThumbnailGrid"
-        note: "虚拟化网格, 异步加载 + 占位 + 淡入; 方向键 / Home / End / PageUp / PageDown, Ctrl / Shift 多选, Enter 打开"
+        note: "虚拟化网格, 异步加载 + 占位 + 淡入, 可选第二行说明 (showSubtitles); 方向键 / Home / End / PageUp / PageDown, Ctrl / Shift 多选, Enter 打开"
         ThumbnailGrid {
             id: grid
             Layout.fillWidth: true
             Layout.preferredHeight: 300
             cellSize: 150
+            showSubtitles: true
             model: page.photos
             onActivated: i => win.toast("打开 " + page.photos[i].title, "info")
             Component.onCompleted: { select(1, 0); select(4, Qt.ControlModifier); select(5, Qt.ControlModifier); }

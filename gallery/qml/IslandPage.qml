@@ -1,0 +1,108 @@
+// 灵动岛: IslandShape states (idle pill, compact with a leading and a trailing element, minimal split bubble,
+// expanded), LevelBars variants, GlyphButton (glyphs and pills) and MenuPopup on a wallpaper-like strip. The island
+// is black in both themes, so the strip, not the app theme, is what changes between the dark and light shots.
+import QtQuick
+import QtQuick.Layouts
+import HxUi
+
+Page {
+    id: page
+    title: "灵动岛"
+    subtitle: "黑色形状, 电平条, 字形按钮, 岛内菜单 (两种主题下都是黑的)"
+    property bool big: false
+    readonly property color strip: Theme.dark ? "#2b2f3a" : "#d9dde6"
+    readonly property var menuModel: [
+        { id: 1, label: "打开主窗口", icon: "external-link" }, { id: 2, label: "_静音通知", toggle: "checkmark", checked: true },
+        { separator: true }, { id: 3, label: "状态", children: [{ id: 4, label: "在线", toggle: "radio", checked: true }, { id: 5, label: "离开", toggle: "radio" }] },
+        { id: 6, label: "不可用", enabled: false }, { separator: true }, { id: 7, label: "退出", icon: "log-out", shortcut: "Ctrl+Q" }
+    ]
+    function openMenu() { menu.openAt(stage.width - 260, 20) }
+    function closeAll() { menu.close() }
+
+    Section {
+        name: "IslandShape"
+        note: "一个连续的黑色形状: 空闲小药丸, 紧凑 (左右各一个元素), 两个活动时分出圆泡, 点一下展开; 尺寸与圆角带一点回弹"
+        Rectangle {
+            id: stage
+            Layout.fillWidth: true
+            implicitHeight: 230
+            radius: Theme.radiusLg
+            color: page.strip
+            Row {
+                x: 24; y: 20; spacing: 24
+                IslandShape { targetWidth: 126; targetHeight: 36 }
+                IslandShape {
+                    targetWidth: 220; targetHeight: 36
+                    Rectangle { x: 8; anchors.verticalCenter: parent.verticalCenter; width: 22; height: 22; radius: 6; color: "#e07ab8" }
+                    LevelBars { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; level: 0.85; seed: 2; bars: 5; maxHeight: 14 }
+                }
+                Row {
+                    spacing: 6
+                    IslandShape {
+                        targetWidth: 180; targetHeight: 36
+                        Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; name: "audio-lines"; size: 18; color: "#ff5a5a" }
+                        Text { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; text: "0:10"; color: "#ff5a5a"; font.pixelSize: 14; font.weight: Font.DemiBold }
+                    }
+                    IslandShape { targetWidth: 36; targetHeight: 36; Icon { anchors.centerIn: parent; name: "globe"; size: 16; color: "white" } }
+                }
+            }
+            IslandShape {
+                x: 24; y: 74
+                targetWidth: page.big ? 420 : 240
+                targetHeight: page.big ? 140 : 36
+                radius: page.big ? 34 : targetHeight / 2
+                shadow: page.big
+                Text {
+                    anchors.centerIn: parent
+                    text: page.big ? "点一下收起" : "点一下展开"
+                    color: "white"; font.pixelSize: Theme.fontBody
+                }
+                TapHandler { onTapped: page.big = !page.big }
+            }
+            MenuPopup {
+                id: menu
+                model: page.menuModel
+            }
+            TapHandler { acceptedButtons: Qt.RightButton; onTapped: e => menu.openAt(e.position.x, e.position.y) }
+        }
+    }
+    Section {
+        name: "LevelBars"
+        note: "电平条: 实时电平, 每条给值, 静止的歌曲形状, 渐变 (通话); 只有输入变化时才动"
+        RowLayout {
+            spacing: Theme.space6
+            Rectangle {
+                implicitWidth: row.implicitWidth + 40; implicitHeight: 56; radius: 28; color: "black"
+                RowLayout {
+                    id: row
+                    anchors.centerIn: parent
+                    spacing: 24
+                    LevelBars { level: 0.7; bars: 7; maxHeight: 18 }
+                    LevelBars { values: [0.2, 0.5, 0.9, 1, 0.7, 0.4, 0.6, 0.3]; bars: 8; maxHeight: 18; color: "white" }
+                    LevelBars { level: 0.9; seed: 5; bars: 5; maxHeight: 14; color: "#e07ab8" }
+                    LevelBars { level: 0.9; bars: 14; barWidth: 2; maxHeight: 20; color: "#5fe07a"; color2: "#f5ae39" }
+                    LevelBars { level: 0.9; active: false; bars: 7; maxHeight: 18 }
+                }
+            }
+        }
+    }
+    Section {
+        name: "GlyphButton / MenuPopup"
+        note: "字形按钮没有底色, 按下变暗缩小; 带文字时是白色药丸或纯文字. 右键上面的条纹打开岛内菜单"
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 70; radius: 35; color: "black"
+            RowLayout {
+                anchors.centerIn: parent
+                spacing: 18
+                GlyphButton { glyph: "backward-fill"; size: 24; tip: "上一首" }
+                GlyphButton { glyph: "pause-fill"; size: 30; tip: "暂停" }
+                GlyphButton { glyph: "forward-fill"; size: 24; tip: "下一首" }
+                GlyphButton { iconName: "volume-2"; size: 20 }
+                GlyphButton { text: "拒绝"; size: 14; color: Qt.rgba(1, 1, 1, 0.65) }
+                GlyphButton { text: "允许"; size: 14; filled: true }
+                GlyphButton { text: "打开菜单"; size: 13; onClicked: page.openMenu() }
+            }
+        }
+    }
+}
