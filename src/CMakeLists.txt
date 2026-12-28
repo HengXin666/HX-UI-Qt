@@ -43,6 +43,7 @@ qt_add_qml_module(HxUi
         cpp/roundedimage.h cpp/roundedimage.cpp
         cpp/desktop/trayindicator.h cpp/desktop/trayindicator.cpp
         cpp/sparkline.h cpp/sparkline.cpp
+        cpp/spring.h cpp/spring.cpp
         cpp/topology_layout.h cpp/topology_layout.cpp
         cpp/tablemodel.h cpp/tablemodel.cpp
         cpp/listtablemodel.h cpp/listtablemodel.cpp

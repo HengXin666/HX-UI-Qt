@@ -68,3 +68,7 @@ hxui_add_test(tst_notice_host tst_notice_host.cpp)
 hxui_link(tst_notice_host)
 set_tests_properties(tst_notice_host PROPERTIES ENVIRONMENT
     "QT_QPA_PLATFORM=offscreen:configfile=${CMAKE_CURRENT_SOURCE_DIR}/tst_notice_host.json;HXUI_REDUCED_MOTION=1")
+
+# IslandShape morph on SpringValue: no overshoot or jump, one stage, momentum kept on reversal, reduced motion
+hxui_add_test(tst_islandshape tst_islandshape.cpp)
+hxui_link(tst_islandshape)

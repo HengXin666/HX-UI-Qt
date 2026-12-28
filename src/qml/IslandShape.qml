@@ -1,16 +1,18 @@
 // IslandShape: the one black, borderless shape of a dynamic island (pill, minimal bubble, expanded panel). Width,
-// height and radius follow their targets with a small spring overshoot; the content is clipped only while the
-// shape morphs, so a settled island draws nothing extra. A soft shadow (eight stacked translucent rounded
-// rectangles, no shader) shows only while `shadow` is on, so only the expanded island pays for it.
+// height and radius follow their targets on one critically damped spring (SpringValue): a single stage, no
+// overshoot, and a target that changes mid-morph bends the motion round from its current speed instead of
+// restarting it. The content is clipped only while the shape morphs, so a settled island draws nothing extra. A
+// soft shadow (eight stacked translucent rounded rectangles, no shader) shows only while `shadow` is on, so only
+// the expanded island pays for it.
 //   IslandShape {
 //       targetWidth: expanded ? 420 : 240; targetHeight: expanded ? content.implicitHeight : 36
-//       radius: expanded ? 34 : targetHeight / 2; shadow: expanded   // the radius animates with the size
+//       radius: expanded ? 34 : targetHeight / 2; shadow: expanded   // the radius springs with the size
 //       Text { anchors.centerIn: parent; text: "0:08"; color: "white" }
 //   }
 // Design constants (deliberately not Theme tokens: the island is black in both themes, like the hardware it
-// imitates): `fill` #000000, `curve` [0.2, 0.9, 0.1, 1.05] (ease out with ~5 % overshoot). Durations come from
-// Theme (durSlow x 0.8 growing, durBase x 1.3 shrinking), so reduced motion lands on the end state at once.
-// Nothing animates unless a target changes.
+// imitates): `fill` #000000. `settleTime` is Theme.durSlow x 0.8 (within 1 % of the target by then), so reduced
+// motion lands on the end state at once. `curve` [0.2, 0.9, 0.1, 1.05] (ease out, ~5 % overshoot) is kept for a
+// companion NumberAnimation beside the shape. Nothing animates unless a target changes.
 import QtQuick
 
 Item {
@@ -23,34 +25,16 @@ Item {
     property bool animated: true
     default property alias content: inner.data
     readonly property var curve: [0.2, 0.9, 0.1, 1.05, 1, 1]
-    readonly property bool morphing: wAnim.running || hAnim.running
+    readonly property int settleTime: animated ? Theme.durSlow * 0.8 : 0
+    readonly property bool morphing: ws.running || hs.running
     readonly property Item contentItem: inner
 
-    width: targetWidth
-    height: targetHeight
+    SpringValue { id: ws; target: root.targetWidth; settleTime: root.settleTime }
+    SpringValue { id: hs; target: root.targetHeight; settleTime: root.settleTime }
+    SpringValue { id: rs; target: root.radius; settleTime: root.settleTime }
 
-    Behavior on width {
-        enabled: root.animated
-        NumberAnimation {
-            id: wAnim
-            duration: root.targetWidth > root.width ? Theme.durSlow * 0.8 : Theme.durBase * 1.3
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: root.curve
-        }
-    }
-    Behavior on radius {
-        enabled: root.animated
-        NumberAnimation { duration: Theme.durBase * 1.3; easing.type: Easing.BezierSpline; easing.bezierCurve: root.curve }
-    }
-    Behavior on height {
-        enabled: root.animated
-        NumberAnimation {
-            id: hAnim
-            duration: root.targetHeight > root.height ? Theme.durSlow * 0.8 : Theme.durBase * 1.3
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: root.curve
-        }
-    }
+    width: ws.value
+    height: hs.value
 
     // soft shadow: eight thin rings, each 3.5 % black, so the stack reads as one smooth falloff, a little lower
     // than the shape (light from above); static once settled, so the software renderer rasterises it once
@@ -70,7 +54,7 @@ Item {
     Rectangle {
         id: bg
         anchors.fill: parent
-        radius: Math.min(root.radius, height / 2, width / 2)
+        radius: Math.min(rs.value, height / 2, width / 2)
         color: root.fill
         Behavior on color { ColorAnimation { duration: Theme.durBase } }
     }
