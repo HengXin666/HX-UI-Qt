@@ -1,8 +1,64 @@
-# HX-UI-Qt
+<p align="center">
+  <img src="docs/assets/hero.svg" width="100%" alt="HX-UI-Qt: one Qt Quick component library for the HX desktop apps; in a round frame the mascot rolls paint across an app window, half dark theme and half light theme">
+</p>
+
+<p align="center">
+  <a href="https://github.com/HengXin666/HX-UI-Qt/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/HengXin666/HX-UI-Qt/ci.yml?branch=main&style=flat-square&label=ci" alt="CI"></a>
+  <a href="https://github.com/HengXin666/HX-UI-Qt/tags"><img src="https://img.shields.io/github/v/tag/HengXin666/HX-UI-Qt?style=flat-square&color=41cd52&label=tag" alt="Latest tag"></a>
+  <img src="https://img.shields.io/badge/Qt-6.8%2B-41CD52?style=flat-square&logo=qt&logoColor=white" alt="Qt 6.8 or newer">
+  <img src="https://img.shields.io/badge/QML%20%2B%20C%2B%2B-CMake%203.21-c77dff?style=flat-square" alt="QML and C++ with CMake 3.21">
+  <img src="https://img.shields.io/badge/KDE-Wayland%20%C2%B7%20X11-58c4ff?style=flat-square&logo=kde&logoColor=white" alt="KDE Wayland and X11">
+  <img src="https://img.shields.io/badge/Qt%20Test-21%2F21-41cd52?style=flat-square" alt="21 of 21 Qt Test suites pass">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-c77dff?style=flat-square" alt="Apache-2.0"></a>
+</p>
+
+<p align="center"><b>Every HX desktop app gets the same calm, dense, rounded look, from one pinned tag</b><br>HX-UI tokens in QML · dark and light · frameless desktop shell · reduced motion lands on the end state</p>
+
+| Dark | Light |
+| --- | --- |
+| ![Overview, dark](docs/screenshots/dark-01-overview.png) | ![Overview, light](docs/screenshots/light-01-overview.png) |
+| ![Proxy nodes and table, dark](docs/screenshots/dark-03-data.png) | ![Proxy nodes with context menu, light](docs/screenshots/light-09-menu.png) |
+| ![Confirm dialog, dark](docs/screenshots/dark-08-dialog.png) | ![Host brand colour (Studio pink)](docs/screenshots/dark-11-host-brand.png) |
+
+<p align="center">
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#quick-start-use-it-in-an-app">Quick start</a> ·
+  <a href="#components">Components</a> ·
+  <a href="#gallery-and-screenshots">Gallery</a> ·
+  <a href="#roadmap">Roadmap</a> ·
+  <a href="#contributing">Contributing</a>
+</p>
+
+---
 
 The Qt Quick counterpart of HX-UI (`@hx/ui`, `infra/HX-UI`): one shared QML
 component library for the HX desktop apps (HXLoLi Studio, hx-pxy, ...), so every app gets the same calm,
 dense, rounded look instead of keeping its own copy of buttons and cards.
+
+## How it works
+
+<p align="center">
+  <img src="docs/assets/flow.svg" width="100%" alt="Data flow: HX-UI tokens, Lucide icons and Simple Icons plus lobe-icons are generated into the HxUi QML module, which HXLoLi Studio, hx-pxy, HX-Island and HX-Miru pin by tag">
+</p>
+
+1. **Tokens**: `tools/gen_theme.py` turns HX-UI's `dist/tokens.json` (copied to `tokens/hx-ui-tokens.json`) into the `Theme` singleton with dark and light palettes and the HX-UI skins; ctest fails when the committed file is stale
+2. **Marks**: `tools/gen_icons.py` bakes the bundled Lucide icons into `Icons.qml` as stroke shapes, `tools/gen_brands.py` bakes Simple Icons and lobe-icons into `brands_data.h`
+3. **Module**: one component per file in `src/qml/`, C++ helpers in `src/cpp/`, all in the static `HxUi` QML module; components read `Theme` only
+4. **Apps**: each app pins a tag with FetchContent and calls `hxui_link()`; a missing component is added here first, released, then used
+
+## Features
+
+<p align="center">
+  <img src="docs/assets/features.svg" width="100%" alt="Nine feature cards: same tokens as the web, desktop shell, data views, media, desktop notices, self-update, files, icons and brands, quick and quiet">
+</p>
+
+<p align="center">
+  <img src="docs/assets/metrics.svg" width="100%" alt="Metrics: 21 of 21 Qt Test suites pass in CI, 58 gallery shots in dark and light, 153 bundled Lucide icons, 6 skins from HX-UI tokens">
+</p>
+
+<details>
+<summary>The four promises, in words</summary>
 
 - **Same tokens as the web.** Colours, radii and motion are generated from HX-UI's `dist/tokens.json`
   into one `Theme` singleton with dark and light palettes. Components read `Theme` only and hold no raw colours.
@@ -13,13 +69,9 @@ dense, rounded look instead of keeping its own copy of buttons and cards.
 - **Quick and quiet.** Theme durations everywhere, reduced motion respected (every animation lands on its end
   state at once), no per-frame JavaScript, and nothing animates while idle.
 
-| Dark | Light |
-| --- | --- |
-| ![Overview, dark](docs/screenshots/dark-01-overview.png) | ![Overview, light](docs/screenshots/light-01-overview.png) |
-| ![Proxy nodes and table, dark](docs/screenshots/dark-03-data.png) | ![Proxy nodes with context menu, light](docs/screenshots/light-09-menu.png) |
-| ![Confirm dialog, dark](docs/screenshots/dark-08-dialog.png) | ![Host brand colour (Studio pink)](docs/screenshots/dark-11-host-brand.png) |
+</details>
 
-## Use it in an app
+## Quick start: use it in an app
 
 Requires Qt 6.8 or newer (Quick, QuickControls2, Network; Shapes and Effects ship with Qt Quick) and CMake 3.21.
 
@@ -267,6 +319,28 @@ ctest --test-dir build --output-on-failure
 `--screenshot-all` renders every page in dark and light plus an open dialog, a context menu, stacked toasts
 and a host brand colour, then quits. CI uploads them as the `gallery-screenshots` artifact.
 
+<p align="center">
+  <img src="docs/assets/terminal.svg" width="100%" alt="Terminal card: real CI output on main, ctest runs 21 of 21 Qt Test suites green and the gallery renders 58 screenshots with 0 failures">
+</p>
+
+## Progress
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/HengXin666/HX-UI-Qt/readme-stats/stats.svg" width="100%" alt="HX-UI-Qt progress card: commits, merged PRs, net lines, active days, and a net lines curve with commit bars from the first commit to today">
+</p>
+
+`.github/workflows/readme-stats.yml` redraws this card from git history on every merge and every Monday and publishes it to the orphan branch `readme-stats`; main gets no extra commits.
+
+## Roadmap
+
+- [x] Theme from HX-UI tokens, desktop shell, cards, data table, self-update (#2)
+- [x] Font fallback, avatars, tray speed indicator (#3), SpeedBar colours and stacked AreaChart (#4)
+- [x] AreaChart axes and tooltips, BrandIcon, LatencyPill, TopologyGraph (#6), gaps in charts (#10)
+- [x] Media components for viewers and players (#14), island pieces (#16), desktop notices and the Bilibili-style player (#18)
+- [x] PathBar, TreeList, DetailList (#21), LyricsView (#23)
+- [x] `IslandShape` morph driven by a critically damped spring (#24, #25)
+- [ ] Nothing scheduled yet; open an issue for a missing component
+
 ## Layout
 
 ```
@@ -280,8 +354,21 @@ gallery/                hxui-gallery
 tests/                  Qt Test: updater, helpers, theme, fonts, brands, topology, sidebar, media components, notices
 ```
 
+## Contributing
+
+1. Open an issue first, then branch from `main`; components live only here, so a consumer asks here instead of copying one
+2. One component per file in `src/qml/`, under 300 lines, opening with a usage comment; read `Theme` only (no raw colours, radii or durations) and show it in the gallery in dark and light
+3. Check: `ctest --test-dir build --output-on-failure` and `hxui-gallery --screenshot-dir D --screenshot-all`, then look at the shots; commit generated files with their source change
+4. PR body with `## Why` and `Closes #N`; squash merge once CI is green
+5. README cards are not edited by hand: change `docs/assets/showcase.json` and regenerate with HX-Home's `hx-readme-showcase` skill
+
 ## License
 
 Apache-2.0, like HX-UI. Lucide icons are ISC (see `NOTICE` and `third_party/lucide/LICENSE`); brand marks are
 Simple Icons (CC0) and lobe-icons (MIT, `third_party/lobe-icons/LICENSE`) and stay their owners' trademarks. `HxUpdater`
 is derived from HXLoLi Studio's updater.
+
+<p align="center">
+  <img src="docs/assets/art/sticker.png" width="96" alt="The mascot flips a big theme toggle from the moon side to the sun side">
+  <br><sub>The mascot flips the theme toggle from dark to light: one set of tokens, two themes</sub>
+</p>
