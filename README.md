@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/Qt-6.8%2B-41CD52?style=flat-square&logo=qt&logoColor=white" alt="Qt 6.8 or newer">
   <img src="https://img.shields.io/badge/QML%20%2B%20C%2B%2B-CMake%203.21-c77dff?style=flat-square" alt="QML and C++ with CMake 3.21">
   <img src="https://img.shields.io/badge/KDE-Wayland%20%C2%B7%20X11-58c4ff?style=flat-square&logo=kde&logoColor=white" alt="KDE Wayland and X11">
-  <img src="https://img.shields.io/badge/Qt%20Test-20%2F20-41cd52?style=flat-square" alt="20 of 20 Qt Test suites pass">
+  <img src="https://img.shields.io/badge/Qt%20Test-21%2F21-41cd52?style=flat-square" alt="21 of 21 Qt Test suites pass">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-c77dff?style=flat-square" alt="Apache-2.0"></a>
 </p>
 
@@ -42,7 +42,7 @@ dense, rounded look instead of keeping its own copy of buttons and cards.
   <img src="docs/assets/flow.svg" width="100%" alt="Data flow: HX-UI tokens, Lucide icons and Simple Icons plus lobe-icons are generated into the HxUi QML module, which HXLoLi Studio, hx-pxy, HX-Island and HX-Miru pin by tag">
 </p>
 
-1. **Tokens**: `tools/gen_theme.py` turns HX-UI's `dist/tokens.json` (copied to `tokens/hx-ui-tokens.json`) into the `Theme` singleton with dark and light palettes and the six skins; ctest fails when the committed file is stale
+1. **Tokens**: `tools/gen_theme.py` turns HX-UI's `dist/tokens.json` (copied to `tokens/hx-ui-tokens.json`) into the `Theme` singleton with dark and light palettes and the HX-UI skins; ctest fails when the committed file is stale
 2. **Marks**: `tools/gen_icons.py` bakes the bundled Lucide icons into `Icons.qml` as stroke shapes, `tools/gen_brands.py` bakes Simple Icons and lobe-icons into `brands_data.h`
 3. **Module**: one component per file in `src/qml/`, C++ helpers in `src/cpp/`, all in the static `HxUi` QML module; components read `Theme` only
 4. **Apps**: each app pins a tag with FetchContent and calls `hxui_link()`; a missing component is added here first, released, then used
@@ -54,7 +54,7 @@ dense, rounded look instead of keeping its own copy of buttons and cards.
 </p>
 
 <p align="center">
-  <img src="docs/assets/metrics.svg" width="100%" alt="Metrics: 20 of 20 Qt Test suites pass in CI, 58 gallery shots in dark and light, 153 bundled Lucide icons, 6 skins from HX-UI tokens">
+  <img src="docs/assets/metrics.svg" width="100%" alt="Metrics: 21 of 21 Qt Test suites pass in CI, 58 gallery shots in dark and light, 153 bundled Lucide icons, 6 skins from HX-UI tokens">
 </p>
 
 <details>
@@ -320,7 +320,7 @@ ctest --test-dir build --output-on-failure
 and a host brand colour, then quits. CI uploads them as the `gallery-screenshots` artifact.
 
 <p align="center">
-  <img src="docs/assets/terminal.svg" width="100%" alt="Terminal card: real CI output on main, ctest runs 20 of 20 Qt Test suites green and the gallery renders 58 screenshots with 0 failures">
+  <img src="docs/assets/terminal.svg" width="100%" alt="Terminal card: real CI output on main, ctest runs 21 of 21 Qt Test suites green and the gallery renders 58 screenshots with 0 failures">
 </p>
 
 ## Progress
@@ -338,7 +338,8 @@ and a host brand colour, then quits. CI uploads them as the `gallery-screenshots
 - [x] AreaChart axes and tooltips, BrandIcon, LatencyPill, TopologyGraph (#6), gaps in charts (#10)
 - [x] Media components for viewers and players (#14), island pieces (#16), desktop notices and the Bilibili-style player (#18)
 - [x] PathBar, TreeList, DetailList (#21), LyricsView (#23)
-- [ ] `IslandShape` morph driven by a critically damped spring (#24, PR #25)
+- [x] `IslandShape` morph driven by a critically damped spring (#24, #25)
+- [ ] Nothing scheduled yet; open an issue for a missing component
 
 ## Layout
 
