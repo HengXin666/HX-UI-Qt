@@ -1,0 +1,244 @@
+{
+  "repo": "HengXin666/HX-UI-Qt",
+  "identity": {
+    "verb": "把同一套 HX-UI 令牌刷成深浅两色的 Qt 桌面窗口",
+    "pose_key": "roll-paint-window-dark-to-light",
+    "motif": "grid",
+    "layout": "portrait",
+    "why": "组件库: 背景是排版网格在扫描, 主色取 Qt 绿, 看板娘拿滚筒把一扇应用窗口刷成一半深色一半浅色 (一套令牌出两种主题)"
+  },
+  "palette": {
+    "bg": "#09110b",
+    "card": "#111c14",
+    "line": "#233529",
+    "fg": "#eef7f0",
+    "mute": "#9db3a3",
+    "a1": "#41cd52",
+    "a2": "#c77dff",
+    "a3": "#58c4ff"
+  },
+  "sticker": "docs/assets/art/sticker.png",
+  "hero": {
+    "layout": "portrait",
+    "motif": "grid",
+    "art": "docs/assets/art/hero-art.jpg",
+    "kicker": "QT QUICK · DESIGN SYSTEM",
+    "title": "HX-UI-Qt",
+    "tagline": "One Qt Quick component library for every HX desktop app",
+    "slogan": "HX-UI tokens · dark and light · reduced motion",
+    "chips": [
+      "v0.8.0",
+      "Qt 6.8 · QML · C++",
+      "Apache-2.0"
+    ]
+  },
+  "metrics_label": "HX-UI-Qt in numbers",
+  "metrics": [
+    {
+      "value": "20 / 20",
+      "label": "Qt Test suites pass in CI"
+    },
+    {
+      "value": "58 shots",
+      "label": "gallery, dark + light"
+    },
+    {
+      "value": "153",
+      "label": "bundled Lucide icons"
+    },
+    {
+      "value": "6 skins",
+      "label": "from HX-UI tokens"
+    }
+  ],
+  "metrics_sticker": false,
+  "features": {
+    "label": "HX-UI-Qt features",
+    "cols": 3,
+    "items": [
+      {
+        "icon": "layers",
+        "title": "Same tokens as the web",
+        "sub": "tokens.json → Theme",
+        "points": [
+          "Colours, radii, motion from HX-UI",
+          "Components read Theme only"
+        ]
+      },
+      {
+        "icon": "window",
+        "title": "Desktop shell",
+        "sub": "AppWindow · Sidebar · Page",
+        "points": [
+          "Frameless window, edge resize, soft shadow",
+          "Rounded corners on KDE Wayland and X11"
+        ]
+      },
+      {
+        "icon": "chart",
+        "title": "Data views",
+        "sub": "AreaChart · DataTable",
+        "points": [
+          "Sparkline, axes, hover tooltips",
+          "Topology graph with brand icons"
+        ]
+      },
+      {
+        "icon": "play",
+        "title": "Media",
+        "sub": "ZoomPanView · PlayerBar",
+        "points": [
+          "Viewer, thumbnails, seek bar, lyrics",
+          "Bilibili-style player over video"
+        ]
+      },
+      {
+        "icon": "bell",
+        "title": "Desktop notices",
+        "sub": "NoticeHost · layer-shell",
+        "points": [
+          "Corner cards on the screen you use",
+          "Hands off to an island when it can"
+        ]
+      },
+      {
+        "icon": "download",
+        "title": "Self-update",
+        "sub": "HxUpdater · UpdateStatus",
+        "points": [
+          "GitHub Release AppImage, SHA256 checked",
+          "Atomic swap, old file kept in .old/"
+        ]
+      },
+      {
+        "icon": "folder",
+        "title": "Files",
+        "sub": "PathBar · TreeList · DetailList",
+        "points": [
+          "Breadcrumb that turns into a text field",
+          "Lazy tree and sortable virtual list"
+        ]
+      },
+      {
+        "icon": "spark",
+        "title": "Icons and brands",
+        "sub": "Lucide · Simple Icons · lobe",
+        "points": [
+          "Tinted stroke shapes, sharp at any size",
+          "Brand match from free-form names"
+        ]
+      },
+      {
+        "icon": "moon",
+        "title": "Quick and quiet",
+        "sub": "Theme.dur* · reducedMotion",
+        "points": [
+          "Reduced motion lands on the end state",
+          "Nothing animates while idle"
+        ]
+      }
+    ]
+  },
+  "flow": {
+    "label": "Where the pieces come from and who uses them: tokens, icons and brand marks are generated into one HxUi module, pinned by tag in each app",
+    "style": "hub",
+    "hub": {
+      "title": "HxUi",
+      "sub": "static QML module · v0.8.0"
+    },
+    "nodes": [
+      {
+        "title": "HX-UI tokens",
+        "sub": "tools/gen_theme.py → Theme.qml"
+      },
+      {
+        "title": "HXLoLi Studio",
+        "sub": "FetchContent · pinned tag",
+        "out": true
+      },
+      {
+        "title": "Lucide icons",
+        "sub": "tools/gen_icons.py → Icons.qml"
+      },
+      {
+        "title": "hx-pxy",
+        "sub": "tray, nodes, topology",
+        "out": true
+      },
+      {
+        "title": "Simple Icons · lobe-icons",
+        "sub": "tools/gen_brands.py"
+      },
+      {
+        "title": "HX-Island · HX-Miru",
+        "sub": "island, notices, player",
+        "out": true
+      }
+    ]
+  },
+  "terminal": {
+    "label": "Real CI output on main (run 52148911794, fdc1af8): the Qt Test suite and the gallery screenshot pass",
+    "title": "HX-UI-Qt · ci on main",
+    "columns": 1,
+    "blocks": [
+      {
+        "cmd": "ctest --test-dir build --output-on-failure",
+        "out": [
+          " 1/20 Test  #1: tst_updater ......................   Passed    0.28 sec",
+          " 2/20 Test  #2: tst_util .........................   Passed    0.02 sec",
+          " 3/20 Test  #3: tst_theme ........................   Passed    0.05 sec",
+          " 4/20 Test  #4: theme_generated_up_to_date .......   Passed    0.03 sec",
+          " 5/20 Test  #5: tst_fonts ........................   Passed    0.14 sec",
+          " 6/20 Test  #6: tst_desktop ......................   Passed    0.02 sec",
+          " 7/20 Test  #7: tst_brands .......................   Passed    0.01 sec",
+          " 8/20 Test  #8: brands_generated_up_to_date ......   Passed    0.06 sec",
+          " 9/20 Test  #9: tst_topology .....................   Passed    0.02 sec",
+          "10/20 Test #10: tst_sidebar ......................   Passed    0.68 sec",
+          "11/20 Test #11: tst_zoompanview ..................   Passed    0.71 sec",
+          "12/20 Test #12: tst_thumbnailgrid ................   Passed    0.07 sec",
+          "13/20 Test #13: tst_seekbar ......................   Passed    0.48 sec",
+          "14/20 Test #14: tst_autohideoverlay ..............   Passed    1.71 sec",
+          "15/20 Test #15: tst_toaster ......................   Passed    0.11 sec",
+          "16/20 Test #16: tst_playerbar ....................   Passed    0.48 sec",
+          "17/20 Test #17: tst_lyricsview ...................   Passed    0.45 sec",
+          "18/20 Test #18: tst_notice_placement .............   Passed    0.00 sec",
+          "19/20 Test #19: tst_notice_ledger ................   Passed    0.74 sec",
+          "20/20 Test #20: tst_notice_host ..................   Passed    0.28 sec",
+          "",
+          "100% tests passed, 0 tests failed out of 20",
+          "Total Test time (real) =   6.40 sec"
+        ]
+      },
+      {
+        "cmd": "hxui-gallery --screenshot-dir shots --screenshot-all",
+        "out": [
+          "[shooter] shots/light-25-player-tracks.png",
+          "[shooter] shots/light-26-island-menu.png",
+          "[shooter] shots/light-27-notices-live.png",
+          "[shooter] shots/light-28-player-bar-episodes.png",
+          "[shooter] shots/light-29-island-lyrics.png",
+          "[shooter] 58 shots, 0 failed"
+        ]
+      }
+    ]
+  },
+  "stats": {
+    "exclude": [
+      "third_party/*",
+      "docs/assets/*",
+      "docs/screenshots/*",
+      "src/generated/*",
+      "tokens/*"
+    ],
+    "sticker": "docs/assets/art/sticker.png",
+    "labels": {
+      "title": "HX-UI-Qt progress",
+      "chart": "Net lines (line) and commits (bars), first commit to today",
+      "commits": "commits",
+      "prs": "merged PRs",
+      "net": "net lines",
+      "days": "active days",
+      "sub": "since {first} · {authors} author(s) · updated {now}"
+    }
+  }
+}
