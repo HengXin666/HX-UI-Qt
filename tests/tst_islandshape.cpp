@@ -2,12 +2,15 @@
 // and no jump, settles, keeps its speed when the target turns round mid-morph, moves width and height as one
 // stage, and lands at once under reduced motion or animated: false.
 #include <HxUi/HxUi.h>
+#include <spring.h>
 
 #include <QQmlComponent>
 #include <QQmlEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QTest>
+
+using namespace hxui;
 
 class TestIslandShape : public QObject {
     Q_OBJECT
@@ -23,6 +26,29 @@ class TestIslandShape : public QObject {
     bool settle() { return QTest::qWaitFor([&] { return !shape_->property("morphing").toBool(); }, 3000); }
 
 private slots:
+    void stepFromRestReachesOnePercentAtSettleTimeWithoutOvershoot() {
+        const double omega = spring::omegaFor(400);
+        spring::State s{-300, 0};
+        double prev = s.offset;
+        for (int ms = 1; ms <= 400; ++ms) {
+            const spring::State n = spring::advance({-300, 0}, omega, ms / 1000.0);
+            QVERIFY2(n.offset <= 0, "crossed the target");
+            QVERIFY(n.offset >= prev); // closes monotonically
+            prev = n.offset;
+            s = n;
+        }
+        QVERIFY(std::abs(s.offset) <= 3.0 + 1e-9); // 1 % of 300 at the settle time
+        QVERIFY(std::abs(s.offset) > 2.9);
+    }
+
+    void advanceComposes() { // a move split at any tick is the same move: retargeting to the same target is a no-op
+        const double omega = spring::omegaFor(400);
+        const spring::State a = spring::advance(spring::advance({-200, 900}, omega, 0.07), omega, 0.11);
+        const spring::State b = spring::advance({-200, 900}, omega, 0.18);
+        QVERIFY(std::abs(a.offset - b.offset) < 1e-9);
+        QVERIFY(std::abs(a.velocity - b.velocity) < 1e-9);
+    }
+
     void initTestCase() {
         QQmlComponent c(&engine_);
         c.setData(R"(

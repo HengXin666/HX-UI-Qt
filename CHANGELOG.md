@@ -2,6 +2,19 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.9.0
+
+The island morph springs: smoother, interruptible, one stage.
+
+- `SpringValue` (C++, QML type): a number that follows `target` on a critically damped spring. `settleTime` (ms,
+  within 1 % of the target from rest; 0 lands at once), read-only `value`, `velocity` (per second) and `running`.
+  A new target mid-move keeps the current value and speed. Ticks on Qt's animation timer and stops at rest.
+- `IslandShape`: width, height and radius follow their targets on SpringValue instead of a bezier
+  NumberAnimation. No overshoot, width and height move as one stage (the same `settleTime`, Theme.durSlow x 0.8,
+  for growing and shrinking), and a target that turns round mid-morph bends the motion from its current speed
+  instead of restarting it. New read-only `settleTime`; reduced motion and `animated: false` land at once. `curve`
+  stays for companion animations beside the shape.
+
 ## 0.8.0
 
 Synced lyrics and the loop / shuffle icons, for HX-Island's music page.
