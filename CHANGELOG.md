@@ -2,6 +2,14 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.12.0
+
+Weather icons, for HX-Island's weather page. No existing API changes.
+
+- Icons (Lucide): `cloud-sun`, `cloud-moon`, `cloud-rain`, `cloud-drizzle`, `cloud-snow`, `cloud-lightning`,
+  `cloud-fog`, `snowflake`, `wind`, `droplets`, `sunrise`, `sunset`, `thermometer`, `umbrella`, `map-pin`.
+  Generated from lucide-static 1.97.0; the paths of icons already bundled are kept as they were.
+
 ## 0.11.0
 
 A bar split into parts, for hx-pxy's node board (a proxy group's alive / dead / untested nodes).
