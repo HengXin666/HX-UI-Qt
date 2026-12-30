@@ -32,6 +32,8 @@ layout-grid panel-right file film file-music usb folder-tree
 repeat repeat-1 shuffle music
 cloud-sun cloud-moon cloud-rain cloud-drizzle cloud-snow cloud-lightning cloud-fog snowflake wind droplets
 sunrise sunset thermometer umbrella map-pin
+battery battery-low battery-medium battery-full battery-charging plug-zap bluetooth bluetooth-connected bluetooth-off
+keyboard languages headphones mouse gamepad-2 sun-dim arrow-big-up arrow-big-up-dash
 """.split()
 # names other libraries (and Studio) use, mapped onto the Lucide name
 ALIASES = {"close": "x", "restore": "copy", "maximize": "square", "minimize": "minus", "more": "ellipsis",
