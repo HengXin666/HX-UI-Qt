@@ -2,6 +2,20 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.10.0
+
+Status views for checks and request paths (hx-pxy's 泄露检测). No existing API changes.
+
+- `ChainFlow`: a left-to-right chain of hops, `model: [{ name, label, tone, iconName?, note? }]` with Badge's tones.
+  A `danger` hop gets a tinted fill, a red border and a marker that pops onto its top edge; the link into it turns
+  red and dashed; `note` sits under the hop in its colour. `flowing` runs dots along the links (a check in
+  progress; off by default, nothing animates idle, reduced motion hides them). `interactive`, `currentIndex`,
+  `clicked(index)`, focus ring, tooltips on elided labels.
+- `CheckCard`: one check's verdict: `iconName`, `title`, `tone`, `statusText` (a Badge), `facts: [{ label, value,
+  tone? }]` in mono, `detail` (up to three lines), `busy` (Spinner instead of the pill), `interactive` / `selected`.
+  A tone strip runs along the top edge; tone changes animate.
+- Gallery: page 检查与链路 (and `checks-flowing`).
+
 ## 0.9.0
 
 The island morph springs: smoother, interruptible, one stage.
