@@ -2,6 +2,16 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.13.0
+
+Icons for system notices (HX-Island's volume, brightness, lock key, input method, power and Bluetooth pills). No API
+changes.
+
+- Icons (Lucide): `battery`, `battery-low`, `battery-medium`, `battery-full`, `battery-charging`, `plug-zap`,
+  `bluetooth`, `bluetooth-connected`, `bluetooth-off`, `keyboard`, `languages`, `headphones`, `mouse`, `gamepad-2`,
+  `sun-dim`, `arrow-big-up`, `arrow-big-up-dash`. Generated from lucide-static 1.90.0, which reproduces every
+  bundled path byte for byte.
+
 ## 0.12.0
 
 Weather icons, for HX-Island's weather page. No existing API changes.
