@@ -52,8 +52,8 @@ hxui_add_test(tst_sidebar tst_sidebar.cpp)
 hxui_link(tst_sidebar)
 
 # media and viewer components: ZoomPanView, ThumbnailGrid, SeekBar + MediaControlBar, AutoHideOverlay; Toaster actions;
-# PlayerBar with the Media* pieces; LyricsView
-foreach(_t tst_zoompanview tst_thumbnailgrid tst_seekbar tst_autohideoverlay tst_toaster tst_playerbar tst_lyricsview)
+# PlayerBar with the Media* pieces; LyricsView; SegmentBar
+foreach(_t tst_zoompanview tst_thumbnailgrid tst_seekbar tst_segmentbar tst_autohideoverlay tst_toaster tst_playerbar tst_lyricsview)
     hxui_add_test(${_t} ${_t}.cpp)
     hxui_link(${_t})
 endforeach()

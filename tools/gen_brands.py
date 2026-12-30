@@ -36,7 +36,7 @@ meta threads discord tiktok bilibili steam epicgames playstation twitch reddit w
 npm pypi huggingface notion zoom line kakaotalk naver baidu qq wechat alipay alibabacloud taobao zhihu
 neteasecloudmusic speedtest adguard fastly akamai googleplay gmail googledrive googletranslate pixiv crunchyroll
 pinterest signal duckduckgo dropbox niconico sinaweibo xiaohongshu tailscale wireguard torproject ubisoft
-riotgames ea battledotnet soundcloud tidal deezer bytedance xiaomi huawei
+riotgames ea battledotnet soundcloud tidal deezer bytedance xiaomi huawei firefox googlechrome nodedotjs
 """.split()
 
 # from lobe-icons, only brands Simple Icons does not carry (Simple Icons wins a slug both have)
@@ -83,6 +83,9 @@ KEYWORDS = {
     "discord": ["discord"],
     "tiktok": ["tiktok", "tik tok", "抖音", "douyin"],
     "bilibili": ["bilibili", "哔哩哔哩", "b站", "bili"],
+    "firefox": ["firefox", "火狐"],
+    "googlechrome": ["google chrome", "chrome", "chromium"],
+    "nodedotjs": ["node js", "nodejs"],
     "steam": ["steam", "游戏", "steamcommunity", "steampowered"],
     "epicgames": ["epic", "epic games", "epicgames"],
     "playstation": ["playstation", "psn", "索尼"],

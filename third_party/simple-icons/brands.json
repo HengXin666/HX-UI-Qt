@@ -432,6 +432,21 @@
    "slug": "huawei",
    "title": "Huawei",
    "hex": "FF0000"
+  },
+  {
+   "slug": "firefox",
+   "title": "Firefox",
+   "hex": "FF7139"
+  },
+  {
+   "slug": "googlechrome",
+   "title": "Google Chrome",
+   "hex": "4285F4"
+  },
+  {
+   "slug": "nodedotjs",
+   "title": "Node.js",
+   "hex": "5FA04E"
   }
  ]
 }

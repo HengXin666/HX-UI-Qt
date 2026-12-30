@@ -58,6 +58,10 @@ private slots:
         QTest::newRow("xai") << QStringLiteral("xAI") << QStringLiteral("grok");
         QTest::newRow("grok") << QStringLiteral("Grok") << QStringLiteral("grok");
         QTest::newRow("perplexity") << QStringLiteral("Perplexity") << QStringLiteral("perplexity");
+        QTest::newRow("firefox app") << QStringLiteral("Firefox firefox") << QStringLiteral("firefox");
+        QTest::newRow("chrome app") << QStringLiteral("Google Chrome chrome") << QStringLiteral("googlechrome");
+        QTest::newRow("node js") << QStringLiteral("MCP fetch (Node.js)") << QStringLiteral("nodedotjs");
+        QTest::newRow("a node is not node js") << QStringLiteral("🇭🇰 HK Node 01") << QString();
         QTest::newRow("copilot") << QStringLiteral("Copilot") << QStringLiteral("copilot");
         QTest::newRow("github copilot") << QStringLiteral("GitHub Copilot") << QStringLiteral("githubcopilot");
         QTest::newRow("微软") << QStringLiteral("微软服务") << QStringLiteral("microsoft");
