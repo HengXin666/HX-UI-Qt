@@ -1,4 +1,4 @@
-// 反馈与浮层: Banner, Toaster, ProgressBar, Spinner, EmptyState, Tooltip, Dialog / ConfirmDialog.
+// 反馈与浮层: Banner, Toaster, ProgressBar, SegmentBar, Spinner, EmptyState, Tooltip, Dialog / ConfirmDialog.
 import QtQuick
 import QtQuick.Layouts
 import HxUi
@@ -43,13 +43,24 @@ Page {
             }
         }
         Section {
-            name: "ProgressBar · Spinner"
-            note: "确定进度与不确定进度; 只在可见时转动"
+            name: "ProgressBar · SegmentBar · Spinner"
+            note: "确定进度与不确定进度; 分段条按比例分成几份 (悬停看每份); 只在可见时转动"
             Layout.preferredWidth: 1
             Layout.fillHeight: true
             ProgressBar { Layout.fillWidth: true; value: 0.62 }
             ProgressBar { Layout.fillWidth: true; value: 0.9; tone: "success" }
             ProgressBar { Layout.fillWidth: true; indeterminate: true; tone: "warning" }
+            SegmentBar {
+                Layout.fillWidth: true
+                legend: true
+                segments: [{ label: "可用", value: 84, tone: "success" }, { label: "不通", value: 12, tone: "danger" },
+                           { label: "未测", value: 4, tone: "neutral" }]
+            }
+            SegmentBar {
+                Layout.fillWidth: true
+                thickness: 4
+                segments: [{ value: 2334, tone: "success" }, { value: 4666, tone: "danger" }, { value: 0, tone: "neutral" }]
+            }
             Row {
                 spacing: Theme.space4
                 Spinner { size: 16 }

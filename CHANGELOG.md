@@ -2,6 +2,18 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.11.0
+
+A bar split into parts, for hx-pxy's node board (a proxy group's alive / dead / untested nodes).
+
+- `SegmentBar`: `segments` ([{ label, value, tone | color }]), `thickness`, `gap`, `legend`, `label` (formats a
+  value); read-only `total` and `hoverIndex`. Parts are proportional; a part of 0 takes no room and a tiny one keeps
+  a dot. Hover lifts the part under the pointer and names it with its value and share. Widths ease with
+  `Theme.durBase` when values change; reduced motion lands at once.
+- Brand marks (Simple Icons): `firefox`, `googlechrome`, `nodedotjs`, so a desktop app using the board's consumer
+  chips shows its own mark (keywords: firefox / 火狐, google chrome / chrome / chromium, nodejs / node js).
+- Gallery: 反馈与浮层 shows SegmentBar with and without a legend.
+
 ## 0.10.0
 
 Status views for checks and request paths (hx-pxy's 泄露检测). No existing API changes.
