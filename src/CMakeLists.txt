@@ -20,6 +20,7 @@ set(HXUI_QML
     qml/MediaScrim.qml qml/MediaOsd.qml qml/MediaPopup.qml qml/MediaTextButton.qml qml/MediaOptionList.qml
     qml/MediaEpisodeGrid.qml qml/MediaVolumeButton.qml qml/MediaUpNextChip.qml qml/MediaTopBar.qml qml/PlayerBar.qml qml/LyricsView.qml
     qml/VerticalTabBar.qml qml/SplitPane.qml
+    qml/TaskPanel.qml qml/PreviewOverlay.qml
     generated/Theme.qml generated/Icons.qml
 )
 set_source_files_properties(generated/Theme.qml generated/Icons.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
