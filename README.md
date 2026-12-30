@@ -79,7 +79,7 @@ Requires Qt 6.8 or newer (Quick, QuickControls2, Network; Shapes and Effects shi
 include(FetchContent)
 FetchContent_Declare(HxUiQt
     GIT_REPOSITORY https://github.com/BileCig518/HX-UI-Qt.git
-    GIT_TAG        v0.9.0          # pin a tag; never track a branch
+    GIT_TAG        v0.10.0         # pin a tag; never track a branch
     GIT_SHALLOW    TRUE)
 FetchContent_MakeAvailable(HxUiQt)
 
