@@ -53,7 +53,7 @@ hxui_link(tst_sidebar)
 
 # media and viewer components: ZoomPanView, ThumbnailGrid, SeekBar + MediaControlBar, AutoHideOverlay; Toaster actions;
 # PlayerBar with the Media* pieces; LyricsView; SegmentBar
-foreach(_t tst_zoompanview tst_thumbnailgrid tst_seekbar tst_segmentbar tst_autohideoverlay tst_toaster tst_playerbar tst_lyricsview)
+foreach(_t tst_zoompanview tst_thumbnailgrid tst_explorerviews tst_seekbar tst_segmentbar tst_autohideoverlay tst_toaster tst_playerbar tst_lyricsview)
     hxui_add_test(${_t} ${_t}.cpp)
     hxui_link(${_t})
 endforeach()
@@ -72,3 +72,9 @@ set_tests_properties(tst_notice_host PROPERTIES ENVIRONMENT
 # IslandShape morph on SpringValue: no overshoot or jump, one stage, momentum kept on reversal, reduced motion
 hxui_add_test(tst_islandshape tst_islandshape.cpp)
 hxui_link(tst_islandshape)
+
+# VerticalTabBar (keyboard, close, drag reorder, bound currentIndex) and SplitPane (minimums, drag, keys, reset, bound ratio)
+foreach(_t tst_verticaltabbar tst_splitpane)
+    hxui_add_test(${_t} ${_t}.cpp)
+    hxui_link(${_t})
+endforeach()

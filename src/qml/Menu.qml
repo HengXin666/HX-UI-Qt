@@ -6,11 +6,23 @@
 //       MenuItem { text: "删除"; iconName: "trash"; danger: true }
 //   }
 //   TapHandler { acceptedButtons: Qt.RightButton; onTapped: menu.popup() }
+// Or fed by a model (after any declared items), e.g. a file manager's context menu built per click:
+//   Menu { id: ctx; onTriggered: id => run(id)
+//          model: [ { id: "open", text: "打开", icon: "folder-open", shortcut: "Enter" }, { separator: true },
+//                   { id: "copy", text: "复制", icon: "copy", shortcut: "Ctrl+C", enabled: canCopy },
+//                   { text: "新建", icon: "plus", children: [ { id: "dir", text: "文件夹" } ] },
+//                   { id: "del", text: "删除", icon: "trash", danger: true } ] }
+// Entry keys: id, text, icon (Lucide name), shortcut (a hint), enabled (default true), separator, children (a
+// submenu, same keys), and checkable / checked / danger as on MenuItem. triggered(id) fires for any entry,
+// submenus included. A new model array rebuilds the items.
 import QtQuick
 import QtQuick.Controls.Basic as B
 
 B.Menu {
     id: menu
+    property var model: null
+    signal triggered(var id)
+
     padding: 5
     margins: 8
     implicitWidth: Math.max(180, contentItem ? contentItem.implicitWidth + 10 : 180)
@@ -25,4 +37,52 @@ B.Menu {
         NumberAnimation { property: "scale"; from: 0.97; to: 1; duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }
     }
     exit: Transition { NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Theme.durFast } }
+
+    onModelChanged: build.rebuild()
+    Component.onCompleted: build.rebuild()
+
+    // the entries the model added (items, separators and submenus), dropped and made again on each new model
+    readonly property QtObject build: QtObject {
+        property var made: []
+        readonly property Component item: Component { MenuItem {} }
+        readonly property Component separator: Component { MenuSeparator {} }
+        function rebuild() {
+            if (!menu.contentItem)
+                return;
+            for (const m of made) { // both remove and destroy
+                if (m.sub)
+                    menu.removeMenu(m.obj);
+                else
+                    menu.removeItem(m.obj);
+            }
+            const out = [];
+            for (const e of (menu.model || [])) {
+                if (!e)
+                    continue;
+                if (e.separator) {
+                    const s = separator.createObject(menu);
+                    menu.addItem(s);
+                    out.push({ obj: s, sub: false });
+                } else if (e.children && e.children.length !== undefined) {
+                    // a Menu.qml of its own, made at run time (a type cannot hold itself in its own file)
+                    const sub = Qt.createComponent("Menu.qml").createObject(menu, { title: e.text || "", model: e.children });
+                    sub.triggered.connect(id => menu.triggered(id));
+                    menu.addMenu(sub);
+                    out.push({ obj: sub, sub: true });
+                    const row = menu.itemAt(menu.count - 1);
+                    if (row && row.iconName !== undefined)
+                        row.iconName = e.icon || "";
+                } else {
+                    const it = item.createObject(menu, { text: e.text || "", iconName: e.icon || "", shortcut: e.shortcut || "",
+                                                         enabled: e.enabled !== false, danger: !!e.danger,
+                                                         checkable: !!e.checkable, checked: !!e.checked });
+                    const id = e.id;
+                    it.triggered.connect(() => menu.triggered(id));
+                    menu.addItem(it);
+                    out.push({ obj: it, sub: false });
+                }
+            }
+            made = out;
+        }
+    }
 }

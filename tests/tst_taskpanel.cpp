@@ -1,0 +1,120 @@
+// TaskPanel: a progress tick updates the row in place (same delegate), the row buttons ask with the row index
+// (pause on a running row, resume on a paused one, undo on a done row). PreviewOverlay: ← / → ask for the
+// neighbour only when there is one, Space closes it.
+#include <HxUi/HxUi.h>
+
+#include <QQmlComponent>
+#include <QQmlEngine>
+#include <QQuickItem>
+#include <QQuickWindow>
+#include <QSignalSpy>
+#include <QTest>
+
+class TestTaskPanel : public QObject {
+    Q_OBJECT
+    QQmlEngine engine_;
+    QScopedPointer<QObject> win_;
+    QQuickWindow *window_ = nullptr;
+    QObject *panel_ = nullptr;
+    QObject *jobs_ = nullptr;
+    QObject *peek_ = nullptr;
+
+    static void collect(QQuickItem *item, const QString &name, QList<QQuickItem *> &out) {
+        for (QQuickItem *child : item->childItems()) {
+            if (child->objectName() == name) out << child;
+            collect(child, name, out);
+        }
+    }
+    QQuickItem *row(int i) const {
+        QList<QQuickItem *> rows;
+        collect(qobject_cast<QQuickItem *>(panel_), QStringLiteral("taskRow"), rows);
+        for (QQuickItem *r : rows)
+            if (r->property("index").toInt() == i) return r;
+        return nullptr;
+    }
+    static QQuickItem *button(QQuickItem *row, const char *name) {
+        QList<QQuickItem *> out;
+        collect(row, QString::fromLatin1(name), out);
+        return out.value(0);
+    }
+    void setRole(int i, const char *role, const QVariant &v) {
+        QMetaObject::invokeMethod(jobs_, "setProperty", Q_ARG(int, i), Q_ARG(QString, QString::fromLatin1(role)), Q_ARG(QVariant, v));
+    }
+
+private slots:
+    void initTestCase() {
+        QQmlComponent c(&engine_);
+        c.setData(R"(
+            import QtQuick
+            import HxUi
+            Window {
+                width: 600; height: 500; visible: true
+                Component.onCompleted: Theme.reducedMotion = true
+                property alias jobs: jobs
+                property alias peek: peek
+                ListModel {
+                    id: jobs
+                    ListElement { title: "复制"; progress: 0.2; detail: ""; state: "running"; canUndo: false }
+                    ListElement { title: "移动"; progress: 0.5; detail: ""; state: "paused"; canUndo: false }
+                    ListElement { title: "删除"; progress: 1; detail: ""; state: "done"; canUndo: true }
+                }
+                TaskPanel { objectName: "panel"; width: 500; model: jobs }
+                PreviewOverlay { id: peek; title: "a.jpg"; hasPrevious: false; hasNext: true }
+            })",
+                  QUrl());
+        win_.reset(c.create());
+        QVERIFY2(win_, qPrintable(c.errorString()));
+        window_ = qobject_cast<QQuickWindow *>(win_.get());
+        QVERIFY(QTest::qWaitForWindowExposed(window_));
+        panel_ = win_->findChild<QObject *>(QStringLiteral("panel"));
+        jobs_ = win_->property("jobs").value<QObject *>();
+        peek_ = win_->property("peek").value<QObject *>();
+        QVERIFY(panel_ && jobs_ && peek_);
+        QTRY_VERIFY(row(2));
+    }
+
+    void progressUpdatesInPlace() {
+        QQuickItem *before = row(0);
+        QVERIFY(before);
+        setRole(0, "progress", 0.8);
+        setRole(0, "detail", QStringLiteral("80 MB/s"));
+        QCOMPARE(row(0), before);  // same delegate, only its bindings moved
+        QCOMPARE(before->property("prog").toReal(), 0.8);
+    }
+
+    void buttonsAskWithIndex() {
+        QSignalSpy pause(panel_, SIGNAL(pauseRequested(int)));
+        QSignalSpy resume(panel_, SIGNAL(resumeRequested(int)));
+        QSignalSpy undo(panel_, SIGNAL(undoRequested(int)));
+        QSignalSpy cancel(panel_, SIGNAL(cancelRequested(int)));
+        QMetaObject::invokeMethod(button(row(0), "pauseButton"), "clicked");
+        QMetaObject::invokeMethod(button(row(1), "pauseButton"), "clicked");
+        QMetaObject::invokeMethod(button(row(2), "undoButton"), "clicked");
+        QMetaObject::invokeMethod(button(row(1), "cancelButton"), "clicked");
+        QCOMPARE(pause.size(), 1);
+        QCOMPARE(pause.at(0).at(0).toInt(), 0);
+        QCOMPARE(resume.size(), 1);
+        QCOMPARE(resume.at(0).at(0).toInt(), 1);
+        QCOMPARE(undo.size(), 1);
+        QCOMPARE(undo.at(0).at(0).toInt(), 2);
+        QCOMPARE(cancel.at(0).at(0).toInt(), 1);
+        QVERIFY(button(row(2), "undoButton")->isVisible());
+        QVERIFY(!button(row(0), "undoButton")->isVisible());
+    }
+
+    void previewKeys() {
+        QSignalSpy prev(peek_, SIGNAL(previousRequested()));
+        QSignalSpy next(peek_, SIGNAL(nextRequested()));
+        QMetaObject::invokeMethod(peek_, "open");
+        QTRY_VERIFY(peek_->property("opened").toBool());
+        QTest::keyClick(window_, Qt::Key_Right);
+        QTest::keyClick(window_, Qt::Key_Left);  // no previous: nothing asked
+        QCOMPARE(next.size(), 1);
+        QCOMPARE(prev.size(), 0);
+        QTest::keyClick(window_, Qt::Key_Space);
+        QTRY_VERIFY(!peek_->property("visible").toBool());
+    }
+};
+
+QTEST_MAIN(TestTaskPanel)
+#include "tst_taskpanel.moc"

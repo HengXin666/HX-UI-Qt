@@ -23,6 +23,8 @@ qt_add_qml_module(hxui-gallery
         qml/NoticesPage.qml
         qml/FilesPage.qml
         qml/ChecksPage.qml
+        qml/TabsPage.qml
+        qml/SplitPage.qml
         qml/Section.qml
         qml/demo.js
     RESOURCES
