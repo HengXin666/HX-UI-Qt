@@ -1,0 +1,163 @@
+// Download components in a window: TransferRow (keys and buttons ask with the right signal for the status, eta
+// from speed, actions only on hover / focus / selection), FileTreeSelector (opens the tree, Space toggles the
+// current row, Ctrl+A / Ctrl+I, the summary follows), SegmentMap (cells and progress), SpeedGraph (window and
+// stats) and DropZone (what it accepts, Space asks for a picker).
+#include <HxUi/HxUi.h>
+
+#include <QQmlComponent>
+#include <QQmlEngine>
+#include <QQuickItem>
+#include <QQuickWindow>
+#include <QSignalSpy>
+#include <QTest>
+
+class TestDownloadViews : public QObject {
+    Q_OBJECT
+    QQmlEngine engine_;
+    QScopedPointer<QObject> win_;
+    QQuickWindow *window_ = nullptr;
+
+    QQuickItem *item(const char *name) const { return win_->findChild<QQuickItem *>(QString::fromLatin1(name)); }
+    static QQuickItem *child(QQuickItem *root, const char *name) {
+        for (QQuickItem *c : root->findChildren<QQuickItem *>())
+            if (c->objectName() == QLatin1String(name)) return c;
+        return nullptr;
+    }
+
+private slots:
+    void initTestCase() {
+        QQmlComponent c(&engine_);
+        c.setData(R"(
+            import QtQuick
+            import QtQuick.Layouts
+            import HxUi
+            Window {
+                width: 700; height: 800; visible: true
+                Component.onCompleted: Theme.reducedMotion = true
+                Column {
+                    width: 640; spacing: 8
+                    TransferRow { objectName: "row"; width: 640; name: "a.mkv"; totalBytes: 150; doneBytes: 50; speed: 10 }
+                    SegmentMap {
+                        objectName: "map"; width: 640; total: 400
+                        segments: [{ begin: 0, end: 200, done: 200, state: "done" }, { begin: 200, end: 400, done: 100, state: "active" }]
+                    }
+                    SpeedGraph { objectName: "graph"; width: 640; windowSeconds: 10; down: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 99]; up: [] }
+                    DropZone { objectName: "drop"; width: 300; placeholder: true; filter: (urls, text) => urls.length > 0 || text.startsWith("magnet:") }
+                    FileTreeSelector {
+                        objectName: "tree"; width: 640; height: 300
+                        files: [{ path: "Show/e1.mkv", size: 100 }, { path: "Show/e2.mkv", size: 200 }, { path: "notes.txt", size: 5 }]
+                    }
+                }
+            })",
+                  QUrl());
+        win_.reset(c.create());
+        QVERIFY2(win_, qPrintable(c.errorString()));
+        window_ = qobject_cast<QQuickWindow *>(win_.get());
+        QVERIFY(QTest::qWaitForWindowExposed(window_));
+    }
+
+    void transferRow() {
+        QQuickItem *row = item("row");
+        QVERIFY(row);
+        QCOMPARE(row->property("eta").toReal(), 10.0);
+        QCOMPARE(row->property("progress").toReal(), 1.0 / 3);
+        QQuickItem *primary = child(row, "primaryButton");
+        QVERIFY(primary);
+        QTest::mouseMove(window_, QPoint(690, 790)); // the offscreen cursor starts at (0, 0), over the row
+        QTRY_VERIFY(!row->property("hovered").toBool());
+        QCOMPARE(primary->parentItem()->opacity(), 0.0); // actions hidden while idle
+        QSignalSpy pause(row, SIGNAL(pauseRequested()));
+        QSignalSpy resume(row, SIGNAL(resumeRequested()));
+        QSignalSpy open(row, SIGNAL(openRequested()));
+        QSignalSpy activated(row, SIGNAL(activated()));
+        QSignalSpy more(row, SIGNAL(moreRequested(qreal, qreal)));
+        row->forceActiveFocus();
+        QTRY_COMPARE(primary->parentItem()->opacity(), 1.0); // shown with focus
+        QTest::keyClick(window_, Qt::Key_Space);
+        QCOMPARE(pause.size(), 1);
+        row->setProperty("status", QStringLiteral("paused"));
+        QTest::keyClick(window_, Qt::Key_Space);
+        QCOMPARE(resume.size(), 1);
+        QMetaObject::invokeMethod(primary, "clicked");
+        QCOMPARE(resume.size(), 2);
+        row->setProperty("status", QStringLiteral("done"));
+        QTest::keyClick(window_, Qt::Key_Space);
+        QCOMPARE(open.size(), 1);
+        QCOMPARE(pause.size(), 1);
+        QTest::keyClick(window_, Qt::Key_Return);
+        QCOMPARE(activated.size(), 1);
+        QTest::keyClick(window_, Qt::Key_F10, Qt::ShiftModifier);
+        QCOMPARE(more.size(), 1);
+        QMetaObject::invokeMethod(child(row, "moreButton"), "clicked");
+        QCOMPARE(more.size(), 2);
+        row->setProperty("totalBytes", 0);
+        row->setProperty("status", QStringLiteral("downloading"));
+        QCOMPARE(row->property("progress").toReal(), -1.0); // unknown size
+        QCOMPARE(row->property("eta").toReal(), -1.0);
+    }
+
+    void segmentMap() {
+        QQuickItem *map = item("map");
+        QTRY_VERIFY(map->property("cellCount").toInt() > 10);
+        QCOMPARE(map->property("progress").toReal(), 0.75);
+    }
+
+    void speedGraph() {
+        QQuickItem *graph = item("graph");
+        QCOMPARE(graph->property("capacity").toInt(), 11);
+        QCOMPARE(graph->property("downShown").toList().size(), 11); // only the window
+        const QVariantMap s = graph->property("downStats").toMap();
+        QCOMPARE(s.value("peak").toReal(), 99.0);
+        QCOMPARE(s.value("n").toInt(), 11);
+    }
+
+    void dropZone() {
+        QQuickItem *drop = item("drop");
+        QVariant ok;
+        QMetaObject::invokeMethod(drop, "acceptable", Q_RETURN_ARG(QVariant, ok), Q_ARG(QVariant, QVariantList{}),
+                                  Q_ARG(QVariant, QStringLiteral("magnet:?xt=urn:btih:abc")));
+        QVERIFY(ok.toBool());
+        QMetaObject::invokeMethod(drop, "acceptable", Q_RETURN_ARG(QVariant, ok), Q_ARG(QVariant, QVariantList{}),
+                                  Q_ARG(QVariant, QStringLiteral("hello")));
+        QVERIFY(!ok.toBool()); // refused by the filter
+        drop->setProperty("acceptText", false);
+        QMetaObject::invokeMethod(drop, "acceptable", Q_RETURN_ARG(QVariant, ok), Q_ARG(QVariant, QVariantList{}),
+                                  Q_ARG(QVariant, QStringLiteral("magnet:?xt=urn:btih:abc")));
+        QVERIFY(!ok.toBool()); // text not wanted
+        QVERIFY(!drop->property("accepting").toBool());
+        QSignalSpy browse(drop, SIGNAL(browseRequested()));
+        drop->forceActiveFocus();
+        QTest::keyClick(window_, Qt::Key_Space);
+        QCOMPARE(browse.size(), 1);
+    }
+
+    void fileTreeSelector() {
+        QQuickItem *tree = item("tree");
+        QObject *model = tree->property("model").value<QObject *>();
+        QVERIFY(model);
+        QCOMPARE(model->property("selectedCount").toInt(), 3);
+        QQuickItem *view = nullptr;
+        for (QQuickItem *c : tree->findChildren<QQuickItem *>())
+            if (c->inherits("QQuickTreeView")) view = c;
+        QVERIFY(view);
+        QTRY_COMPARE(view->property("rows").toInt(), 4); // Show (opened), e1, e2, notes.txt
+        view->forceActiveFocus();
+        QTest::keyClick(window_, Qt::Key_Space); // no current row yet: the first (the Show folder)
+        QCOMPARE(model->property("checkedFiles").value<QList<int>>(), (QList<int>{2}));
+        QTest::keyClick(window_, Qt::Key_Down); // e1
+        QTest::keyClick(window_, Qt::Key_Space);
+        QCOMPARE(model->property("checkedFiles").value<QList<int>>(), (QList<int>{0, 2}));
+        QCOMPARE(model->property("selectedSize").toReal(), 105.0);
+        QTest::keyClick(window_, Qt::Key_I, Qt::ControlModifier);
+        QCOMPARE(model->property("checkedFiles").value<QList<int>>(), (QList<int>{1}));
+        QTest::keyClick(window_, Qt::Key_A, Qt::ControlModifier);
+        QCOMPARE(model->property("selectedCount").toInt(), 3);
+        QQuickItem *summary = child(tree, "summary");
+        QVERIFY(summary->property("text").toString().startsWith(QStringLiteral("已选 3 / 3 个文件")));
+        QMetaObject::invokeMethod(child(tree, "noneButton"), "clicked");
+        QCOMPARE(tree->property("selectedCount").toInt(), 0);
+    }
+};
+
+QTEST_MAIN(TestDownloadViews)
+#include "tst_downloadviews.moc"
