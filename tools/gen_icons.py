@@ -34,6 +34,7 @@ cloud-sun cloud-moon cloud-rain cloud-drizzle cloud-snow cloud-lightning cloud-f
 sunrise sunset thermometer umbrella map-pin
 battery battery-low battery-medium battery-full battery-charging plug-zap bluetooth bluetooth-connected bluetooth-off
 keyboard languages headphones mouse gamepad-2 sun-dim arrow-big-up arrow-big-up-dash
+file-archive file-play file-code file-image magnet disc app-window file-down arrow-down-to-line
 """.split()
 # names other libraries (and Studio) use, mapped onto the Lucide name
 ALIASES = {"close": "x", "restore": "copy", "maximize": "square", "minimize": "minus", "more": "ellipsis",
