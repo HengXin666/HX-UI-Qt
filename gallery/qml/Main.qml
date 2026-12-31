@@ -31,7 +31,9 @@ AppWindow {
         { title: "竖排标签", icon: "panel-left", file: "tabs" },
         { title: "分栏", icon: "layout-grid", file: "split" },
         { title: "任务", icon: "layers", file: "tasks" },
-        { title: "预览", icon: "eye", file: "preview" }
+        { title: "预览", icon: "eye", file: "preview" },
+        { title: "下载", icon: "download", file: "downloads" },
+        { title: "新建下载", icon: "folder-down", file: "new-download" }
     ]
 
     width: shooting ? 1268 : 1200
@@ -101,7 +103,7 @@ AppWindow {
     Loader {
         id: pageLoader
         anchors.fill: parent
-        sourceComponent: [overview, controls, data, feedback, editor, update, icons, desktop, brands, topology, viewer, player, island, notices, filesPage, checks, tabsPage, splitPage, tasks, preview][win.page]
+        sourceComponent: [overview, controls, data, feedback, editor, update, icons, desktop, brands, topology, viewer, player, island, notices, filesPage, checks, tabsPage, splitPage, tasks, preview, downloads, newDownload][win.page]
     }
     Component { id: overview; OverviewPage { live: !win.shooting && win.visible } }
     Component { id: controls; ControlsPage {} }
@@ -123,6 +125,8 @@ AppWindow {
     Component { id: splitPage; SplitPage {} }
     Component { id: tasks; TasksPage {} }
     Component { id: preview; PreviewPage {} }
+    Component { id: downloads; DownloadsPage {} }
+    Component { id: newDownload; NewDownloadPage {} }
 
     Dialog {
         id: about
@@ -157,7 +161,8 @@ AppWindow {
                 { page: 19, extra: "preview", file: "preview-open", wait: 500 },
                 { page: 14, extra: "menu", file: "files-menu", wait: 300 },
                 { page: 14, extra: "rename", file: "files-rename" },
-                { page: 10, extra: "rename", file: "viewer-rename", wait: 400 }
+                { page: 10, extra: "rename", file: "viewer-rename", wait: 400 },
+                { page: 20, extra: "pin", file: "downloads-hover", wait: 400 }
             ];
             extras.forEach((e, k) => out.push(Object.assign({}, e, { theme: theme,
                 file: theme + "-" + String(pages.length + k + 1).padStart(2, "0") + "-" + e.file })));

@@ -27,6 +27,8 @@ qt_add_qml_module(hxui-gallery
         qml/SplitPage.qml
         qml/TasksPage.qml
         qml/PreviewPage.qml
+        qml/DownloadsPage.qml
+        qml/NewDownloadPage.qml
         qml/Section.qml
         qml/demo.js
     RESOURCES
