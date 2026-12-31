@@ -12,7 +12,8 @@
 // Keys: ← / → ask for the neighbour (the host changes what the body shows; the panel stays), Esc or Space
 // closes, as does a click on the backdrop. Body children fill the content area (anchors.fill: parent); a child
 // that takes focus and handles arrows itself (ZoomPanView) gets them first. Opens with a short fade + scale
-// (Theme.dur*); under reduced motion it appears and goes at once.
+// (Theme.dur*); under reduced motion it appears and goes at once. Closing gives the keyboard back to the item
+// that had it when it opened.
 import QtQuick
 import QtQuick.Controls.Basic as B
 import QtQuick.Layouts
@@ -35,6 +36,16 @@ B.Popup {
     signal openRequested()
 
     function toggle() { opened ? close() : open(); }
+
+    // the keyboard goes back to what had it (the file view) when the preview closes; Qt 6.8 leaves it nowhere
+    property Item focusBack: null
+    onAboutToShow: focusBack = scope.Window.activeFocusItem
+    onClosed: {
+        const back = focusBack;
+        focusBack = null;
+        if (back && back.visible && back.enabled)
+            back.forceActiveFocus(Qt.PopupFocusReason);
+    }
 
     readonly property var host: B.ApplicationWindow.window
     readonly property int inset: host && host.frameMargin !== undefined ? host.frameMargin : 0
