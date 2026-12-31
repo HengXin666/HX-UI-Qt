@@ -37,6 +37,7 @@ set(HXUI_QML
     qml/SegmentMap.qml
     qml/SegmentMap.qml qml/SpeedGraph.qml
     qml/SegmentMap.qml qml/SpeedGraph.qml qml/TransferRow.qml
+    qml/SegmentMap.qml qml/SpeedGraph.qml qml/TransferRow.qml qml/FileTreeSelector.qml
     generated/Theme.qml generated/Icons.qml
 )
 # data / audio effects (ChartEffects on every chart; the X list's audio pieces)
@@ -76,6 +77,7 @@ qt_add_qml_module(HxUi
         cpp/chartscale.h cpp/chartscale.cpp
         cpp/stats.h cpp/stats.cpp
         cpp/segmentcells.h cpp/segmentcells.cpp
+        cpp/filetreemodel.h cpp/filetreemodel.cpp
         cpp/spring.h cpp/spring.cpp
         cpp/waterfield.h cpp/waterfield.cpp
         cpp/effects.h cpp/effects.cpp
