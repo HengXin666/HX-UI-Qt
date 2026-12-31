@@ -80,3 +80,10 @@ foreach(_t tst_verticaltabbar tst_splitpane)
     hxui_add_test(${_t} ${_t}.cpp)
     hxui_link(${_t})
 endforeach()
+
+# download components: SegmentCells (segments / pieces onto cells), FileTreeModel (tri-state, sizes, checked files);
+# TransferRow, FileTreeSelector, SegmentMap, SpeedGraph and DropZone in a window
+hxui_add_test(tst_downloadmodels tst_downloadmodels.cpp)
+target_link_libraries(tst_downloadmodels PRIVATE HxUi)
+hxui_add_test(tst_downloadviews tst_downloadviews.cpp)
+hxui_link(tst_downloadviews)
