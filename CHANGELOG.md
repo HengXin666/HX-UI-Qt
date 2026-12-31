@@ -2,6 +2,31 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.21.0
+
+Lossless upgrades for every HX desktop app and daemon (owner rule 2027-01-01, the HX- upgrade audit; #48). The
+updater no longer needs Qt Quick, and the pieces the audit found missing in five apps are here once. QML users see
+no change.
+
+- `HxUpdateCore` (`HxUi::UpdateCore`): a static library on Qt6::Core and Qt6::Network with `HxUpdater`, the installer,
+  version and GitHub helpers; `HxUi` links it and registers `HxUpdater` for QML (`QML_FOREIGN`).
+  `-DHXUI_UPDATE_CORE_ONLY=ON` builds only this library, for daemons built without Qt Quick.
+- `swap_guard.h`: a swap record `.old/<app>.swap.json` next to the kept previous build; `guardStartup()` counts
+  unconfirmed starts of the new file and past the limit (2) restores the previous file, repoints the stable link and
+  `.desktop` files and rejects the version; `confirmSwap()`, `rollbackSwap()`, `isRejected()`; `watchSwap()` and
+  `regressions()` generalise hx-pxy's before/after health watchdog.
+- `HxUpdater` writes the swap record after installing (`swapRecord()`) and does not offer a rolled-back version.
+- `StateFile`: versioned JSON state. Corrupt files are moved aside, newer files are never overwritten (copy kept,
+  save refused), unknown keys of a same-schema file survive, older files keep a `.pre-v<N>` copy, writes are atomic.
+- `migrateSqlite()`: `user_version` migration chain, one transaction per step, `VACUUM INTO` snapshot before
+  migrating (3 kept), newer databases untouched; header-only adapters for QtSql and the sqlite3 C API.
+- `packaging/hx-appimage-install.sh`: the shared AppImage install / update / rollback script (checksum, type 2 magic,
+  optional self test, versioned file + atomic symlink, 3 builds kept per app, swap record, `--unit` restart with
+  automatic rollback). `HXUI_APPIMAGE_INSTALL_SCRIPT` names its path.
+- Tests: tst_statefile, tst_migrator, tst_swapguard (each with an upgrade, downgrade, upgrade round trip or a
+  rollback), tst_updater (record written, rollback, rejected version skipped; now linked without HxUi),
+  appimage_install (the script against fake releases and a fake systemctl).
+
 ## 0.20.0
 
 For HX-MiteMite's 最近播放 (HX-MiteMite #41): removing entries from a ThumbnailGrid. Additions only; existing
