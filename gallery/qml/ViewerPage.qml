@@ -18,7 +18,8 @@ Page {
     }
 
     function openRename() { grid.forceActiveFocus(); grid.select(2, 0); grid.renameIndex = 2; }
-    function closeAll() { gridMenu.close(); grid.renameIndex = -1; }
+    function closeAll() { gridMenu.close(); grid.renameIndex = -1; checkGrid.checkMode = false; }
+    function showCheck() { checkGrid.checkMode = true; checkGrid.setSelection([0, 2, 3]); scrollTo(checkSection); }
 
     title: "看图"
     subtitle: "缩放平移容器与缩略图网格: 滚轮在光标处缩放, 拖动平移, 双击在适应和 100% 之间切换; 网格按需解码小图."
@@ -105,6 +106,39 @@ Page {
             text: "已选 " + grid.selectionCount + " 项: " + grid.selection.join(", ")
             color: Theme.mutedForeground
             font.pixelSize: Theme.fontSmall
+        }
+    }
+
+    Section {
+        id: checkSection
+        name: "ThumbnailGrid: 选择模式与行按钮"
+        note: "cellActionIcon: 悬停格子时右上角一个圆按钮 (cellActionTriggered), 角标让到它左边; checkMode: 每格一个空圈, 单击勾选, Shift 连选, 双击不打开"
+        RowLayout {
+            spacing: Theme.space2
+            Button {
+                size: "sm"
+                kind: checkGrid.checkMode ? "primary" : "secondary"
+                iconName: "check"
+                text: checkGrid.checkMode ? "完成" : "选择"
+                onClicked: checkGrid.checkMode = !checkGrid.checkMode
+            }
+            Text {
+                text: checkGrid.checkMode ? "已选 " + checkGrid.selectionCount + " 项" : "悬停一格, 点右上角 × 移除"
+                color: Theme.mutedForeground
+                font.pixelSize: Theme.fontSmall
+            }
+        }
+        ThumbnailGrid {
+            id: checkGrid
+            Layout.fillWidth: true
+            Layout.preferredHeight: 170
+            cellSize: 150
+            aspect: 0.5625
+            model: page.photos.slice(0, 6)
+            cellActionIcon: "x"
+            cellActionTip: "移除"
+            onCellActionTriggered: i => win.toast("移除 " + page.photos[i].title, "info")
+            onActivated: i => win.toast("打开 " + page.photos[i].title, "info")
         }
     }
 

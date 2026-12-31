@@ -1,6 +1,7 @@
 // ThumbnailCell: one cell of ThumbnailGrid: the thumbnail behind a placeholder (fades in once decoded), badge,
 // selection tick, current-cell ring, drop-target highlight and the title lines; click / Ctrl / Shift select, double
-// click activates, and with view.dragData dragging a cell drags the selection out.
+// click activates, and with view.dragData dragging a cell drags the selection out. view.cellActionIcon: a round
+// button at the top right while hovered; view.checkMode: an empty tick on every cell, a click toggles it.
 //   ThumbnailGrid { delegate: ThumbnailCell { view: root } }   (ThumbnailGrid sets this itself)
 import QtQuick
 
@@ -16,6 +17,7 @@ Item {
     readonly property bool selected: view.kit.map[index] === true
     readonly property bool dropTarget: view.dropIndex === index
     readonly property bool compact: view.compactRole !== "" && !!row[view.compactRole]
+    readonly property bool showAction: view.cellActionIcon !== "" && hover.hovered
     readonly property string badge: row[view.badgeRole] !== undefined && row[view.badgeRole] !== null ? String(row[view.badgeRole]) : ""
     width: view.cellWidth
     height: view.cellHeight
@@ -62,8 +64,9 @@ Item {
         Loader {
             active: cell.badge.length > 0
             anchors.right: parent.right
+            anchors.rightMargin: cell.showAction ? 2 * Theme.space1 + 24 : Theme.space1 + 2
             anchors.top: parent.top
-            anchors.margins: Theme.space1 + 2
+            anchors.topMargin: Theme.space1 + 2
             sourceComponent: Rectangle {
                 height: 18
                 width: badgeText.implicitWidth + 10
@@ -81,7 +84,7 @@ Item {
             }
         }
         Loader {
-            active: cell.selected
+            active: cell.selected || cell.view.checkMode
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.margins: Theme.space1 + 2
@@ -89,8 +92,11 @@ Item {
                 width: 20
                 height: 20
                 radius: 10
-                color: Theme.brand
-                Icon { anchors.centerIn: parent; name: "check"; size: 13; strokeWidth: 3; color: Theme.brandForeground }
+                color: cell.selected ? Theme.brand : Theme.popover
+                opacity: cell.selected ? 1 : 0.85
+                border.width: cell.selected ? 0 : 1.5
+                border.color: Theme.popoverForeground
+                Icon { anchors.centerIn: parent; visible: cell.selected; name: "check"; size: 13; strokeWidth: 3; color: Theme.brandForeground }
             }
         }
     }
@@ -142,14 +148,39 @@ Item {
         }
         onClicked: mouse => {
             cell.view.forceActiveFocus(Qt.MouseFocusReason);
-            cell.view.select(cell.index, mouse.modifiers);
+            cell.view.select(cell.index, cell.view.checkMode ? mouse.modifiers | Qt.ControlModifier : mouse.modifiers);
         }
         onReleased: {
             dragProxy.Drag.drop();
             dragProxy.x = 0;
             dragProxy.y = 0;
         }
-        onDoubleClicked: cell.view.activated(cell.index)
+        onDoubleClicked: if (!cell.view.checkMode) cell.view.activated(cell.index)
+    }
+    Loader {
+        id: actionLoader
+        active: cell.showAction
+        // after the MouseArea, so its clicks are its own
+        anchors.right: frame.right
+        anchors.top: frame.top
+        anchors.margins: Theme.space1
+        sourceComponent: Item {
+            width: 24
+            height: 24
+            Rectangle { anchors.fill: parent; radius: width / 2; color: Theme.popover; opacity: 0.92 }
+            IconButton {
+                anchors.fill: parent
+                size: 24
+                iconSize: 14
+                round: true
+                kind: "danger"
+                focusPolicy: Qt.NoFocus // the grid keeps the keys; the host gives the action a key (Delete)
+                iconName: cell.view.cellActionIcon
+                tip: cell.view.cellActionTip
+                objectName: "cellAction"
+                onClicked: cell.view.cellActionTriggered(cell.index)
+            }
+        }
     }
     Item {
         id: dragProxy

@@ -16,6 +16,11 @@
 // editor under the thumbnail, typeAheadRole, acceptDrops + folderRole + dropOnIndex(index, urls, action), keyRole,
 // spaceSelects: false (a plain Space goes on to the host, e.g. Keys.onSpacePressed: preview.toggle()).
 // The rename editor and keyboard context position assume the default left-to-right flow.
+// Row actions: cellActionIcon (a Lucide name; "" = off) puts a small round button at a cell's top right while the
+// mouse is over it (the badge moves to its left); pressing it emits cellActionTriggered(index), e.g. 从列表移除.
+// checkMode (a 选择 mode): every cell shows an empty tick, a plain click or Space toggles it, Shift+click adds a
+// range, arrows move without selecting, double click does not activate (Enter still does), and a right click
+// leaves the selection as it is.
 import QtQuick
 import QtQuick.Controls.Basic as B
 
@@ -39,6 +44,9 @@ GridView {
     property string typeAheadRole: ""
     property string folderRole: ""
     property bool renamable: false
+    property string cellActionIcon: ""
+    property string cellActionTip: ""
+    property bool checkMode: false
     property bool spaceSelects: true // false: a plain Space goes on to the host (preview); Ctrl+Space still toggles
     property int renameIndex: -1
     property bool acceptDrops: false
@@ -51,6 +59,7 @@ GridView {
     signal contextRequested(int index, real x, real y)
     signal renameCommitted(int index, string text)
     signal dropOnIndex(int index, var urls, int action)
+    signal cellActionTriggered(int index)
 
     function isSelected(i) { return kit.map[i] === true; }
     function clearSelection() { kit.set([]); }
@@ -84,7 +93,7 @@ GridView {
     }
     function contextAt(px, py, fromKey) {
         let i = fromKey ? currentIndex : indexAt(px + contentX, py + contentY);
-        if (i >= 0 && !fromKey && !isSelected(i))
+        if (i >= 0 && !fromKey && !checkMode && !isSelected(i))
             select(i, 0);
         if (fromKey) {
             if (i >= 0)
@@ -197,8 +206,8 @@ GridView {
             to = 0;
         to = Math.max(0, Math.min(last, to));
         if (event.modifiers & Qt.ShiftModifier)
-            select(to, Qt.ShiftModifier);
-        else if (event.modifiers & Qt.ControlModifier)
+            select(to, checkMode ? Qt.ShiftModifier | Qt.ControlModifier : Qt.ShiftModifier);
+        else if (checkMode || (event.modifiers & Qt.ControlModifier))
             currentIndex = to;
         else
             select(to, 0);
