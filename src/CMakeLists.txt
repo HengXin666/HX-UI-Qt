@@ -34,6 +34,7 @@ set(HXUI_QML
     qml/WaterSurface.qml qml/ButtonGroup.qml qml/HoldButton.qml
     qml/AnimatedContainer.qml qml/PageHost.qml qml/Staged.qml qml/SafeTriangle.qml qml/SnapGuides.qml qml/SplitGrip.qml qml/ExpandTransition.qml
     qml/Genie.qml qml/MorphPill.qml qml/Keycaps.qml qml/CommandPaletteRow.qml
+    qml/SegmentMap.qml
     generated/Theme.qml generated/Icons.qml
 )
 # data / audio effects (ChartEffects on every chart; the X list's audio pieces)
@@ -72,6 +73,7 @@ qt_add_qml_module(HxUi
         cpp/particlefield.h cpp/particlefield.cpp cpp/wavelayers.h cpp/wavelayers.cpp
         cpp/chartscale.h cpp/chartscale.cpp
         cpp/stats.h cpp/stats.cpp
+        cpp/segmentcells.h cpp/segmentcells.cpp
         cpp/spring.h cpp/spring.cpp
         cpp/waterfield.h cpp/waterfield.cpp
         cpp/effects.h cpp/effects.cpp
