@@ -21,8 +21,9 @@ For hx-pxy's listener repin dialog (per-row pick plus select-all). One addition 
   grows from the centre, the box dips while pressed, outline brightens on hover, disabled fades like `ToggleSwitch`.
   `Theme` tokens only (`brand` / `brandHover` / `brandForeground`, `textFaint` / `mutedForeground` outline); Tab focus
   ring, Space toggles. The first frame is already in its end state; reduced motion jumps there.
-- `Dialog` opens above every dialog already open. A dialog declared inside another (hx-pxy's 一键体检 opening its
-  改钉预览) used to open underneath it, because overlay items keep creation order.
+- `Dialog`: the one opened most recently stacks on top of every dialog already open. Before, dialogs kept overlay
+  creation order. (The hx-pxy symptom of 改钉预览 showing under 一键体检 came from its screenshot run leaving the preview
+  open between the dark and light passes, not from this.)
 
 ## 0.16.0
 
