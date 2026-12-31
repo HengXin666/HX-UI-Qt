@@ -57,35 +57,41 @@ Item {
             color: cell.selected || cell.dropTarget ? Theme.brandSoft : hover.hovered ? Theme.hover : "transparent"
             Behavior on color { ColorAnimation { duration: Theme.durFast } }
         }
-        Rectangle {
-            visible: cell.badge.length > 0
+        // the badge, the selection tick and the subtitle exist only while shown: a grid makes every visible cell at
+        // once when a folder opens, and each unused piece (the tick is a Shape) was most of a cell's cost
+        Loader {
+            active: cell.badge.length > 0
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.margins: Theme.space1 + 2
-            height: 18
-            width: badgeText.implicitWidth + 10
-            radius: Theme.radiusSm - 2
-            color: Theme.popover
-            opacity: 0.92
-            Text {
-                id: badgeText
-                anchors.centerIn: parent
-                text: cell.badge
-                color: Theme.popoverForeground
-                font.pixelSize: Theme.fontCaption
-                font.weight: Font.Medium
+            sourceComponent: Rectangle {
+                height: 18
+                width: badgeText.implicitWidth + 10
+                radius: Theme.radiusSm - 2
+                color: Theme.popover
+                opacity: 0.92
+                Text {
+                    id: badgeText
+                    anchors.centerIn: parent
+                    text: cell.badge
+                    color: Theme.popoverForeground
+                    font.pixelSize: Theme.fontCaption
+                    font.weight: Font.Medium
+                }
             }
         }
-        Rectangle {
-            visible: cell.selected
+        Loader {
+            active: cell.selected
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.margins: Theme.space1 + 2
-            width: 20
-            height: 20
-            radius: 10
-            color: Theme.brand
-            Icon { anchors.centerIn: parent; name: "check"; size: 13; strokeWidth: 3; color: Theme.brandForeground }
+            sourceComponent: Rectangle {
+                width: 20
+                height: 20
+                radius: 10
+                color: Theme.brand
+                Icon { anchors.centerIn: parent; name: "check"; size: 13; strokeWidth: 3; color: Theme.brandForeground }
+            }
         }
     }
     // current cell: brand ring, softer when the grid is not focused; a drop target gets the brand ring too
@@ -110,17 +116,19 @@ Item {
         elide: Text.ElideMiddle
         horizontalAlignment: Text.AlignHCenter
     }
-    Text {
-        visible: cell.view.showTitles && cell.view.showSubtitles
+    Loader {
+        active: cell.view.showTitles && cell.view.showSubtitles
         anchors.top: frame.bottom
         anchors.topMargin: Theme.space1 + 2 + Theme.fontSmall + Theme.space1
         x: frame.x
         width: frame.width
-        text: cell.row[cell.view.subtitleRole] || ""
-        color: Theme.textFaint
-        font.pixelSize: Theme.fontCaption
-        elide: Text.ElideRight
-        horizontalAlignment: Text.AlignHCenter
+        sourceComponent: Text {
+            text: cell.row[cell.view.subtitleRole] || ""
+            color: Theme.textFaint
+            font.pixelSize: Theme.fontCaption
+            elide: Text.ElideRight
+            horizontalAlignment: Text.AlignHCenter
+        }
     }
     HoverHandler { id: hover }
     MouseArea {

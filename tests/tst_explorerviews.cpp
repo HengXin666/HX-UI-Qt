@@ -13,6 +13,7 @@
 #include <QQuickWindow>
 #include <QSignalSpy>
 #include <QTest>
+
 #include <algorithm>
 
 // name / path / dir rows; reverse() re-sorts in place (layoutChanged), insertFront() and reset() as a watcher would
@@ -246,6 +247,32 @@ private slots:
         QCOMPARE(bigList_->property("currentIndex").toInt(), 99999 - 59999); // descending now: file-059999 comes first
         qInfo("re-sort restore + type-to-jump over 100k rows: %lld ms", t.elapsed());
         QVERIFY(delegates(bigList_) < 40);
+    }
+
+    void setSelectionInOnePass() {
+        QVariantList half; // every other row of 100k, as a view keeping a big partial selection across a re-sort does
+        for (int i = 99998; i >= 0; i -= 2)
+            half << i;
+        half << -1 << 100000 << 4; // outside the model, and a duplicate
+        QElapsedTimer t;
+        t.start();
+        QMetaObject::invokeMethod(bigList_, "setSelection", Q_ARG(QVariant, QVariant(half)));
+        const qint64 ms = t.elapsed();
+        const QList<int> sel = ints(bigList_->property("selection"));
+        QCOMPARE(sel.size(), 50000);
+        QCOMPARE(sel.first(), 0);
+        QCOMPARE(sel.last(), 99998);
+        QVERIFY(std::is_sorted(sel.cbegin(), sel.cend()));
+        QVERIFY(bigList_->property("selectionCount").toInt() == 50000);
+        QVariant on, off;
+        QMetaObject::invokeMethod(bigList_, "isSelected", Q_RETURN_ARG(QVariant, on), Q_ARG(QVariant, 4));
+        QMetaObject::invokeMethod(bigList_, "isSelected", Q_RETURN_ARG(QVariant, off), Q_ARG(QVariant, 5));
+        QVERIFY(on.toBool() && !off.toBool());
+        qInfo("setSelection of 50 000 rows over 100k: %lld ms", ms);
+        QMetaObject::invokeMethod(grid_, "setSelection", Q_ARG(QVariant, QVariant(QVariantList{6, 2, 2, 99})));
+        QCOMPARE(ints(grid_->property("selection")), QList<int>({2, 6}));
+        QMetaObject::invokeMethod(bigList_, "clearSelection");
+        QMetaObject::invokeMethod(grid_, "clearSelection");
     }
 
     QObject *call(const char *fn, QObject *m, int i) {

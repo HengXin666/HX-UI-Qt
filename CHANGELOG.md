@@ -2,6 +2,16 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.16.0
+
+For HX-Erabu's 100 000-file folders (HX-Erabu #19). One addition; existing uses look and behave as before.
+
+- `DetailList.setSelection(rows)` / `ThumbnailGrid.setSelection(rows)`: selects exactly these rows in one pass (rows
+  outside the model and duplicates are dropped). A host that keeps a selection by its own key across a re-sort can put
+  thousands of rows back at once; one `select(i, Ctrl)` per row copied and re-sorted the selection each time.
+- `ThumbnailCell` makes its badge, selection tick and subtitle line only while they show. A grid creates every
+  visible cell at once when a folder opens, and the unused tick (a `Shape`) was a large part of each cell.
+
 ## 0.15.0
 
 File manager parts, for HX-Erabu's Arke-style rewrite (#31). New components, and opt-in additions to DetailList,
