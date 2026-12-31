@@ -27,6 +27,7 @@ Rectangle {
             return;
         open = false;
         hadFocus = input.activeFocus;
+        input.focus = false; // else the hidden field stays its view's focused child and keeps the keys
         visible = false;
         if (commit)
             committed(input.text);
@@ -36,6 +37,7 @@ Rectangle {
 
     visible: false
     z: 10
+    onWidthChanged: if (open) input.ensureVisible(0) // opened before its view was laid out: show the name from its start
     radius: Theme.radiusSm
     color: Theme.dark ? Theme.muted : Theme.card
     border.width: 1

@@ -146,6 +146,18 @@ private slots:
         QCOMPARE(grid_->property("currentIndex").toInt(), 1);
         QTest::keyClick(window_, Qt::Key_Space, Qt::ControlModifier); // Ctrl+Space still toggles
         QCOMPARE(grid_->property("selectionCount").toInt(), 0);
+        // a JS array model: the rename editor opens on the row's title, type-to-jump reads it too
+        grid_->setProperty("renameIndex", 2);
+        QQuickItem *ed = nullptr;
+        for (QQuickItem *c : grid_->findChildren<QQuickItem *>())
+            if (c->property("hadFocus").isValid()) ed = c;
+        QVERIFY(ed && ed->isVisible());
+        QCOMPARE(ed->property("text").toString(), QStringLiteral("c.jpg"));
+        QTest::keyClick(window_, Qt::Key_Escape);
+        QTRY_COMPARE(window_->activeFocusItem(), grid_); // the grid itself, not the hidden field inside it
+        grid_->setProperty("typeAheadRole", QStringLiteral("title"));
+        QTest::keyClick(window_, 'a');
+        QCOMPARE(grid_->property("currentIndex").toInt(), 0);
     }
 };
 

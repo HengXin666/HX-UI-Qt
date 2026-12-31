@@ -21,7 +21,9 @@ QtObject {
     property var renameKey: undefined
     property string typed: ""
     property bool pending: false    // a restore is queued: later about-to signals must not re-read the moved rows
-    readonly property bool isArray: Array.isArray(view.model)
+    // a JS array bound from QML can arrive as a sequence wrapper that Array.isArray does not recognise
+    readonly property bool isArray: !!view.model && (Array.isArray(view.model)
+                                    || (typeof view.model === "object" && typeof view.model.length === "number" && view.model.rowCount === undefined))
     readonly property bool isModel: !!view.model && typeof view.model === "object" && !isArray && view.model.rowCount !== undefined
 
     function valuesAt(role, rows) {

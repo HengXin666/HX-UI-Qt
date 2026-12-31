@@ -25,7 +25,16 @@ B.Menu {
 
     padding: 5
     margins: 8
-    implicitWidth: Math.max(180, contentItem ? contentItem.implicitWidth + 10 : 180)
+    // as wide as the widest entry (a long label with its shortcut), 180 to 360 px
+    readonly property real widest: {
+        let w = 0;
+        for (let i = 0; i < count; ++i) {
+            const it = itemAt(i);
+            if (it) w = Math.max(w, it.implicitWidth);
+        }
+        return w;
+    }
+    implicitWidth: Math.min(360, Math.max(180, widest + leftPadding + rightPadding))
 
     delegate: MenuItem {}
     background: PopupSurface {

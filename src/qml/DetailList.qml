@@ -77,6 +77,9 @@ ListView {
         columnWidths = out;
     }
     function isFolder(i) { return !!folderRole && i >= 0 && !!kit.valueAt(i, folderRole); }
+    // a row's top in content coordinates: its delegate's own y (a ListView does not always start row 0 at 0)
+    function rowY(i) { const it = itemAtIndex(i); return it ? it.y : i * rowHeight; }
+    function placeEditor() { if (renameIndex >= 0) editor.y = rowY(renameIndex) + 3; }
     function moveRename(row) {
         if (row < 0) {
             editor.finish(false);
@@ -85,6 +88,7 @@ ListView {
         priv.moving = true;
         renameIndex = row;
         priv.moving = false;
+        placeEditor();
     }
     function contextAt(px, py, fromKey) {
         let i = fromKey ? currentIndex : (py < (headerItem ? headerItem.height : 0) ? -2 : indexAt(px + contentX, py + contentY));
@@ -96,7 +100,7 @@ ListView {
             if (i >= 0) {
                 positionViewAtIndex(i, ListView.Contain);
                 px = 40;
-                py = i * rowHeight - contentY + rowHeight;
+                py = rowY(i) - contentY + rowHeight;
             } else {
                 px = 24;
                 py = (headerItem ? headerItem.height : 0) + 8;
@@ -128,6 +132,7 @@ ListView {
     }
     onModelChanged: kit.modelReplaced()
     onCountChanged: kit.countChanged()
+    onOriginYChanged: Qt.callLater(placeEditor) // rows moved, or the grid reflowed: after the relayout
     onRenameIndexChanged: {
         if (priv.moving)
             return;
@@ -136,6 +141,7 @@ ListView {
             return;
         }
         positionViewAtIndex(renameIndex, ListView.Contain);
+        placeEditor();
         priv.original = String(kit.valueAt(renameIndex, titleRole) ?? "");
         editor.begin(priv.original, !isFolder(renameIndex));
     }
@@ -211,8 +217,7 @@ ListView {
     InlineRename {
         id: editor
         parent: root.contentItem // content coordinates, so it scrolls with its row
-        x: 32
-        y: Math.max(0, root.renameIndex) * root.rowHeight + 3
+        x: 32 // y: placeEditor()
         width: root.titleWidth - 38
         height: root.rowHeight - 6
         onCommitted: text => {

@@ -57,8 +57,15 @@ GridView {
     function selectAll() { kit.selectAll(); }
     function select(i, modifiers) { kit.select(i, modifiers); }
     function isFolder(i) { return !!folderRole && i >= 0 && !!kit.valueAt(i, folderRole); }
-    function cellX(i) { return (i % columns) * cellWidth; }
-    function cellY(i) { return Math.floor(i / columns) * cellHeight; }
+    // a cell's corner in content coordinates: its delegate's own position when it has one
+    function cellX(i) { const it = itemAtIndex(i); return it ? it.x : (i % columns) * cellWidth; }
+    function cellY(i) { const it = itemAtIndex(i); return it ? it.y : Math.floor(i / columns) * cellHeight; }
+    function placeEditor() {
+        if (renameIndex < 0)
+            return;
+        editor.x = cellX(renameIndex) + spacing / 2;
+        editor.y = cellY(renameIndex) + spacing / 2 + (showTitles ? editor.frameHeight + Theme.space1 : editor.frameHeight - editor.height - Theme.space1);
+    }
     function moveRename(row) {
         if (row < 0) {
             editor.finish(false);
@@ -67,6 +74,7 @@ GridView {
         priv.moving = true;
         renameIndex = row;
         priv.moving = false;
+        placeEditor();
     }
     function contextAt(px, py, fromKey) {
         let i = fromKey ? currentIndex : indexAt(px + contentX, py + contentY);
@@ -106,6 +114,10 @@ GridView {
     }
     onModelChanged: kit.modelReplaced()
     onCountChanged: kit.countChanged()
+    onOriginYChanged: Qt.callLater(placeEditor) // rows moved, or the grid reflowed: after the relayout
+    onCellWidthChanged: if (renameIndex >= 0) Qt.callLater(() => { // laid out again: keep the cell in view
+        if (renameIndex >= 0) { positionViewAtIndex(renameIndex, GridView.Contain); placeEditor(); }
+    })
     onRenameIndexChanged: {
         if (priv.moving)
             return;
@@ -114,6 +126,7 @@ GridView {
             return;
         }
         positionViewAtIndex(renameIndex, GridView.Contain);
+        placeEditor();
         priv.original = String(kit.valueAt(renameIndex, titleRole) ?? "");
         editor.begin(priv.original, !isFolder(renameIndex));
     }
@@ -191,10 +204,8 @@ GridView {
     InlineRename {
         id: editor
         parent: root.contentItem // content coordinates, so it scrolls with its row
-        readonly property int at: Math.max(0, root.renameIndex)
         readonly property real frameHeight: Math.round((root.cellWidth - root.spacing) * root.aspect)
-        x: root.cellX(at) + root.spacing / 2
-        y: root.cellY(at) + root.spacing / 2 + (root.showTitles ? frameHeight + Theme.space1 : frameHeight - height - Theme.space1)
+        // x, y: placeEditor()
         width: root.cellWidth - root.spacing
         height: Theme.fontSmall + 12
         horizontalAlignment: TextInput.AlignHCenter

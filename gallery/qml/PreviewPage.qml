@@ -1,4 +1,5 @@
-// 预览: PreviewOverlay (Quick Look) over a ThumbnailGrid: Enter / double-click or 预览 opens the current file,
+// 预览: PreviewOverlay (Quick Look) over a ThumbnailGrid: Space (the grid's spaceSelects: false hands it to the
+// page), Enter / double-click or 预览 opens the current file,
 // ← → walk the files, Esc or Space closes; the body is whatever the host puts in (an image, text).
 import QtQuick
 import QtQuick.Controls.Basic as B
@@ -21,12 +22,14 @@ Page {
     function openPreview() { idx = 2; peek.open(); }
     function closeAll() { peek.close(); }
 
+    Keys.onSpacePressed: peek.toggle() // the grid leaves a plain Space to us
+
     title: "预览"
     subtitle: "PreviewOverlay: 空格预览浮层. 盖在窗口上的居中面板, 标题栏有文件名, 打开和关闭; 内容区是插槽, 放 Image, 文本或 ZoomPanView."
 
     Section {
         name: "PreviewOverlay"
-        note: "← → 发 previousRequested / nextRequested (宿主换内容, 面板不动), Esc 或 Space 关闭, 点背景关闭; 打开 / 关闭用 Theme.dur* 淡入缩放, 减少动效时直接到终态"
+        note: "网格 spaceSelects: false 时空格交给宿主打开预览; ← → 发 previousRequested / nextRequested (宿主换内容, 面板不动), Esc 或 Space 关闭, 点背景关闭; 打开 / 关闭用 Theme.dur* 淡入缩放, 减少动效时直接到终态"
         actions: [
             Button { size: "sm"; kind: "primary"; iconName: "eye"; text: "预览"; onClicked: peek.open() }
         ]
@@ -35,6 +38,7 @@ Page {
             Layout.fillWidth: true
             Layout.preferredHeight: 300
             cellSize: 150
+            spaceSelects: false
             model: page.files
             currentIndex: page.idx
             onCurrentIndexChanged: if (currentIndex >= 0) page.idx = currentIndex

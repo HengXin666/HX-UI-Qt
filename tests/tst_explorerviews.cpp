@@ -157,7 +157,7 @@ private slots:
         QCOMPARE(spy[0][0].toInt(), 3);
         QCOMPARE(spy[0][1].toString(), QStringLiteral("x.gz"));
         QCOMPARE(list_->property("renameIndex").toInt(), -1);
-        QVERIFY(list_->hasActiveFocus());
+        QCOMPARE(window_->activeFocusItem(), list_); // the list itself has the keys again, not the hidden field
         list_->setProperty("renameIndex", 0); // a folder: the whole name is selected; Esc cancels
         type("y");
         QCOMPARE(editorOf(list_)->property("text").toString(), QStringLiteral("y"));
