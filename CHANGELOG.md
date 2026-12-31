@@ -2,6 +2,14 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.21.1
+
+- Core-only as a sub-project configures again (#50). `-DHXUI_UPDATE_CORE_ONLY=ON` through FetchContent or
+  `add_subdirectory` failed with "QTP0001 is not a known Qt policy": the non-top-level branch set that Qt Qml policy
+  even though core-only never finds Qt6Qml. It is now set only when the Qt Quick library is built. Consumers can drop
+  a `set(QT_KNOWN_POLICY_QTP0001 TRUE)` workaround.
+- CI: a `consumer-core` job builds a minimal daemon-style project that pulls HX-UI-Qt in core-only with Qt 6.8.
+
 ## 0.21.0
 
 Lossless upgrades for every HX desktop app and daemon (owner rule 2027-01-01, the HX- upgrade audit; #48). The
