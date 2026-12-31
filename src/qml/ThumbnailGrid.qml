@@ -13,7 +13,8 @@
 // clearSelection(), selectAll(), isSelected(i). dragData / dragActions drag the selection out, as in DetailList.
 // File manager parts, off or unseen until used, as in DetailList: contextRequested(index, x, y) (right click,
 // Menu key, Shift+F10; -1 on empty space), renameIndex / renamable (F2) + renameCommitted(index, text) with the
-// editor under the thumbnail, typeAheadRole, acceptDrops + folderRole + dropOnIndex(index, urls, action), keyRole.
+// editor under the thumbnail, typeAheadRole, acceptDrops + folderRole + dropOnIndex(index, urls, action), keyRole,
+// spaceSelects: false (a plain Space goes on to the host, e.g. Keys.onSpacePressed: preview.toggle()).
 // The rename editor and keyboard context position assume the default left-to-right flow.
 import QtQuick
 import QtQuick.Controls.Basic as B
@@ -38,6 +39,7 @@ GridView {
     property string typeAheadRole: ""
     property string folderRole: ""
     property bool renamable: false
+    property bool spaceSelects: true // false: a plain Space goes on to the host (preview); Ctrl+Space still toggles
     property int renameIndex: -1
     property bool acceptDrops: false
     readonly property int dropIndex: priv.dropIndex
@@ -145,9 +147,12 @@ GridView {
             event.accepted = true;
             return;
         case Qt.Key_Space:
-            if (!(plain && kit.typed !== "" && kit.typeAhead(" ")))
+            if (plain && kit.typed !== "" && kit.typeAhead(" "))
+                event.accepted = true;
+            else if (spaceSelects || (event.modifiers & Qt.ControlModifier)) {
                 select(cur, event.modifiers | Qt.ControlModifier);
-            event.accepted = true;
+                event.accepted = true;
+            } // else left to the host (Keys.onSpacePressed on an ancestor: Quick Look)
             return;
         case Qt.Key_A:
             if (event.modifiers & Qt.ControlModifier) {
@@ -185,6 +190,7 @@ GridView {
 
     InlineRename {
         id: editor
+        parent: root.contentItem // content coordinates, so it scrolls with its row
         readonly property int at: Math.max(0, root.renameIndex)
         readonly property real frameHeight: Math.round((root.cellWidth - root.spacing) * root.aspect)
         x: root.cellX(at) + root.spacing / 2
@@ -209,7 +215,11 @@ GridView {
     TapHandler {
         parent: root // not the content item, so empty space after the last cell counts too
         acceptedButtons: Qt.RightButton
-        onTapped: eventPoint => root.contextAt(eventPoint.position.x, eventPoint.position.y, false)
+        // eventPoint.position is in the content item here; take the view's own coordinates from the scene
+        onTapped: eventPoint => {
+            const p = root.mapFromItem(null, eventPoint.scenePosition.x, eventPoint.scenePosition.y);
+            root.contextAt(p.x, p.y, false);
+        }
     }
     DropArea {
         parent: root

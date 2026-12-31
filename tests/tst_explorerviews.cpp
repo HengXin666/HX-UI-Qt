@@ -70,8 +70,10 @@ class TestExplorerViews : public QObject {
         return out;
     }
     void key(int k, Qt::KeyboardModifiers m = Qt::NoModifier) { QTest::keyClick(window_, Qt::Key(k), m); }
-    QQuickItem *editorOf(QQuickItem *view) {
-        for (QQuickItem *c : view->property("contentItem").value<QQuickItem *>()->childItems())
+    // QTest::keyClicks takes a QWidget only; type ASCII text into a QWindow one key at a time
+    void type(const char *text) { for (const char *c = text; *c; ++c) QTest::keyClick(window_, *c); }
+    QQuickItem *editorOf(QQuickItem *view) { // the InlineRename: the one descendant with a hadFocus property
+        for (QQuickItem *c : view->findChildren<QQuickItem *>())
             if (c->property("hadFocus").isValid())
                 return c;
         return nullptr;
@@ -148,7 +150,7 @@ private slots:
         QQuickItem *ed = editorOf(list_);
         QVERIFY(ed && ed->isVisible());
         QCOMPARE(ed->property("text").toString(), QStringLiteral("alpha.tar.gz"));
-        QTest::keyClicks(window_, QStringLiteral("x")); // replaces the selected "alpha.tar" only
+        type("x"); // replaces the selected "alpha.tar" only
         QCOMPARE(ed->property("text").toString(), QStringLiteral("x.gz"));
         key(Qt::Key_Return);
         QCOMPARE(spy.count(), 1);
@@ -157,7 +159,7 @@ private slots:
         QCOMPARE(list_->property("renameIndex").toInt(), -1);
         QVERIFY(list_->hasActiveFocus());
         list_->setProperty("renameIndex", 0); // a folder: the whole name is selected; Esc cancels
-        QTest::keyClicks(window_, QStringLiteral("y"));
+        type("y");
         QCOMPARE(editorOf(list_)->property("text").toString(), QStringLiteral("y"));
         key(Qt::Key_Escape);
         QCOMPARE(spy.count(), 1);
@@ -170,15 +172,42 @@ private slots:
         key(Qt::Key_Escape);
     }
 
+    // a row partly under the overlay header: the row scrolls out from under it and the editor follows it (the editor
+    // lives in the content item, so it scrolls with its row); the same for a grid cell further down
+    void renameUnderHeader() {
+        list_->forceActiveFocus();
+        const qreal header = list_->property("headerItem").value<QQuickItem *>()->height();
+        list_->setProperty("contentY", 10 * 30 - 20); // row 10's top 10 px under the 30 px header (view y 20)
+        list_->setProperty("renameIndex", 10);
+        QQuickItem *ed = editorOf(list_);
+        QVERIFY(ed && ed->isVisible());
+        QTRY_VERIFY2(ed->mapToItem(list_, QPointF(0, 0)).y() >= header,
+                     qPrintable(QString::number(ed->mapToItem(list_, QPointF(0, 0)).y())));
+        QVERIFY(ed->mapToItem(list_, QPointF(0, ed->height())).y() <= list_->height());
+        key(Qt::Key_Escape);
+        QVERIFY(!ed->isVisible());
+        QCOMPARE(list_->property("renameIndex").toInt(), -1);
+        list_->setProperty("contentY", -header);
+        grid_->forceActiveFocus();
+        grid_->setProperty("renameIndex", 37);
+        QQuickItem *ged = editorOf(grid_);
+        QVERIFY(ged && ged->isVisible());
+        QTRY_VERIFY(grid_->property("contentY").toReal() > 0);
+        const QPointF gtop = ged->mapToItem(grid_, QPointF(0, 0));
+        QVERIFY2(gtop.y() > 0 && gtop.y() + ged->height() <= grid_->height(), qPrintable(QString::number(gtop.y())));
+        key(Qt::Key_Escape);
+        grid_->setProperty("contentY", 0);
+    }
+
     void typeAhead() {
         list_->forceActiveFocus();
         QMetaObject::invokeMethod(list_, "select", Q_ARG(QVariant, 0), Q_ARG(QVariant, 0));
-        QTest::keyClicks(window_, QStringLiteral("b"));
+        type("b");
         QCOMPARE(list_->property("currentIndex").toInt(), 1); // Beta.png, case-insensitive
-        QTest::keyClicks(window_, QStringLiteral("a"));
+        type("a");
         QCOMPARE(list_->property("currentIndex").toInt(), 2); // "ba" refines to banana.md
         QTest::qWait(1100);                                   // a second later it starts over
-        QTest::keyClicks(window_, QStringLiteral("al"));
+        type("al");
         QCOMPARE(list_->property("currentIndex").toInt(), 3);
         QCOMPARE(ints(list_->property("selection")), QList<int>({3}));
     }
@@ -213,7 +242,7 @@ private slots:
         big_.reverse();
         QTRY_COMPARE(ints(bigList_->property("selection")), QList<int>({9}));
         bigList_->forceActiveFocus();
-        QTest::keyClicks(window_, QStringLiteral("file-05"));
+        type("file-05");
         QCOMPARE(bigList_->property("currentIndex").toInt(), 99999 - 59999); // descending now: file-059999 comes first
         qInfo("re-sort restore + type-to-jump over 100k rows: %lld ms", t.elapsed());
         QVERIFY(delegates(bigList_) < 40);

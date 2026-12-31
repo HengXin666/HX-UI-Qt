@@ -40,12 +40,14 @@ QtObject {
         const out = wanted.map(k => -1);
         if (!isArray)
             return out;
-        const slot = {};
-        wanted.forEach((k, i) => { if (k !== undefined) slot[String(k)] = i; });
+        const slots = {}; // key -> its places in wanted (the current row's key is often also selected)
+        wanted.forEach((k, i) => { if (k !== undefined) (slots[String(k)] = slots[String(k)] || []).push(i); });
         for (let r = 0; r < view.model.length; ++r) {
-            const v = view.model[r] ? view.model[r][role] : undefined, i = slot[String(v)];
-            if (v !== undefined && i !== undefined && out[i] < 0)
-                out[i] = r;
+            const v = view.model[r] ? view.model[r][role] : undefined, at = v !== undefined ? slots[String(v)] : undefined;
+            if (at) {
+                at.forEach(i => out[i] = r);
+                delete slots[String(v)]; // the first row holding a key wins
+            }
         }
         return out;
     }

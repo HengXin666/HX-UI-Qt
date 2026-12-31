@@ -17,6 +17,7 @@
 //     extension selected (the whole name for folderRole rows); Enter or leaving commits renameCommitted(index,
 //     text) when the text changed, Esc cancels; renameIndex goes back to -1.
 //   typeAheadRole: "name" turns on type-to-jump: letters typed within a second jump to the next row starting with them.
+//   spaceSelects: false leaves a plain Space to the host (Keys.onSpacePressed: preview.toggle()); Ctrl+Space toggles.
 //   acceptDrops: true takes url drops: a folderRole row under the pointer is highlighted (dropIndex) and gets
 //     dropOnIndex(index, urls, action); elsewhere index is -1 (into this folder).
 //   columnWidths: [w0, w1, ...] overrides the columns' widths; the header grips (resizableColumns) set it, so
@@ -45,6 +46,7 @@ ListView {
     property string typeAheadRole: ""
     property string folderRole: ""
     property bool renamable: false
+    property bool spaceSelects: true // false: a plain Space goes on to the host (preview); Ctrl+Space still toggles
     property int renameIndex: -1
     property bool acceptDrops: false
     property var columnWidths: []
@@ -165,9 +167,12 @@ ListView {
             event.accepted = true;
             return;
         case Qt.Key_Space:
-            if (!(plain && kit.typed !== "" && kit.typeAhead(" ")))
+            if (plain && kit.typed !== "" && kit.typeAhead(" "))
+                event.accepted = true;
+            else if (spaceSelects || (event.modifiers & Qt.ControlModifier)) {
                 select(cur, event.modifiers | Qt.ControlModifier);
-            event.accepted = true;
+                event.accepted = true;
+            } // else left to the host (Keys.onSpacePressed on an ancestor: Quick Look)
             return;
         case Qt.Key_A:
             if (event.modifiers & Qt.ControlModifier) {
@@ -205,6 +210,7 @@ ListView {
 
     InlineRename {
         id: editor
+        parent: root.contentItem // content coordinates, so it scrolls with its row
         x: 32
         y: Math.max(0, root.renameIndex) * root.rowHeight + 3
         width: root.titleWidth - 38
@@ -226,7 +232,11 @@ ListView {
     TapHandler {
         parent: root // not the content item, so empty space below the rows counts too
         acceptedButtons: Qt.RightButton
-        onTapped: eventPoint => root.contextAt(eventPoint.position.x, eventPoint.position.y, false)
+        // eventPoint.position is in the content item here; take the view's own coordinates from the scene
+        onTapped: eventPoint => {
+            const p = root.mapFromItem(null, eventPoint.scenePosition.x, eventPoint.scenePosition.y);
+            root.contextAt(p.x, p.y, false);
+        }
     }
     DropArea {
         parent: root

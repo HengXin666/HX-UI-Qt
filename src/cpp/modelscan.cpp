@@ -2,6 +2,7 @@
 
 #include <QAbstractItemModel>
 #include <QHash>
+#include <QList>
 
 namespace hxui {
 
@@ -55,18 +56,20 @@ QVariantList HxModelScan::rowsOf(QObject *model, const QString &role, const QVar
     const int id = m ? roleId(m, role) : -1;
     if (id < 0 || keys.isEmpty())
         return out;
-    QHash<QString, int> want; // key -> slot in `keys`
+    QHash<QString, QList<int>> want; // key -> its slots in `keys` (the current row's key is often also selected)
     want.reserve(keys.size());
     for (int i = 0; i < keys.size(); ++i)
         if (keys[i].isValid())
-            want.insert(keyText(keys[i]), i);
-    int left = want.size();
+            want[keyText(keys[i])].append(i);
+    qsizetype left = want.size();
     for (int r = 0, n = m->rowCount(); r < n && left > 0; ++r) {
-        const auto it = want.constFind(keyText(m->data(m->index(r, 0), id)));
-        if (it != want.cend() && out[it.value()].toInt() < 0) {
-            out[it.value()] = r;
-            --left;
-        }
+        const auto it = want.find(keyText(m->data(m->index(r, 0), id)));
+        if (it == want.end())
+            continue;
+        for (int slot : std::as_const(it.value()))
+            out[slot] = r;
+        want.erase(it); // the first row holding a key wins
+        --left;
     }
     return out;
 }

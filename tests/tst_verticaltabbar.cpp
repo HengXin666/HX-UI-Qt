@@ -88,7 +88,7 @@ private slots:
         QTest::keyClick(window_, Qt::Key_Delete);
         QCOMPARE(close.count(), 1);
         QCOMPARE(close.at(0).at(0).toInt(), 1);
-        QCOMPARE(bar_->property("count").toInt(), 3);
+        QTRY_COMPARE(bar_->property("count").toInt(), 3); // ListView applies model changes on its next polish
         QTest::mouseClick(window_, Qt::MiddleButton, {}, rowCenter(2));
         QTRY_COMPARE(close.count(), 2);
         QCOMPARE(close.at(1).at(0).toInt(), 2);

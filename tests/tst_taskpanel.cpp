@@ -1,6 +1,7 @@
 // TaskPanel: a progress tick updates the row in place (same delegate), the row buttons ask with the row index
 // (pause on a running row, resume on a paused one, undo on a done row). PreviewOverlay: ← / → ask for the
-// neighbour only when there is one, Space closes it.
+// neighbour only when there is one, Space closes it; over a ThumbnailGrid with spaceSelects: false the host's Space
+// opens it, the arrows go to the preview and not the grid, and closing gives the keyboard back to the grid.
 #include <HxUi/HxUi.h>
 
 #include <QQmlComponent>
@@ -18,6 +19,7 @@ class TestTaskPanel : public QObject {
     QObject *panel_ = nullptr;
     QObject *jobs_ = nullptr;
     QObject *peek_ = nullptr;
+    QQuickItem *grid_ = nullptr;
 
     static void collect(QQuickItem *item, const QString &name, QList<QQuickItem *> &out) {
         for (QQuickItem *child : item->childItems()) {
@@ -60,6 +62,16 @@ private slots:
                 }
                 TaskPanel { objectName: "panel"; width: 500; model: jobs }
                 PreviewOverlay { id: peek; title: "a.jpg"; hasPrevious: false; hasNext: true }
+                property alias grid: grid
+                Item {
+                    y: 300; width: 600; height: 200
+                    Keys.onSpacePressed: peek.toggle()
+                    ThumbnailGrid {
+                        id: grid
+                        anchors.fill: parent; cellSize: 100; spaceSelects: false
+                        model: [{ title: "a.jpg" }, { title: "b.jpg" }, { title: "c.jpg" }]
+                    }
+                }
             })",
                   QUrl());
         win_.reset(c.create());
@@ -69,7 +81,8 @@ private slots:
         panel_ = win_->findChild<QObject *>(QStringLiteral("panel"));
         jobs_ = win_->property("jobs").value<QObject *>();
         peek_ = win_->property("peek").value<QObject *>();
-        QVERIFY(panel_ && jobs_ && peek_);
+        grid_ = win_->property("grid").value<QQuickItem *>();
+        QVERIFY(panel_ && jobs_ && peek_ && grid_);
         QTRY_VERIFY(row(2));
     }
 
@@ -113,6 +126,26 @@ private slots:
         QCOMPARE(prev.size(), 0);
         QTest::keyClick(window_, Qt::Key_Space);
         QTRY_VERIFY(!peek_->property("visible").toBool());
+    }
+
+    void previewFromGrid() {
+        QSignalSpy next(peek_, SIGNAL(nextRequested()));
+        grid_->forceActiveFocus();
+        QMetaObject::invokeMethod(grid_, "select", Q_ARG(QVariant, 0), Q_ARG(QVariant, 0));
+        QTRY_VERIFY(grid_->hasActiveFocus());
+        QTest::keyClick(window_, Qt::Key_Space); // not a selection toggle: the host opens the preview
+        QTRY_VERIFY(peek_->property("opened").toBool());
+        QCOMPARE(grid_->property("selectionCount").toInt(), 1);
+        QTest::keyClick(window_, Qt::Key_Right); // the preview's, not the grid's
+        QCOMPARE(next.size(), 1);
+        QCOMPARE(grid_->property("currentIndex").toInt(), 0);
+        QTest::keyClick(window_, Qt::Key_Space);
+        QTRY_VERIFY(!peek_->property("visible").toBool());
+        QTRY_VERIFY(grid_->hasActiveFocus()); // the keyboard is back on the grid
+        QTest::keyClick(window_, Qt::Key_Right);
+        QCOMPARE(grid_->property("currentIndex").toInt(), 1);
+        QTest::keyClick(window_, Qt::Key_Space, Qt::ControlModifier); // Ctrl+Space still toggles
+        QCOMPARE(grid_->property("selectionCount").toInt(), 0);
     }
 };
 

@@ -70,7 +70,8 @@ Item {
         onChildrenChanged: root.layout()
     }
     function layout() {
-        const a = first, b = second;
+        // read the children here, not first / second: their bindings may not have caught up yet
+        const kids = panes.children, a = kids.length > 0 ? kids[0] : null, b = kids.length > 1 ? kids[1] : null;
         if (a) {
             a.x = 0; a.y = 0;
             a.width = Qt.binding(() => root.horizontal ? root.firstSize : root.width);
