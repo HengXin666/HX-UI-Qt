@@ -199,6 +199,11 @@ Page {
                     subtitleTracks: page.subs
                     subtitleLoadText: "加载字幕…"
                     fullscreen: page.fullscreen
+                    showPrevious: true
+                    hasPrevious: page.episode > 1
+                    hasNext: page.episode < 12
+                    previousTip: "上一集 (P)"
+                    nextTip: "下一集 (N)"
                     previewDelegate: Rectangle {
                         property real time
                         width: 160
@@ -216,6 +221,7 @@ Page {
                     }
                     onPlayPauseRequested: { osd.pulse(page.playing ? "pause-fill" : "play-fill"); page.playing = !page.playing; }
                     onSeekRequested: s => page.position = s
+                    onPreviousRequested: page.episode = Math.max(1, page.episode - 1)
                     onNextRequested: page.episode = Math.min(12, page.episode + 1)
                     onVolumeRequested: v => { page.volume = v; page.muted = false; osd.show("音量 " + Math.round(v * 100) + "%", "volume-2"); }
                     onMuteRequested: m => page.muted = m

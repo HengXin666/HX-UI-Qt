@@ -1,6 +1,7 @@
 // PlayerBar: Bilibili-style player bar over video: a thin full-width SeekBar on top (chapter gaps, grows on
-// hover, time bubble and preview slot); play / pause, next and "00:06 / 00:30" on the left; host actions, 倍速,
-// 字幕, volume, settings and fullscreen on the right. 倍速 / 字幕 / settings open compact MediaPopups upward.
+// hover, time bubble and preview slot); play / pause, previous (showPrevious), next and "00:06 / 00:30" on the
+// left; host actions, 倍速, 字幕, volume, settings and fullscreen on the right. 倍速 / 字幕 / settings open
+// compact MediaPopups upward.
 //   PlayerBar { playing: !mpv.paused; position: mpv.position; duration: mpv.duration; chapters: mpv.chapters
 //               subtitleTracks: mpv.subtitleTracks; onPlayPauseRequested: mpv.togglePause()
 //               onSeekRequested: s => mpv.seek(s); MediaTextButton { text: "选集" } }
@@ -29,6 +30,9 @@ Item {
     property string subtitleOffText: "关闭字幕"
     property string subtitleLoadText: ""
     property bool fullscreen: false
+    property bool showPrevious: false // off by default: hosts without a previous item keep their bar as it was
+    property bool hasPrevious: true    // false greys the button out (first item) instead of hiding it
+    property string previousTip: "上一集"
     property bool showNext: true
     property bool hasNext: true
     property string nextTip: "下一集"
@@ -38,6 +42,7 @@ Item {
     readonly property bool seeking: seek.pressed
     readonly property bool popupOpen: speedPopup.opened || subPopup.opened || settingsPopup.opened || volumeButton.popupOpen
     signal playPauseRequested()
+    signal previousRequested()
     signal nextRequested()
     signal seekRequested(real seconds)
     signal volumeRequested(real volume)
@@ -119,6 +124,15 @@ Item {
             color: Theme.mediaInk
             tip: root.playing ? "暂停" : "播放"
             onClicked: root.playPauseRequested()
+        }
+        GlyphButton {
+            visible: root.showPrevious
+            enabled: root.hasPrevious
+            glyph: "prev-fill"
+            size: 20
+            color: Theme.mediaInk
+            tip: root.previousTip
+            onClicked: root.previousRequested()
         }
         GlyphButton {
             visible: root.showNext

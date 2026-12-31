@@ -2,6 +2,15 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.18.0
+
+A previous button for PlayerBar, the mirror of next (HX-MiteMite's 上一集). Off by default; existing bars are unchanged.
+
+- `PlayerBar.showPrevious` / `hasPrevious` / `previousTip` / `previousRequested()`: a previous button between play
+  and next, named as MediaControlBar's. `hasPrevious: false` greys it out on the first item instead of hiding it,
+  so the row does not shift.
+- `GlyphButton`: `prev-fill` glyph, `next-fill` mirrored.
+
 ## 0.17.0
 
 For hx-pxy's listener repin dialog (per-row pick plus select-all). One addition and one stacking fix.

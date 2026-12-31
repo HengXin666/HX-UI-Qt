@@ -6,7 +6,7 @@
 //   GlyphButton { text: "允许"; filled: true }                            // white pill, dark label
 //   GlyphButton { text: "拒绝" }                                          // label only
 // Filled transport glyphs (Lucide has strokes only): play-fill, pause-fill, backward-fill, forward-fill, stop-fill,
-// next-fill (play triangle and bar: next episode / track).
+// next-fill (play triangle and bar: next episode / track), prev-fill (its mirror: previous).
 // `color` defaults to white because the island is black in both themes; `ink` is the label colour on a filled pill.
 import QtQuick
 import QtQuick.Controls.Basic as B
@@ -28,7 +28,8 @@ B.AbstractButton {
         "backward-fill": "M11 6.5v11a.8.8 0 0 1-1.25.66L2.5 12.66a.8.8 0 0 1 0-1.32l7.25-5.5A.8.8 0 0 1 11 6.5z M21.5 6.5v11a.8.8 0 0 1-1.25.66L13 12.66a.8.8 0 0 1 0-1.32l7.25-5.5a.8.8 0 0 1 1.25.66z",
         "forward-fill": "M2.5 6.5v11a.8.8 0 0 0 1.25.66L11 12.66a.8.8 0 0 0 0-1.32L3.75 5.84A.8.8 0 0 0 2.5 6.5z M13 6.5v11a.8.8 0 0 0 1.25.66l7.25-5.5a.8.8 0 0 0 0-1.32l-7.25-5.5A.8.8 0 0 0 13 6.5z",
         "stop-fill": "M6 6h12v12H6z",
-        "next-fill": "M4.5 5.6v12.8a.9.9 0 0 0 1.38.76l9.6-6.4a.9.9 0 0 0 0-1.52l-9.6-6.4A.9.9 0 0 0 4.5 5.6z M17.5 5.5a1 1 0 0 1 1-1h.5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-.5a1 1 0 0 1-1-1z"
+        "next-fill": "M4.5 5.6v12.8a.9.9 0 0 0 1.38.76l9.6-6.4a.9.9 0 0 0 0-1.52l-9.6-6.4A.9.9 0 0 0 4.5 5.6z M17.5 5.5a1 1 0 0 1 1-1h.5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-.5a1 1 0 0 1-1-1z",
+        "prev-fill": "M19.5 5.6v12.8a.9.9 0 0 1-1.38.76l-9.6-6.4a.9.9 0 0 1 0-1.52l9.6-6.4A.9.9 0 0 1 19.5 5.6z M6.5 5.5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h.5a1 1 0 0 0 1-1z"
     })
     readonly property string pathData: paths[glyph] || ""
 

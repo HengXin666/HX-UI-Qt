@@ -1,5 +1,5 @@
 // PlayerBar and the Media* pieces: time / speed text, gap-style SeekBar segments, popups that open, pin and
-// close and hold the bar, the episode grid's pick, the volume button's clamping, MediaOsd going idle.
+// close and hold the bar, previous greyed out on the first item, the episode grid's pick, the volume button's clamping, MediaOsd going idle.
 #include <HxUi/HxUi.h>
 
 #include <QQmlComponent>
@@ -39,6 +39,7 @@ private slots:
                 width: 900; height: 500; visible: true
                 PlayerBar {
                     objectName: "bar"; y: 400; width: 900; duration: 1440; position: 100; speed: 1.5
+                    showPrevious: true; hasPrevious: false
                     chapters: [{ time: 0, title: "A" }, { time: 90, title: "OP" }, { time: 690, title: "B" }]
                     audioTracks: [{ id: 1, title: "日语", selected: true }, { id: 2, title: "评论", selected: false }]
                     subtitleTracks: [{ id: 7, title: "简体中文", selected: true }]
@@ -91,6 +92,41 @@ private slots:
         // the host's button goes before 倍速 in the right-hand group
         auto *ep = win_->findChild<QQuickItem *>(QStringLiteral("epButton"));
         QVERIFY(ep && ep->isVisible() && ep->width() > 0);
+    }
+
+    QQuickItem *glyph(const QString &name) {
+        std::function<QQuickItem *(QQuickItem *)> find = [&](QQuickItem *i) -> QQuickItem * {
+            if (i->property("glyph").toString() == name)
+                return i;
+            for (QQuickItem *c : i->childItems())
+                if (QQuickItem *hit = find(c))
+                    return hit;
+            return nullptr;
+        };
+        return find(bar_);
+    }
+
+    void previousMirrorsNext() {
+        QQuickItem *prev = glyph(QStringLiteral("prev-fill"));
+        QQuickItem *next = glyph(QStringLiteral("next-fill"));
+        QVERIFY(prev && next);
+        QVERIFY(!prev->property("pathData").toString().isEmpty());
+        // first item: shown but greyed out, so the row does not shift; a click does nothing
+        QVERIFY(prev->isVisible());
+        QVERIFY(!prev->isEnabled());
+        QVERIFY(prev->x() < next->x());
+        QSignalSpy spy(bar_, SIGNAL(previousRequested()));
+        const QPointF c = prev->mapToScene(QPointF(prev->width() / 2, prev->height() / 2));
+        QTest::mouseClick(window_, Qt::LeftButton, {}, c.toPoint());
+        QCOMPARE(spy.count(), 0);
+        bar_->setProperty("hasPrevious", true);
+        QVERIFY(prev->isEnabled());
+        QTest::mouseClick(window_, Qt::LeftButton, {}, c.toPoint());
+        QTRY_COMPARE(spy.count(), 1);
+        bar_->setProperty("showPrevious", false);
+        QVERIFY(!prev->isVisible());
+        bar_->setProperty("showPrevious", true);
+        bar_->setProperty("hasPrevious", false);
     }
 
     void episodePick() {
