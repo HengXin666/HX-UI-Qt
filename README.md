@@ -54,7 +54,7 @@ dense, rounded look instead of keeping its own copy of buttons and cards.
 </p>
 
 <p align="center">
-  <img src="docs/assets/metrics.svg" width="100%" alt="Metrics: 21 of 21 Qt Test suites pass in CI, 58 gallery shots in dark and light, 153 bundled Lucide icons, 6 skins from HX-UI tokens">
+  <img src="docs/assets/metrics.svg" width="100%" alt="Metrics: 21 of 21 Qt Test suites pass in CI, 58 gallery shots in dark and light, 168 bundled Lucide icons, 6 skins from HX-UI tokens">
 </p>
 
 <details>
@@ -79,7 +79,7 @@ Requires Qt 6.8 or newer (Quick, QuickControls2, Network; Shapes and Effects shi
 include(FetchContent)
 FetchContent_Declare(HxUiQt
     GIT_REPOSITORY https://github.com/BileCig518/HX-UI-Qt.git
-    GIT_TAG        v0.11.0         # pin a tag; never track a branch
+    GIT_TAG        v0.14.0         # pin a tag; never track a branch
     GIT_SHALLOW    TRUE)
 FetchContent_MakeAvailable(HxUiQt)
 

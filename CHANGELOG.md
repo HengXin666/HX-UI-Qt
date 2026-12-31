@@ -2,6 +2,34 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.14.0
+
+A quiet LatencyPill for grids full of dead nodes, and a ToggleSwitch knob fix. The default pill look is unchanged.
+
+- `LatencyPill.quiet`: untested and timed-out pills become a calm grey outline (`textFaint` text, `border` outline,
+  `hover` / `borderStrong` on hover) instead of the red 超时 pill; measured delays keep their tier colours. `calm`
+  (read-only) says whether the quiet look is showing.
+- `ToggleSwitch`: the knob is placed from the switch's own width, not its contentItem's (0 at creation), and slides
+  only after creation, so a switch created checked no longer starts off the left edge and sweeps across.
+
+## 0.13.0
+
+Icons for system notices (HX-Island's volume, brightness, lock key, input method, power and Bluetooth pills). No API
+changes.
+
+- Icons (Lucide): `battery`, `battery-low`, `battery-medium`, `battery-full`, `battery-charging`, `plug-zap`,
+  `bluetooth`, `bluetooth-connected`, `bluetooth-off`, `keyboard`, `languages`, `headphones`, `mouse`, `gamepad-2`,
+  `sun-dim`, `arrow-big-up`, `arrow-big-up-dash`. Generated from lucide-static 1.90.0, which reproduces every
+  bundled path byte for byte.
+
+## 0.12.0
+
+Weather icons, for HX-Island's weather page. No existing API changes.
+
+- Icons (Lucide): `cloud-sun`, `cloud-moon`, `cloud-rain`, `cloud-drizzle`, `cloud-snow`, `cloud-lightning`,
+  `cloud-fog`, `snowflake`, `wind`, `droplets`, `sunrise`, `sunset`, `thermometer`, `umbrella`, `map-pin`.
+  Generated from lucide-static 1.97.0; the paths of icons already bundled are kept as they were.
+
 ## 0.11.0
 
 A bar split into parts, for hx-pxy's node board (a proxy group's alive / dead / untested nodes).
