@@ -1,5 +1,6 @@
 // ThumbnailGrid: stretched columns, keyboard navigation and selection (Shift range, Ctrl move / toggle,
-// Ctrl+A), Enter and double click activate, mouse modifiers, configurable roles, small decode size.
+// Ctrl+A), Enter and double click activate, mouse modifiers, configurable roles, small decode size, checkMode
+// (a click toggles, no activation, arrows and right click keep the selection) and the hover cell action.
 #include <HxUi/HxUi.h>
 
 #include <QQmlComponent>
@@ -128,6 +129,71 @@ private slots:
         }
         QVERIFY(sawTitle);
         QVERIFY(sawImage);
+    }
+
+    QList<QQuickItem *> findNamed(const QString &name) const {
+        QList<QQuickItem *> out, todo{grid_};
+        while (!todo.isEmpty()) {
+            QQuickItem *i = todo.takeLast();
+            if (i->objectName() == name && i->isVisible())
+                out << i;
+            todo << i->childItems();
+        }
+        return out;
+    }
+
+    void checkMode() {
+        QMetaObject::invokeMethod(grid_, "positionViewAtBeginning");
+        QMetaObject::invokeMethod(grid_, "clearSelection");
+        grid_->setProperty("checkMode", true);
+        QTest::mouseClick(window_, Qt::LeftButton, Qt::NoModifier, cellCentre(1));
+        QTest::mouseClick(window_, Qt::LeftButton, Qt::NoModifier, cellCentre(2));
+        QCOMPARE(selection(), QList<int>({1, 2})); // a plain click adds, no Ctrl needed
+        QTest::mouseClick(window_, Qt::LeftButton, Qt::NoModifier, cellCentre(1));
+        QCOMPARE(selection(), QList<int>({2}));
+        QTest::mouseClick(window_, Qt::LeftButton, Qt::ShiftModifier, cellCentre(5));
+        QCOMPARE(selection(), QList<int>({1, 2, 3, 4, 5})); // the range from the last click joins the ticks
+        key(Qt::Key_Right);
+        QCOMPARE(current(), 6);
+        QCOMPARE(selection(), QList<int>({1, 2, 3, 4, 5})); // arrows move without selecting
+        QSignalSpy context(grid_, SIGNAL(contextRequested(int,qreal,qreal)));
+        QTest::mouseClick(window_, Qt::RightButton, Qt::NoModifier, cellCentre(7));
+        QCOMPARE(context.count(), 1);
+        QCOMPARE(context.at(0).at(0).toInt(), 7);
+        QCOMPARE(selection(), QList<int>({1, 2, 3, 4, 5})); // a right click keeps the ticks
+        QSignalSpy activated(grid_, SIGNAL(activated(int)));
+        QTest::mouseDClick(window_, Qt::LeftButton, Qt::NoModifier, cellCentre(9));
+        QCOMPARE(activated.count(), 0);
+        key(Qt::Key_Return);
+        QCOMPARE(activated.count(), 1); // Enter still opens
+        grid_->setProperty("checkMode", false);
+        QTest::mouseClick(window_, Qt::LeftButton, Qt::NoModifier, cellCentre(2));
+        QCOMPARE(selection(), QList<int>({2})); // back to plain select
+    }
+
+    void cellAction() {
+        QMetaObject::invokeMethod(grid_, "positionViewAtBeginning");
+        QTest::mouseMove(window_, cellCentre(6));
+        QVERIFY(findNamed(QStringLiteral("cellAction")).isEmpty()); // off by default
+        grid_->setProperty("cellActionIcon", QStringLiteral("x"));
+        QTRY_COMPARE(findNamed(QStringLiteral("cellAction")).size(), 1); // only on the hovered cell
+        QQuickItem *button = findNamed(QStringLiteral("cellAction")).first();
+        QMetaObject::invokeMethod(grid_, "clearSelection");
+        QSignalSpy triggered(grid_, SIGNAL(cellActionTriggered(int)));
+        const QPoint p = button->mapToScene(QPointF(button->width() / 2, button->height() / 2)).toPoint();
+        QVERIFY(QRect(cellCentre(6) - QPoint(int(grid_->property("cellWidth").toReal() / 2), int(grid_->property("cellHeight").toReal())),
+                      QSize(int(grid_->property("cellWidth").toReal()), int(grid_->property("cellHeight").toReal() * 2)))
+                    .contains(p)); // on cell 6
+        QTest::mouseMove(window_, p);
+        QTest::mouseClick(window_, Qt::LeftButton, Qt::NoModifier, p);
+        QCOMPARE(triggered.count(), 1);
+        QCOMPARE(triggered.at(0).at(0).toInt(), 6);
+        QCOMPARE(selection(), QList<int>()); // the button's click is its own, the cell is not selected
+        QTest::mouseMove(window_, cellCentre(7)); // the next cell in the row
+        QTRY_VERIFY(findNamed(QStringLiteral("cellAction")).size() == 1
+                    && findNamed(QStringLiteral("cellAction")).first()->mapToScene(QPointF(0, 0)).x() > p.x()); // follows the mouse
+        grid_->setProperty("cellActionIcon", QString());
+        QTRY_VERIFY(findNamed(QStringLiteral("cellAction")).isEmpty());
     }
 
     void modelResetClearsSelection() {

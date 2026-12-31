@@ -2,6 +2,20 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.20.0
+
+For HX-MiteMite's 最近播放 (HX-MiteMite #41): removing entries from a ThumbnailGrid. Additions only; existing
+grids look and behave as before.
+
+- `ThumbnailGrid.cellActionIcon` / `cellActionTip` / `cellActionTriggered(index)`: a small round button at the top
+  right of the cell under the mouse (e.g. `x` for 从列表移除); the badge moves to its left. Its click is its own: the
+  cell is not selected. Off ("") by default.
+- `ThumbnailGrid.checkMode`: a 选择 mode. Every cell shows an empty tick; a plain click or Space toggles it,
+  Shift+click adds a range, arrows move without selecting, double click does not activate (Enter still does) and a
+  right click leaves the ticks alone.
+- Gallery: 看图 has a 选择模式与行按钮 section; new shot viewer-check.
+- Tests: tst_thumbnailgrid covers checkMode and the cell action.
+
 ## 0.19.0
 
 For HX-Erabu's context menu (HX-Erabu #28): programs in 打开方式 with their own icons. Additions only; existing
