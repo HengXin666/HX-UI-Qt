@@ -75,6 +75,8 @@ private slots:
         QVERIFY2(win_, qPrintable(c.errorString()));
         menu_ = win_->findChild<QObject *>(QStringLiteral("menu"));
         QVERIFY(menu_);
+        // a popup opens only in an exposed window (CI runs under xvfb, where that takes a moment)
+        QVERIFY(QTest::qWaitForWindowExposed(qobject_cast<QQuickWindow *>(win_.get())));
     }
 
     void sources() {
@@ -118,8 +120,7 @@ private slots:
 
     void imageShows() {
         // the row draws the image, loaded, and hides the Lucide stroke
-        QQuickWindow *w = qobject_cast<QQuickWindow *>(win_.get());
-        QMetaObject::invokeMethod(menu_, "popup", Q_ARG(QQuickItem *, w->contentItem()), Q_ARG(qreal, 10), Q_ARG(qreal, 10));
+        QMetaObject::invokeMethod(menu_, "open");
         QTRY_VERIFY(menu_->property("opened").toBool());
         QObject *theme = call("menuItem", menu_, 0);
         QQuickItem *row = qobject_cast<QQuickItem *>(theme);
