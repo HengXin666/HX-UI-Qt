@@ -21,7 +21,7 @@ set(HXUI_QML
     qml/MediaEpisodeGrid.qml qml/MediaVolumeButton.qml qml/MediaUpNextChip.qml qml/MediaTopBar.qml qml/PlayerBar.qml qml/LyricsView.qml
     qml/VerticalTabBar.qml qml/SplitPane.qml
     qml/TaskPanel.qml qml/PreviewOverlay.qml
-    qml/SegmentMap.qml qml/SpeedGraph.qml qml/TransferRow.qml
+    qml/SegmentMap.qml qml/SpeedGraph.qml qml/TransferRow.qml qml/FileTreeSelector.qml
     generated/Theme.qml generated/Icons.qml
 )
 set_source_files_properties(generated/Theme.qml generated/Icons.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
@@ -50,6 +50,7 @@ qt_add_qml_module(HxUi
         cpp/desktop/trayindicator.h cpp/desktop/trayindicator.cpp
         cpp/sparkline.h cpp/sparkline.cpp
         cpp/segmentcells.h cpp/segmentcells.cpp
+        cpp/filetreemodel.h cpp/filetreemodel.cpp
         cpp/spring.h cpp/spring.cpp
         cpp/topology_layout.h cpp/topology_layout.cpp
         cpp/tablemodel.h cpp/tablemodel.cpp
