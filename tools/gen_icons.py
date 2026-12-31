@@ -34,11 +34,12 @@ cloud-sun cloud-moon cloud-rain cloud-drizzle cloud-snow cloud-lightning cloud-f
 sunrise sunset thermometer umbrella map-pin
 battery battery-low battery-medium battery-full battery-charging plug-zap bluetooth bluetooth-connected bluetooth-off
 keyboard languages headphones mouse gamepad-2 sun-dim arrow-big-up arrow-big-up-dash
+scissors clipboard-paste undo-2 redo-2 text-cursor-input replace list-ordered case-sensitive app-window square-terminal command
 """.split()
 # names other libraries (and Studio) use, mapped onto the Lucide name
 ALIASES = {"close": "x", "restore": "copy", "maximize": "square", "minimize": "minus", "more": "ellipsis",
            "warning": "triangle-alert", "error": "circle-x", "success": "circle-check", "help": "circle-question-mark",
-           "filter": "funnel", "trash-2": "trash", "home": "house", "spinner": "loader-circle", "edit": "pencil"}
+           "filter": "funnel", "trash-2": "trash", "home": "house", "spinner": "loader-circle", "edit": "pencil", "cut": "scissors", "paste": "clipboard-paste", "undo": "undo-2", "redo": "redo-2"}
 RENAMED = {"circle-alert": ["circle-exclamation-point", "circle-alert"],
            "triangle-alert": ["triangle-exclamation-point", "triangle-alert"],
            "circle-question-mark": ["circle-question-mark", "circle-help"],

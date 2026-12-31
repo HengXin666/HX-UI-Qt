@@ -80,3 +80,7 @@ foreach(_t tst_verticaltabbar tst_splitpane)
     hxui_add_test(${_t} ${_t}.cpp)
     hxui_link(${_t})
 endforeach()
+
+# Menu entries with theme icons, image files and urls (ThemeIcons), Lucide fallback; the menu's new Lucide names
+hxui_add_test(tst_menuicons tst_menuicons.cpp)
+hxui_link(tst_menuicons)

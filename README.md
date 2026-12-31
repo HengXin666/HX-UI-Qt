@@ -79,7 +79,7 @@ Requires Qt 6.8 or newer (Quick, QuickControls2, Network; Shapes and Effects shi
 include(FetchContent)
 FetchContent_Declare(HxUiQt
     GIT_REPOSITORY https://github.com/BileCig518/HX-UI-Qt.git
-    GIT_TAG        v0.18.0         # pin a tag; never track a branch
+    GIT_TAG        v0.19.0         # pin a tag; never track a branch
     GIT_SHALLOW    TRUE)
 FetchContent_MakeAvailable(HxUiQt)
 
@@ -173,7 +173,7 @@ python3 tools/gen_theme.py
 | Desktop notices | `NoticeHost` (C++: screen choice, corner placement, stacking, island handoff), `NoticeWindow`, `NoticeStack`, `NoticeCard`, `NoticeHandoff` / `ScriptedHandoff` (C++) |
 | Media | `ZoomPanView`, `ThumbnailGrid`, `SeekBar`, `MediaControlBar`, `AutoHideOverlay`, `PlayerBar`, `MediaTopBar`, `MediaScrim`, `MediaOsd`, `MediaPopup`, `MediaOptionList`, `MediaEpisodeGrid`, `MediaTextButton`, `MediaVolumeButton`, `MediaUpNextChip`, `LyricsView` |
 | Update | `HxUpdater` (C++), `UpdateStatus` |
-| Helpers | `Theme`, `Icons` (singletons), `HxUtil` (C++ singleton), `FocusRing` |
+| Helpers | `Theme`, `Icons` (singletons), `HxUtil`, `ThemeIcons` (C++ singletons), `FocusRing` |
 
 Each file starts with a short usage comment. The gallery shows every component in dark and light.
 
@@ -183,6 +183,11 @@ Each file starts with a short usage comment. The gallery shows every component i
 [Lucide](https://lucide.dev) icons (ISC) as a tinted stroke shape: no SVG plugin, sharp at every size.
 `Icons.names` lists them; add one by name in `tools/gen_icons.py` and rerun it on Lucide's `icon-nodes.json`
 (`npm pack lucide-static`).
+
+Icons that are not Lucide strokes (a program's own icon in a menu) come from `ThemeIcons.source(icon)`: a
+freedesktop icon theme name becomes `image://hxui-theme/<name>` (rendered with `QIcon` on the GUI thread, "" when
+the theme lacks it), an absolute path a `file://` url, any url stays as it is. `Menu` entries take it as
+`themeIcon: "firefox"` (with `icon` as the Lucide fallback) or an image in `icon`.
 
 `BrandIcon { name: "🎥 奈飞 Netflix"; size: 20 }` draws a product mark found from a free-form proxy group, rule
 or site name (keywords with Chinese aliases, longest match wins; `brand: "telegram"` names one directly; a

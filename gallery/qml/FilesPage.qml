@@ -4,6 +4,7 @@
 import QtQuick
 import QtQuick.Layouts
 import HxUi
+import "demo.js" as Demo
 
 Page {
     id: page
@@ -14,6 +15,11 @@ Page {
     // screenshot extras (gallery Main.qml): the context menu on a row, and a rename in progress
     function openMenu() { list.forceActiveFocus(); list.select(3, 0); list.contextAt(0, 0, true); }
     function openRename() { list.forceActiveFocus(); list.select(5, 0); list.renameIndex = 5; }
+    // the 打开方式 submenu open: programs with their own icons (an image file, a theme icon, a Lucide fallback)
+    function openWith() {
+        openMenu();
+        Qt.callLater(() => { ctx.currentIndex = 1; ctx.itemAt(1).triggered(); });
+    }
     function closeAll() { ctx.close(); list.renameIndex = -1; }
 
     title: "文件"
@@ -94,6 +100,12 @@ Page {
     function rowMenu(folder) {
         return [
             { id: "open", text: folder ? "打开" : "用默认程序打开", icon: folder ? "folder-open" : "external-link", shortcut: "Enter" },
+            { text: "打开方式", icon: "layers", children: [
+                { id: "app/studio", text: "HXLoLi Studio", icon: Demo.studioIcon },
+                { id: "app/pxy", text: "hx-pxy", icon: Demo.icon },
+                { id: "app/gwenview", text: "Gwenview", themeIcon: "org.kde.gwenview", icon: "image" },
+                { separator: true }, { id: "app/other", text: "其他程序…", icon: "app-window" } ] },
+            { id: "cut", text: "剪切", icon: "scissors", shortcut: "Ctrl+X" },
             { id: "copy", text: "复制", icon: "copy", shortcut: "Ctrl+C" },
             { id: "rename", text: "重命名", icon: "pencil", shortcut: "F2" },
             { separator: true },

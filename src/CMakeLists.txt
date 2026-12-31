@@ -46,6 +46,7 @@ qt_add_qml_module(HxUi
         cpp/brands.h cpp/brands.cpp generated/brands_data.h
         cpp/fonts.h cpp/fonts.cpp
         cpp/roundedimage.h cpp/roundedimage.cpp
+        cpp/themeicons.h cpp/themeicons.cpp
         cpp/desktop/trayindicator.h cpp/desktop/trayindicator.cpp
         cpp/sparkline.h cpp/sparkline.cpp
         cpp/spring.h cpp/spring.cpp
