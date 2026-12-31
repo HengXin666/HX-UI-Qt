@@ -7,7 +7,7 @@
 // The first column is the icon (an image url from iconRole, else a Lucide name from iconNameRole) and the
 // title; it takes the width left over. dimRole rows are drawn faded (hidden files). Selection and keys work as in
 // ThumbnailGrid: click selects, Ctrl+click toggles, Shift+click and Shift+arrows extend, Ctrl+A selects all, Enter
-// emits activated(index); selection is the sorted list of selected rows. dragData: optional function(rows)
+// emits activated(index); selection is the sorted list of selected rows, setSelection(rows) sets it in one pass. dragData: optional function(rows)
 // returning a mimeData object ({ "text/uri-list": "..." }); dragging a selected row drags the selection out
 // (dragActions, Copy | Link by default).
 // File manager parts, all off or unseen until used (same in ThumbnailGrid):
@@ -66,6 +66,12 @@ ListView {
     function clearSelection() { kit.set([]); }
     function selectAll() { kit.selectAll(); }
     function select(i, modifiers) { kit.select(i, modifiers); }
+    // exactly these rows, in one pass: put a kept selection back after the model moved rows (select() per row
+    // copies and re-sorts the selection each time, quadratic for thousands of rows); rows outside the model are dropped
+    function setSelection(rows) {
+        const n = count;
+        kit.set(rows.filter(r => r >= 0 && r < n).sort((a, b) => a - b).filter((r, k, all) => k === 0 || r !== all[k - 1]));
+    }
     function requestSort(key) {
         if (key)
             sortRequested(key, key === sortKey ? !ascending : true);

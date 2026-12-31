@@ -10,7 +10,7 @@
 // anchor, Ctrl moves without selecting (Ctrl+Space toggles), Ctrl+A selects all; Enter emits activated(index).
 // Mouse: click selects, Ctrl+click toggles, Shift+click selects a range, double click activates.
 // selection is the sorted list of selected rows (cleared when the model resets); select(i, modifiers),
-// clearSelection(), selectAll(), isSelected(i). dragData / dragActions drag the selection out, as in DetailList.
+// setSelection(rows) (exactly those rows, one pass), clearSelection(), selectAll(), isSelected(i). dragData / dragActions drag the selection out, as in DetailList.
 // File manager parts, off or unseen until used, as in DetailList: contextRequested(index, x, y) (right click,
 // Menu key, Shift+F10; -1 on empty space), renameIndex / renamable (F2) + renameCommitted(index, text) with the
 // editor under the thumbnail, typeAheadRole, acceptDrops + folderRole + dropOnIndex(index, urls, action), keyRole,
@@ -56,6 +56,12 @@ GridView {
     function clearSelection() { kit.set([]); }
     function selectAll() { kit.selectAll(); }
     function select(i, modifiers) { kit.select(i, modifiers); }
+    // exactly these rows, in one pass: put a kept selection back after the model moved rows (select() per row
+    // copies and re-sorts the selection each time, quadratic for thousands of rows); rows outside the model are dropped
+    function setSelection(rows) {
+        const n = count;
+        kit.set(rows.filter(r => r >= 0 && r < n).sort((a, b) => a - b).filter((r, k, all) => k === 0 || r !== all[k - 1]));
+    }
     function isFolder(i) { return !!folderRole && i >= 0 && !!kit.valueAt(i, folderRole); }
     // a cell's corner in content coordinates: its delegate's own position when it has one
     function cellX(i) { const it = itemAtIndex(i); return it ? it.x : (i % columns) * cellWidth; }
