@@ -60,6 +60,49 @@ private slots:
         QCOMPARE(HxUtil::formatBytes(248.9 * 1048576), QStringLiteral("249 MB"));
         QCOMPARE(HxUtil::formatBytes(29.0 * 1048576), QStringLiteral("29.0 MB"));
     }
+    void formatSpeed() {
+        QCOMPARE(HxUtil::formatSpeed(0), QStringLiteral("0 B/s"));
+        QCOMPARE(HxUtil::formatSpeed(900), QStringLiteral("900 B/s"));
+        QCOMPARE(HxUtil::formatSpeed(1536), QStringLiteral("1.5 KB/s"));
+        QCOMPARE(HxUtil::formatSpeed(12.34 * 1048576), QStringLiteral("12.3 MB/s"));
+        QCOMPARE(HxUtil::formatSpeed(-5), QStringLiteral("0 B/s"));
+        QCOMPARE(HxUtil::formatSpeed(qQNaN()), QStringLiteral("0 B/s"));
+    }
+    void formatEta() {
+        QCOMPARE(HxUtil::formatEta(0), QStringLiteral("0 秒"));
+        QCOMPARE(HxUtil::formatEta(41.2), QStringLiteral("42 秒"));
+        QCOMPARE(HxUtil::formatEta(200), QStringLiteral("3 分 20 秒"));
+        QCOMPARE(HxUtil::formatEta(3900), QStringLiteral("1 时 05 分"));
+        QCOMPARE(HxUtil::formatEta(93600), QStringLiteral("1 天 2 时"));
+        QCOMPARE(HxUtil::formatEta(-1), QStringLiteral("—"));
+        QCOMPARE(HxUtil::formatEta(qInf()), QStringLiteral("—"));
+        QCOMPARE(HxUtil::etaSeconds(25, 125, 10), 10.0);
+        QCOMPARE(HxUtil::etaSeconds(200, 125, 10), 0.0);
+        QCOMPARE(HxUtil::etaSeconds(25, 125, 0), -1.0);
+        QCOMPARE(HxUtil::etaSeconds(25, 0, 10), -1.0);
+    }
+    void fileKind_data() {
+        QTest::addColumn<QString>("name");
+        QTest::addColumn<QString>("kind");
+        QTest::newRow("video") << "[字幕组] 第01話.MKV" << "video";
+        QTest::newRow("mpeg-ts") << "live.ts" << "video";
+        QTest::newRow("audio") << "music/01 - song.flac" << "audio";
+        QTest::newRow("image") << "壁纸.webp" << "image";
+        QTest::newRow("tar.gz") << "qt-everywhere-6.8.2.tar.gz" << "archive";
+        QTest::newRow("document") << "手册.pdf" << "document";
+        QTest::newRow("app") << "HXLoLi_Studio-1.0-x86_64.AppImage" << "app";
+        QTest::newRow("disc") << "debian-13.iso" << "disc";
+        QTest::newRow("torrent") << "ubuntu.torrent" << "torrent";
+        QTest::newRow("no extension") << "README" << "file";
+        QTest::newRow("dot file") << ".bashrc" << "file";
+        QTest::newRow("dot in folder") << "v1.2/README" << "file";
+        QTest::newRow("trailing dot") << "name." << "file";
+    }
+    void fileKind() {
+        QFETCH(QString, name);
+        QFETCH(QString, kind);
+        QCOMPARE(HxUtil::fileKind(name), kind);
+    }
 
     void niceTicks() {
         using L = QList<qreal>;
