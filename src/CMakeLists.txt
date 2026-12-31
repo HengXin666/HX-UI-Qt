@@ -33,6 +33,8 @@ foreach(f IN LISTS HXUI_QML)
     endif()
 endforeach()
 
+add_subdirectory(cpp/update)
+
 qt_add_library(HxUi STATIC)
 set_target_properties(HxUi PROPERTIES AUTOMOC ON POSITION_INDEPENDENT_CODE ON)
 
@@ -53,10 +55,7 @@ qt_add_qml_module(HxUi
         cpp/topology_layout.h cpp/topology_layout.cpp
         cpp/tablemodel.h cpp/tablemodel.cpp
         cpp/listtablemodel.h cpp/listtablemodel.cpp
-        cpp/update/updater.h cpp/update/updater.cpp
-        cpp/update/version.h cpp/update/version.cpp
-        cpp/update/github.h cpp/update/github.cpp
-        cpp/update/installer.h cpp/update/installer.cpp
+        cpp/update_qml.h
         cpp/notice/notice_placement.h cpp/notice/notice_placement.cpp
         cpp/notice/notice_handoff.h
         cpp/notice/notice_ledger.h cpp/notice/notice_ledger.cpp
@@ -76,10 +75,9 @@ target_include_directories(HxUi
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/cpp>
     PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/generated
-        ${CMAKE_CURRENT_SOURCE_DIR}/cpp/update
         ${CMAKE_CURRENT_SOURCE_DIR}/cpp/notice
 )
-target_link_libraries(HxUi PUBLIC Qt6::Core Qt6::Gui Qt6::Network Qt6::Qml Qt6::Quick Qt6::QuickControls2)
+target_link_libraries(HxUi PUBLIC HxUpdateCore Qt6::Core Qt6::Gui Qt6::Network Qt6::Qml Qt6::Quick Qt6::QuickControls2)
 
 # NoticeHost places its window as a layer-shell surface on Wayland when LayerShellQt is installed (optional; without
 # it the notices are a frameless tool window, which a Wayland compositor positions itself)

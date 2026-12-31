@@ -2,6 +2,7 @@
 
 #include "github.h"
 #include "installer.h"
+#include "swap_guard.h"
 #include "version.h"
 
 #include <QCoreApplication>
@@ -14,6 +15,7 @@
 #include <QNetworkProxy>
 #include <QNetworkReply>
 #include <QProcess>
+#include <QRegularExpression>
 #include <QSettings>
 #include <QTimer>
 
@@ -344,6 +346,10 @@ bool HxUpdater::takeTag(const QString &tag, const QString &notesUrl) {
         setState(State::Latest, tr("已是最新版本 ") + currentVersion_);
         return false;
     }
+    if (isRejected(swapRecord(), latest_)) {
+        setState(State::Latest, tr("%1 上次换上后没有通过启动检查, 已回滚; 继续使用 %2").arg(latest_, currentVersion_));
+        return false;
+    }
     assetUrl_.clear();
     sumsUrl_.clear();
     assetSize_ = -1;
@@ -415,18 +421,23 @@ void HxUpdater::onDownloaded() {
     part_.close();
 
     const QString oldPath = QFileInfo(appImage_).absoluteFilePath();
-    QString prefix = assetPattern_;
-    prefix.replace(QLatin1String("{repo}"), repo_);
-    prefix = prefix.section(QLatin1Char('{'), 0, 0); // literal part before the first placeholder
-    const InstallResult res = installAppImage(part_.fileName(), oldPath, currentVersion_, latest_, prefix);
+    const InstallResult res = installAppImage(part_.fileName(), oldPath, currentVersion_, latest_, assetPrefix());
     if (!res.error.isEmpty()) {
         QFile::remove(part_.fileName());
         return fail(res.error);
     }
     installedPath_ = res.newPath;
-    if (!stableLink_.isEmpty())
-        repointStableLink(QDir(QFileInfo(oldPath).absolutePath()).filePath(stableLink_), oldPath, res.newPath);
+    const QString link = stableLink_.isEmpty() ? QString()
+                                               : QDir(QFileInfo(oldPath).absolutePath()).filePath(stableLink_);
+    const bool linked = !link.isEmpty() && repointStableLink(link, oldPath, res.newPath);
     repointDesktopFiles(expandedDesktopFiles(), oldPath, res.newPath);
+    // the new build counts its starts and confirms itself (swap_guard.h); unconfirmed, it is rolled back
+    const SwapRecord record{.app = guardApp(), .live = linked ? link : res.newPath, .installed = res.newPath,
+                            .previous = res.backupPath, .restore = oldPath, .from = currentVersion_, .to = latest_,
+                            .desktopFiles = expandedDesktopFiles()};
+    QString recordError;
+    if (!markSwapPending(swapRecord(), record, &recordError))
+        qWarning("[update] swap record not written: %s", qPrintable(recordError));
     emit installed(oldPath, res.newPath);
     qInfo("[update] installed %s (backup %s)", qPrintable(res.newPath), qPrintable(res.backupPath));
     progress_ = 1;
@@ -452,6 +463,24 @@ bool HxUpdater::startDetachedClean(const QString &path, const QStringList &args)
     p.setArguments(args);
     p.setProcessEnvironment(env);
     return p.startDetached();
+}
+
+// literal part of the asset pattern before the first placeholder
+QString HxUpdater::assetPrefix() const {
+    QString prefix = assetPattern_;
+    prefix.replace(QLatin1String("{repo}"), repo_);
+    return prefix.section(QLatin1Char('{'), 0, 0);
+}
+
+QString HxUpdater::guardApp() const {
+    const QString app = assetPrefix().remove(QRegularExpression(QStringLiteral("[-_.]+$")));
+    return app.isEmpty() ? repo_ : app;
+}
+
+QString HxUpdater::swapRecord() const {
+    if (appImage_.isEmpty())
+        return {};
+    return swapRecordPath(QFileInfo(appImage_).absolutePath(), guardApp());
 }
 
 QStringList HxUpdater::expandedDesktopFiles() const {

@@ -22,7 +22,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             ninja-build xvfb xauth libgl1-mesa-dri libegl1 libxkbcommon-x11-0 libxcb-cursor0 \
             libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 \
-            libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 fonts-noto-cjk fonts-noto-core
+            libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 fonts-noto-cjk fonts-noto-core libsqlite3-dev
 
       - name: Qt 6.8
         uses: jurplel/install-qt-action@v4
@@ -38,6 +38,12 @@ jobs:
 
       - name: Test
         run: ctest --test-dir build --output-on-failure
+
+      - name: Updater core alone (no Qt Quick)
+        run: |
+          cmake -S . -B build-core -G Ninja -DCMAKE_BUILD_TYPE=Release -DHXUI_UPDATE_CORE_ONLY=ON
+          cmake --build build-core
+          ctest --test-dir build-core --output-on-failure
 
       - name: Gallery screenshots
         run: |

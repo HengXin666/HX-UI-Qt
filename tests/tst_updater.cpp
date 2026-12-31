@@ -2,10 +2,12 @@
 // mismatch rejected (original kept, no partial file), a good download installed with a backup, monorepo
 // tag prefixes resolved from a release list, the test URL variable, and the unsupported state; the stable
 // symlink and .desktop files repointed, $APPIMAGE resolved through a link, same-name replacement, missing asset;
-// the releases feed that avoids the API quota; the proxy setting.
+// the releases feed that avoids the API quota; the proxy setting; the swap record install() writes, a rollback
+// by the startup guard, and the rolled-back version not offered again.
 #include "update/github.h"
 #include "update/updater.h"
 #include "update/installer.h"
+#include "update/swap_guard.h"
 #include "update/version.h"
 
 #include <QCryptographicHash>
@@ -188,6 +190,52 @@ private slots:
         QCOMPARE(read(data + "/applications/app.desktop"), QByteArray("[Desktop Entry]\nExec=/somewhere/else\n"));
         QCOMPARE(installed.count(), 1);
         QCOMPARE(installed.at(0).at(1).toString(), fresh);
+    }
+
+    // install() leaves a pending swap record; a new build that never confirms is rolled back by the startup guard
+    // (link and .desktop entry point at the old file again) and its version is not offered again
+    void unconfirmedInstallRolledBackAndSkipped() {
+        const QString link = tmp_.filePath(QStringLiteral("App.AppImage"));
+        QVERIFY(QFile::link(QFileInfo(app_).fileName(), link));
+        const QString entry = tmp_.filePath(QStringLiteral("app.desktop"));
+        write(entry, ("[Desktop Entry]\nExec=" + app_ + "\n").toUtf8());
+
+        HxUpdater u;
+        configure(u, publish(QStringLiteral("v1.2.0"), "new build"));
+        u.setProperty("stableLink", QStringLiteral("App.AppImage"));
+        u.setProperty("desktopFiles", QStringList{entry});
+        u.check();
+        QTRY_COMPARE(u.state(), QStringLiteral("available"));
+        u.install();
+        QTRY_COMPARE(u.state(), QStringLiteral("ready"));
+
+        const QString record = u.swapRecord();
+        QCOMPARE(record, tmp_.filePath(QStringLiteral(".old/App.swap.json")));
+        const auto r = hxui::update::readSwapRecord(record);
+        QVERIFY(r);
+        QCOMPARE(r->state, QStringLiteral("pending"));
+        QCOMPARE(r->live, link);
+        QCOMPARE(r->restore, app_);
+        QCOMPARE(r->previous, tmp_.filePath(QStringLiteral(".old/App-1.0.0-%1.AppImage").arg(arch_)));
+        QCOMPARE(r->to, QStringLiteral("1.2.0"));
+
+        using hxui::update::StartupVerdict;
+        for (int i = 0; i < hxui::update::kDefaultStartAttempts; ++i)
+            QCOMPARE(hxui::update::guardStartup(record, link).verdict, StartupVerdict::Pending);
+        const auto g = hxui::update::guardStartup(record, link);
+        QCOMPARE(g.verdict, StartupVerdict::RolledBack);
+        QCOMPARE(read(link), QByteArray("old build"));
+        QCOMPARE(read(app_), QByteArray("old build"));
+        QVERIFY(read(entry).contains(app_.toUtf8()));
+
+        HxUpdater again;
+        configure(again, publish(QStringLiteral("v1.2.0"), "new build"));
+        again.check();
+        QTRY_COMPARE(again.state(), QStringLiteral("latest"));
+        QVERIFY2(again.message().contains(QStringLiteral("1.2.0")), qPrintable(again.message()));
+        configure(again, publish(QStringLiteral("v1.3.0"), "newer build"));
+        again.check();
+        QTRY_COMPARE(again.state(), QStringLiteral("available"));
     }
 
     // launched through the stable link: $APPIMAGE is the link, the versioned file is what is replaced

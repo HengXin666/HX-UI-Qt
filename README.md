@@ -79,7 +79,7 @@ Requires Qt 6.8 or newer (Quick, QuickControls2, Network; Shapes and Effects shi
 include(FetchContent)
 FetchContent_Declare(HxUiQt
     GIT_REPOSITORY https://github.com/BileCig518/HX-UI-Qt.git
-    GIT_TAG        v0.20.0         # pin a tag; never track a branch
+    GIT_TAG        v0.21.0         # pin a tag; never track a branch
     GIT_SHALLOW    TRUE)
 FetchContent_MakeAvailable(HxUiQt)
 
@@ -172,7 +172,7 @@ python3 tools/gen_theme.py
 | Overlays | `Toaster`, `Dialog`, `ConfirmDialog`, `Menu`, `MenuItem`, `MenuSeparator` |
 | Desktop notices | `NoticeHost` (C++: screen choice, corner placement, stacking, island handoff), `NoticeWindow`, `NoticeStack`, `NoticeCard`, `NoticeHandoff` / `ScriptedHandoff` (C++) |
 | Media | `ZoomPanView`, `ThumbnailGrid`, `SeekBar`, `MediaControlBar`, `AutoHideOverlay`, `PlayerBar`, `MediaTopBar`, `MediaScrim`, `MediaOsd`, `MediaPopup`, `MediaOptionList`, `MediaEpisodeGrid`, `MediaTextButton`, `MediaVolumeButton`, `MediaUpNextChip`, `LyricsView` |
-| Update | `HxUpdater` (C++), `UpdateStatus` |
+| Update | `HxUpdater` (C++), `UpdateStatus`; `HxUi::UpdateCore`: swap guard, `StateFile`, `migrateSqlite` |
 | Helpers | `Theme`, `Icons` (singletons), `HxUtil`, `ThemeIcons` (C++ singletons), `FocusRing` |
 
 Each file starts with a short usage comment. The gallery shows every component in dark and light.
@@ -312,6 +312,34 @@ quits (`handleRestart: false` to do that yourself via `restartRequested(path)` a
 `HxUpdater::startDetachedClean(path)`, e.g. after releasing a single-instance lock). `$APPIMAGE` is resolved
 through symlinks, so launching through a stable link replaces the versioned file behind it. Outside an AppImage it reports `unsupported`.
 
+### Lossless upgrades: the updater core
+
+`HxUpdater` and the pieces below live in the static library `HxUpdateCore` (`HxUi::UpdateCore`, Qt6::Core and
+Qt6::Network only), so a daemon links them without Qt Quick: `set(HXUI_UPDATE_CORE_ONLY ON)` before FetchContent
+builds just this library. Headers are included as `"update/<name>.h"`.
+
+| Header | What it does |
+|---|---|
+| `swap_guard.h` | The swap record `.old/<app>.swap.json` written after every install (by `HxUpdater` and by the install script): the new build calls `guardStartup()` first thing and `confirmSwap()` once it works; unconfirmed starts past the limit put the previous file back and reject the version, which the updater then skips. `watchSwap()` compares named health checks before and after a swap (hx-pxy's watchdog) |
+| `state_file.h` | `StateFile`: versioned JSON. The version is checked on read; a corrupt file is moved to `.corrupt-<time>` and a newer one is read but never written (copy kept, save refused); unknown keys of a same-schema file survive a save; the first save over an older schema keeps `.pre-v<N>` |
+| `sqlite_migrator.h` | `migrateSqlite()`: a `user_version` chain, one transaction per step, a `VACUUM INTO` snapshot `<db>.pre-v<N>` (3 kept) before migrating, a newer database left untouched for read-only mode; `sqlops_qtsql.h` and `sqlops_sqlite3.h` adapt QtSql and the sqlite3 C API |
+
+```cpp
+const QString rec = hxui::update::swapRecordForAppImage("HX-MiteMite");
+const auto g = hxui::update::guardStartup(rec, qEnvironmentVariable("APPIMAGE"));
+if (g.verdict == hxui::update::StartupVerdict::RolledBack)
+    return hxui::HxUpdater::startDetachedClean(g.restartPath) ? 0 : 1;
+// ... once the main window is up
+hxui::update::confirmSwap(rec);
+```
+
+`packaging/hx-appimage-install.sh` (path in `HXUI_APPIMAGE_INSTALL_SCRIPT`) is the one install script for HX
+AppImage apps; ship it as a release asset next to the AppImage. It downloads a release, checks it against
+`SHA256SUMS` and the type 2 magic, optionally runs `--self-test` before touching anything, switches the
+`<App>.AppImage` symlink with one rename, keeps 3 builds per app in `.old/`, writes the same swap record, and with
+`--unit` restarts the systemd user unit and rolls back when it does not stay up (or, with `--wait-confirm`, does not
+confirm). `rollback` and `status` subcommands; the header lists every option.
+
 ## Gallery and screenshots
 
 ```sh
@@ -355,8 +383,9 @@ src/cpp/                HxUtil, Sparkline, TableRowsModel, ListTableModel, HxBra
 src/generated/          Theme.qml, theme_fonts.h, Icons.qml, brands_data.h (generated, committed)
 tokens/                 copy of HX-UI dist/tokens.json
 tools/                  gen_theme.py, gen_icons.py, gen_brands.py
+packaging/              hx-appimage-install.sh, the shared AppImage install / rollback script
 gallery/                hxui-gallery
-tests/                  Qt Test: updater, helpers, theme, fonts, brands, topology, sidebar, media components, notices
+tests/                  Qt Test: updater core (state file, migrations, swap guard, install script), helpers, theme, fonts, brands, topology, sidebar, media components, notices
 ```
 
 ## Contributing

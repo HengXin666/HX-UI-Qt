@@ -8,9 +8,28 @@ function(hxui_add_test name)
     set_tests_properties(${name} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HXUI_REDUCED_MOTION=0")
 endfunction()
 
-# HxUpdater against a fake GitHub release on disk (file:// URLs)
-hxui_add_test(tst_updater tst_updater.cpp)
-target_link_libraries(tst_updater PRIVATE HxUi)
+# HxUpdateCore, linked without HxUi: HxUpdater against a fake GitHub release on disk (file:// URLs); StateFile
+# (version checks, corrupt / newer files refused, unknown keys kept, upgrade-downgrade-upgrade); the swap record,
+# startup guard, rollback and health watch; SQLite migrations through QtSql and the sqlite3 C API
+foreach(_t tst_updater tst_statefile tst_swapguard)
+    hxui_add_test(${_t} ${_t}.cpp)
+    target_link_libraries(${_t} PRIVATE HxUpdateCore)
+endforeach()
+find_package(Qt6 REQUIRED COMPONENTS Sql)
+find_package(SQLite3)
+hxui_add_test(tst_migrator tst_migrator.cpp)
+target_link_libraries(tst_migrator PRIVATE HxUpdateCore Qt6::Sql)
+if(SQLite3_FOUND)
+    target_link_libraries(tst_migrator PRIVATE SQLite::SQLite3)
+    target_compile_definitions(tst_migrator PRIVATE HXUI_TEST_SQLITE3=1)
+endif()
+# packaging/hx-appimage-install.sh with fake AppImages and a fake systemctl
+add_test(NAME appimage_install
+         COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/test_appimage_install.sh ${PROJECT_SOURCE_DIR}/packaging/hx-appimage-install.sh)
+
+if(HXUI_UPDATE_CORE_ONLY)
+    return()
+endif()
 
 # pure helpers: avatar initials, byte formatting, version / checksum / asset name logic, curve tangents
 hxui_add_test(tst_util tst_util.cpp)
