@@ -41,7 +41,7 @@ qt_add_qml_module(HxUi
     VERSION 1.0
     QML_FILES ${HXUI_QML}
     SOURCES
-        cpp/util.h cpp/util.cpp
+        cpp/util.h cpp/util.cpp cpp/util_transfer.cpp
         cpp/modelscan.h cpp/modelscan.cpp
         cpp/brands.h cpp/brands.cpp generated/brands_data.h
         cpp/fonts.h cpp/fonts.cpp
