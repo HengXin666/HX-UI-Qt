@@ -13,6 +13,8 @@ B.AbstractButton {
     hoverEnabled: true
     opacity: enabled ? 1 : 0.4
     Accessible.role: Accessible.CheckBox
+    property bool ready: false // the knob slides only after creation, so the first frame is already in place
+    Component.onCompleted: ready = true
 
     background: Rectangle {
         radius: height / 2
@@ -22,15 +24,16 @@ B.AbstractButton {
     }
     contentItem: Item {
         Rectangle {
+            objectName: "knob"
             width: 16
             height: 16
             radius: 8
             y: (parent.height - height) / 2
-            x: sw.checked ? parent.width - width - 3 : 3
+            x: sw.checked ? (sw.width > 0 ? sw.width : sw.implicitWidth) - width - 3 : 3
             color: sw.checked ? Theme.brandForeground : (Theme.dark ? Theme.mutedForeground : Theme.card)
             border.width: Theme.dark || sw.checked ? 0 : 1
             border.color: Theme.border
-            Behavior on x { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
+            Behavior on x { enabled: sw.ready; NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
         }
     }
     leftPadding: 0

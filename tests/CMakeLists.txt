@@ -53,7 +53,8 @@ hxui_link(tst_sidebar)
 
 # media and viewer components: ZoomPanView, ThumbnailGrid, SeekBar + MediaControlBar, AutoHideOverlay; Toaster actions;
 # PlayerBar with the Media* pieces; LyricsView; SegmentBar
-foreach(_t tst_zoompanview tst_thumbnailgrid tst_seekbar tst_segmentbar tst_autohideoverlay tst_toaster tst_playerbar tst_lyricsview)
+# controls: LatencyPill quiet variant, ToggleSwitch knob placement on the first frame
+foreach(_t tst_zoompanview tst_thumbnailgrid tst_seekbar tst_segmentbar tst_autohideoverlay tst_toaster tst_playerbar tst_lyricsview tst_controls)
     hxui_add_test(${_t} ${_t}.cpp)
     hxui_link(${_t})
 endforeach()

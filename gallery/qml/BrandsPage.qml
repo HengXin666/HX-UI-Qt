@@ -77,7 +77,7 @@ Page {
 
             Section {
                 name: "LatencyPill"
-                note: "< 200 绿 · 200-299 青柠 · 300-499 黄 · ≥ 500 橙 · 超时红 · 未测灰; 点击测速"
+                note: "< 200 绿 · 200-299 青柠 · 300-499 黄 · ≥ 500 橙 · 超时红 · 未测灰; 点击测速; quiet 让超时变灰"
                 Repeater {
                     model: ["md", "sm"]
                     delegate: Flow {
@@ -92,6 +92,15 @@ Page {
                         LatencyPill { size: modelData; delay: "timeout" }
                         LatencyPill { size: modelData; delay: 132; testing: true }
                     }
+                }
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: Theme.space2
+                    LatencyPill { size: "sm"; quiet: true; delay: 0 }
+                    LatencyPill { size: "sm"; quiet: true; delay: "timeout" }
+                    LatencyPill { size: "sm"; quiet: true; delay: -1; testing: true }
+                    LatencyPill { size: "sm"; quiet: true; delay: 86 }
+                    Text { text: "quiet: 未测 / 超时 灰色描边, 满屏死节点不刷红"; color: Theme.textFaint; font.pixelSize: Theme.fontCaption }
                 }
                 RowLayout {
                     spacing: Theme.space2

@@ -2,6 +2,16 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.14.0
+
+A quiet LatencyPill for grids full of dead nodes, and a ToggleSwitch knob fix. The default pill look is unchanged.
+
+- `LatencyPill.quiet`: untested and timed-out pills become a calm grey outline (`textFaint` text, `border` outline,
+  `hover` / `borderStrong` on hover) instead of the red 超时 pill; measured delays keep their tier colours. `calm`
+  (read-only) says whether the quiet look is showing.
+- `ToggleSwitch`: the knob is placed from the switch's own width, not its contentItem's (0 at creation), and slides
+  only after creation, so a switch created checked no longer starts off the left edge and sweeps across.
+
 ## 0.13.0
 
 Icons for system notices (HX-Island's volume, brightness, lock key, input method, power and Bluetooth pills). No API
