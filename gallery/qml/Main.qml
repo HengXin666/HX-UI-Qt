@@ -27,7 +27,11 @@ AppWindow {
         { title: "灵动岛", icon: "audio-lines", file: "island" },
         { title: "桌面通知", icon: "bell", file: "notices" },
         { title: "文件", icon: "folder-tree", file: "files" },
-        { title: "检查与链路", icon: "shield-check", file: "checks" }
+        { title: "检查与链路", icon: "shield-check", file: "checks" },
+        { title: "竖排标签", icon: "panel-left", file: "tabs" },
+        { title: "分栏", icon: "layout-grid", file: "split" },
+        { title: "任务", icon: "layers", file: "tasks" },
+        { title: "预览", icon: "eye", file: "preview" }
     ]
 
     width: shooting ? 1268 : 1200
@@ -97,7 +101,7 @@ AppWindow {
     Loader {
         id: pageLoader
         anchors.fill: parent
-        sourceComponent: [overview, controls, data, feedback, editor, update, icons, desktop, brands, topology, viewer, player, island, notices, filesPage, checks][win.page]
+        sourceComponent: [overview, controls, data, feedback, editor, update, icons, desktop, brands, topology, viewer, player, island, notices, filesPage, checks, tabsPage, splitPage, tasks, preview][win.page]
     }
     Component { id: overview; OverviewPage { live: !win.shooting && win.visible } }
     Component { id: controls; ControlsPage {} }
@@ -115,6 +119,10 @@ AppWindow {
     Component { id: notices; NoticesPage {} }
     Component { id: filesPage; FilesPage {} }
     Component { id: checks; ChecksPage {} }
+    Component { id: tabsPage; TabsPage {} }
+    Component { id: splitPage; SplitPage {} }
+    Component { id: tasks; TasksPage {} }
+    Component { id: preview; PreviewPage {} }
 
     Dialog {
         id: about
@@ -145,7 +153,11 @@ AppWindow {
                 { page: 13, extra: "notices", file: "notices-live", wait: 600 },
                 { page: 11, extra: "barPopup", file: "player-bar-episodes", wait: 600 },
                 { page: 12, extra: "lyrics", file: "island-lyrics", wait: 600 },
-                { page: 15, extra: "flow", file: "checks-flowing", wait: 400 }
+                { page: 15, extra: "flow", file: "checks-flowing", wait: 400 },
+                { page: 19, extra: "preview", file: "preview-open", wait: 500 },
+                { page: 14, extra: "menu", file: "files-menu", wait: 300 },
+                { page: 14, extra: "rename", file: "files-rename" },
+                { page: 10, extra: "rename", file: "viewer-rename", wait: 400 }
             ];
             extras.forEach((e, k) => out.push(Object.assign({}, e, { theme: theme,
                 file: theme + "-" + String(pages.length + k + 1).padStart(2, "0") + "-" + e.file })));
@@ -168,6 +180,8 @@ AppWindow {
         else if (shot.extra === "barPopup") pageLoader.item.openBarPopup();
         else if (shot.extra === "lyrics") pageLoader.item.showLyrics();
         else if (shot.extra === "flow") pageLoader.item.running = true;
+        else if (shot.extra === "preview") pageLoader.item.openPreview();
+        else if (shot.extra === "rename") pageLoader.item.openRename();
         else if (shot.extra === "pink") Theme.brandOverride = "#ff88ff"; // a host brand, e.g. Studio's pink
     }
     function finishShot(shot) {

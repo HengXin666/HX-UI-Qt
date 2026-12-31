@@ -5,11 +5,25 @@
 //                titleSortKey: "name"; sortKey: "name"; ascending: true
 //                onSortRequested: (key, asc) => model.sortBy(key, asc); onActivated: i => open(i) }
 // The first column is the icon (an image url from iconRole, else a Lucide name from iconNameRole) and the
-// title; it takes the width left over.
-// dimRole rows are drawn faded (hidden files). Selection and keys work as in ThumbnailGrid: click selects,
-// Ctrl+click toggles, Shift+click and Shift+arrows extend, Ctrl+A selects all, Enter emits activated(index);
-// selection is the sorted list of selected rows. dragData: optional function(rows) returning a mimeData
-// object ({ "text/uri-list": "..." }); dragging a selected row then drags the selection out of the window.
+// title; it takes the width left over. dimRole rows are drawn faded (hidden files). Selection and keys work as in
+// ThumbnailGrid: click selects, Ctrl+click toggles, Shift+click and Shift+arrows extend, Ctrl+A selects all, Enter
+// emits activated(index); selection is the sorted list of selected rows. dragData: optional function(rows)
+// returning a mimeData object ({ "text/uri-list": "..." }); dragging a selected row drags the selection out
+// (dragActions, Copy | Link by default).
+// File manager parts, all off or unseen until used (same in ThumbnailGrid):
+//   contextRequested(index, x, y): right click or the Menu key / Shift+F10; index -1 on empty space; x, y in the
+//     view, so `menu.popup(list, x, y)`. A right click on an unselected row selects it first.
+//   rename: renameIndex = i (or F2 with renamable: true) opens an editor over the name with the part before the
+//     extension selected (the whole name for folderRole rows); Enter or leaving commits renameCommitted(index,
+//     text) when the text changed, Esc cancels; renameIndex goes back to -1.
+//   typeAheadRole: "name" turns on type-to-jump: letters typed within a second jump to the next row starting with them.
+//   spaceSelects: false leaves a plain Space to the host (Keys.onSpacePressed: preview.toggle()); Ctrl+Space toggles.
+//   acceptDrops: true takes url drops: a folderRole row under the pointer is highlighted (dropIndex) and gets
+//     dropOnIndex(index, urls, action); elsewhere index is -1 (into this folder).
+//   columnWidths: [w0, w1, ...] overrides the columns' widths; the header grips (resizableColumns) set it, so
+//     save it from onColumnWidthsChanged and give it back at start-up.
+//   keyRole: "path" keeps the selection, the current row and an open rename on the same keys across model resets,
+//     re-sorts, inserts and removes (one C++ pass per change).
 import QtQuick
 import QtQuick.Controls.Basic as B
 
@@ -27,44 +41,76 @@ ListView {
     property int rowHeight: 30
     property bool multiSelect: true
     property var dragData: null
-    readonly property var selection: priv.list
-    readonly property int selectionCount: priv.list.length
+    property int dragActions: Qt.CopyAction | Qt.LinkAction
+    property string keyRole: ""
+    property string typeAheadRole: ""
+    property string folderRole: ""
+    property bool renamable: false
+    property bool spaceSelects: true // false: a plain Space goes on to the host (preview); Ctrl+Space still toggles
+    property int renameIndex: -1
+    property bool acceptDrops: false
+    property var columnWidths: []
+    property bool resizableColumns: true
+    readonly property int dropIndex: priv.dropIndex
+    readonly property var selection: kit.list
+    readonly property int selectionCount: kit.list.length
+    property bool draggingOut: false // a drag from this list is in flight (its own rows are no drop target)
+    readonly property alias kit: kit
     signal activated(int index)
     signal sortRequested(string key, bool ascending)
+    signal contextRequested(int index, real x, real y)
+    signal renameCommitted(int index, string text)
+    signal dropOnIndex(int index, var urls, int action)
 
-    function isSelected(i) { return priv.map[i] === true; }
-    function clearSelection() { priv.set([]); }
-    function selectAll() {
-        const all = [];
-        for (let i = 0; i < count; ++i)
-            all.push(i);
-        priv.set(multiSelect ? all : (currentIndex >= 0 ? [currentIndex] : []));
-    }
-    function select(i, modifiers) {
-        if (i < 0 || i >= count)
-            return;
-        const mods = modifiers || 0;
-        if (multiSelect && (mods & Qt.ShiftModifier)) {
-            const a = priv.anchor >= 0 ? priv.anchor : i, out = (mods & Qt.ControlModifier) ? priv.list.slice() : [];
-            for (let k = Math.min(a, i); k <= Math.max(a, i); ++k)
-                if (out.indexOf(k) < 0)
-                    out.push(k);
-            priv.set(out);
-        } else if (multiSelect && (mods & Qt.ControlModifier)) {
-            priv.set(isSelected(i) ? priv.list.filter(k => k !== i) : priv.list.concat([i]));
-            priv.anchor = i;
-        } else {
-            priv.set([i]);
-            priv.anchor = i;
-        }
-        currentIndex = i;
-    }
+    function isSelected(i) { return kit.map[i] === true; }
+    function clearSelection() { kit.set([]); }
+    function selectAll() { kit.selectAll(); }
+    function select(i, modifiers) { kit.select(i, modifiers); }
     function requestSort(key) {
         if (key)
             sortRequested(key, key === sortKey ? !ascending : true);
     }
+    function columnWidth(i) { return columnWidths[i] > 0 ? columnWidths[i] : (columns[i].width || 100); }
+    function setColumnWidth(i, w) {
+        const out = columns.map((c, k) => columnWidths[k] > 0 ? columnWidths[k] : 0);
+        out[i] = w < 0 ? 0 : Math.round(Math.max(40, Math.min(w, width - (fixedWidth - columnWidth(i)) - 120)));
+        columnWidths = out;
+    }
+    function isFolder(i) { return !!folderRole && i >= 0 && !!kit.valueAt(i, folderRole); }
+    // a row's top in content coordinates: its delegate's own y (a ListView does not always start row 0 at 0)
+    function rowY(i) { const it = itemAtIndex(i); return it ? it.y : i * rowHeight; }
+    function placeEditor() { if (renameIndex >= 0) editor.y = rowY(renameIndex) + 3; }
+    function moveRename(row) {
+        if (row < 0) {
+            editor.finish(false);
+            return;
+        }
+        priv.moving = true;
+        renameIndex = row;
+        priv.moving = false;
+        placeEditor();
+    }
+    function contextAt(px, py, fromKey) {
+        let i = fromKey ? currentIndex : (py < (headerItem ? headerItem.height : 0) ? -2 : indexAt(px + contentX, py + contentY));
+        if (i === -2)
+            return;
+        if (i >= 0 && !fromKey && !isSelected(i))
+            select(i, 0);
+        if (fromKey) {
+            if (i >= 0) {
+                positionViewAtIndex(i, ListView.Contain);
+                px = 40;
+                py = rowY(i) - contentY + rowHeight;
+            } else {
+                px = 24;
+                py = (headerItem ? headerItem.height : 0) + 8;
+            }
+        }
+        contextRequested(i, px, py);
+    }
 
-    readonly property real fixedWidth: columns.reduce((s, c) => s + (c.width || 100), 0)
+    readonly property real fixedWidth: columns.reduce((s, c, k) => s + columnWidth(k), 0)
+    readonly property real titleWidth: Math.max(80, width - fixedWidth)
     clip: true
     focus: true
     activeFocusOnTab: true
@@ -77,23 +123,37 @@ ListView {
     headerPositioning: ListView.OverlayHeader
     B.ScrollBar.vertical: ScrollBar {}
 
+    ItemViewKit { id: kit; view: root; multiSelect: root.multiSelect; keyRole: root.keyRole; typeAheadRole: root.typeAheadRole }
     QtObject {
         id: priv
-        property var list: []
-        property var map: ({})
-        property int anchor: -1
-        function set(rows) {
-            const m = {};
-            rows.forEach(r => m[r] = true);
-            map = m;
-            list = rows.slice().sort((a, b) => a - b);
-        }
+        property int dropIndex: -1
+        property bool moving: false
+        property string original: ""
     }
-    onModelChanged: { priv.set([]); priv.anchor = -1; }
-    onCountChanged: if (priv.list.length && priv.list[priv.list.length - 1] >= count) priv.set(priv.list.filter(k => k < count))
+    onModelChanged: kit.modelReplaced()
+    onCountChanged: kit.countChanged()
+    onOriginYChanged: Qt.callLater(placeEditor) // rows moved, or the grid reflowed: after the relayout
+    onRenameIndexChanged: {
+        if (priv.moving)
+            return;
+        if (renameIndex < 0 || renameIndex >= count) {
+            editor.finish(false);
+            return;
+        }
+        positionViewAtIndex(renameIndex, ListView.Contain);
+        placeEditor();
+        priv.original = String(kit.valueAt(renameIndex, titleRole) ?? "");
+        editor.begin(priv.original, !isFolder(renameIndex));
+    }
 
     Keys.onPressed: event => {
         const last = count - 1;
+        const plain = !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier));
+        if (event.key === Qt.Key_Menu || (event.key === Qt.Key_F10 && (event.modifiers & Qt.ShiftModifier))) {
+            contextAt(0, 0, true);
+            event.accepted = true;
+            return;
+        }
         if (last < 0)
             return;
         const page = Math.max(1, Math.floor(height / rowHeight) - 1);
@@ -113,16 +173,31 @@ ListView {
             event.accepted = true;
             return;
         case Qt.Key_Space:
-            select(cur, event.modifiers | Qt.ControlModifier);
-            event.accepted = true;
+            if (plain && kit.typed !== "" && kit.typeAhead(" "))
+                event.accepted = true;
+            else if (spaceSelects || (event.modifiers & Qt.ControlModifier)) {
+                select(cur, event.modifiers | Qt.ControlModifier);
+                event.accepted = true;
+            } // else left to the host (Keys.onSpacePressed on an ancestor: Quick Look)
             return;
         case Qt.Key_A:
             if (event.modifiers & Qt.ControlModifier) {
                 selectAll();
                 event.accepted = true;
+                return;
+            }
+            if (plain && kit.typeAhead(event.text))
+                event.accepted = true;
+            return;
+        case Qt.Key_F2:
+            if (renamable && currentIndex >= 0) {
+                renameIndex = currentIndex;
+                event.accepted = true;
             }
             return;
         default:
+            if (plain && kit.typeAhead(event.text))
+                event.accepted = true;
             return;
         }
         event.accepted = true;
@@ -136,159 +211,54 @@ ListView {
         positionViewAtIndex(to, ListView.Contain);
     }
 
-    header: Rectangle {
-        z: 2
-        width: root.width
-        height: 30
-        color: Theme.background
-        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.border }
-        Row {
-            anchors.fill: parent
-            Repeater {
-                model: [{ title: root.titleTitle, sortKey: root.titleSortKey, width: root.width - root.fixedWidth }].concat(root.columns)
-                delegate: Item {
-                    id: head
-                    required property var modelData
-                    readonly property bool sorted: !!modelData.sortKey && modelData.sortKey === root.sortKey
-                    width: modelData.width || 100
-                    height: parent.height
-                    Row {
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.left: head.modelData.align === "right" ? undefined : parent.left
-                        anchors.right: head.modelData.align === "right" ? parent.right : undefined
-                        anchors.leftMargin: 12
-                        anchors.rightMargin: 12
-                        spacing: 4
-                        Text {
-                            text: head.modelData.title || ""
-                            color: head.sorted || headArea.containsMouse ? Theme.foreground : Theme.mutedForeground
-                            font.pixelSize: Theme.fontSmall
-                            font.weight: Font.Medium
-                        }
-                        Icon {
-                            visible: head.sorted
-                            anchors.verticalCenter: parent.verticalCenter
-                            name: root.ascending ? "arrow-up" : "arrow-down"
-                            size: 12
-                            color: Theme.brand
-                        }
-                    }
-                    MouseArea {
-                        id: headArea
-                        anchors.fill: parent
-                        enabled: !!head.modelData.sortKey
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.requestSort(head.modelData.sortKey)
-                    }
-                }
-            }
+    header: DetailListHeader { view: root }
+    delegate: DetailListRow { view: root }
+
+    InlineRename {
+        id: editor
+        parent: root.contentItem // content coordinates, so it scrolls with its row
+        x: 32 // y: placeEditor()
+        width: root.titleWidth - 38
+        height: root.rowHeight - 6
+        onCommitted: text => {
+            const i = root.renameIndex, changed = text.trim() !== "" && text !== priv.original;
+            root.renameIndex = -1;
+            if (hadFocus)
+                root.forceActiveFocus(Qt.OtherFocusReason);
+            if (changed)
+                root.renameCommitted(i, text);
+        }
+        onCanceled: {
+            root.renameIndex = -1;
+            if (hadFocus)
+                root.forceActiveFocus(Qt.OtherFocusReason);
         }
     }
-
-    delegate: Item {
-        id: line
-        required property var model
-        required property int index
-        readonly property bool current: root.currentIndex === index
-        readonly property bool selected: priv.map[index] === true
-        readonly property bool dim: !!model[root.dimRole]
-        width: root.width
-        height: root.rowHeight
-
-        Rectangle {
-            anchors.fill: parent
-            anchors.leftMargin: 4
-            anchors.rightMargin: 4
-            radius: Theme.radiusSm
-            color: line.selected ? Theme.brandSoft : hover.hovered ? Theme.hover : "transparent"
-            border.width: line.current && root.activeFocus ? 1 : 0
-            border.color: Theme.ring
-            Behavior on color { ColorAnimation { duration: Theme.durFast } }
+    TapHandler {
+        parent: root // not the content item, so empty space below the rows counts too
+        acceptedButtons: Qt.RightButton
+        // eventPoint.position is in the content item here; take the view's own coordinates from the scene
+        onTapped: eventPoint => {
+            const p = root.mapFromItem(null, eventPoint.scenePosition.x, eventPoint.scenePosition.y);
+            root.contextAt(p.x, p.y, false);
         }
-        Row {
-            anchors.fill: parent
-            opacity: line.dim ? 0.55 : 1
-            Item {
-                width: root.width - root.fixedWidth
-                height: parent.height
-                Image {
-                    id: icon
-                    x: 12
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 18
-                    height: 18
-                    source: line.model[root.iconRole] || ""
-                    sourceSize: Qt.size(36, 36)
-                    asynchronous: true
-                    fillMode: Image.PreserveAspectFit
-                }
-                Icon {
-                    anchors.centerIn: icon
-                    visible: icon.source.toString() === ""
-                    name: line.model[root.iconNameRole] || "file"
-                    size: 16
-                    color: Theme.mutedForeground
-                }
-                Text {
-                    anchors.left: icon.right
-                    anchors.leftMargin: 8
-                    anchors.right: parent.right
-                    anchors.rightMargin: 8
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: line.model[root.titleRole] || ""
-                    elide: Text.ElideMiddle
-                    color: Theme.foreground
-                    font.pixelSize: Theme.fontBody
-                }
-            }
-            Repeater {
-                model: root.columns
-                delegate: Text {
-                    required property var modelData
-                    width: modelData.width || 100
-                    height: line.height
-                    leftPadding: 12
-                    rightPadding: 12
-                    verticalAlignment: Text.AlignVCenter
-                    horizontalAlignment: modelData.align === "right" ? Text.AlignRight : Text.AlignLeft
-                    text: line.model[modelData.role] !== undefined ? String(line.model[modelData.role]) : ""
-                    elide: Text.ElideRight
-                    color: Theme.mutedForeground
-                    font.pixelSize: Theme.fontSmall
-                    font.features: { "tnum": 1 }
-                }
-            }
+    }
+    DropArea {
+        parent: root
+        anchors.fill: parent
+        enabled: root.acceptDrops
+        function target(d) {
+            const i = d.y < (root.headerItem ? root.headerItem.height : 0) ? -1 : root.indexAt(d.x + root.contentX, d.y + root.contentY);
+            return i >= 0 && root.isFolder(i) && !(root.draggingOut && root.isSelected(i)) ? i : -1;
         }
-        HoverHandler { id: hover }
-        MouseArea {
-            id: area
-            anchors.fill: parent
-            drag.target: root.dragData ? dragProxy : null
-            onPressed: mouse => {
-                root.forceActiveFocus(Qt.MouseFocusReason);
-                if (!line.selected || mouse.modifiers !== Qt.NoModifier)
-                    root.select(line.index, mouse.modifiers);
-                else
-                    root.currentIndex = line.index;
-            }
-            onReleased: mouse => {
-                if (!drag.active && line.selected && mouse.modifiers === Qt.NoModifier && root.selectionCount > 1)
-                    root.select(line.index, 0);
-                dragProxy.Drag.drop();
-                dragProxy.x = 0;
-                dragProxy.y = 0;
-            }
-            onDoubleClicked: root.activated(line.index)
-        }
-        Item {
-            id: dragProxy
-            width: 1
-            height: 1
-            Drag.active: area.drag.active
-            Drag.dragType: Drag.Automatic
-            Drag.supportedActions: Qt.CopyAction | Qt.LinkAction
-            Drag.mimeData: root.dragData && area.drag.active ? root.dragData(root.selection) : ({})
+        onEntered: drag => { drag.accepted = drag.hasUrls; priv.dropIndex = drag.accepted ? target(drag) : -1; }
+        onPositionChanged: drag => priv.dropIndex = target(drag)
+        onExited: priv.dropIndex = -1
+        onDropped: drop => {
+            const i = target(drop);
+            priv.dropIndex = -1;
+            drop.accept(drop.proposedAction);
+            root.dropOnIndex(i, drop.urls, drop.proposedAction);
         }
     }
 }

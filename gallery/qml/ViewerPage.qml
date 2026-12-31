@@ -17,6 +17,9 @@ Page {
         return out;
     }
 
+    function openRename() { grid.forceActiveFocus(); grid.select(2, 0); grid.renameIndex = 2; }
+    function closeAll() { gridMenu.close(); grid.renameIndex = -1; }
+
     title: "看图"
     subtitle: "缩放平移容器与缩略图网格: 滚轮在光标处缩放, 拖动平移, 双击在适应和 100% 之间切换; 网格按需解码小图."
 
@@ -77,7 +80,7 @@ Page {
 
     Section {
         name: "ThumbnailGrid"
-        note: "虚拟化网格, 异步加载 + 占位 + 淡入, 可选第二行说明 (showSubtitles); 方向键 / Home / End / PageUp / PageDown, Ctrl / Shift 多选, Enter 打开"
+        note: "虚拟化网格, 异步加载 + 占位 + 淡入, 可选第二行说明 (showSubtitles); 方向键 / Home / End / PageUp / PageDown, Ctrl / Shift 多选, Enter 打开; 右键菜单, F2 改名 (编辑框在缩略图下), 输入名字跳转"
         ThumbnailGrid {
             id: grid
             Layout.fillWidth: true
@@ -85,7 +88,17 @@ Page {
             cellSize: 150
             showSubtitles: true
             model: page.photos
+            typeAheadRole: "title"
+            renamable: true
             onActivated: i => win.toast("打开 " + page.photos[i].title, "info")
+            onRenameCommitted: (i, text) => win.toast(page.photos[i].title + " → " + text, "info")
+            onContextRequested: (i, x, y) => {
+                gridMenu.row = i;
+                gridMenu.model = i < 0 ? [{ id: "all", text: "全选", icon: "check-check", shortcut: "Ctrl+A" }]
+                                       : [{ id: "open", text: "打开", icon: "image", shortcut: "Enter" },
+                                          { id: "rename", text: "重命名", icon: "pencil", shortcut: "F2" }];
+                gridMenu.popup(grid, x, y);
+            }
             Component.onCompleted: { select(1, 0); select(4, Qt.ControlModifier); select(5, Qt.ControlModifier); }
         }
         Text {
@@ -93,5 +106,17 @@ Page {
             color: Theme.mutedForeground
             font.pixelSize: Theme.fontSmall
         }
+    }
+
+    Menu {
+        id: gridMenu
+        property int row: -1
+        property bool renameAfter: false
+        onTriggered: id => {
+            if (id === "open") grid.activated(row);
+            else if (id === "all") grid.selectAll();
+            else if (id === "rename") renameAfter = true;
+        }
+        onClosed: if (renameAfter) Qt.callLater(() => { grid.renameIndex = row; renameAfter = false; })
     }
 }

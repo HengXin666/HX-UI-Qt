@@ -2,6 +2,40 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.15.0
+
+File manager parts, for HX-Erabu's Arke-style rewrite (#31). New components, and opt-in additions to DetailList,
+ThumbnailGrid and Menu; existing uses look and behave as before.
+
+- `VerticalTabBar`: a column of tabs (icon + title, tooltip when elided), model driven: it only emits
+  `activated(i)`, `closeRequested(i)`, `moved(from, to)` (once, on drop) and `newRequested()`. Hover × and middle
+  click close, drag reorders (the rows make room), a trailing + row adds. Keys: Up / Down, Home / End, Ctrl+Up /
+  Ctrl+Down move, Delete closes, Ctrl+Tab / Ctrl+Shift+Tab switch (`switchShortcuts: false` for a second bar);
+  `indexAfterMove(i, from, to)`. A bound `currentIndex` keeps its binding.
+- `SplitPane`: two panes with a draggable divider, `orientation`, `ratio` (+ `ratioEdited(r)`, so the owner can keep
+  it in settings), `defaultRatio` (double-click / Enter), `firstMinimum` / `secondMinimum` (both shrink in
+  proportion when the room is too small), `live: false` for heavy panes (a guide line, one resize on release).
+  The divider takes Tab focus with a focus ring; arrows move it by `keyStep` (Shift 4x), Home / End to the ends.
+- `TaskPanel`: file jobs with progress (-1 = indeterminate), detail line, state (running / paused / done / failed),
+  `pauseRequested` / `resumeRequested` / `cancelRequested` / `undoRequested(i)`; `summary` + `overallProgress`
+  header that folds the panel (`collapsed`). A progress tick updates the row in place.
+- `PreviewOverlay`: Quick Look style preview (a centred panel over the window) with the file name, 打开 and close;
+  the body is a slot. ← / → emit `previousRequested` / `nextRequested` (`hasPrevious` / `hasNext`), Esc or Space
+  close, `toggle()`. Fades and scales with `Theme.dur*`; keyboard focus goes back to the view on close.
+- `DetailList` / `ThumbnailGrid` (all off until used): `contextRequested(index, x, y)` (right click, Menu key,
+  Shift+F10; -1 on empty space; a right click selects an unselected row first); in-place rename (`renameIndex`,
+  `renamable` + F2, `renameCommitted(index, text)`; the base name is selected, Enter commits, Esc cancels; the editor
+  scrolls with its row); `typeAheadRole` (type-to-jump); `acceptDrops` + `folderRole` + `dropOnIndex(index, urls,
+  action)` with `dropIndex` highlighting the folder row; `keyRole` keeps the selection, current row and an open
+  rename across resets, re-sorts, inserts and removes (one C++ pass, `HxModelScan`; 100 000 rows in a few ms);
+  `spaceSelects: false` leaves a plain Space to the host (preview). DetailList: `columnWidths` +
+  `resizableColumns` (header grips, double-click resets).
+- `Menu`: `model` of entries (`id`, `text`, `icon`, `shortcut`, `enabled`, `separator`, `children`, `checkable`,
+  `checked`, `danger`) after any declared items, `triggered(id)` for every entry including submenus. A Menu is now
+  as wide as its widest entry (180 to 360 px), so long labels with a shortcut are no longer elided.
+- Gallery: new pages 竖排标签, 分栏, 任务, 预览; 文件 and 看图 show the context menu, rename, type-to-jump and drops.
+  New shots: preview-open, files-menu, files-rename, viewer-rename.
+
 ## 0.14.0
 
 A quiet LatencyPill for grids full of dead nodes, and a ToggleSwitch knob fix. The default pill look is unchanged.

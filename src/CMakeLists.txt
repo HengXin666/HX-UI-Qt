@@ -15,9 +15,12 @@ set(HXUI_QML
     qml/ChainFlow.qml qml/CheckCard.qml
     qml/ZoomPanView.qml qml/ThumbnailGrid.qml qml/SeekBar.qml qml/MediaControlBar.qml qml/AutoHideOverlay.qml
     qml/IslandShape.qml qml/LevelBars.qml qml/GlyphButton.qml qml/MenuPopup.qml qml/MenuPopupRow.qml
+    qml/ItemViewKit.qml qml/InlineRename.qml qml/DetailListRow.qml qml/DetailListHeader.qml qml/ThumbnailCell.qml
     qml/NoticeCard.qml qml/NoticeStack.qml qml/NoticeWindow.qml
     qml/MediaScrim.qml qml/MediaOsd.qml qml/MediaPopup.qml qml/MediaTextButton.qml qml/MediaOptionList.qml
     qml/MediaEpisodeGrid.qml qml/MediaVolumeButton.qml qml/MediaUpNextChip.qml qml/MediaTopBar.qml qml/PlayerBar.qml qml/LyricsView.qml
+    qml/VerticalTabBar.qml qml/SplitPane.qml
+    qml/TaskPanel.qml qml/PreviewOverlay.qml
     generated/Theme.qml generated/Icons.qml
 )
 set_source_files_properties(generated/Theme.qml generated/Icons.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
@@ -39,6 +42,7 @@ qt_add_qml_module(HxUi
     QML_FILES ${HXUI_QML}
     SOURCES
         cpp/util.h cpp/util.cpp
+        cpp/modelscan.h cpp/modelscan.cpp
         cpp/brands.h cpp/brands.cpp generated/brands_data.h
         cpp/fonts.h cpp/fonts.cpp
         cpp/roundedimage.h cpp/roundedimage.cpp
