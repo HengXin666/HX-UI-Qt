@@ -36,6 +36,7 @@ set(HXUI_QML
     qml/Genie.qml qml/MorphPill.qml qml/Keycaps.qml qml/CommandPaletteRow.qml
     qml/SegmentMap.qml
     qml/SegmentMap.qml qml/SpeedGraph.qml
+    qml/SegmentMap.qml qml/SpeedGraph.qml qml/TransferRow.qml
     generated/Theme.qml generated/Icons.qml
 )
 # data / audio effects (ChartEffects on every chart; the X list's audio pieces)
