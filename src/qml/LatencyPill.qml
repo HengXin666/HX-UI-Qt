@@ -1,6 +1,7 @@
 // LatencyPill: a node's delay as a coloured pill; click to (re)test.
 //   delay: ms; 0 = untested ("—"); < 0 or "timeout" = 超时.  testing: spinner while a test runs.  size: sm | md
 //   tiers: < 200 success, 200-299 lime, 300-499 warning, >= 500 orange, timeout destructive, untested neutral
+//   quiet: untested and timeout become a calm grey outline, for grids where many nodes are dead
 //   LatencyPill { delay: node.delay; testing: node.busy; onClicked: api.test(node.name) }
 import QtQuick
 import QtQuick.Controls.Basic as B
@@ -12,12 +13,15 @@ B.AbstractButton {
     property bool testing: false
     property string size: "md"
     property string tip: "" // overrides the default hint
+    property bool quiet: false
 
     readonly property bool timedOut: delay === "timeout" || Number(delay) < 0
     readonly property int ms: timedOut ? 0 : Math.max(0, Math.round(Number(delay) || 0))
     readonly property string tier: timedOut ? "timeout" : ms === 0 ? "untested" : ms < 200 ? "fast"
         : ms < 300 ? "fair" : ms < 500 ? "medium" : "slow"
-    readonly property color tone: tier === "fast" ? Theme.success : tier === "fair" ? Theme.latencyFair
+    readonly property bool calm: quiet && (tier === "timeout" || tier === "untested")
+    readonly property color tone: calm ? (hovered ? Theme.mutedForeground : Theme.textFaint)
+        : tier === "fast" ? Theme.success : tier === "fair" ? Theme.latencyFair
         : tier === "medium" ? Theme.warning : tier === "slow" ? Theme.latencySlow
         : tier === "timeout" ? Theme.destructive : Theme.mutedForeground
     readonly property bool small: size === "sm"
@@ -32,10 +36,12 @@ B.AbstractButton {
     background: Rectangle {
         id: bg
         radius: height / 2
-        color: root.tier === "untested" ? (root.hovered ? Theme.pressed : Theme.muted)
+        color: root.calm ? (root.pressed ? Theme.pressed : root.hovered ? Theme.hover : "transparent")
+            : root.tier === "untested" ? (root.hovered ? Theme.pressed : Theme.muted)
             : Qt.rgba(root.tone.r, root.tone.g, root.tone.b, (root.pressed ? 0.26 : root.hovered ? 0.22 : 0.14) + (Theme.dark ? 0.02 : 0))
         border.width: 1
-        border.color: root.tier === "untested" ? Theme.border : Qt.rgba(root.tone.r, root.tone.g, root.tone.b, root.hovered ? 0.5 : 0.28)
+        border.color: root.calm ? (root.hovered ? Theme.borderStrong : Theme.border)
+            : root.tier === "untested" ? Theme.border : Qt.rgba(root.tone.r, root.tone.g, root.tone.b, root.hovered ? 0.5 : 0.28)
         Behavior on color { ColorAnimation { duration: Theme.durBase } }
         Behavior on border.color { ColorAnimation { duration: Theme.durBase } }
         FocusRing { shown: root.visualFocus; radius: parent.radius + 3 }
