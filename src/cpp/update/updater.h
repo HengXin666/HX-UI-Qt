@@ -1,5 +1,6 @@
 // HxUpdater: GitHub-Release AppImage self-updater. Finds the newest release, downloads the AppImage and
 // SHA256SUMS, verifies the hash and swaps the file in place (old one kept in .old/), then offers a restart.
+// Part of HxUpdateCore (no QML dependency); the HxUi module registers it for QML in update_qml.h.
 //
 // Generalised from HXLoLi-Studio's src/update/updater.{h,cpp} (same states, messages and behaviour):
 // the repository, asset name pattern, tag prefix, checksum file name and the test URL variable are
@@ -25,6 +26,7 @@
 // stableLink names a symlink next to it (e.g. "MyApp.AppImage", made by an install script) that is
 // repointed to the new file when it pointed at the old one; desktopFiles (autostart entries, menu
 // entries; {config} {data} {home} expand to the XDG directories) get the old path replaced by the new.
+// Then a pending swap record is written (swapRecord(), swap_guard.h) for the new build to confirm or roll back.
 #pragma once
 
 #include <QCryptographicHash>
@@ -34,7 +36,6 @@
 #include <QPointer>
 #include <QStringList>
 #include <QUrl>
-#include <QtQml/qqmlregistration.h>
 
 class QNetworkAccessManager;
 class QNetworkReply;
@@ -44,7 +45,6 @@ namespace hxui {
 
 class HxUpdater : public QObject {
     Q_OBJECT
-    QML_ELEMENT
     // configuration
     Q_PROPERTY(QString owner MEMBER owner_ NOTIFY configChanged)
     Q_PROPERTY(QString repo MEMBER repo_ NOTIFY configChanged)
@@ -95,6 +95,11 @@ public:
     static bool startDetachedClean(const QString &path, const QStringList &args = {});
     // desktopFiles with {config}, {data} and {home} expanded ($XDG_CONFIG_HOME, $XDG_DATA_HOME, $HOME)
     QStringList expandedDesktopFiles() const;
+    // The swap record install() writes (swap_guard.h): <AppImage dir>/.old/<asset prefix>.swap.json. The new build
+    // calls guardStartup() and confirmSwap() on it; a version rolled back there is not offered again.
+    Q_INVOKABLE QString swapRecord() const;
+    // The asset pattern's literal prefix without its trailing separator ("HX-MiteMite"), else repo
+    QString guardApp() const;
 
     State stateValue() const;
     QString state() const;
@@ -132,6 +137,7 @@ signals:
 private:
     QString unsupportedReason() const;
     QString wantedAsset() const;
+    QString assetPrefix() const;
     void setState(State s, const QString &message = {});
     void onRelease(QNetworkReply *reply);
     QJsonObject pickRelease(const QByteArray &body) const;
