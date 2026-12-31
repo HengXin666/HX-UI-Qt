@@ -12,8 +12,12 @@
 //                   { id: "copy", text: "复制", icon: "copy", shortcut: "Ctrl+C", enabled: canCopy },
 //                   { text: "新建", icon: "plus", children: [ { id: "dir", text: "文件夹" } ] },
 //                   { id: "del", text: "删除", icon: "trash", danger: true } ] }
-// Entry keys: id, text, icon (Lucide name), shortcut (a hint), enabled (default true), separator, children (a
-// submenu, same keys), and checkable / checked / danger as on MenuItem. triggered(id) fires for any entry,
+// Programs and other non-Lucide icons, drawn in their own colours:
+//   { id: "app/firefox", text: "Firefox", themeIcon: "firefox", icon: "app-window" } // theme name, Lucide fallback
+//   { id: "app/x", text: "X", icon: "/opt/x/x.png" }  or  icon: "image://my-provider/x"
+// Entry keys: id, text, icon (Lucide name, or an image: a url with a scheme or an absolute path), themeIcon (a
+// freedesktop icon theme name; when the theme lacks it, icon is used), shortcut (a hint), enabled (default true),
+// separator, children (a submenu, same keys), and checkable / checked / danger as on MenuItem. triggered(id) fires for any entry,
 // submenus included. A new model array rebuilds the items.
 import QtQuick
 import QtQuick.Controls.Basic as B
@@ -47,6 +51,14 @@ B.Menu {
     }
     exit: Transition { NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Theme.durFast } }
 
+    // { name, source } for an entry: a theme icon or image wins, else the Lucide name
+    function iconOf(e) {
+        const icon = e.icon || "";
+        const image = icon.indexOf(":") > 1 || icon.startsWith("/");
+        const source = e.themeIcon ? ThemeIcons.source(e.themeIcon) : "";
+        return { name: image ? "" : icon, source: source !== "" ? source : image ? ThemeIcons.source(icon) : "" };
+    }
+
     onModelChanged: build.rebuild()
     Component.onCompleted: build.rebuild()
 
@@ -79,10 +91,15 @@ B.Menu {
                     menu.addMenu(sub);
                     out.push({ obj: sub, sub: true });
                     const row = menu.itemAt(menu.count - 1);
-                    if (row && row.iconName !== undefined)
-                        row.iconName = e.icon || "";
+                    if (row && row.iconName !== undefined) {
+                        const ic = menu.iconOf(e);
+                        row.iconName = ic.name;
+                        row.iconSource = ic.source;
+                    }
                 } else {
-                    const it = item.createObject(menu, { text: e.text || "", iconName: e.icon || "", shortcut: e.shortcut || "",
+                    const ic = menu.iconOf(e);
+                    const it = item.createObject(menu, { text: e.text || "", iconName: ic.name, iconSource: ic.source,
+                                                         shortcut: e.shortcut || "",
                                                          enabled: e.enabled !== false, danger: !!e.danger,
                                                          checkable: !!e.checkable, checked: !!e.checked });
                     const id = e.id;

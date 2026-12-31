@@ -1,5 +1,6 @@
 // MenuItem: one row of a Menu: icon, label, shortcut hint, check mark when checkable, danger colouring.
 //   MenuItem { text: "开机启动"; checkable: true; checked: autostart; onTriggered: ... }
+//   MenuItem { text: "Firefox"; iconSource: ThemeIcons.source("firefox") } // a program's own icon, in colour
 import QtQuick
 import QtQuick.Controls.Basic as B
 import QtQuick.Layouts
@@ -7,6 +8,8 @@ import QtQuick.Layouts
 B.MenuItem {
     id: item
     property string iconName: ""
+    // an image instead of the Lucide iconName (a theme icon, a program's icon file, an image:// url); not tinted
+    property string iconSource: ""
     property string shortcut: ""
     property bool danger: false
 
@@ -23,9 +26,19 @@ B.MenuItem {
     contentItem: RowLayout {
         id: row
         spacing: 9
+        Image {
+            visible: item.iconSource !== "" && !item.checkable
+            source: visible ? item.iconSource : ""
+            Layout.preferredWidth: 16
+            Layout.preferredHeight: 16
+            sourceSize: Qt.size(32, 32) // sharp at 2x
+            fillMode: Image.PreserveAspectFit
+            smooth: true
+            opacity: item.enabled ? 1 : 0.45
+        }
         Icon {
             name: item.checkable ? (item.checked ? "check" : "") : item.iconName
-            visible: item.iconName !== "" || item.checkable
+            visible: (item.iconName !== "" && item.iconSource === "") || item.checkable
             size: 15
             color: item.checkable && item.checked ? Theme.brand : item.danger ? Theme.destructive : Theme.mutedForeground
         }

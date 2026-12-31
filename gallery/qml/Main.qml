@@ -157,7 +157,8 @@ AppWindow {
                 { page: 19, extra: "preview", file: "preview-open", wait: 500 },
                 { page: 14, extra: "menu", file: "files-menu", wait: 300 },
                 { page: 14, extra: "rename", file: "files-rename" },
-                { page: 10, extra: "rename", file: "viewer-rename", wait: 400 }
+                { page: 10, extra: "rename", file: "viewer-rename", wait: 400 },
+                { page: 14, extra: "openWith", file: "files-open-with", wait: 500 }
             ];
             extras.forEach((e, k) => out.push(Object.assign({}, e, { theme: theme,
                 file: theme + "-" + String(pages.length + k + 1).padStart(2, "0") + "-" + e.file })));
@@ -182,6 +183,7 @@ AppWindow {
         else if (shot.extra === "flow") pageLoader.item.running = true;
         else if (shot.extra === "preview") pageLoader.item.openPreview();
         else if (shot.extra === "rename") pageLoader.item.openRename();
+        else if (shot.extra === "openWith") pageLoader.item.openWith();
         else if (shot.extra === "pink") Theme.brandOverride = "#ff88ff"; // a host brand, e.g. Studio's pink
     }
     function finishShot(shot) {

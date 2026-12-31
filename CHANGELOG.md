@@ -2,6 +2,23 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.19.0
+
+For HX-Erabu's context menu (HX-Erabu #28): programs in 打开方式 with their own icons. Additions only; existing
+menus look and behave as before.
+
+- `Menu` entries take icons that are not Lucide strokes: `themeIcon` (a freedesktop icon theme name, drawn in its
+  own colours; the Lucide `icon` when the theme lacks it), or an image in `icon` (an absolute path, `file:`, `qrc:`
+  or `image://` url). Submenu rows too. `MenuItem.iconSource` (an image url, untinted, faded when disabled).
+- `ThemeIcons` (C++ singleton): `source(icon)` turns a theme name into `image://hxui-theme/<name>` ("" when the
+  theme lacks it), a path into a `file://` url, and leaves urls alone. Its image provider renders `QIcon` on the
+  GUI thread whichever thread asks, and is added to the engine with the singleton.
+- Icons: `scissors`, `clipboard-paste`, `undo-2`, `redo-2`, `text-cursor-input`, `replace`, `list-ordered`,
+  `case-sensitive`, `app-window`, `square-terminal`, `command`; aliases `cut`, `paste`, `undo`, `redo`.
+- Gallery: 文件's row menu has 打开方式 (programs with image and theme icons) and 剪切; new shot files-open-with.
+- Tests: tst_menuicons (theme icon from a test theme, file and url icons, Lucide fallback, submenu rows, the
+  provider's image, the new names).
+
 ## 0.18.0
 
 A previous button for PlayerBar, the mirror of next (HX-MiteMite's 上一集). Off by default; existing bars are unchanged.
