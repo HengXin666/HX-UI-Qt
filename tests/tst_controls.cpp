@@ -1,7 +1,8 @@
 // LatencyPill quiet: untested and timeout turn a calm grey outline while measured delays keep their tier colour;
 // ToggleSwitch: a switch created checked has its knob at the right end on the first frame, and it slides on toggle;
 // CheckBox: marks on the first frame, Space toggles, a select-all header goes partial -> all -> none and keeps its
-// binding, tristate cycles, the box dips while pressed, disabled ignores clicks.
+// binding, tristate cycles, the box dips while pressed, disabled ignores clicks;
+// Dialog: one opened from inside another stacks above it, and the last opened is always on top.
 #include <HxUi/HxUi.h>
 
 #include <QColor>
@@ -54,6 +55,11 @@ private slots:
                     }
                     CheckBox { objectName: "tri"; tristate: true; text: "tri" }
                     CheckBox { objectName: "cbDisabled"; enabled: false; text: "off" }
+                }
+                Dialog {
+                    objectName: "outer"
+                    title: "outer"
+                    Dialog { objectName: "inner"; title: "inner" }
                 }
             })",
                   QUrl());
@@ -158,6 +164,24 @@ private slots:
         click(cb);
         QCOMPARE(cb->property("checked").toBool(), false);
         QVERIFY(cb->opacity() < 1);
+    }
+
+    void dialogOpenedLastIsOnTop() {
+        QObject *outer = win_->findChild<QObject *>(QStringLiteral("outer"));
+        QObject *inner = win_->findChild<QObject *>(QStringLiteral("inner"));
+        QVERIFY(outer && inner);
+        const auto z = [](QObject *d) { return d->property("z").toReal(); };
+        QMetaObject::invokeMethod(outer, "open");
+        QMetaObject::invokeMethod(inner, "open");
+        QVERIFY(z(inner) > z(outer));
+        QMetaObject::invokeMethod(inner, "close");
+        QMetaObject::invokeMethod(outer, "close");
+        QTRY_VERIFY(!outer->property("visible").toBool() && !inner->property("visible").toBool());
+        QMetaObject::invokeMethod(inner, "open");
+        QMetaObject::invokeMethod(outer, "open");
+        QVERIFY(z(outer) > z(inner));
+        QMetaObject::invokeMethod(outer, "close");
+        QMetaObject::invokeMethod(inner, "close");
     }
 };
 

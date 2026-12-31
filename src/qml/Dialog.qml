@@ -5,7 +5,7 @@
 //       buttons: [ Button { text: "取消"; onClicked: dlg.close() }, Button { kind: "primary"; text: "添加" } ]
 //   }
 //   dlg.open()
-// Opens with a short scale + fade (none under reduced motion). In an AppWindow the backdrop follows the
+// Opens with a short scale + fade (none under reduced motion), above any dialog already open. In an AppWindow the backdrop follows the
 // window's rounded frame instead of covering its shadow.
 import QtQuick
 import QtQuick.Controls.Basic as B
@@ -28,6 +28,16 @@ B.Popup {
     modal: true
     focus: true
     closePolicy: B.Popup.CloseOnEscape | B.Popup.CloseOnPressOutside
+    // the dialog opened last is on top; otherwise a dialog declared inside another opens under it
+    onAboutToShow: {
+        if (!parent)
+            return;
+        let top = 0;
+        for (const c of parent.children)
+            if (c !== contentItem.parent)
+                top = Math.max(top, c.z);
+        z = top + 1;
+    }
     anchors.centerIn: parent
     width: Math.min(dialogWidth, (parent ? parent.width : dialogWidth) - 2 * inset - 48)
     padding: Theme.space6
