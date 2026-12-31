@@ -56,3 +56,27 @@ jobs:
           name: gallery-screenshots
           path: shots/
           if-no-files-found: warn
+
+  # HX-UI-Qt pulled into another project core-only, the way a daemon (HX-Tokei) consumes it: catches setup that only
+  # works when HX-UI-Qt is the top-level project (#50)
+  consumer-core:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build
+
+      - name: Qt 6.8
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.3"
+          cache: true
+
+      - name: Configure, build and run the core-only consumer
+        run: |
+          cmake -S tests/consumer-core -B build-consumer -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-consumer
+          build-consumer/consumer-core
