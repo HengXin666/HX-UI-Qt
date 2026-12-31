@@ -2,6 +2,35 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.16.0
+
+Download manager parts, for HX-IDM (HengXin666/HX-IDM#1). New components only; existing ones look and behave as
+before.
+
+- `SegmentMap`: the cells of a download, a bar (`rows: 1`) of its byte segments (`segments: [{ begin, end, done,
+  state }]` over `total`; state active / slow / failed / done / pending, the cell at a live segment's write position
+  takes its state) or a grid of a torrent's pieces (`levels`: QByteArray or a list of 0..255, more pieces than cells
+  averaged). Painted by `SegmentCells` (C++, `QQuickPaintedItem`): one repaint per change, nothing per frame, so
+  thousands of pieces are cheap. Hover names the cell (range, state, share); `legend`; colours from Theme.
+- `SpeedGraph`: rolling download / upload speed over `windowSeconds`, on `AreaChart` (byte-step y axis with B/s,
+  KB/s, MB/s labels, x axis of seconds ago, hover or Left / Right for both speeds at a moment), with the peak and
+  average of each direction under it.
+- `TransferRow`: one task row: file-type icon, elided name, status tag (downloading, connecting, queued, paused,
+  verifying, seeding, done, failed), progress bar or a SegmentMap, size done / total, speeds and time left (or
+  `detail` / `error`). Pause / resume (retry), open folder and more fade in on hover, focus or selection; signals
+  only. Space pauses or resumes, Enter / double click `activated`, right click / Menu / Shift+F10 `moreRequested(x, y)`.
+- `FileTreeSelector`: pick the files of a torrent or archive: a TreeList over `FileTreeModel` (C++, built from
+  paths with sizes) with tri-state folder boxes, 全选 / 全不选 / 反选, the selected count and size, and
+  `checkedFiles` (file indices, writable). Space toggles the current row, Ctrl+A, Ctrl+I.
+- `DropZone`: drop target for urls, files and text (`dropped(urls, text)`, `acceptUrls` / `acceptText` / `filter`);
+  an invisible overlay that fades in while an acceptable drag is over it, or with `placeholder` a dashed empty-state
+  box that asks for a picker (`browseRequested`, click / Enter / Space).
+- `HxUtil.formatSpeed`, `formatEta` ("3 分 20 秒"), `etaSeconds`, `fileKind` (video / audio / image / archive /
+  document / code / app / disc / torrent / file).
+- Icons (Lucide 1.90.0): `file-archive`, `file-play`, `file-code`, `file-image`, `magnet`, `disc`, `app-window`,
+  `file-down`, `arrow-down-to-line`.
+- Gallery: new pages 下载 and 新建下载, shot downloads-hover. Tests: tst_downloadmodels, tst_downloadviews.
+
 ## 0.15.0
 
 File manager parts, for HX-Erabu's Arke-style rewrite (#31). New components, and opt-in additions to DetailList,

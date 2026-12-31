@@ -79,7 +79,7 @@ Requires Qt 6.8 or newer (Quick, QuickControls2, Network; Shapes and Effects shi
 include(FetchContent)
 FetchContent_Declare(HxUiQt
     GIT_REPOSITORY https://github.com/BileCig518/HX-UI-Qt.git
-    GIT_TAG        v0.15.0         # pin a tag; never track a branch
+    GIT_TAG        v0.16.0         # pin a tag; never track a branch
     GIT_SHALLOW    TRUE)
 FetchContent_MakeAvailable(HxUiQt)
 
@@ -165,6 +165,7 @@ python3 tools/gen_theme.py
 | Surfaces | `Card`, `PopupSurface`, `Collapsible`, `KeyValueRow`, `SettingRow` |
 | Data | `StatTile`, `Sparkline` (C++), `AreaChart` (axes, hover tooltip), `ChartTooltip`, `DataTable` (+ `TableRowsModel`, `ListTableModel`, C++), `SelectableTile` |
 | Files | `TreeList`, `DetailList` (with `PathBar` under Input) |
+| Downloads | `TransferRow`, `SegmentMap` (+ `SegmentCells`, C++), `SpeedGraph`, `FileTreeSelector` (+ `FileTreeModel`, C++), `DropZone` |
 | Topology | `TopologyGraph` (+ `TopologyLayout`, C++), `TopologyNode`, `TopologyLink` |
 | Actions | `Button`, `IconButton`, `ToggleSwitch`, `SegmentedControl`, `TabBar`, `Tag` |
 | Input | `TextField`, `SearchField`, `PathBar`, `CodeEditor` |
@@ -339,6 +340,7 @@ and a host brand colour, then quits. CI uploads them as the `gallery-screenshots
 - [x] Media components for viewers and players (#14), island pieces (#16), desktop notices and the Bilibili-style player (#18)
 - [x] PathBar, TreeList, DetailList (#21), LyricsView (#23)
 - [x] `IslandShape` morph driven by a critically damped spring (#24, #25)
+- [x] Download manager parts: TransferRow, SegmentMap, SpeedGraph, FileTreeSelector, DropZone (HX-IDM#1)
 - [ ] Nothing scheduled yet; open an issue for a missing component
 
 ## Layout
@@ -346,12 +348,12 @@ and a host brand colour, then quits. CI uploads them as the `gallery-screenshots
 ```
 include/HxUi/HxUi.h     consumer header (plugin import, hxui::init)
 src/qml/                one file per component
-src/cpp/                HxUtil, Sparkline, TableRowsModel, ListTableModel, HxBrands, TopologyLayout, update/, notice/
+src/cpp/                HxUtil, Sparkline, SegmentCells, FileTreeModel, TableRowsModel, ListTableModel, HxBrands, TopologyLayout, update/, notice/
 src/generated/          Theme.qml, theme_fonts.h, Icons.qml, brands_data.h (generated, committed)
 tokens/                 copy of HX-UI dist/tokens.json
 tools/                  gen_theme.py, gen_icons.py, gen_brands.py
 gallery/                hxui-gallery
-tests/                  Qt Test: updater, helpers, theme, fonts, brands, topology, sidebar, media components, notices
+tests/                  Qt Test: updater, helpers, theme, fonts, brands, topology, sidebar, media components, notices, downloads
 ```
 
 ## Contributing
