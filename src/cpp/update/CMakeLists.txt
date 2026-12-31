@@ -1,7 +1,9 @@
 # HxUpdateCore (HxUi::UpdateCore): the updater without UI, on Qt6::Core and Qt6::Network only, so daemons link it
 # without Qt Quick. The HxUi QML module links it and registers HxUpdater for QML.
 qt_add_library(HxUpdateCore STATIC
-    updater.h updater.cpp
+    updater.h updater.cpp updater_prefs.cpp
+    release_notes.h release_notes.cpp
+    release_feed.h release_feed.cpp
     version.h version.cpp
     github.h github.cpp
     installer.h installer.cpp

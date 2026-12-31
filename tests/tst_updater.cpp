@@ -11,6 +11,7 @@
 #include "update/version.h"
 
 #include <QCryptographicHash>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QJsonArray>
@@ -298,6 +299,76 @@ private slots:
         qputenv("HXUI_TEST_UPDATE_URL", "file:///tmp/fake.json");
         QCOMPARE(u.effectiveReleaseUrl(), QUrl(QStringLiteral("file:///tmp/fake.json")));
         qunsetenv("HXUI_TEST_UPDATE_URL");
+    }
+
+    // .old keeps keepOld builds of this app (the one just replaced and the newest others), other apps untouched
+    void backupsPrunedToKeepOld() {
+        const QDir old(tmp_.filePath(QStringLiteral(".old")));
+        QVERIFY(old.mkpath(QStringLiteral(".")));
+        for (int i = 1; i <= 4; ++i) {
+            const QString f = old.filePath(QStringLiteral("App-0.%1.0-%2.AppImage").arg(i).arg(arch_));
+            write(f, "older");
+            QFile h(f);
+            QVERIFY(h.open(QIODevice::ReadWrite));
+            QVERIFY(h.setFileTime(QDateTime::currentDateTime().addDays(i - 10), QFileDevice::FileModificationTime));
+        }
+        write(old.filePath(QStringLiteral("Other-1.0.0-x86_64.AppImage")), "other app");
+        HxUpdater u;
+        configure(u, publish(QStringLiteral("v1.2.0"), "new build"));
+        u.check();
+        QTRY_COMPARE(u.state(), QStringLiteral("available"));
+        u.install();
+        QTRY_COMPARE(u.state(), QStringLiteral("ready"));
+        QStringList left = old.entryList({QStringLiteral("App-*.AppImage")}, QDir::Files);
+        left.sort();
+        QCOMPARE(left, (QStringList{QStringLiteral("App-0.3.0-%1.AppImage").arg(arch_), QStringLiteral("App-0.4.0-%1.AppImage").arg(arch_),
+                                    QStringLiteral("App-1.0.0-%1.AppImage").arg(arch_)}));
+        QVERIFY(QFile::exists(old.filePath(QStringLiteral("Other-1.0.0-x86_64.AppImage"))));
+    }
+
+    // rolling builds of main: v0.1.0-r10 is newer than r9 (ASCII would put "r10" first) and counts as a release
+    void revisionTagOrdersByNumber() {
+        HxUpdater u;
+        configure(u, publish(QStringLiteral("v0.1.0-r10"), "r10 build"));
+        u.setProperty("currentVersion", QStringLiteral("0.1.0-r9"));
+        u.setProperty("revisionTag", QStringLiteral("r"));
+        u.check();
+        QTRY_COMPARE(u.state(), QStringLiteral("available"));
+        QCOMPARE(u.latest(), QStringLiteral("0.1.0-r10"));
+    }
+
+    // checkIntervalHours and the other preferences live in settingsFile; 0 checks at every start
+    void checkIntervalInSettingsFile() {
+        const QString ini = tmp_.filePath(QStringLiteral("conf/update.ini"));
+        {
+            HxUpdater u;
+            u.setSettingsFile(ini);
+            u.setSettingsGroup(QStringLiteral("update"));
+            QCOMPARE(u.checkIntervalHours(), 24);
+            u.setCheckIntervalHours(0);
+            u.setAutoInstall(true);
+        }
+        HxUpdater u;
+        configure(u, publish(QStringLiteral("v1.2.0"), "new build"));
+        u.setProperty("autoInstall", false);
+        u.setSettingsFile(ini);
+        u.setSettingsGroup(QStringLiteral("update"));
+        QCOMPARE(u.checkIntervalHours(), 0);
+        QVERIFY(u.autoInstall());
+        u.setAutoInstall(false);
+        u.setLastCheck(QDateTime::currentSecsSinceEpoch());
+        u.setProperty("startupDelay", 0);
+        u.checkOnStartup();
+        QTRY_COMPARE(u.state(), QStringLiteral("available"));
+
+        HxUpdater daily;
+        configure(daily, publish(QStringLiteral("v1.2.0"), "new build"));
+        daily.setCheckIntervalHours(24);
+        daily.setLastCheck(QDateTime::currentSecsSinceEpoch());
+        daily.setProperty("startupDelay", 0);
+        daily.checkOnStartup();
+        QTest::qWait(100);
+        QCOMPARE(daily.state(), QStringLiteral("idle"));
     }
 
     // The releases feed needs no API quota: tags come out newest first, one per entry, and assets have fixed URLs

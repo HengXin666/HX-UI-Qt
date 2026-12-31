@@ -159,7 +159,8 @@ AppWindow {
                 { page: 14, extra: "rename", file: "files-rename" },
                 { page: 10, extra: "rename", file: "viewer-rename", wait: 400 },
                 { page: 14, extra: "openWith", file: "files-open-with", wait: 500 },
-                { page: 10, extra: "check", file: "viewer-check", wait: 400 }
+                { page: 10, extra: "check", file: "viewer-check", wait: 400 },
+                { page: 5, extra: "compare", file: "update-compare", wait: 400 }
             ];
             extras.forEach((e, k) => out.push(Object.assign({}, e, { theme: theme,
                 file: theme + "-" + String(pages.length + k + 1).padStart(2, "0") + "-" + e.file })));
@@ -183,6 +184,7 @@ AppWindow {
         else if (shot.extra === "lyrics") pageLoader.item.showLyrics();
         else if (shot.extra === "flow") pageLoader.item.running = true;
         else if (shot.extra === "check") pageLoader.item.showCheck();
+        else if (shot.extra === "compare") pageLoader.item.showCompare();
         else if (shot.extra === "preview") pageLoader.item.openPreview();
         else if (shot.extra === "rename") pageLoader.item.openRename();
         else if (shot.extra === "openWith") pageLoader.item.openWith();

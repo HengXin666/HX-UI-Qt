@@ -65,7 +65,8 @@ dense, rounded look instead of keeping its own copy of buttons and cards.
 - **Desktop shell included.** A frameless `AppWindow` with a custom title bar, edge resizing, rounded corners
   and a soft shadow (KDE Wayland and X11), a Studio-style `Sidebar`, and scrolling `Page`s.
 - **Self-update.** `HxUpdater` is HXLoLi Studio's GitHub-Release AppImage updater, generalised, with an
-  `UpdateStatus` row for settings pages.
+  `UpdateStatus` row for settings pages and an `UpdateBanner` strip; `HxReleaseNotes` reads the Release notes
+  for `ReleaseNotesView` (更新日志) and `ReleaseCompareView` (版本对比).
 - **Quick and quiet.** Theme durations everywhere, reduced motion respected (every animation lands on its end
   state at once), no per-frame JavaScript, and nothing animates while idle.
 
@@ -79,7 +80,7 @@ Requires Qt 6.8 or newer (Quick, QuickControls2, Network; Shapes and Effects shi
 include(FetchContent)
 FetchContent_Declare(HxUiQt
     GIT_REPOSITORY https://github.com/BileCig518/HX-UI-Qt.git
-    GIT_TAG        v0.21.1         # pin a tag; never track a branch
+    GIT_TAG        v0.22.0         # pin a tag; never track a branch
     GIT_SHALLOW    TRUE)
 FetchContent_MakeAvailable(HxUiQt)
 
@@ -172,7 +173,7 @@ python3 tools/gen_theme.py
 | Overlays | `Toaster`, `Dialog`, `ConfirmDialog`, `Menu`, `MenuItem`, `MenuSeparator` |
 | Desktop notices | `NoticeHost` (C++: screen choice, corner placement, stacking, island handoff), `NoticeWindow`, `NoticeStack`, `NoticeCard`, `NoticeHandoff` / `ScriptedHandoff` (C++) |
 | Media | `ZoomPanView`, `ThumbnailGrid`, `SeekBar`, `MediaControlBar`, `AutoHideOverlay`, `PlayerBar`, `MediaTopBar`, `MediaScrim`, `MediaOsd`, `MediaPopup`, `MediaOptionList`, `MediaEpisodeGrid`, `MediaTextButton`, `MediaVolumeButton`, `MediaUpNextChip`, `LyricsView` |
-| Update | `HxUpdater` (C++), `UpdateStatus`; `HxUi::UpdateCore`: swap guard, `StateFile`, `migrateSqlite` |
+| Update | `HxUpdater`, `HxReleaseNotes` (C++), `UpdateStatus`, `UpdateBanner`, `ReleaseNotesView`, `ReleaseCompareView`, `MarkdownLabel`; `HxUi::UpdateCore`: swap guard, `StateFile`, `migrateSqlite` |
 | Helpers | `Theme`, `Icons` (singletons), `HxUtil`, `ThemeIcons` (C++ singletons), `FocusRing` |
 
 Each file starts with a short usage comment. The gallery shows every component in dark and light.
@@ -296,12 +297,15 @@ HxUpdater {
     assetPattern: "HXLoLi_Studio-{version}-{arch}.AppImage"   // {version} {arch} {tag} {repo}
     tagPrefix: "v"                         // "hx-pxy-v" for monorepo tags: reads /releases and filters
     urlEnv: "HXLOLI_STUDIO_UPDATE_URL"     // point at a fake release (http or file URL) for tests
-    settingsGroup: "update"                // persist autoCheck / autoInstall / lastCheck in QSettings
+    revisionTag: "r"                       // v0.1.0-r21 (rolling builds of main) is a release; r9 < r10
+    settingsGroup: "update"                // persist autoCheck / autoInstall / lastCheck / checkIntervalHours
+    settingsFile: configDir + "/update.ini" // in this INI file instead of the application's QSettings
     stableLink: "Studio.AppImage"          // an install script's symlink next to the AppImage (optional)
     desktopFiles: ["{config}/autostart/studio.desktop", "{data}/applications/studio.desktop"]
     Component.onCompleted: checkOnStartup()
 }
 UpdateStatus { updater: updater; showPrefs: true }
+UpdateBanner { updater: updater; onNotesRequested: showNotes() }   // top of the window: 有新版 / 下载中 / 重启生效
 ```
 
 It checks the newest release (falling back to the web page when the API is rate limited; `GITHUB_TOKEN` or
@@ -311,6 +315,28 @@ symlink and `.desktop` files, and on `restart()` starts the new file (without th
 quits (`handleRestart: false` to do that yourself via `restartRequested(path)` and
 `HxUpdater::startDetachedClean(path)`, e.g. after releasing a single-instance lock). `$APPIMAGE` is resolved
 through symlinks, so launching through a stable link replaces the versioned file behind it. Outside an AppImage it reports `unsupported`.
+`.old/` keeps `keepOld` (3) builds of the app, as `hx-appimage-install.sh` does. `checkOnStartup()` checks when the last
+check is `checkIntervalHours` (24; 0 = every start) old.
+
+### Release notes and version compare
+
+```qml
+HxReleaseNotes {
+    id: notes
+    owner: "HengXin666"; repo: "HX-MiteMite"
+    currentVersion: Qt.application.version
+    revisionTag: "r"
+    urlEnv: "HX_MITEMITE_RELEASES_URL"     // a fake release list (file or http URL) for tests and shots
+}
+ReleaseNotesView { notes: notes; limit: 20 }   // every version, newest first, its notes as Markdown
+ReleaseCompareView { notes: notes }            // pick two versions; defaults to current → newest
+```
+
+`HxReleaseNotes` reads `/releases` (100 a page, `maxPages` 3), keeps the answer in `$XDG_CACHE_HOME/<app>/` and shows
+the cache first (and when offline or rate limited). `between(from, to)` lists the releases in (from, to];
+`summary(from, to)` merges their bullet lines by kind (新功能, 修复, 性能, 其他) from the conventional type
+(`feat(player): ...`) or the heading above, each PR once; GitHub's generated "What's Changed" lists work too. The pure
+functions are in `release_notes.h`.
 
 ### Lossless upgrades: the updater core
 

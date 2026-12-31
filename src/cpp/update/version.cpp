@@ -17,6 +17,30 @@ std::optional<SemVer> parseVersion(QString text) {
     return v;
 }
 
+namespace {
+
+// "r9" vs "r10", "rc2" vs "rc10-x": same leading letters, then a number, compare by the number (ASCII puts r10 first)
+int compareCounted(const QString &a, const QString &b) {
+    static const QRegularExpression re(QStringLiteral(R"(^([A-Za-z]+)(\d+))"));
+    const auto ma = re.match(a), mb = re.match(b);
+    if (!ma.hasMatch() || !mb.hasMatch() || ma.captured(1) != mb.captured(1))
+        return 0;
+    const qlonglong x = ma.captured(2).toLongLong(), y = mb.captured(2).toLongLong();
+    return x == y ? 0 : x < y ? -1 : 1;
+}
+
+} // namespace
+
+bool isPrerelease(const SemVer &v, const QString &revisionTag) {
+    if (v.pre.isEmpty())
+        return false;
+    if (revisionTag.isEmpty() || v.pre.size() != 1)
+        return true;
+    static const QRegularExpression digits(QStringLiteral(R"(^\d+$)"));
+    const QString id = v.pre.constFirst();
+    return !(id.startsWith(revisionTag) && digits.match(id.mid(revisionTag.size())).hasMatch());
+}
+
 int compareVersions(const SemVer &a, const SemVer &b) {
     for (auto [x, y] : {std::pair{a.major, b.major}, {a.minor, b.minor}, {a.patch, b.patch}})
         if (x != y)
@@ -31,6 +55,8 @@ int compareVersions(const SemVer &a, const SemVer &b) {
                 return ia < ib ? -1 : 1;
         } else if (na != nb) {
             return na ? -1 : 1; // numeric identifiers sort below alphanumeric ones
+        } else if (const int r = compareCounted(a.pre[i], b.pre[i]); r != 0) {
+            return r;
         } else if (const int c = a.pre[i].compare(b.pre[i]); c != 0) {
             return c < 0 ? -1 : 1;
         }

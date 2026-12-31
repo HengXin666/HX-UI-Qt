@@ -2,6 +2,23 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.22.0
+
+For HX-MiteMite's 应用内更新 (HX-MiteMite #47, HX-UI-Qt #52): what changed between versions, readable in the app.
+Additions only; existing updaters behave as before except `.old/` keeps 3 builds (was 1), as the install script.
+
+- `HxReleaseNotes` (HxUpdateCore, QML type): the Release list of a repository, newest first, cached in the XDG cache
+  dir and shown from there first; `between(from, to)`, `summary(from, to)` (changes merged by kind, each PR once),
+  `floorVersion()`. Pure logic in `release_notes.h` (`parseReleases`, `releasesBetween`, `noteItems`, `summarize`).
+- Versions: identifiers with the same letters and a number compare by the number (`0.1.0-r9 < 0.1.0-r10`,
+  `rc2 < rc10`); `isPrerelease(v, revisionTag)`.
+- `HxUpdater`: `revisionTag` ("r": `v0.1.0-r21` counts as a release, so the feed check offers it), `checkIntervalHours`
+  (24, 0 = every start), `settingsFile` (an INI file for the preferences), `keepOld` (3).
+- QML: `UpdateBanner` (有新版 / 下载进度 / 重启生效 / 重试, 稍后 hides it until the state changes), `ReleaseNotesView`,
+  `ReleaseCompareView` (two version pickers, swap, back to 当前 → 最新), `MarkdownLabel` (Markdown with brand links).
+- Gallery: 自动更新 shows the banner states and both views over a bundled release list; new shot update-compare.
+- Tests: tst_releasenotes; tst_updater covers revisionTag, the interval in settingsFile and pruning to keepOld.
+
 ## 0.21.1
 
 - Core-only as a sub-project configures again (#50). `-DHXUI_UPDATE_CORE_ONLY=ON` through FetchContent or

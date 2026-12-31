@@ -8,10 +8,11 @@ function(hxui_add_test name)
     set_tests_properties(${name} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HXUI_REDUCED_MOTION=0")
 endfunction()
 
-# HxUpdateCore, linked without HxUi: HxUpdater against a fake GitHub release on disk (file:// URLs); StateFile
+# HxUpdateCore, linked without HxUi: HxUpdater against a fake GitHub release on disk (file:// URLs); release notes
+# (r9 < r10, ranges, merged summary, HxReleaseNotes with its cache); StateFile
 # (version checks, corrupt / newer files refused, unknown keys kept, upgrade-downgrade-upgrade); the swap record,
 # startup guard, rollback and health watch; SQLite migrations through QtSql and the sqlite3 C API
-foreach(_t tst_updater tst_statefile tst_swapguard)
+foreach(_t tst_updater tst_releasenotes tst_statefile tst_swapguard)
     hxui_add_test(${_t} ${_t}.cpp)
     target_link_libraries(${_t} PRIVATE HxUpdateCore)
 endforeach()

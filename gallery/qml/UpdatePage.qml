@@ -1,12 +1,13 @@
-// 自动更新: UpdateStatus bound to a real HxUpdater (not an AppImage here, so "unsupported") and to two
-// stand-ins showing the other states.
+// 自动更新: UpdateBanner in its states, 更新日志 and 版本对比 over a demo release list (HxReleaseNotes reading a
+// bundled JSON), and UpdateStatus bound to a real HxUpdater (not an AppImage here, so "unsupported") and stand-ins.
 import QtQuick
 import QtQuick.Layouts
 import HxUi
 
 Page {
     title: "自动更新"
-    subtitle: "HxUpdater: 查 GitHub 最新 Release, 下载 AppImage 与 SHA256SUMS, 校验后原地替换, 提示重启. 来自 HXLoLi Studio 的更新器."
+    subtitle: "HxUpdater: 查 GitHub 最新 Release, 下载 AppImage 与 SHA256SUMS, 校验后原地替换, 提示重启. HxReleaseNotes: 读 Release 正文, 列出与对比."
+    function showCompare() { notesTabs.currentIndex = 1; }
 
     HxUpdater {
         id: real
@@ -29,6 +30,39 @@ Page {
         function check() {}
         function install() {}
         function restart() {}
+    }
+    HxReleaseNotes {
+        id: demoNotes
+        owner: "example"
+        repo: "App"
+        currentVersion: "0.1.0-r18"
+        revisionTag: "r"
+        releaseUrl: "qrc:/qt/qml/Gallery/assets/releases-demo.json"
+    }
+
+    Section {
+        name: "UpdateBanner"
+        note: "窗口顶部的提示条: 有新版 / 下载进度 / 重启生效, 失败可重试; 点 x 稍后再说, 不会自己重启"
+        spacing: Theme.space3
+        UpdateBanner { updater: FakeUpdater { state: "available"; latest: "0.1.0-r21"; currentVersion: "0.1.0-r18" } }
+        UpdateBanner { updater: FakeUpdater { state: "downloading"; latest: "0.1.0-r21"; progress: 0.46 } }
+        UpdateBanner { updater: FakeUpdater { state: "ready"; latest: "0.1.0-r21" } }
+        UpdateBanner {
+            updater: FakeUpdater { state: "error"; latest: "0.1.0-r21"; message: "校验不符, 已丢弃下载, 旧版本没动" }
+        }
+    }
+
+    Section {
+        name: "ReleaseNotesView / ReleaseCompareView"
+        note: "HxReleaseNotes 读 Release 列表 (此处为内置演示, 当前 0.1.0-r18); 对比默认 当前 → 最新, 区间内的改动按类型合并, 同一 PR 只出现一次"
+        SegmentedControl {
+            id: notesTabs
+            size: "sm"
+            model: [{ text: "更新日志", icon: "file-text" }, { text: "版本对比", icon: "list" }]
+            onActivated: i => currentIndex = i
+        }
+        ReleaseNotesView { visible: notesTabs.currentIndex === 0; notes: demoNotes; limit: 3 }
+        ReleaseCompareView { visible: notesTabs.currentIndex === 1; notes: demoNotes }
     }
 
     Section {
