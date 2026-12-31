@@ -1,4 +1,4 @@
-// 按钮与输入: Button, IconButton, ToggleSwitch, SegmentedControl, TextField, SearchField, Badge, Tag, Avatar,
+// 按钮与输入: Button, IconButton, ToggleSwitch, CheckBox, SegmentedControl, TextField, SearchField, Badge, Tag, Avatar,
 // SettingRow, StatusLine, PathBar.
 import QtQuick
 import QtQuick.Layouts
@@ -67,6 +67,62 @@ Page {
                 Text { text: "系统代理"; color: Theme.foreground; font.pixelSize: Theme.fontBody }
             }
             SegmentedControl { model: [{ text: "规则", icon: "route" }, { text: "全局", icon: "globe" }, { text: "直连", icon: "zap" }] }
+        }
+    }
+
+    Section {
+        name: "CheckBox"
+        note: "选中, 未选与半选; 表头全选在部分选中时显示横杠, 点它全选; 空格切换, 勾号从左到右画出"
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.space8
+            ColumnLayout {
+                id: picks
+                spacing: Theme.space2
+                property int picked: 2
+                function setAll(value) {
+                    for (let i = 0; i < rows.count; ++i)
+                        rows.setProperty(i, "sel", value);
+                    picked = value ? rows.count : 0;
+                }
+                ListModel {
+                    id: rows
+                    ListElement { name: "香港 01 · 127.0.0.1:7891"; sel: true }
+                    ListElement { name: "日本 03 · 127.0.0.1:7892"; sel: false }
+                    ListElement { name: "新加坡 02 · 127.0.0.1:7893"; sel: true }
+                }
+                CheckBox {
+                    text: "全选 (" + picks.picked + " / " + rows.count + ")"
+                    font.weight: Font.Medium
+                    checkState: picks.picked === 0 ? Qt.Unchecked : picks.picked === rows.count ? Qt.Checked : Qt.PartiallyChecked
+                    onToggled: picks.setAll(checked)
+                }
+                Repeater {
+                    model: rows
+                    CheckBox {
+                        required property string name
+                        required property bool sel
+                        required property int index
+                        Layout.leftMargin: Theme.space5
+                        text: name
+                        checked: sel
+                        onToggled: { rows.setProperty(index, "sel", checked); picks.picked += checked ? 1 : -1; }
+                    }
+                }
+            }
+            ColumnLayout {
+                Layout.alignment: Qt.AlignTop
+                spacing: Theme.space2
+                CheckBox { text: "三态 (tristate, 点击循环)"; tristate: true; checkState: Qt.PartiallyChecked }
+                CheckBox { text: "已禁用 · 选中"; checked: true; enabled: false }
+                CheckBox { text: "已禁用 · 未选"; enabled: false }
+                Row {
+                    spacing: Theme.space3
+                    CheckBox { checked: true }
+                    CheckBox { checkState: Qt.PartiallyChecked }
+                    CheckBox {}
+                }
+            }
         }
     }
 

@@ -2,6 +2,17 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.17.0
+
+For hx-pxy's listener repin dialog (per-row pick plus select-all). One addition; existing uses look and behave as before.
+
+- `CheckBox`: checked, unchecked and partially checked (`checkState`, `tristate`), optional `text` label. A select-all
+  header binds `checkState` to its rows; a click from partial or unchecked selects all, from checked none, and the
+  binding keeps driving it. The check mark draws in left to right (a clip wipe, no per-frame script), the partial dash
+  grows from the centre, the box dips while pressed, outline brightens on hover, disabled fades like `ToggleSwitch`.
+  `Theme` tokens only (`brand` / `brandHover` / `brandForeground`, `textFaint` / `mutedForeground` outline); Tab focus
+  ring, Space toggles. The first frame is already in its end state; reduced motion jumps there.
+
 ## 0.16.0
 
 For HX-Erabu's 100 000-file folders (HX-Erabu #19). One addition; existing uses look and behave as before.

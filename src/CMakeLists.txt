@@ -12,7 +12,7 @@ set(HXUI_QML
     qml/Tooltip.qml qml/UpdateStatus.qml
     qml/BrandIcon.qml qml/LatencyPill.qml
     qml/TopologyGraph.qml qml/TopologyLink.qml qml/TopologyNode.qml
-    qml/ChainFlow.qml qml/CheckCard.qml
+    qml/ChainFlow.qml qml/CheckBox.qml qml/CheckCard.qml
     qml/ZoomPanView.qml qml/ThumbnailGrid.qml qml/SeekBar.qml qml/MediaControlBar.qml qml/AutoHideOverlay.qml
     qml/IslandShape.qml qml/LevelBars.qml qml/GlyphButton.qml qml/MenuPopup.qml qml/MenuPopupRow.qml
     qml/ItemViewKit.qml qml/InlineRename.qml qml/DetailListRow.qml qml/DetailListHeader.qml qml/ThumbnailCell.qml

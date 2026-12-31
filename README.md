@@ -79,7 +79,7 @@ Requires Qt 6.8 or newer (Quick, QuickControls2, Network; Shapes and Effects shi
 include(FetchContent)
 FetchContent_Declare(HxUiQt
     GIT_REPOSITORY https://github.com/BileCig518/HX-UI-Qt.git
-    GIT_TAG        v0.16.0         # pin a tag; never track a branch
+    GIT_TAG        v0.17.0         # pin a tag; never track a branch
     GIT_SHALLOW    TRUE)
 FetchContent_MakeAvailable(HxUiQt)
 
@@ -166,7 +166,7 @@ python3 tools/gen_theme.py
 | Data | `StatTile`, `Sparkline` (C++), `AreaChart` (axes, hover tooltip), `ChartTooltip`, `DataTable` (+ `TableRowsModel`, `ListTableModel`, C++), `SelectableTile` |
 | Files | `TreeList`, `DetailList` (with `PathBar` under Input) |
 | Topology | `TopologyGraph` (+ `TopologyLayout`, C++), `TopologyNode`, `TopologyLink` |
-| Actions | `Button`, `IconButton`, `ToggleSwitch`, `SegmentedControl`, `TabBar`, `Tag` |
+| Actions | `Button`, `IconButton`, `ToggleSwitch`, `CheckBox`, `SegmentedControl`, `TabBar`, `Tag` |
 | Input | `TextField`, `SearchField`, `PathBar`, `CodeEditor` |
 | Display | `Icon`, `BrandIcon` (+ `HxBrands`, C++), `LatencyPill`, `Badge`, `Avatar`, `Tooltip`, `ProgressBar`, `Spinner`, `EmptyState`, `Banner`, `StatusLine` |
 | Overlays | `Toaster`, `Dialog`, `ConfirmDialog`, `Menu`, `MenuItem`, `MenuSeparator` |
