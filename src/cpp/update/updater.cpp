@@ -16,7 +16,6 @@
 #include <QNetworkReply>
 #include <QProcess>
 #include <QRegularExpression>
-#include <QSettings>
 #include <QTimer>
 
 namespace hxui {
@@ -24,8 +23,6 @@ namespace hxui {
 using namespace update;
 
 namespace {
-
-constexpr qint64 kCheckInterval = 24 * 3600;
 
 // launched through a symlink, the versioned file it points at is what gets replaced
 QString resolvedAppImage() {
@@ -130,51 +127,6 @@ void HxUpdater::setAppImage(const QString &path) {
     emit changed(); // supported / state may flip
 }
 
-void HxUpdater::setSettingsGroup(const QString &group) {
-    if (group == settingsGroup_)
-        return;
-    settingsGroup_ = group;
-    if (!group.isEmpty()) {
-        QSettings s;
-        s.beginGroup(group);
-        autoCheck_ = s.value(QStringLiteral("autoCheck"), autoCheck_).toBool();
-        autoInstall_ = s.value(QStringLiteral("autoInstall"), autoInstall_).toBool();
-        lastCheck_ = s.value(QStringLiteral("lastCheck"), lastCheck_).toLongLong();
-        emit prefsChanged();
-    }
-    emit configChanged();
-}
-
-void HxUpdater::savePrefs() {
-    emit prefsChanged();
-    if (settingsGroup_.isEmpty())
-        return;
-    QSettings s;
-    s.beginGroup(settingsGroup_);
-    s.setValue(QStringLiteral("autoCheck"), autoCheck_);
-    s.setValue(QStringLiteral("autoInstall"), autoInstall_);
-    s.setValue(QStringLiteral("lastCheck"), lastCheck_);
-}
-
-void HxUpdater::setAutoCheck(bool on) {
-    if (autoCheck_ != on) {
-        autoCheck_ = on;
-        savePrefs();
-    }
-}
-void HxUpdater::setAutoInstall(bool on) {
-    if (autoInstall_ != on) {
-        autoInstall_ = on;
-        savePrefs();
-    }
-}
-void HxUpdater::setLastCheck(qint64 secs) {
-    if (lastCheck_ != secs) {
-        lastCheck_ = secs;
-        savePrefs();
-    }
-}
-
 QNetworkRequest HxUpdater::request(const QUrl &url) const {
     QNetworkRequest req(url);
     req.setHeader(QNetworkRequest::UserAgentHeader,
@@ -209,7 +161,7 @@ QNetworkReply *HxUpdater::get(const QUrl &url) { return net_->get(request(url));
 void HxUpdater::checkOnStartup() {
     if (!supported() || !autoCheck_)
         return;
-    if (QDateTime::currentSecsSinceEpoch() - lastCheck_ < kCheckInterval)
+    if (QDateTime::currentSecsSinceEpoch() - lastCheck_ < qint64(checkIntervalHours_) * 3600)
         return;
     QTimer::singleShot(startupDelayMs_, this, [this] {
         if (state_ == State::Idle)
@@ -249,7 +201,7 @@ void HxUpdater::checkFeed() {
         for (const QString &t : tagsFromReleasesFeed(r->readAll())) {
             const QString v = versionFromTag(t, tagPrefix_.isEmpty() ? QStringLiteral("v") : tagPrefix_);
             const auto parsed = parseVersion(v);
-            if (!parsed || (!parsed->pre.isEmpty() && !allowPrerelease_))
+            if (!parsed || (isPrerelease(*parsed, revisionTag_) && !allowPrerelease_))
                 continue;
             tag = t;
             break;
@@ -421,7 +373,7 @@ void HxUpdater::onDownloaded() {
     part_.close();
 
     const QString oldPath = QFileInfo(appImage_).absoluteFilePath();
-    const InstallResult res = installAppImage(part_.fileName(), oldPath, currentVersion_, latest_, assetPrefix());
+    const InstallResult res = installAppImage(part_.fileName(), oldPath, currentVersion_, latest_, assetPrefix(), keepOld_);
     if (!res.error.isEmpty()) {
         QFile::remove(part_.fileName());
         return fail(res.error);

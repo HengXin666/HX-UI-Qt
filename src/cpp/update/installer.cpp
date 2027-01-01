@@ -6,6 +6,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QSaveFile>
+#include <algorithm>
 #include <cstdio>
 #include <unistd.h>
 
@@ -19,19 +20,21 @@ bool renameOver(const QString &from, const QString &to) {
     return std::rename(QFile::encodeName(from).constData(), QFile::encodeName(to).constData()) == 0;
 }
 
-// Keep only the newest backup; files of other apps in .old (other prefixes) are left alone
-void pruneBackups(const QDir &dir, const QString &prefix, const QString &keep) {
+// Keep the backup just made and the newest (count - 1) others, as hx-appimage-install.sh does; files of other apps
+// in .old (other prefixes) are left alone
+void pruneBackups(const QDir &dir, const QString &prefix, const QString &keep, int count) {
     if (prefix.isEmpty())
         return;
-    for (const QFileInfo &f : dir.entryInfoList({prefix + QStringLiteral("*.AppImage")}, QDir::Files))
-        if (f.fileName() != keep)
+    int kept = 1;
+    for (const QFileInfo &f : dir.entryInfoList({prefix + QStringLiteral("*.AppImage")}, QDir::Files, QDir::Time))
+        if (f.fileName() != keep && ++kept > count)
             QFile::remove(f.absoluteFilePath());
 }
 
 } // namespace
 
 InstallResult installAppImage(const QString &part, const QString &current, const QString &oldVersion,
-                              const QString &newVersion, const QString &backupPrefix) {
+                              const QString &newVersion, const QString &backupPrefix, int keepOld) {
     InstallResult r;
     const QFileInfo cur(current);
     QDir dir = cur.absoluteDir();
@@ -69,7 +72,7 @@ InstallResult installAppImage(const QString &part, const QString &current, const
         if (!renameOver(current, r.backupPath))
             qWarning("[update] old file kept in place: %s", qPrintable(current));
     }
-    pruneBackups(backups, backupPrefix, cur.fileName());
+    pruneBackups(backups, backupPrefix, cur.fileName(), std::max(1, keepOld));
     return r;
 }
 

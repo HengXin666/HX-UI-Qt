@@ -19,8 +19,12 @@ struct SemVer {
 
 // Accepts 1.2.3, v1.2.3, 1.2.3-rc.1, 1.2.3+build; nullopt otherwise
 std::optional<SemVer> parseVersion(QString text);
-// semver 2.0 precedence: <0 when a is older
+// semver 2.0 precedence: <0 when a is older. One relaxation: identifiers starting with the same letters and a
+// number ("r9" / "r10", "r9-gabc" / "r10") compare by that number first
 int compareVersions(const SemVer &a, const SemVer &b);
+// A pre-release, except that with revisionTag "r" a version whose only pre-release identifier is r<N>
+// ("0.1.0-r21", a rolling build of main) counts as a release; "0.1.0-r21-gabc1234" is still a pre-release
+bool isPrerelease(const SemVer &v, const QString &revisionTag = {});
 // true when both parse and latest is newer
 bool isNewer(const QString &latest, const QString &current);
 // "1.2.3" or "1.2.3-rc.1"

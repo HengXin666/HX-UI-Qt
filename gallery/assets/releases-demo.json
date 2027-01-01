@@ -1,0 +1,47 @@
+[
+ {
+  "tag_name": "v0.1.0-r21",
+  "name": "App 0.1.0-r21",
+  "body": "构建 `dcfd322` · 2027-01-01\n\n### 修复\n\n- **upgrade** 观看进度与撤销日志升级不丢, 换版失败自动回到上一版 ([#45](https://github.com/example/App/pull/45))",
+  "html_url": "https://github.com/example/App/releases/tag/v0.1.0-r21",
+  "published_at": "2027-01-01T01:50:00Z",
+  "prerelease": false,
+  "draft": false
+ },
+ {
+  "tag_name": "v0.1.0-r20",
+  "name": "App 0.1.0-r20",
+  "body": "构建 `9c219c6` · 2026-12-31\n\n### 新功能\n\n- **player** 播放底栏加上一集按钮, 第一集置灰 ([#38](https://github.com/example/App/pull/38))",
+  "html_url": "https://github.com/example/App/releases/tag/v0.1.0-r20",
+  "published_at": "2026-12-31T15:13:00Z",
+  "prerelease": false,
+  "draft": false
+ },
+ {
+  "tag_name": "v0.1.0-r19",
+  "name": "App 0.1.0-r19",
+  "body": "构建 `0484dea` · 2026-12-31\n\n### 新功能\n\n- **player** 画质横幅: 杜比视界 / HDR / 4K / 高帧率 / 补帧 ([#37](https://github.com/example/App/pull/37))\n\n### 修复\n\n- **player** 补帧开关在设置里改了立即生效 ([#39](https://github.com/example/App/pull/39))",
+  "html_url": "https://github.com/example/App/releases/tag/v0.1.0-r19",
+  "published_at": "2026-12-31T14:57:00Z",
+  "prerelease": false,
+  "draft": false
+ },
+ {
+  "tag_name": "v0.1.0-r18",
+  "name": "App 0.1.0-r18",
+  "body": "## What's Changed\n* feat(ui): 设置页 (分组注册式), 主页可选, 番剧可隐藏 by @bot in https://github.com/example/App/pull/35\n* perf(viewer): 大图解码改为分块, 打开快一倍 by @bot in https://github.com/example/App/pull/33\n\n**Full Changelog**: https://github.com/example/App/compare/v0.1.0-r16...v0.1.0-r18",
+  "html_url": "https://github.com/example/App/releases/tag/v0.1.0-r18",
+  "published_at": "2026-12-31T14:49:00Z",
+  "prerelease": false,
+  "draft": false
+ },
+ {
+  "tag_name": "v0.1.0-r16",
+  "name": "App 0.1.0-r16",
+  "body": "### 新功能\n\n- **anime** 番剧库按季整理 ([#30](https://github.com/example/App/pull/30))",
+  "html_url": "https://github.com/example/App/releases/tag/v0.1.0-r16",
+  "published_at": "2026-12-31T14:31:00Z",
+  "prerelease": false,
+  "draft": false
+ }
+]

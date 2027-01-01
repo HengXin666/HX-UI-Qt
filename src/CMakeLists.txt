@@ -9,7 +9,7 @@ set(HXUI_QML
     qml/PopupSurface.qml qml/ProgressBar.qml qml/ScrollBar.qml qml/SearchField.qml qml/SegmentBar.qml qml/SegmentedControl.qml
     qml/SelectableTile.qml qml/SettingRow.qml qml/SpeedBar.qml qml/SpeedBarContent.qml qml/Sidebar.qml qml/SidebarItem.qml qml/SidebarSection.qml qml/Spinner.qml
     qml/StatTile.qml qml/StatusLine.qml qml/TabBar.qml qml/TreeList.qml qml/Tag.qml qml/TextField.qml qml/TitleBar.qml qml/Toaster.qml qml/ToggleSwitch.qml
-    qml/Tooltip.qml qml/UpdateStatus.qml
+    qml/Tooltip.qml qml/UpdateStatus.qml qml/UpdateBanner.qml qml/ReleaseNotesView.qml qml/ReleaseCompareView.qml qml/MarkdownLabel.qml
     qml/BrandIcon.qml qml/LatencyPill.qml
     qml/TopologyGraph.qml qml/TopologyLink.qml qml/TopologyNode.qml
     qml/ChainFlow.qml qml/CheckBox.qml qml/CheckCard.qml
