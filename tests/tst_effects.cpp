@@ -96,9 +96,9 @@ private slots:
         QVERIFY2(std::abs(c.x() - expect.x()) <= 1 && std::abs(c.y() - expect.y()) <= 1, "wave starts at the pointer");
         const qreal far = std::hypot(r->width() - c.x(), r->height() - c.y());
         QCOMPARE(qRound(w->property("target").toReal()), qRound(far));
-        QTest::qWait(30);
+        QTest::qWait(10);
         shoot(QStringLiteral("ripple-0.png")); // early: a small disc round the pointer
-        QTest::qWait(50);
+        QTest::qWait(40);
         shoot(QStringLiteral("ripple-1.png"));
         QTRY_VERIFY(w->property("rippleRadius").toReal() >= far - 1); // it grows to cover the whole control
         shoot(QStringLiteral("ripple-2.png"));

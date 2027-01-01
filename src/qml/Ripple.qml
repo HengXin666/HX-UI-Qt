@@ -95,7 +95,7 @@ Item {
                 id: grow
                 target: w; property: "rippleRadius"; to: w.target
                 duration: Theme.durRipple
-                easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut
+                easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOutCubic
             }
             NumberAnimation {
                 id: fadeIn
