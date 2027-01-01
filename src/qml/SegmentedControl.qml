@@ -41,8 +41,9 @@ FocusScope {
         height: root.h - 6
         radius: Math.max(2, Theme.radiusMd - 3)
         color: Theme.pressed // Codex: the selected block is one quiet tonal step, no border, no shadow
-        Behavior on x { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
-        Behavior on width { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
+        // a short spring: the block overshoots a hair and settles (HX-UI-KT Motion.snappy; springs only on indicators)
+        Behavior on x { NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeSpring } }
+        Behavior on width { NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeSpring } }
     }
     Row {
         id: row
@@ -61,6 +62,7 @@ FocusScope {
                 readonly property bool current: index === root.currentIndex
                 width: content.implicitWidth + (root.size === "sm" ? 18 : 24)
                 height: row.height
+                Ripple { id: rip; anchors.fill: parent; radius: thumb.radius }
                 RowLayout {
                     id: content
                     anchors.centerIn: parent
@@ -82,6 +84,9 @@ FocusScope {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: { root.forceActiveFocus(); root.select(seg.index); }
+                    onPressed: m => rip.press(m.x, m.y)
+                    onReleased: rip.release()
+                    onCanceled: rip.release()
                 }
             }
         }

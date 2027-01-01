@@ -25,7 +25,14 @@ B.AbstractButton {
     opacity: enabled ? 1 : 0.4
     Accessible.name: tip
     scale: pressed ? 0.94 : 1
-    Behavior on scale { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOutCubic } }
+    // press spring (HX-UI-KT hxPress): in quickly, out on a spring that settles with a hair of overshoot
+    Behavior on scale {
+        NumberAnimation {
+            duration: root.pressed ? Theme.durFast * 0.67 : Theme.durBase
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: root.pressed ? Theme.easeOutCubic : Theme.easeSpring
+        }
+    }
 
     background: Rectangle {
         radius: root.round || root.filled ? width / 2 : Theme.radiusMd
@@ -43,6 +50,8 @@ B.AbstractButton {
                            root.pressed ? 0.18 : root.hovered ? 0.1 : 0)
             Behavior on color { ColorAnimation { duration: Theme.durFast } }
         }
+        Ripple { anchors.fill: parent; radius: parent.radius; control: root; strength: root.filled ? 0.16 : 0.10
+                 color: root.filled ? Theme.primaryForeground : Theme.textPrimary }
         FocusRing { shown: root.visualFocus; radius: parent.radius + 3 }
     }
     contentItem: Item {

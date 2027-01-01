@@ -20,6 +20,7 @@ B.AbstractButton {
         radius: Theme.radiusMd
         color: root.selected ? (root.hovered ? Theme.pressed : Theme.selected) : (root.hovered ? Theme.accent : Theme.muted)
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
+        Ripple { anchors.fill: parent; radius: parent.radius; control: root }
         FocusRing { shown: root.visualFocus; radius: Theme.radiusMd + 3 }
     }
     contentItem: Item {

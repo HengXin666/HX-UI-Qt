@@ -42,7 +42,14 @@ B.AbstractButton {
     font.weight: Font.Medium
     Accessible.name: text.length ? text : tip
     scale: pressed ? 0.97 : 1
-    Behavior on scale { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOutCubic } }
+    // press spring (HX-UI-KT hxPress): in quickly, out on a spring that settles with a hair of overshoot
+    Behavior on scale {
+        NumberAnimation {
+            duration: root.pressed ? Theme.durFast * 0.67 : Theme.durBase
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: root.pressed ? Theme.easeOutCubic : Theme.easeSpring
+        }
+    }
 
     background: Rectangle {
         radius: Theme.radiusMd
@@ -58,6 +65,13 @@ B.AbstractButton {
             color: Qt.rgba(veil.r, veil.g, veil.b, root.pressed ? (root.solid ? 0.16 : 0.08) : root.hovered ? (root.solid ? 0.10 : 0.05) : 0)
             visible: root.kind !== "danger" && root.kind !== "soft" || root.pressed
             Behavior on color { ColorAnimation { duration: Theme.durFast } }
+        }
+        Ripple {
+            anchors.fill: parent
+            radius: parent.radius
+            control: root
+            color: root.solid ? Theme.primaryForeground : root.kind === "danger" ? Theme.destructive : root.ink
+            strength: root.solid ? 0.16 : 0.10
         }
         FocusRing { shown: root.visualFocus; radius: Theme.radiusMd + 3 }
     }

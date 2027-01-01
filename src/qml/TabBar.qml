@@ -49,6 +49,7 @@ FocusScope {
                     radius: Theme.radiusSm
                     color: area.containsMouse && !tab.current ? Theme.hover : "transparent"
                     Behavior on color { ColorAnimation { duration: Theme.durFast } }
+                    Ripple { id: rip; anchors.fill: parent; radius: parent.radius }
                 }
                 RowLayout {
                     id: content
@@ -83,6 +84,9 @@ FocusScope {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: { root.forceActiveFocus(); root.select(tab.index); }
+                    onPressed: m => rip.press(m.x, m.y)
+                    onReleased: rip.release()
+                    onCanceled: rip.release()
                 }
             }
         }

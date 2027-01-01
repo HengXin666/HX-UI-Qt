@@ -22,6 +22,7 @@ B.MenuItem {
     background: Rectangle {
         radius: Math.max(3, Theme.radiusMd - 2)
         color: item.highlighted ? (item.danger ? Theme.destructiveSoft : Theme.popoverHover) : "transparent"
+        Ripple { anchors.fill: parent; radius: parent.radius; control: item; color: item.ink }
     }
     contentItem: RowLayout {
         id: row

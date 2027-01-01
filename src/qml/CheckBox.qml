@@ -39,6 +39,14 @@ B.CheckBox {
         Behavior on border.color { ColorAnimation { duration: Theme.durFast } }
         Behavior on scale { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOutCubic } }
         FocusRing { shown: cb.visualFocus; radius: parent.radius + 3 }
+        Ripple {
+            anchors.centerIn: parent
+            width: 30; height: 30; radius: 15; z: -1
+            centered: true
+            control: cb
+            color: cb.marked ? Theme.brand : Theme.textPrimary
+            strength: 0.12
+        }
 
         // the tick's strokes only move rightwards, so widening a clip from the left draws it in stroke order
         Item {

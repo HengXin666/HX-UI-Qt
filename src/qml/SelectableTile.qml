@@ -46,6 +46,7 @@ B.AbstractButton {
         border.width: tile.selected ? 1.5 : 0
         border.color: Theme.brand
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
+        Ripple { anchors.fill: parent; radius: parent.radius; control: tile; strength: 0.08 }
         FocusRing { shown: tile.visualFocus; radius: Theme.radiusLg + 3 }
     }
     contentItem: RowLayout {

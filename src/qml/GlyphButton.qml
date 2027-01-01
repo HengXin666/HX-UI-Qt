@@ -47,6 +47,8 @@ B.AbstractButton {
         radius: height / 2
         color: root.filled ? root.color : "transparent"
         opacity: root.filled ? (root.pressed ? 0.8 : root.hovered ? 0.92 : 1) : 1
+        Ripple { anchors.fill: parent; radius: parent.radius; control: root; centered: !root.isText
+                 color: root.filled ? root.ink : root.color; strength: 0.14 }
         FocusRing { shown: root.visualFocus; radius: parent.radius + 3 }
     }
     contentItem: Item {

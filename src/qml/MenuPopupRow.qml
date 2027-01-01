@@ -34,6 +34,7 @@ Item {
         radius: 9
         color: Qt.rgba(1, 1, 1, 0.12)
     }
+    Ripple { id: rip; anchors.fill: parent; radius: 9; color: root.ink; active: !root.separator && root.enabled }
     Item {
         id: lead
         visible: !root.separator
@@ -101,5 +102,6 @@ Item {
     TapHandler {
         enabled: !root.separator && root.enabled
         onTapped: root.clicked()
+        onPressedChanged: pressed ? rip.press(point.position.x, point.position.y) : rip.release()
     }
 }

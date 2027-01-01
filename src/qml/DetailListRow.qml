@@ -29,6 +29,7 @@ Item {
         border.width: line.dropTarget ? 1.5 : line.current && line.view.activeFocus ? 1 : 0
         border.color: Theme.focusRing
         Behavior on color { enabled: line.settled; ColorAnimation { duration: Theme.durFast } }
+        Ripple { id: rip; anchors.fill: parent; radius: parent.radius; strength: 0.06 }
     }
     Row {
         anchors.fill: parent
@@ -92,13 +93,16 @@ Item {
         anchors.fill: parent
         drag.target: line.view.dragData ? dragProxy : null
         onPressed: mouse => {
+            rip.press(mouse.x - 4, mouse.y);
             line.view.forceActiveFocus(Qt.MouseFocusReason);
             if (!line.selected || mouse.modifiers !== Qt.NoModifier)
                 line.view.select(line.index, mouse.modifiers);
             else
                 line.view.currentIndex = line.index;
         }
+        onCanceled: rip.release()
         onReleased: mouse => {
+            rip.release();
             if (!drag.active && line.selected && mouse.modifiers === Qt.NoModifier && line.view.selectionCount > 1)
                 line.view.select(line.index, 0);
             dragProxy.Drag.drop();

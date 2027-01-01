@@ -25,11 +25,21 @@ B.AbstractButton {
     contentItem: Item {
         Rectangle {
             objectName: "knob"
-            width: 16
+            // squish: held, the knob stretches 4 px toward its travel (the on knob grows leftwards)
+            width: sw.pressed && !Theme.reducedMotion ? 20 : 16
             height: 16
             radius: 8
             y: (parent.height - height) / 2
             x: sw.checked ? (sw.width > 0 ? sw.width : sw.implicitWidth) - width - 3 : 3
+            Behavior on width { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOutCubic } }
+            Ripple {
+                anchors.centerIn: parent
+                width: 30; height: 30; radius: 15; z: -1
+                centered: true
+                control: sw
+                color: sw.checked ? Theme.brand : Theme.textPrimary
+                strength: 0.14
+            }
             color: Theme.onSolid
             border.width: Theme.dark || sw.checked ? 0 : 1
             border.color: Theme.divider

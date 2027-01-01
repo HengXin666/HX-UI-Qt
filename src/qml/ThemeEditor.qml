@@ -88,10 +88,16 @@ ColumnLayout {
                 visible: root.showModeSwitch
                 title: qsTr("主题"); text: qsTr("浅色、深色或跟随系统")
                 SegmentedControl {
+                    id: modeSeg
                     size: "sm"
                     model: [{ text: qsTr("浅色"), icon: "sun" }, { text: qsTr("深色"), icon: "moon" }, { text: qsTr("跟随系统"), icon: "monitor" }]
                     currentIndex: Theme.mode === "light" ? 0 : Theme.mode === "dark" ? 1 : 2
-                    onActivated: i => Theme.mode = ["light", "dark", "system"][i]
+                    // the new mode washes over the window from the chosen segment
+                    onActivated: i => {
+                        const p = modeSeg.mapToItem(null, modeSeg.width * (i + 0.5) / 3, modeSeg.height / 2);
+                        modeFx.run(p.x, p.y, () => Theme.mode = ["light", "dark", "system"][i]);
+                    }
+                    ThemeTransition { id: modeFx }
                 }
             }
             ThemePreview {
