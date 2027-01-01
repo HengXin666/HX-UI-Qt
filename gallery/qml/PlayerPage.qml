@@ -7,6 +7,7 @@ import HxUi
 
 Page {
     id: page
+    maxContentWidth: 1120 // a canvas page: wider than the text column
     readonly property string assets: "qrc:/qt/qml/Gallery/assets/"
     property bool playing: false
     property real position: 754

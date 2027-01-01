@@ -5,6 +5,7 @@ import HxUi
 
 Page {
     id: page
+    maxContentWidth: 1120 // a canvas page: wider than the text column
     readonly property string assets: "qrc:/qt/qml/Gallery/assets/"
     readonly property var photos: {
         const titles = ["黄昏.jpg", "晴空.jpg", "夜色.jpg", "晚霞.jpg", "薄荷.jpg", "远山.jpg"];

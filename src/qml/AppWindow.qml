@@ -139,6 +139,7 @@ B.ApplicationWindow {
                     NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }
                 }
             }
+            // the title bar spans the content and the workbench, so the window buttons stay at the window's edge
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -150,23 +151,28 @@ B.ApplicationWindow {
                     window: win
                     text: win.titleText
                 }
-                Item {
-                    id: body
+                RowLayout {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                }
-            }
-            // the workbench column: its width animates, the panel inside slides in with its left edge
-            Item {
-                id: benchColumn
-                readonly property int full: win.workbench ? win.workbench.implicitWidth : 0
-                Layout.fillHeight: true
-                property real w: win.workbench && win.workbenchOpen ? full : 0
-                Layout.preferredWidth: w
-                clip: true // (an invisible item would drop out of the RowLayout: the panel hides instead)
-                children: win.workbench ? [win.workbench] : []
-                Behavior on w {
-                    NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }
+                    spacing: 0
+                    Item {
+                        id: body
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                    }
+                    // the workbench column: its width animates, the panel inside slides in with its left edge
+                    Item {
+                        id: benchColumn
+                        readonly property int full: win.workbench ? win.workbench.implicitWidth : 0
+                        property real w: win.workbench && win.workbenchOpen ? full : 0
+                        Layout.preferredWidth: w
+                        Layout.fillHeight: true
+                        clip: true // (an invisible item would drop out of the RowLayout: the panel hides instead)
+                        children: win.workbench ? [win.workbench] : []
+                        Behavior on w {
+                            NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }
+                        }
+                    }
                 }
             }
         }
@@ -198,6 +204,12 @@ B.ApplicationWindow {
         when: win.reflow && win.sidebar !== null
     }
     Binding { target: win.workbench; property: "x"; value: 0; when: win.workbench !== null }
+    Binding {
+        target: win.workbench
+        property: "cornerRadius"
+        value: Math.max(0, win.cornerRadius - 1)
+        when: win.workbench !== null && win.workbench.cornerRadius !== undefined
+    }
     Binding { target: win.workbench; property: "visible"; value: benchColumn.width > 0; when: win.workbench !== null }
     Binding { target: win.workbench; property: "width"; value: benchColumn.full; when: win.workbench !== null }
     Binding { target: win.workbench; property: "height"; value: benchColumn.height; when: win.workbench !== null }

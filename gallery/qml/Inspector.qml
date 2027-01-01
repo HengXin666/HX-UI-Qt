@@ -26,7 +26,7 @@ Workbench {
     Section {
         title: "当前页"
         KeyValueRow { key: "页面"; value: root.current.title || "" }
-        KeyValueRow { key: "文件"; value: (root.current.file || "") + "Page.qml"; mono: true }
+        KeyValueRow { key: "文件"; value: (root.current.file || "").charAt(0).toUpperCase() + (root.current.file || "").slice(1) + "Page.qml"; mono: true }
     }
     Section {
         title: "主题"

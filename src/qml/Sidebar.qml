@@ -89,7 +89,8 @@ Rectangle {
         RowLayout {
             id: headerRow
             Layout.fillWidth: true
-            Layout.preferredHeight: Theme.titleBarHeight + Theme.space2
+            Layout.preferredHeight: Theme.titleBarHeight
+            Layout.bottomMargin: Theme.space1
             Layout.leftMargin: Theme.space4
             Layout.rightMargin: Theme.space3
             spacing: Theme.space2

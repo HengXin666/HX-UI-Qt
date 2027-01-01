@@ -7,6 +7,7 @@ import "demo.js" as Demo
 
 Page {
     id: page
+    maxContentWidth: 1120 // a canvas page: wider than the text column
     property string current: "香港 01"
     property var nodes: Demo.nodes()
     property string filter: ""

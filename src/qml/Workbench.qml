@@ -18,12 +18,25 @@ Rectangle {
     property string title: ""
     property int panelWidth: 320
     property bool closable: true
+    property int cornerRadius: 0 // set by AppWindow: the window's bottom-right corner
     property alias actions: actionRow.data
     default property alias content: body.data
     signal closeRequested()
 
     implicitWidth: panelWidth
-    color: Theme.sidebar
+    color: "transparent"
+
+    // one fill, rounded at the bottom right only (to follow the window frame)
+    Item {
+        anchors.fill: parent
+        clip: true
+        Rectangle {
+            x: -root.cornerRadius; y: -root.cornerRadius
+            width: parent.width + root.cornerRadius; height: parent.height + root.cornerRadius
+            radius: root.cornerRadius
+            color: Theme.sidebar
+        }
+    }
 
     Divider { orientation: Qt.Vertical; height: parent.height }
 
@@ -33,7 +46,8 @@ Rectangle {
         spacing: 0
         RowLayout {
             Layout.fillWidth: true
-            Layout.preferredHeight: Theme.titleBarHeight
+            Layout.preferredHeight: Theme.controlHeightLg
+            Layout.topMargin: Theme.space1
             Layout.leftMargin: Theme.space4
             Layout.rightMargin: Theme.space2
             spacing: Theme.space1
@@ -60,14 +74,15 @@ Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            contentHeight: body.implicitHeight + Theme.space4
+            contentHeight: body.implicitHeight + 2 * Theme.space4
             boundsBehavior: Flickable.StopAtBounds
             B.ScrollBar.vertical: ScrollBar {}
             ColumnLayout {
                 id: body
                 x: Theme.space4
+                y: Theme.space2
                 width: flick.width - 2 * Theme.space4
-                spacing: Theme.space3
+                spacing: Theme.space5
             }
         }
     }
