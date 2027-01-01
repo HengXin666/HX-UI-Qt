@@ -23,6 +23,7 @@ set(HXUI_QML
     qml/TaskPanel.qml qml/PreviewOverlay.qml
     qml/Section.qml qml/Inset.qml qml/Divider.qml qml/Stack.qml qml/Workbench.qml qml/Slider.qml
     qml/CommandPalette.qml qml/Inspector.qml qml/SettingsPage.qml qml/SettingsSection.qml qml/SettingsGroup.qml
+    qml/ColorPicker.qml qml/ColorField.qml qml/ThemePresetCard.qml qml/ThemePreview.qml qml/ThemeShare.qml qml/ThemeEditor.qml
     generated/Theme.qml generated/Icons.qml
 )
 set_source_files_properties(generated/Theme.qml generated/Icons.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
