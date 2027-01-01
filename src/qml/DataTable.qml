@@ -11,6 +11,7 @@
 // draws its text as a Badge of that tone; "" falls back to plain text). Cells elide; delegates are reused.
 // An action column ({ key: "close", icon: "x", tip: "关闭", width: 40 }) draws an IconButton per row and
 // emits cellAction(row, key, rowData). Right click emits rowMenuRequested(row, rowData) (pop a Menu).
+// Frameless: a header over a hairline, rows divided by hairlines, a hover fill and a selected fill.
 // Live models: sourceModel takes a list model instead of `rows`; column keys are its role names. The host
 // sorts it (set sortLocally: false and handle sortRequested); inserts, removals and updates stream in
 // without a reset, so scroll position holds. `count` is the number of rows shown.
@@ -27,7 +28,7 @@ Rectangle {
     property bool sortAscending: true
     property bool sortLocally: true
     property int selectedRow: -1
-    property int rowHeight: 36
+    property int rowHeight: Theme.rowHeight
     property int hoveredRow: -1
     readonly property var model: sourceModel ? ltm : tm
     readonly property int count: sourceModel ? ltm.count : tm.count
@@ -63,8 +64,7 @@ Rectangle {
     implicitWidth: 480
     implicitHeight: 280
     radius: Theme.radiusLg
-    color: Theme.card
-    border.color: Theme.border
+    color: "transparent"
     clip: true
 
     TableRowsModel { id: tm; columns: root.sourceModel ? [] : root.columns.map(c => c.key) }
@@ -73,13 +73,10 @@ Rectangle {
     // header
     Rectangle {
         id: header
-        x: 1; y: 1
-        width: parent.width - 2
-        height: 34
-        color: Theme.muted
-        radius: root.radius - 1
-        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: parent.radius; color: parent.color }
-        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.border }
+        width: parent.width
+        height: Theme.controlHeight
+        color: "transparent"
+        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.divider }
         Row {
             x: -view.contentX
             height: parent.height
@@ -100,7 +97,7 @@ Rectangle {
                         layoutDirection: head.modelData.align === "right" ? Qt.RightToLeft : Qt.LeftToRight
                         Text {
                             text: head.modelData.icon ? (head.modelData.title || "") : (head.modelData.title || head.modelData.key)
-                            color: head.sorted || headArea.containsMouse ? Theme.foreground : Theme.mutedForeground
+                            color: head.sorted || headArea.containsMouse ? Theme.textPrimary : Theme.textSecondary
                             font.pixelSize: Theme.fontSmall
                             font.weight: Font.Medium
                             elide: Text.ElideRight
@@ -110,7 +107,7 @@ Rectangle {
                             visible: head.sorted || headArea.containsMouse
                             name: head.sorted ? (root.sortAscending ? "arrow-up" : "arrow-down") : "arrow-up-down"
                             size: 12
-                            color: head.sorted ? Theme.brand : Theme.textFaint
+                            color: head.sorted ? Theme.textPrimary : Theme.textFaint
                         }
                         Item { Layout.fillWidth: true }
                     }
@@ -130,8 +127,7 @@ Rectangle {
     TableView {
         id: view
         anchors.fill: parent
-        anchors.topMargin: header.height + 1
-        anchors.margins: 1
+        anchors.topMargin: header.height
         clip: true
         model: root.model
         reuseItems: true
@@ -161,16 +157,17 @@ Rectangle {
             }
             readonly property string tone: badgeTone()
             function cellColor() {
-                const base = column === 0 ? Theme.foreground : Theme.mutedForeground;
+                const base = column === 0 ? Theme.textPrimary : Theme.textSecondary;
                 if (!col.color) return base;
                 try { return col.color(value, rowData || ({})) || base; } catch (e) { return base; }
             }
-            color: row === root.selectedRow ? Theme.brandSoft : row === root.hoveredRow ? Theme.hover : "transparent"
-            Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.border; opacity: 0.7 }
+            color: row === root.selectedRow ? Theme.selected : row === root.hoveredRow ? Theme.hover : "transparent"
+            Behavior on color { ColorAnimation { duration: Theme.durFast } }
+            Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.divider }
             IconButton {
                 visible: !!cell.col.icon
                 anchors.centerIn: parent
-                size: 26
+                size: Theme.controlHeightSm - 2
                 iconSize: 14
                 iconName: cell.col.icon || ""
                 tip: cell.col.tip || ""

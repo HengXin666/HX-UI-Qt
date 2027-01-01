@@ -63,8 +63,8 @@ Rectangle {
                 Text {
                     visible: text.length > 0
                     text: card.subtitle
-                    color: Theme.textFaint
-                    font.pixelSize: Theme.fontCaption
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontSmall
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
                 }

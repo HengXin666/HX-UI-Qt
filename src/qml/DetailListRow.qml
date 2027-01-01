@@ -19,10 +19,10 @@ Item {
         anchors.fill: parent
         anchors.leftMargin: 4
         anchors.rightMargin: 4
-        radius: Theme.radiusSm
-        color: line.dropTarget || line.selected ? Theme.brandSoft : hover.hovered ? Theme.hover : "transparent"
-        border.width: line.dropTarget ? 2 : line.current && line.view.activeFocus ? 1 : 0
-        border.color: line.dropTarget ? Theme.brand : Theme.ring
+        radius: Theme.radiusMd
+        color: line.dropTarget ? Theme.accentSoft : line.selected ? Theme.selected : hover.hovered ? Theme.hover : "transparent"
+        border.width: line.dropTarget ? 1.5 : line.current && line.view.activeFocus ? 1 : 0
+        border.color: Theme.focusRing
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
     }
     Row {
@@ -47,7 +47,7 @@ Item {
                 visible: icon.source.toString() === ""
                 name: line.model[line.view.iconNameRole] || "file"
                 size: 16
-                color: Theme.mutedForeground
+                color: Theme.textSecondary
             }
             Text {
                 anchors.left: icon.right
@@ -58,7 +58,7 @@ Item {
                 visible: line.view.renameIndex !== line.index
                 text: line.model[line.view.titleRole] || ""
                 elide: Text.ElideMiddle
-                color: Theme.foreground
+                color: Theme.textPrimary
                 font.pixelSize: Theme.fontBody
             }
         }
@@ -75,7 +75,7 @@ Item {
                 horizontalAlignment: modelData.align === "right" ? Text.AlignRight : Text.AlignLeft
                 text: line.model[modelData.role] !== undefined ? String(line.model[modelData.role]) : ""
                 elide: Text.ElideRight
-                color: Theme.mutedForeground
+                color: Theme.textSecondary
                 font.pixelSize: Theme.fontSmall
                 font.features: { "tnum": 1 }
             }

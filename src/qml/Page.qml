@@ -34,7 +34,15 @@ Flickable {
 
     clip: true
     // the software scene graph does not clip Shape icons (they would paint outside the page); a layer does
-    layer.enabled: GraphicsInfo.api === GraphicsInfo.Software && contentHeight > height
+    layer.enabled: GraphicsInfo.api === GraphicsInfo.Software && contentHeight > height && entered === 1
+    // the page paints its own background: a layer starts from a cleared (black) texture, and a page stacked over
+    // another (a transition) must not show through
+    Rectangle {
+        parent: page
+        z: -1
+        anchors.fill: parent
+        color: Theme.background
+    }
     contentWidth: width
     contentHeight: scrollable ? col.implicitHeight + 2 * padding : height
     interactive: scrollable

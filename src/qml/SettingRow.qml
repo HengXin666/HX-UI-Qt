@@ -15,7 +15,7 @@ ColumnLayout {
     Layout.fillWidth: true
     spacing: Theme.space3
 
-    Rectangle { visible: root.divider; Layout.fillWidth: true; implicitHeight: 1; color: Theme.border }
+    Rectangle { visible: root.divider; Layout.fillWidth: true; implicitHeight: 1; color: Theme.divider }
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.space4
@@ -23,7 +23,7 @@ ColumnLayout {
             visible: root.iconName !== ""
             name: root.iconName
             size: 16
-            color: Theme.mutedForeground
+            color: Theme.textSecondary
             Layout.alignment: Qt.AlignTop
             Layout.topMargin: 1
         }
@@ -33,7 +33,7 @@ ColumnLayout {
             Text {
                 Layout.fillWidth: true
                 text: root.title
-                color: Theme.foreground
+                color: Theme.textPrimary
                 font.pixelSize: Theme.fontBody
                 elide: Text.ElideRight
             }
@@ -41,8 +41,8 @@ ColumnLayout {
                 Layout.fillWidth: true
                 visible: text.length > 0
                 text: root.text
-                color: Theme.textFaint
-                font.pixelSize: Theme.fontCaption
+                color: Theme.textSecondary
+                font.pixelSize: Theme.fontSmall
                 wrapMode: Text.Wrap
                 lineHeight: 1.15
             }

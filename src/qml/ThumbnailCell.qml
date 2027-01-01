@@ -117,7 +117,7 @@ Item {
         x: frame.x
         width: frame.width
         text: cell.row[cell.view.titleRole] || ""
-        color: cell.current || cell.selected ? Theme.foreground : Theme.mutedForeground
+        color: cell.current || cell.selected ? Theme.textPrimary : Theme.textSecondary
         font.pixelSize: Theme.fontSmall
         elide: Text.ElideMiddle
         horizontalAlignment: Text.AlignHCenter

@@ -13,17 +13,17 @@ RowLayout {
     property bool mono: false
     property bool copyable: false
     property bool wrap: false
-    property color valueColor: Theme.foreground
+    property color valueColor: Theme.textPrimary
     property int keyMaxWidth: 220 // longer keys elide
     signal copied()
     Layout.fillWidth: true
     spacing: Theme.space3
-    Layout.minimumHeight: 32
+    Layout.minimumHeight: Theme.controlHeight
 
     Text {
         id: keyText
         text: root.key
-        color: Theme.mutedForeground
+        color: Theme.textSecondary
         font.pixelSize: Theme.fontBody
         elide: Text.ElideRight
         // natural widths from metrics: an elided Text reports a smaller implicitWidth, which would feed back
@@ -61,7 +61,7 @@ RowLayout {
         property bool done: false
         iconName: done ? "check" : "copy"
         active: done
-        size: 26
+        size: Theme.controlHeightSm - 2
         iconSize: 14
         tip: done ? qsTr("已复制") : qsTr("复制")
         onClicked: {

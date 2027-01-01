@@ -1,4 +1,4 @@
-// EmptyState: centred placeholder for an empty list or page: icon, title, hint and an optional action.
+// EmptyState: centred placeholder for an empty list or page: a thin faint icon, title, hint and an optional action.
 //   EmptyState { iconName: "inbox"; title: "还没有订阅"; text: "粘贴订阅地址开始"; actionText: "添加订阅"; onAction: ... }
 import QtQuick
 import QtQuick.Layouts
@@ -13,20 +13,18 @@ ColumnLayout {
     signal action()
     spacing: Theme.space2
 
-    Rectangle {
+    Icon {
         Layout.alignment: Qt.AlignHCenter
         Layout.bottomMargin: Theme.space2
-        implicitWidth: 52
-        implicitHeight: 52
-        radius: 26
-        color: Theme.muted
-        border.color: Theme.border
-        Icon { anchors.centerIn: parent; name: root.iconName; size: 22; color: Theme.mutedForeground }
+        name: root.iconName
+        size: 28
+        strokeWidth: 1.5
+        color: Theme.textFaint
     }
     Text {
         Layout.alignment: Qt.AlignHCenter
         text: root.title
-        color: Theme.foreground
+        color: Theme.textPrimary
         font.pixelSize: Theme.fontLarge
         font.weight: Font.DemiBold
     }
@@ -35,7 +33,7 @@ ColumnLayout {
         Layout.maximumWidth: 360
         visible: text.length > 0
         text: root.text
-        color: Theme.mutedForeground
+        color: Theme.textSecondary
         font.pixelSize: Theme.fontBody
         wrapMode: Text.Wrap
         horizontalAlignment: Text.AlignHCenter
