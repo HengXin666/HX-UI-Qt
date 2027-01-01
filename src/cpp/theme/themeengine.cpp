@@ -203,6 +203,9 @@ QVariantMap HxThemeEngine::derive(const ThemeVariant &v) {
     p[QStringLiteral("glassEdge")] = withAlpha(blackA, D ? 0.55 : 0.1);
     // liquid material: a bright lit rim, and the lens tint that adapts to the backdrop's luminance
     p[QStringLiteral("glassSpecular")] = withAlpha(whiteA, D ? 0.55 : 0.9);
+    // liquid: the luminous band along the top / leading edge, and the soft inner shadow at the rim (thickness)
+    p[QStringLiteral("glassGlow")] = withAlpha(whiteA, D ? 0.13 : 0.55);
+    p[QStringLiteral("glassInnerShadow")] = withAlpha(blackA, D ? 0.32 : 0.09);
     p[QStringLiteral("glassLensTint")] = withAlpha(mix(glassBase, whiteA, D ? 0.12 : 0.5), D ? 0.18 : 0.22);
     p[QStringLiteral("glassLensTintLight")] = withAlpha(mix(glassBase, blackA, D ? 0.2 : 0.04), D ? 0.24 : 0.12);
     p[QStringLiteral("glassShadow")] = withAlpha(blackA, D ? 0.5 : 0.16);
@@ -217,6 +220,8 @@ QVariantMap HxThemeEngine::derive(const ThemeVariant &v) {
     p[QStringLiteral("card")] = step(D ? (sL < 0.08 ? 0.06 : 0.032) : 0.02); // near-black needs a bigger step
     const QColor elevated = D ? step(0.075) : S;
     p[QStringLiteral("elevated")] = elevated;
+    // liquid floating panels (command palette, toasts): the glass keeps them readable over busy content
+    p[QStringLiteral("glassPanel")] = withAlpha(elevated, D ? 0.78 : 0.8);
     p[QStringLiteral("muted")] = step(D ? 0.06 : 0.045);
     p[QStringLiteral("neutralAccent")] = step(D ? 0.09 : 0.07);
     p[QStringLiteral("hover")] = inkA(D ? 0.06 : 0.045);

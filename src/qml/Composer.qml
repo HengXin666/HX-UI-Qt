@@ -28,10 +28,17 @@ Rectangle {
 
     implicitHeight: 91
     radius: 14
-    color: Theme.card
-    border.width: 1
-    border.color: field.activeFocus ? Theme.borderStrong : Theme.border
-    Behavior on border.color { ColorAnimation { duration: Theme.durFast } }
+    color: "transparent" // the surface below: flat card, or a LiquidGlass pane under Theme.material "liquid"
+    property alias backdrop: surface.backdrop // what the liquid surface refracts (e.g. the message list behind)
+    LiquidSurface {
+        id: surface
+        anchors.fill: parent
+        radius: root.radius
+        capsule: false
+        color: Theme.card
+        borderColor: field.activeFocus ? Theme.borderStrong : Theme.border
+        Behavior on borderColor { ColorAnimation { duration: Theme.durFast } }
+    }
 
     function submit() {
         if (field.text.trim() === "")

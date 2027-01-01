@@ -6,6 +6,7 @@
 //   TitleBar { window: win; text: "对话"; TitleBarButton { iconName: "pin" } } // 36 px grey circle actions
 //   TitleBar { window: win; text: "React 小游戏"; titleSize: Theme.fontSmall; chip: "ubuntu"; chipIcon: "server" }
 // chip: a small accent-tinted tag after the title (an icon + short text), e.g. the machine a session runs on.
+// Theme.material "liquid" sets the actions and the window buttons each on a LiquidGlass capsule (LiquidSurface).
 // Children become actions before the window buttons. AppWindow includes one already (titleCrumbs, titleActions).
 // The last crumb is the current place (primary ink), earlier ones are weak; no separators or frames.
 import QtQuick
@@ -28,6 +29,7 @@ Item {
     property int contentTopMargin: 0
     default property alias actions: actionRow.data
     property alias leading: leadRow.data
+    readonly property real pad: actionGlass.liquid ? Theme.space1 : 0 // room inside a liquid capsule
     readonly property bool maximized: window && (window.visibility === Window.Maximized || window.visibility === Window.FullScreen)
     signal closeRequested()
     signal sidebarToggleRequested()
@@ -146,23 +148,42 @@ Item {
             font.pixelSize: Theme.fontSmall
             elide: Text.ElideRight
         }
-        Row { id: actionRow; spacing: Theme.space2; Layout.alignment: Qt.AlignVCenter }
-        Item { visible: actionRow.children.length > 0; implicitWidth: Theme.space2 }
-        WindowButton { visible: bar.showMinimize; iconName: "minus"; tip: qsTr("最小化"); onClicked: bar.window.showMinimized() }
-        WindowButton {
-            visible: bar.showMaximize
-            iconName: bar.maximized ? "copy" : "square"
-            iconSize: 12
-            tip: bar.maximized ? qsTr("还原") : qsTr("最大化")
-            onClicked: bar.toggleMaximized()
+        Item {
+            visible: actionRow.visibleChildren.length > 0
+            Layout.alignment: Qt.AlignVCenter
+            implicitWidth: actionRow.implicitWidth + 2 * bar.pad
+            implicitHeight: actionRow.implicitHeight + bar.pad
+            LiquidSurface { id: actionGlass; anchors.fill: parent }
+            Row { id: actionRow; anchors.centerIn: parent; spacing: Theme.space2 }
         }
-        WindowButton {
-            visible: bar.showClose
-            iconName: "x"
-            iconSize: 15
-            kind: "danger"
-            tip: qsTr("关闭")
-            onClicked: { bar.closeRequested(); bar.window.close(); }
+        Item { visible: actionRow.children.length > 0; implicitWidth: Theme.space2 }
+        Item {
+            visible: winRow.visibleChildren.length > 0
+            Layout.alignment: Qt.AlignVCenter
+            implicitWidth: winRow.implicitWidth + 2 * bar.pad
+            implicitHeight: winRow.implicitHeight + bar.pad
+            LiquidSurface { anchors.fill: parent }
+            Row {
+                id: winRow
+                anchors.centerIn: parent
+                spacing: Theme.space1
+                WindowButton { visible: bar.showMinimize; iconName: "minus"; tip: qsTr("最小化"); onClicked: bar.window.showMinimized() }
+                WindowButton {
+                    visible: bar.showMaximize
+                    iconName: bar.maximized ? "copy" : "square"
+                    iconSize: 12
+                    tip: bar.maximized ? qsTr("还原") : qsTr("最大化")
+                    onClicked: bar.toggleMaximized()
+                }
+                WindowButton {
+                    visible: bar.showClose
+                    iconName: "x"
+                    iconSize: 15
+                    kind: "danger"
+                    tip: qsTr("关闭")
+                    onClicked: { bar.closeRequested(); bar.window.close(); }
+                }
+            }
         }
     }
 }

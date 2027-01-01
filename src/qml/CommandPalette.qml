@@ -86,7 +86,7 @@ B.Popup {
     onClosed: input.text = ""
 
     B.Overlay.modal: Rectangle { color: Theme.scrim }
-    background: PopupSurface { radius: Theme.radiusXl; elevation: 2 }
+    background: PopupSurface { radius: Theme.radiusXl; elevation: 2; liquid: true }
     enter: Transition {
         ParallelAnimation {
             NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.durFast; easing.type: Easing.OutCubic }

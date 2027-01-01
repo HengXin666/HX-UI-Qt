@@ -249,6 +249,8 @@ AppWindow {
         else if (shot.extra === "translucent") Theme.engine.setPrimitive(shot.theme, "translucentSidebar", true);
         else if (shot.extra === "frosted") Theme.engine.applyPreset("Frosted");
         else if (shot.extra === "liquid") Theme.engine.applyPreset("Liquid Glass");
+        else if (shot.extra === "liquidPalette") { Theme.engine.applyPreset("Liquid Glass"); jump.open(); }
+        else if (shot.extra === "liquidToasts") { Theme.engine.applyPreset("Liquid Glass"); it.burst(); }
         else if (shot.extra === "lens") it.placeLens();
     }
     function finishShot(shot) {

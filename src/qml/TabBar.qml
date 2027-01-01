@@ -3,7 +3,8 @@
 //   TabBar { model: ["Merge", { text: "Script", icon: "code", dot: true }]; currentIndex: 0; onActivated: i => ... }
 // model items: strings or { text, icon, dot, count }; `dot` marks unsaved / attention, `count` a number.
 // Clicking sets currentIndex and emits activated(index). Keyboard: Left / Right.
-// A hairline runs under the whole bar (line: false hides it).
+// A hairline runs under the whole bar (line: false hides it). Theme.material "liquid" sets the tabs on a LiquidGlass
+// capsule (LiquidSurface).
 import QtQuick
 import QtQuick.Layouts
 
@@ -28,6 +29,7 @@ FocusScope {
     Keys.onRightPressed: select(currentIndex + 1)
 
     Rectangle { visible: root.line; anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.divider }
+    LiquidSurface { width: row.width; height: row.height - 4 }
     Row {
         id: row
         height: parent.height

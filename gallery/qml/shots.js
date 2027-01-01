@@ -48,5 +48,10 @@ var extras = [
     { on: "feedback", extra: "ctxMenu", file: "feedback-context-menu", wait: 400 },
     { on: "charts", extra: "chartHover", file: "charts-hover" },
     { on: "charts", extra: "scroll1", file: "charts-2" }, { on: "charts", extra: "scroll2", file: "charts-3" },
-    { on: "charts", extra: "scroll3", file: "charts-4" }, { on: "charts", extra: "scroll9", file: "charts-5" }
+    { on: "charts", extra: "scroll3", file: "charts-4" }, { on: "charts", extra: "scroll9", file: "charts-5" },
+    // Frosted vs Liquid on a page with a toolbar (title actions, composer), the segmented controls, the palette and toasts
+    { on: "replica", extra: "frosted", file: "replica-frosted" }, { on: "replica", extra: "liquid", file: "replica-liquid" },
+    { on: "controls", extra: "frosted", file: "controls-frosted" }, { on: "controls", extra: "liquid", file: "controls-liquid" },
+    { on: "shell", extra: "liquidPalette", file: "shell-palette-liquid", wait: 300 },
+    { on: "feedback", extra: "liquidToasts", file: "toasts-liquid", wait: 700 }
 ];

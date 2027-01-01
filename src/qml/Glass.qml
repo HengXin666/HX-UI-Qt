@@ -1,5 +1,8 @@
-// Glass: the sidebar material, a pane that lets the desktop through blurred, saturated and tinted (vibrancy),
-// with a specular rim, an inner top highlight and a faint dark hairline outside, like macOS 26 glass.
+// Glass: the sidebar material, a pane that lets the desktop through blurred, saturated and tinted (vibrancy).
+// Theme.material decides its look: "frosted" is flat Apple vibrancy (blurred backdrop + tint, no rim, outline or
+// highlight line); "liquid" is a much lighter tint with a soft luminous band along the top and leading edge, an
+// inner glow, and a soft inner shadow at the trailing and bottom rim that gives the pane thickness (gradients,
+// no 1 px lines, so it reads the same in the software renderer); the opaque tier keeps a quiet rim.
 // Tiers (tier reads which one is on):
 //   "blur"      compositorBlur: the window leaves this region unpainted and the compositor (KWin through
 //               HxBackdropBlur) blurs the desktop behind it; Glass adds the tint and the rim only.
@@ -33,6 +36,8 @@ Item {
     readonly property Item backdropItem: backdrop
     readonly property real rl: roundLeft ? radius : 0
     readonly property real rr: roundRight ? radius : 0
+    readonly property bool liquid: Theme.material === "liquid" && tier !== "opaque"
+    readonly property bool flat: tier !== "opaque" && !liquid // frosted vibrancy: tint only
 
     component Shape4: Rectangle {
         topLeftRadius: root.rl
@@ -78,7 +83,7 @@ Item {
     Item {
         anchors.fill: parent
         clip: !root.roundLeft || !root.roundRight
-        visible: Theme.material === "liquid" && root.tier !== "opaque"
+        visible: root.liquid
         LiquidGlass {
             x: root.roundLeft ? 0 : -root.radius
             width: parent.width + (root.roundLeft ? 0 : root.radius) + (root.roundRight ? 0 : root.radius)
@@ -90,6 +95,7 @@ Item {
             refraction: 18
             bezel: 22
             blur: 0
+            specular: 0.35 // the glow bands below carry the light; no bright 1 px line
             tintDark: "transparent"
             tintLight: "transparent"
         }
@@ -99,40 +105,75 @@ Item {
         anchors.fill: parent
         color: root.tier === "opaque" ? Theme.sidebarSolid : Theme.glassTint
     }
-    // inner top highlight: light falling on the upper part of the pane
+    // liquid: luminous band along the top and the leading edge, an inner glow, and the inner shadow at the rim
     Shape4 {
-        anchors.fill: parent
-        visible: root.tier !== "opaque" && root.rim
+        visible: root.liquid
+        width: parent.width
+        height: Math.min(parent.height * 0.24, 180)
+        bottomLeftRadius: 0
+        bottomRightRadius: 0
         gradient: Gradient {
-            GradientStop { position: 0; color: Theme.glassHighlight }
-            GradientStop { position: 0.35; color: "transparent" }
+            GradientStop { position: 0; color: Theme.glassGlow }
+            GradientStop { position: 0.45; color: Qt.rgba(Theme.glassGlow.r, Theme.glassGlow.g, Theme.glassGlow.b, Theme.glassGlow.a * 0.35) }
+            GradientStop { position: 1; color: "transparent" }
         }
     }
-    // rim: a base ring all round, brighter along the top edge and corners (specular)
     Shape4 {
-        visible: root.rim
+        visible: root.liquid
+        width: Math.min(parent.width * 0.18, 40)
+        height: parent.height
+        topRightRadius: 0
+        bottomRightRadius: 0
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: Theme.glassGlow }
+            GradientStop { position: 1; color: "transparent" }
+        }
+    }
+    Shape4 { // inner glow: the whole pane a touch lighter towards its middle-top
+        visible: root.liquid
+        anchors.fill: parent
+        gradient: Gradient {
+            GradientStop { position: 0; color: Theme.glassHighlight }
+            GradientStop { position: 0.6; color: "transparent" }
+        }
+    }
+    Shape4 {
+        visible: root.liquid
+        anchors.right: parent.right
+        width: Math.min(parent.width * 0.08, 16)
+        height: parent.height
+        topLeftRadius: 0
+        bottomLeftRadius: 0
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: "transparent" }
+            GradientStop { position: 1; color: Theme.glassInnerShadow }
+        }
+    }
+    Shape4 {
+        visible: root.liquid
+        anchors.bottom: parent.bottom
+        width: parent.width
+        height: Math.min(parent.height * 0.06, 22)
+        topLeftRadius: 0
+        topRightRadius: 0
+        gradient: Gradient {
+            GradientStop { position: 0; color: "transparent" }
+            GradientStop { position: 1; color: Theme.glassInnerShadow }
+        }
+    }
+    // rim: the opaque tier's quiet ring (no rim on translucent glass)
+    Shape4 {
+        visible: root.rim && root.tier === "opaque"
         anchors.fill: parent
         color: "transparent"
         border.width: Theme.hairline
-        border.color: root.tier === "opaque" ? Theme.divider : Theme.glassRimSoft
-    }
-    Item {
-        visible: root.rim && root.tier !== "opaque"
-        anchors.left: parent.left
-        anchors.right: parent.right
-        height: Math.min(parent.height, Math.max(root.radius * 2, 24))
-        clip: true
-        Shape4 {
-            width: root.width
-            height: root.height
-            color: "transparent"
-            border.width: Theme.hairline
-            border.color: Theme.glassRim
-        }
+        border.color: Theme.divider
     }
     // faint dark hairline just outside, so the pane reads against a light content plane
     Shape4 {
-        visible: root.rim && root.floating
+        visible: root.rim && root.floating && root.tier === "opaque"
         anchors.fill: parent
         anchors.margins: -Theme.hairline
         color: "transparent"

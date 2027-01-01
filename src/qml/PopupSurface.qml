@@ -4,18 +4,22 @@
 // vanish), so there a few stacked translucent rings stand in for the blur.
 //   background: PopupSurface { radius: Theme.radiusLg }
 //   elevation: 0 flat | 1 menu, tooltip, toast | 2 dialog
+// liquid: true lets Theme.material "liquid" turn it into a LiquidGlass pane refracting the window's content plane
+// (LiquidSurface, with LiquidGlass's own shadow); frosted / solid keep the elevated fill.
 import QtQuick
 import QtQuick.Effects
 
 Rectangle {
     id: root
     property real elevation: 1
+    property bool liquid: false
+    readonly property bool liquidOn: liquid && glass.liquid
     readonly property bool software: GraphicsInfo.api === GraphicsInfo.Software
     radius: Theme.radiusLg
-    color: Theme.elevated
-    border.width: Theme.hairline
+    color: liquidOn ? "transparent" : Theme.elevated
+    border.width: liquidOn ? 0 : Theme.hairline
     border.color: Theme.dark ? Theme.borderStrong : Theme.border
-    layer.enabled: elevation > 0 && !software
+    layer.enabled: elevation > 0 && !software && !liquidOn
     layer.effect: MultiEffect {
         shadowEnabled: true
         shadowColor: Theme.shadow
@@ -26,7 +30,7 @@ Rectangle {
         autoPaddingEnabled: true
     }
     Repeater { // software fallback for the blurred shadow
-        model: root.software && root.elevation > 0 ? (root.elevation > 1 ? 6 : 3) : 0
+        model: root.software && root.elevation > 0 && !root.liquidOn ? (root.elevation > 1 ? 6 : 3) : 0
         Rectangle {
             required property int index
             readonly property real spread: 1 + index * (root.elevation > 1 ? 3 : 2)
@@ -38,5 +42,15 @@ Rectangle {
             radius: root.radius + spread
             color: Qt.rgba(Theme.shadow.r, Theme.shadow.g, Theme.shadow.b, Theme.shadow.a * (root.elevation > 1 ? 0.09 : 0.1))
         }
+    }
+    LiquidSurface {
+        id: glass
+        z: -1
+        anchors.fill: parent
+        visible: root.liquid
+        radius: root.radius
+        capsule: false
+        shadow: root.elevation > 0
+        panel: true
     }
 }

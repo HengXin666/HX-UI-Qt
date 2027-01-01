@@ -1,6 +1,7 @@
 // SegmentedControl: pick one of a few options (quiet: borderless soft track); a lighter thumb slides to the current one (Theme easing).
 //   SegmentedControl { model: ["规则", "全局", "直连"]; currentIndex: 0; onActivated: i => mode = i }
 // model items may be strings or { text, icon } objects. Keyboard: Left / Right move the selection.
+// Theme.material "liquid" turns the track into a LiquidGlass capsule (LiquidSurface); frosted / solid keep it flat.
 import QtQuick
 import QtQuick.Layouts
 
@@ -26,11 +27,12 @@ FocusScope {
     Keys.onLeftPressed: select(currentIndex - 1)
     Keys.onRightPressed: select(currentIndex + 1)
 
-    Rectangle {
+    LiquidSurface {
+        id: track
         anchors.fill: parent
         radius: Theme.radiusMd
         color: Theme.hover // a barely-there track
-        FocusRing { shown: root.activeFocus; radius: Theme.radiusMd + 3 }
+        FocusRing { shown: root.activeFocus; radius: (track.liquid ? track.liquidRadius : Theme.radiusMd) + 3 }
     }
     Rectangle {
         id: thumb
@@ -39,7 +41,7 @@ FocusScope {
         y: 3
         width: cur ? cur.width : 0
         height: root.h - 6
-        radius: Math.max(2, Theme.radiusMd - 3)
+        radius: track.liquid ? height / 2 : Math.max(2, Theme.radiusMd - 3)
         color: Theme.pressed // Codex: the selected block is one quiet tonal step, no border, no shadow
         // a short spring: the block overshoots a hair and settles (HX-UI-KT Motion.snappy; springs only on indicators)
         Behavior on x { NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeSpring } }

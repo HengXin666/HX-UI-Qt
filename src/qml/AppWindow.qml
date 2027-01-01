@@ -61,6 +61,8 @@ B.ApplicationWindow {
     property bool pointerCursors: false // true turns Theme.pointerCursors on: clickable controls show the pointing hand
     Binding { target: Theme; property: "pointerCursors"; value: true; when: win.pointerCursors }
     default property alias content: body.data
+    // the content plane, which LiquidSurface controls floating over it (toasts, command palette) refract
+    readonly property Item liquidBackdrop: body
     signal commandPaletteRequested()
 
     readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen

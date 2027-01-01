@@ -116,6 +116,9 @@ QtObject {
     readonly property color glassHighlight: derived.glassHighlight // inner top highlight of a Glass pane (fades downwards)
     readonly property color glassEdge: derived.glassEdge // faint dark hairline just outside a Glass pane
     readonly property color glassSpecular: derived.glassSpecular // specular highlight of the liquid material: the lit side of the rim
+    readonly property color glassGlow: derived.glassGlow // liquid material: the soft luminous band along the top / leading edge of the glass
+    readonly property color glassInnerShadow: derived.glassInnerShadow // liquid material: the soft inner shadow at the glass rim (its thickness)
+    readonly property color glassPanel: derived.glassPanel // liquid material: the fill over a floating glass panel (palette, toast), for legibility
     readonly property color glassLensTint: derived.glassLensTint // LiquidGlass tint over a dark backdrop (adaptive: lightens dark content)
     readonly property color glassLensTintLight: derived.glassLensTintLight // LiquidGlass tint over a light backdrop (adaptive: darkens it)
     readonly property color glassShadow: derived.glassShadow // soft shadow a floating Glass pane casts on the content plane

@@ -138,6 +138,7 @@ Item {
                     width: Math.min(row.implicitWidth + 28, parent.width)
                     height: Math.max(Theme.controlHeightLg + 4, row.implicitHeight + 16)
                     radius: Theme.radiusLg
+                    liquid: true // a LiquidGlass toast under Theme.material "liquid"
                     RowLayout {
                         id: row
                         anchors.centerIn: parent

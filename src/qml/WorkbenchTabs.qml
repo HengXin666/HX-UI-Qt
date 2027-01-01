@@ -7,6 +7,7 @@
 //   }
 //   WorkbenchTabs { attached: true; y: panel.y - height }   // the current tab opens into a Theme.card panel
 // Tab keys: title, icon (Lucide), closable (default true), count (a small accent count after the title, > 0). Signals: activated(i), closeRequested(i), addRequested().
+// Theme.material "liquid" sets a free-standing strip (not attached) on a LiquidGlass capsule (LiquidSurface).
 // Keyboard: Tab focuses a tab, Space / Enter activates it, Delete closes it, Left / Right move between tabs.
 import QtQuick
 import QtQuick.Controls.Basic as B
@@ -35,6 +36,7 @@ RowLayout {
         contentWidth: strip.implicitWidth
         clip: true
         boundsBehavior: Flickable.StopAtBounds
+        LiquidSurface { visible: !root.attached; width: strip.width; height: strip.height }
         Row {
             id: strip
             height: parent.height
