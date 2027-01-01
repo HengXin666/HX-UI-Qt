@@ -236,7 +236,9 @@ AppWindow {
                 { on: "shell", extra: "frosted", file: "shell-frosted" },
                 { on: "shell", extra: "liquid", file: "shell-liquid" },
                 { on: "liquid", extra: "lens", file: "liquid-lens" },
-                { on: "liquid", extra: "liquid", file: "liquid-material" }
+                { on: "liquid", extra: "liquid", file: "liquid-material" },
+                { on: "feedback", extra: "sideToasts", file: "feedback-side-toasts", wait: 900 },
+                { on: "feedback", extra: "ctxMenu", file: "feedback-context-menu", wait: 400 }
             ];
             extras.forEach((e, k) => out.push(Object.assign({}, e, { theme: theme, page: indexOf(e.on),
                 file: theme + "-" + String(pages.length + k + 1).padStart(2, "0") + "-" + e.file })));
@@ -250,6 +252,8 @@ AppWindow {
         if (shot.extra === "dialog") it.openConfirm();
         else if (shot.extra === "menu") it.openMenu();
         else if (shot.extra === "toasts") it.burst();
+        else if (shot.extra === "sideToasts") it.sideBurst();
+        else if (shot.extra === "ctxMenu") it.openContext();
         else if (shot.extra === "chartHover") it.pinHover();
         else if (shot.extra === "wall") it.showWall();
         else if (shot.extra === "pin") it.pin();
@@ -288,6 +292,7 @@ AppWindow {
     function finishShot(shot) {
         if (pageLoader.item && pageLoader.item.closeAll) pageLoader.item.closeAll();
         clearToasts();
+        toastPlacement = "";
         jump.close();
         sidebar.collapsed = false;
         floatingSidebar = false;

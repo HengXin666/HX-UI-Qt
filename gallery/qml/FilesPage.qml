@@ -52,6 +52,7 @@ Page {
                 Layout.fillHeight: true
                 model: demoTree
                 Component.onCompleted: { expandRecursively(-1, 2); reveal(demoTree.index(0, 0, demoTree.index(0, 0))); }
+                contextMenu: treeMenu // right click or Menu key on a folder: made current, then the menu
             }
         }
         Card {
@@ -124,5 +125,13 @@ Page {
         }
         // start the rename once the menu has closed and handed the focus back, or the editor would lose it at once
         onClosed: if (renameAfter >= 0) Qt.callLater(() => { list.renameIndex = renameAfter; renameAfter = -1; })
+    }
+    Menu {
+        id: treeMenu
+        MenuItem { text: "在新标签页打开"; iconName: "folder-open"; shortcut: "Ctrl+Enter" }
+        MenuItem { text: "复制路径"; iconName: "copy"; shortcut: "Ctrl+Shift+C" }
+        MenuItem { text: "重命名"; iconName: "pencil"; shortcut: "F2" }
+        MenuSeparator {}
+        MenuItem { text: "删除…"; iconName: "trash-2"; shortcut: "Delete"; danger: true }
     }
 }

@@ -11,7 +11,14 @@ Page {
         win.toast("系统代理已开启", "info");
         win.toast("连接 hk1.example.com 失败: 超时", "error");
     }
-    function closeAll() { confirm.close(); form.close(); }
+    function sideBurst() {
+        win.toastPlacement = "right";
+        burst();
+    }
+    property Item ctxRow: null
+    function openContext() { if (ctxRow) ctxRow.openAt(140, 18, true); }
+    function closeAll() { confirm.close(); form.close(); rowMenu.close(); }
+    readonly property var placements: ["bottom", "bottom-right", "top-right", "top", "right", "left"]
 
     title: "反馈与浮层"
     subtitle: "提示、通知、进度与对话框。"
@@ -23,6 +30,39 @@ Page {
         Banner { tone: "success"; title: "订阅已更新"; text: "42 个节点, 用时 1.2 秒." ; dismissible: true }
         Banner { tone: "warning"; title: "订阅还剩 3 天到期"; actionText: "续费"; dismissible: true }
         Banner { tone: "error"; title: "配置无法加载"; text: "第 10 行: 缩进必须是 2 个空格 (mapping values are not allowed here)." }
+    }
+
+    Demo {
+        id: ctx
+        name: "ContextMenuArea · 右键菜单"
+        note: "右键或 Menu 键 / Shift+F10 在指针处打开菜单, 先选中所在行; 输入框自带 剪切 / 复制 / 粘贴 / 全选"
+        property int picked: 0
+        InsetGroup {
+            Layout.fillWidth: true
+            Repeater {
+                model: ["黄昏.jpg", "城市夜景.png", "旅行笔记.md"]
+                delegate: Rectangle {
+                    id: fileRow
+                    required property string modelData
+                    required property int index
+                    Layout.fillWidth: true
+                    implicitHeight: Theme.controlHeight + 4
+                    radius: Theme.radiusMd
+                    color: ctx.picked === index ? Theme.selected : "transparent"
+                    activeFocusOnTab: true
+                    FocusRing { target: fileRow; shown: fileRow.activeFocus; radius: fileRow.radius }
+                    Text { anchors.verticalCenter: parent.verticalCenter; x: Theme.space3; text: fileRow.modelData; color: Theme.textPrimary; font.pixelSize: Theme.fontBody }
+                    ContextMenuArea {
+                        id: rowArea
+                        anchors.fill: parent
+                        menu: rowMenu
+                        onOpening: { ctx.picked = fileRow.index; fileRow.forceActiveFocus(); }
+                        Component.onCompleted: if (fileRow.index === 1) page.ctxRow = rowArea
+                    }
+                }
+            }
+        }
+        TextField { Layout.fillWidth: true; text: "右键这里: 剪切 / 复制 / 粘贴 / 全选" }
     }
 
     RowLayout {
@@ -41,6 +81,14 @@ Page {
                 Button { text: "可撤销通知"; iconName: "trash-2"; onClicked: win.toast("已移到回收站: 黄昏.jpg", "info", 6000, "撤销", () => win.toast("已恢复", "success")) }
                 Button { text: "悬停看提示"; kind: "ghost"; tip: "提示画在窗口 overlay 上" }
             }
+            // placement: bottom centre (default), corners, or sliding in from the right / left edge
+            SegmentedControl {
+                size: "sm"
+                model: ["底部", "右下", "右上", "顶部", "右侧", "左侧"]
+                currentIndex: Math.max(0, page.placements.indexOf(win.toastPlacement || "bottom"))
+                onActivated: i => win.toastPlacement = page.placements[i]
+            }
+            Button { text: "连发三条"; iconName: "bell"; kind: "soft"; onClicked: page.burst() }
         }
         Demo {
             name: "ProgressBar · SegmentBar · Spinner"
@@ -126,5 +174,14 @@ Page {
             Button { text: "取消"; kind: "ghost"; onClicked: form.close() },
             Button { text: "添加"; kind: "primary"; onClicked: { form.close(); win.toast("订阅已添加", "success"); } }
         ]
+    }
+    Menu {
+        id: rowMenu
+        MenuItem { text: "打开"; iconName: "folder-open"; shortcut: "Enter" }
+        MenuItem { text: "复制"; iconName: "copy"; shortcut: "Ctrl+C"; onTriggered: win.toast("已复制", "success") }
+        MenuItem { text: "重命名"; iconName: "pencil"; shortcut: "F2" }
+        MenuItem { text: "在文件夹中显示"; iconName: "folder"; shortcut: "Ctrl+Alt+R" }
+        MenuSeparator {}
+        MenuItem { text: "删除…"; iconName: "trash-2"; shortcut: "Delete"; danger: true }
     }
 }
