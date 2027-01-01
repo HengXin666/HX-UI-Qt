@@ -114,3 +114,8 @@ hxui_add_test(tst_commandpalette tst_commandpalette.cpp)
 hxui_link(tst_commandpalette)
 target_include_directories(tst_commandpalette PRIVATE ${PROJECT_SOURCE_DIR}/src/cpp)
 set_tests_properties(tst_commandpalette PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HXUI_REDUCED_MOTION=1")
+
+# HxSmoothScroll: eased wheel notches that accumulate and clamp, 1:1 touchpad deltas, Shift sideways, nested views
+# handing the wheel on at their edge, code / scroll bar moves winning, reduced motion jumping
+hxui_add_test(tst_smoothscroll tst_smoothscroll.cpp)
+hxui_link(tst_smoothscroll)

@@ -14,6 +14,11 @@ Item {
     readonly property bool dim: !!model[view.dimRole]
     width: view.width
     height: view.rowHeight
+    // a pooled delegate comes back for another row: its colours / fades land at once instead of animating from the
+    // row it showed before (a scroll would flash old selections and thumbnails)
+    property bool settled: true
+    ListView.onPooled: settled = false
+    ListView.onReused: Qt.callLater(() => line.settled = true)
 
     Rectangle {
         anchors.fill: parent
@@ -23,7 +28,7 @@ Item {
         color: line.dropTarget ? Theme.accentSoft : line.selected ? Theme.selected : hover.hovered ? Theme.hover : "transparent"
         border.width: line.dropTarget ? 1.5 : line.current && line.view.activeFocus ? 1 : 0
         border.color: Theme.focusRing
-        Behavior on color { ColorAnimation { duration: Theme.durFast } }
+        Behavior on color { enabled: line.settled; ColorAnimation { duration: Theme.durFast } }
     }
     Row {
         anchors.fill: parent

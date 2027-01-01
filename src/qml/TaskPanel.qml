@@ -96,6 +96,7 @@ ColumnLayout {
             model: root.model
             interactive: contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
+            HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
             B.ScrollBar.vertical: ScrollBar {}
             displaced: Transition { NumberAnimation { property: "y"; duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
             add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.durFast } }

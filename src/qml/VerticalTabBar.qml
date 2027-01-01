@@ -122,13 +122,8 @@ FocusScope {
         highlight: Rectangle { radius: Theme.radiusMd; color: Theme.selected; visible: root.dragFrom < 0 }
         keyNavigationEnabled: false
         B.ScrollBar.vertical: ScrollBar {}
-        WheelHandler {
-            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-            onWheel: ev => {
-                const d = ev.pixelDelta.y !== 0 ? ev.pixelDelta.y : ev.angleDelta.y / 120 * root.step * 2;
-                list.contentY = Math.max(0, Math.min(list.contentHeight - list.height, list.contentY - d));
-            }
-        }
+        HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
+        HxSmoothScroll.wheelOnly: true
 
         delegate: Item {
             id: tab

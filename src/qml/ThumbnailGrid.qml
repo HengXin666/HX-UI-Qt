@@ -117,6 +117,7 @@ GridView {
     keyNavigationEnabled: false // handled below, so Shift / Ctrl can shape the selection
     highlightFollowsCurrentItem: false
     boundsBehavior: Flickable.StopAtBounds
+    HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
     currentIndex: -1
     B.ScrollBar.vertical: ScrollBar {}
 

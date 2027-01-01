@@ -4,6 +4,17 @@ All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
 ## Unreleased (modern-ui, phase 1)
 
+Smooth scrolling:
+
+- `HxSmoothScroll` (C++ attached object, `HxSmoothScroll.duration: Theme.durBase`) on every scrolling view of the
+  library (Page, SettingsPage, Workbench, Sidebar, CodeEditor, CommandPalette, DataTable, DetailList, TreeList,
+  ThumbnailGrid, TaskPanel, NoticeStack, PathBar completions, VerticalTabBar): a wheel notch eases
+  wheelScrollLines × 40 px on a critically damped spring (no overshoot, rapid notches accumulate), touchpad pixel
+  deltas apply 1:1, Shift+wheel scrolls sideways, Ctrl+wheel is left to zoom handlers, a nested view hands the wheel
+  on at its edge, reduced motion jumps. Drag / touch flicks tuned (deceleration 4000, max velocity 7000).
+- `ScrollBar` shows while the view moves by wheel; reused rows / cells (DetailList, ThumbnailGrid, DataTable,
+  TreeList) take their new row's colours at once instead of animating from the previous row's.
+
 Redesign foundation (#56): runtime theme primitives, layout primitives, a quieter app shell, a grouped gallery.
 
 - `HxThemeEngine` (C++ singleton, `Theme.engine`): primitives per variant (surface, ink, accent, contrast, radius,

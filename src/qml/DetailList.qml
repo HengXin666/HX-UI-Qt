@@ -123,6 +123,7 @@ ListView {
     keyNavigationEnabled: false
     highlightFollowsCurrentItem: false
     boundsBehavior: Flickable.StopAtBounds
+    HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
     reuseItems: true
     currentIndex: -1
     cacheBuffer: rowHeight * 10

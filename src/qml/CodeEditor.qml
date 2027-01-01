@@ -72,6 +72,7 @@ Rectangle {
                 Layout.fillHeight: true
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
+                HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
                 contentWidth: Math.max(width, area.implicitWidth)
                 contentHeight: Math.max(height, area.implicitHeight)
                 B.ScrollBar.vertical: ScrollBar {}

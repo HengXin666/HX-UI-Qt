@@ -43,6 +43,7 @@ TreeView {
     pointerNavigationEnabled: false
     reuseItems: true
     boundsBehavior: Flickable.StopAtBounds
+    HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
     selectionModel: ItemSelectionModel {}
     rowHeightProvider: () => rowHeight
     columnWidthProvider: () => width
@@ -83,6 +84,9 @@ TreeView {
         readonly property url icon: root.iconSource ? (root.iconSource(treeView.index(row, 0), display, expanded) || "") : ""
         implicitWidth: root.width
         implicitHeight: root.rowHeight
+        property bool settled: true // a reused row takes its new state at once, not animated from the old row's
+        TableView.onPooled: settled = false
+        TableView.onReused: Qt.callLater(() => node.settled = true)
 
         Rectangle {
             anchors.fill: parent
@@ -90,7 +94,7 @@ TreeView {
             anchors.rightMargin: 4
             radius: Theme.radiusMd
             color: node.current ? Theme.selected : hover.hovered ? Theme.hover : "transparent"
-            Behavior on color { ColorAnimation { duration: Theme.durFast } }
+            Behavior on color { enabled: node.settled; ColorAnimation { duration: Theme.durFast } }
         }
         MouseArea {
             anchors.fill: parent
@@ -111,7 +115,7 @@ TreeView {
                     size: 14
                     color: Theme.textFaint
                     rotation: node.expanded ? 90 : 0
-                    Behavior on rotation { NumberAnimation { duration: Theme.durFast } }
+                    Behavior on rotation { enabled: node.settled; NumberAnimation { duration: Theme.durFast } }
                 }
                 MouseArea { anchors.fill: parent; enabled: node.hasChildren; onClicked: root.toggleExpanded(node.row) }
             }

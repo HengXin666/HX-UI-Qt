@@ -47,6 +47,7 @@ Flickable {
     contentHeight: scrollable ? col.implicitHeight + 2 * padding : height
     interactive: scrollable
     boundsBehavior: Flickable.StopAtBounds
+    HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
     B.ScrollBar.vertical: ScrollBar { visible: page.scrollable }
 
     // that software layer can lose the transparent areas of a tall page (they read black): paint the background in it

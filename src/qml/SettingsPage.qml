@@ -85,6 +85,7 @@ Item {
             onCurrentIndexChanged: root.currentIndex = currentIndex
             Component.onCompleted: currentIndex = root.currentIndex
             boundsBehavior: Flickable.StopAtBounds
+            HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
             activeFocusOnTab: true
             highlightFollowsCurrentItem: true
             highlightMoveDuration: Theme.durBase
@@ -153,6 +154,7 @@ Item {
         clip: true
         contentHeight: content.implicitHeight + 2 * Theme.space6
         boundsBehavior: Flickable.StopAtBounds
+        HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
         B.ScrollBar.vertical: ScrollBar {}
         ColumnLayout {
             id: content

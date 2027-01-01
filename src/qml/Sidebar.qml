@@ -125,6 +125,7 @@ Rectangle {
             // the software scene graph does not clip Shape icons; a layer does (no cost on GPU backends: off there)
             layer.enabled: GraphicsInfo.api === GraphicsInfo.Software && contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
+            HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
             B.ScrollBar.vertical: ScrollBar {}
             ColumnLayout {
                 id: list

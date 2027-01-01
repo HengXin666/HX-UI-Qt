@@ -184,6 +184,7 @@ Item {
             model: []
             currentIndex: -1
             boundsBehavior: Flickable.StopAtBounds
+            HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
             delegate: B.ItemDelegate {
                 id: opt
                 required property string modelData

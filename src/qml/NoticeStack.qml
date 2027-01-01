@@ -46,6 +46,7 @@ Item {
         contentWidth: width
         contentHeight: column.implicitHeight
         boundsBehavior: Flickable.StopAtBounds
+        HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
         clip: column.implicitHeight > height
         interactive: clip
         onContentHeightChanged: contentY = Math.max(0, contentHeight - height) // newest in view

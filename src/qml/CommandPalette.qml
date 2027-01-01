@@ -156,6 +156,7 @@ B.Popup {
             clip: true
             model: root.results
             boundsBehavior: Flickable.StopAtBounds
+            HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
             keyNavigationEnabled: false
             highlightFollowsCurrentItem: true
             highlightMoveDuration: Theme.durFast

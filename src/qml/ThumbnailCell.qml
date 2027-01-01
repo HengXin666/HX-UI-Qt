@@ -21,6 +21,11 @@ Item {
     readonly property string badge: row[view.badgeRole] !== undefined && row[view.badgeRole] !== null ? String(row[view.badgeRole]) : ""
     width: view.cellWidth
     height: view.cellHeight
+    // a pooled delegate comes back for another row: its colours / fades land at once instead of animating from the
+    // row it showed before (a scroll would flash old selections and thumbnails)
+    property bool settled: true
+    GridView.onPooled: settled = false
+    GridView.onReused: Qt.callLater(() => cell.settled = true)
 
     Rectangle {
         id: frame
@@ -52,12 +57,12 @@ Item {
                                 Math.ceil(frame.height * Screen.devicePixelRatio / 32) * 32)
             opacity: status === Image.Ready ? 1 : 0
             // a 0 ms Animator never lands, so reduced motion skips the Behavior instead
-            Behavior on opacity { enabled: !Theme.reducedMotion; OpacityAnimator { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
+            Behavior on opacity { enabled: cell.settled && !Theme.reducedMotion; OpacityAnimator { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
         }
         Rectangle {
             anchors.fill: parent
             color: cell.selected || cell.dropTarget ? Theme.brandSoft : hover.hovered ? Theme.hover : "transparent"
-            Behavior on color { ColorAnimation { duration: Theme.durFast } }
+            Behavior on color { enabled: cell.settled; ColorAnimation { duration: Theme.durFast } }
         }
         // the badge, the selection tick and the subtitle exist only while shown: a grid makes every visible cell at
         // once when a folder opens, and each unused piece (the tick is a Shape) was most of a cell's cost

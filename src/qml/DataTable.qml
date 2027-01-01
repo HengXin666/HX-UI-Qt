@@ -132,6 +132,7 @@ Rectangle {
         model: root.model
         reuseItems: true
         boundsBehavior: Flickable.StopAtBounds
+        HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
         columnWidthProvider: c => root.widths[c] || 0
         rowHeightProvider: () => root.rowHeight
         B.ScrollBar.vertical: ScrollBar {}
@@ -162,7 +163,10 @@ Rectangle {
                 try { return col.color(value, rowData || ({})) || base; } catch (e) { return base; }
             }
             color: row === root.selectedRow ? Theme.selected : row === root.hoveredRow ? Theme.hover : "transparent"
-            Behavior on color { ColorAnimation { duration: Theme.durFast } }
+            property bool settled: true // a reused cell takes its new row's colour at once, not animated from the old one
+            TableView.onPooled: settled = false
+            TableView.onReused: Qt.callLater(() => cell.settled = true)
+            Behavior on color { enabled: cell.settled; ColorAnimation { duration: Theme.durFast } }
             Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.divider }
             IconButton {
                 visible: !!cell.col.icon

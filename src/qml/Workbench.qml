@@ -76,6 +76,7 @@ Rectangle {
             clip: true
             contentHeight: body.implicitHeight + 2 * Theme.space4
             boundsBehavior: Flickable.StopAtBounds
+            HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
             B.ScrollBar.vertical: ScrollBar {}
             ColumnLayout {
                 id: body
