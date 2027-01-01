@@ -6,6 +6,8 @@
 //   "wallpaper" otherwise, with a wallpaper (HxWallpaper.path, or a demo image): HxGlassBackdrop paints the part
 //               of the wallpaper under the pane, heavily blurred and saturated (cached, no per-frame work), then
 //               the tint and the rim. Follows window moves (throttled) when wallpaperRect is empty (= the screen).
+//   Theme.material "liquid" adds Liquid Glass over either tier: a LiquidGlass layer that refracts the wallpaper
+//               backdrop near the rim (wallpaper tier) or draws only its specular rim (blur tier: KWin blurs).
 //   "opaque"    no wallpaper, or Theme.translucentSidebar off (reduced transparency, high contrast): solid
 //               Theme.sidebarSolid with a quiet rim.
 //   Glass { anchors.fill: parent; radius: 14; floating: true }                  // inset pane with a soft shadow
@@ -28,6 +30,7 @@ Item {
     property bool rim: true
     readonly property string tier: !Theme.translucentSidebar ? "opaque" : compositorBlur ? "blur"
                                  : wallpaper !== "" && backdrop.ready ? "wallpaper" : "opaque"
+    readonly property Item backdropItem: backdrop
     readonly property real rl: roundLeft ? radius : 0
     readonly property real rr: roundRight ? radius : 0
 
@@ -70,6 +73,26 @@ Item {
         roundLeft: root.roundLeft
         roundRight: root.roundRight
         saturation: root.saturation
+    }
+    // liquid: lensing of the backdrop and a specular rim (square sides are pushed out of the clip)
+    Item {
+        anchors.fill: parent
+        clip: !root.roundLeft || !root.roundRight
+        visible: Theme.material === "liquid" && root.tier !== "opaque"
+        LiquidGlass {
+            x: root.roundLeft ? 0 : -root.radius
+            width: parent.width + (root.roundLeft ? 0 : root.radius) + (root.roundRight ? 0 : root.radius)
+            height: parent.height
+            radius: root.radius
+            backdrop: root.tier === "wallpaper" && parent.visible ? root.backdropItem : null
+            shadow: false
+            fallback: false
+            refraction: 18
+            bezel: 22
+            blur: 0
+            tintDark: "transparent"
+            tintLight: "transparent"
+        }
     }
     // tint: the material's colour over the backdrop (opaque in the opaque tier)
     Shape4 {

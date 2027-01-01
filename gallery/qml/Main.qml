@@ -41,7 +41,8 @@ AppWindow {
         { group: 3, title: "应用外壳", icon: "app-window", file: "shell", sub: "窗口、侧栏、标题栏", side: "AppWindow · Sidebar", sideIcon: "app-window" },
         { group: 3, title: "外观", icon: "palette", file: "appearance", sub: "主题原语与预设", side: "ThemeEditor", sideIcon: "code" },
         { group: 3, title: "Vetta 复刻", icon: "message-square", file: "replica", sub: "Open Vetta 对话窗口 1:1",
-          windowTitle: "React鹈鹕骑车小游戏开发", chip: "ubuntu", chipIcon: "server" }
+          windowTitle: "React鹈鹕骑车小游戏开发", chip: "ubuntu", chipIcon: "server" },
+        { group: 3, title: "液态玻璃", icon: "sparkles", file: "liquid", sub: "Liquid Glass 材质", side: "LiquidGlass", sideIcon: "code" }
     ]
     function indexOf(file) { return pages.findIndex(p => p.file === file); }
 
@@ -115,7 +116,7 @@ AppWindow {
             editor: editor, icons: icons, brands: brands, checks: checks, overview: overview, update: update,
             topology: topology, viewer: viewer, player: player, island: island, notices: notices, files: filesPage,
             tasks: tasks, preview: preview, desktop: desktop, shell: shell, appearance: appearance,
-            palette: palettePage, inspector: inspectorPage, settings: settingsPage, replica: replicaPage
+            palette: palettePage, inspector: inspectorPage, settings: settingsPage, replica: replicaPage, liquid: liquidPage
         })[win.pages[win.page].file]
     }
     Component { id: layoutPage; LayoutPage {} }
@@ -145,6 +146,7 @@ AppWindow {
     Component { id: inspectorPage; InspectorPage { window: win } }
     Component { id: settingsPage; SettingsDemoPage {} }
     Component { id: replicaPage; ReplicaPage {} }
+    Component { id: liquidPage; LiquidGlassPage {} }
 
     ThemeTransition { id: themeFx }
     // x / y: where the wave starts, in window coordinates; none = the window centre (shortcut, command palette)
@@ -228,7 +230,11 @@ AppWindow {
                 { on: "shell", extra: "shellDemos", file: "shell-demos", wait: 300 },
                 { on: "shell", extra: "classic", file: "shell-classic" },
                 { on: "overview", extra: "classic", file: "overview-classic" },
-                { on: "shell", extra: "opaque", file: "shell-opaque" }
+                { on: "shell", extra: "opaque", file: "shell-opaque" },
+                { on: "shell", extra: "frosted", file: "shell-frosted" },
+                { on: "shell", extra: "liquid", file: "shell-liquid" },
+                { on: "liquid", extra: "lens", file: "liquid-lens" },
+                { on: "liquid", extra: "liquid", file: "liquid-material" }
             ];
             extras.forEach((e, k) => out.push(Object.assign({}, e, { theme: theme, page: indexOf(e.on),
                 file: theme + "-" + String(pages.length + k + 1).padStart(2, "0") + "-" + e.file })));
@@ -273,6 +279,9 @@ AppWindow {
         else if (shot.extra === "classic") floatingSidebar = false;
         else if (shot.extra === "opaque") Theme.engine.setPrimitive(shot.theme, "translucentSidebar", false);
         else if (shot.extra === "translucent") Theme.engine.setPrimitive(shot.theme, "translucentSidebar", true);
+        else if (shot.extra === "frosted") Theme.engine.applyPreset("Frosted");
+        else if (shot.extra === "liquid") Theme.engine.applyPreset("Liquid Glass");
+        else if (shot.extra === "lens") it.placeLens();
     }
     function finishShot(shot) {
         if (pageLoader.item && pageLoader.item.closeAll) pageLoader.item.closeAll();

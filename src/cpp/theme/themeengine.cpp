@@ -40,6 +40,7 @@ const Tables &tables() {
 
 const QStringList kDensities{QStringLiteral("compact"), QStringLiteral("standard"), QStringLiteral("comfortable")};
 const QStringList kMotions{QStringLiteral("off"), QStringLiteral("reduced"), QStringLiteral("standard")};
+const QStringList kMaterials{QStringLiteral("solid"), QStringLiteral("frosted"), QStringLiteral("liquid")};
 
 QString hex(const QColor &c) { return c.name(QColor::HexRgb); }
 
@@ -76,6 +77,7 @@ QJsonObject ThemeVariant::toJson() const {
         {QStringLiteral("translucentSidebar"), translucentSidebar},
         {QStringLiteral("sidebarTint"), sidebarTint.isValid() ? QJsonValue(hex(sidebarTint)) : QJsonValue(QJsonValue::Null)},
         {QStringLiteral("glassOpacity"), glassOpacity < 0 ? QJsonValue(QJsonValue::Null) : QJsonValue(glassOpacity)},
+        {QStringLiteral("material"), material},
         {QStringLiteral("fonts"), QJsonObject{{QStringLiteral("ui"), font(fontUi)}, {QStringLiteral("mono"), font(fontMono)}}},
         {QStringLiteral("semantic"), QJsonObject{{QStringLiteral("success"), hex(success)},
                                                  {QStringLiteral("warning"), hex(warning)},
@@ -120,7 +122,8 @@ bool ThemeVariant::fromJson(const QJsonObject &o, const ThemeVariant &fallback, 
         || !colour(o, QStringLiteral("accent"), QStringLiteral("accent"), &v.accent)
         || !level(QStringLiteral("contrast"), &v.contrast) || !level(QStringLiteral("radius"), &v.radius)
         || !choice(QStringLiteral("density"), kDensities, &v.density)
-        || !choice(QStringLiteral("motion"), kMotions, &v.motion))
+        || !choice(QStringLiteral("motion"), kMotions, &v.motion)
+        || !choice(QStringLiteral("material"), kMaterials, &v.material))
         return false;
     if (o.contains(QStringLiteral("translucentSidebar"))) {
         if (!o[QStringLiteral("translucentSidebar")].isBool())
@@ -198,6 +201,10 @@ QVariantMap HxThemeEngine::derive(const ThemeVariant &v) {
     p[QStringLiteral("glassRimSoft")] = withAlpha(whiteA, D ? 0.06 : 0.4);
     p[QStringLiteral("glassHighlight")] = withAlpha(whiteA, D ? 0.05 : 0.3);
     p[QStringLiteral("glassEdge")] = withAlpha(blackA, D ? 0.55 : 0.1);
+    // liquid material: a bright lit rim, and the lens tint that adapts to the backdrop's luminance
+    p[QStringLiteral("glassSpecular")] = withAlpha(whiteA, D ? 0.55 : 0.9);
+    p[QStringLiteral("glassLensTint")] = withAlpha(mix(glassBase, whiteA, D ? 0.12 : 0.5), D ? 0.18 : 0.22);
+    p[QStringLiteral("glassLensTintLight")] = withAlpha(mix(glassBase, blackA, D ? 0.2 : 0.04), D ? 0.24 : 0.12);
     p[QStringLiteral("glassShadow")] = withAlpha(blackA, D ? 0.5 : 0.16);
     p[QStringLiteral("glassLabel")] = withAlpha(I, 0.88);
     p[QStringLiteral("glassLabelSecondary")] = withAlpha(I, 0.5); // measured: Vetta muted labels
@@ -280,7 +287,9 @@ QVariantMap HxThemeEngine::derive(const ThemeVariant &v) {
     p[QStringLiteral("contrast")] = v.contrast;
     p[QStringLiteral("density")] = v.density;
     p[QStringLiteral("motion")] = v.motion;
-    p[QStringLiteral("translucentSidebar")] = v.translucentSidebar;
+    // solid turns the see-through glass off whatever translucentSidebar says
+    p[QStringLiteral("translucentSidebar")] = v.translucentSidebar && v.material != QLatin1String("solid");
+    p[QStringLiteral("material")] = v.material;
     p[QStringLiteral("fontUi")] = v.fontUi;
     p[QStringLiteral("fontMono")] = v.fontMono;
     return p;

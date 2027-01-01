@@ -23,6 +23,7 @@ QtObject {
     readonly property string motion: derived.motion // off | reduced | standard
     readonly property string density: derived.density // compact | standard | comfortable
     readonly property bool translucentSidebar: derived.translucentSidebar
+    readonly property string material: derived.material // solid | frosted | liquid (glass material)
 
     // ---- HX-UI colour tokens (derived) ----
     readonly property color background: derived.background
@@ -111,6 +112,9 @@ QtObject {
     readonly property color glassRimSoft: derived.glassRimSoft // the rim's base strength around the whole pane
     readonly property color glassHighlight: derived.glassHighlight // inner top highlight of a Glass pane (fades downwards)
     readonly property color glassEdge: derived.glassEdge // faint dark hairline just outside a Glass pane
+    readonly property color glassSpecular: derived.glassSpecular // specular highlight of the liquid material: the lit side of the rim
+    readonly property color glassLensTint: derived.glassLensTint // LiquidGlass tint over a dark backdrop (adaptive: lightens dark content)
+    readonly property color glassLensTintLight: derived.glassLensTintLight // LiquidGlass tint over a light backdrop (adaptive: darkens it)
     readonly property color glassShadow: derived.glassShadow // soft shadow a floating Glass pane casts on the content plane
     readonly property color glassLabel: derived.glassLabel // primary label on glass: vibrant ink
     readonly property color glassLabelSecondary: derived.glassLabelSecondary // secondary label / icon on glass

@@ -26,7 +26,7 @@ set(HXUI_QML
     qml/Section.qml qml/Inset.qml qml/InsetGroup.qml qml/Divider.qml qml/Stack.qml qml/Workbench.qml qml/Slider.qml
     qml/CommandPalette.qml qml/Inspector.qml qml/SettingsPage.qml qml/SettingsSection.qml qml/SettingsGroup.qml
     qml/ColorPicker.qml qml/ColorField.qml qml/ThemePresetCard.qml qml/ThemePreview.qml qml/ThemeShare.qml qml/ThemeEditor.qml
-    qml/Ripple.qml qml/ThemeTransition.qml qml/Glass.qml qml/ContentPlane.qml
+    qml/Ripple.qml qml/ThemeTransition.qml qml/Glass.qml qml/ContentPlane.qml qml/LiquidGlass.qml
     generated/Theme.qml generated/Icons.qml
 )
 set_source_files_properties(generated/Theme.qml generated/Icons.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
@@ -85,7 +85,7 @@ qt_add_qml_module(HxUi
 # effect shaders (ThemeTransition under RHI), at qrc:/qt/qml/HxUi/shaders/<name>.frag.qsb
 qt_add_shaders(HxUi "hxui_shaders"
     PREFIX "/qt/qml/HxUi"
-    FILES shaders/reveal.frag
+    FILES shaders/reveal.frag shaders/liquidglass.frag
 )
 
 target_compile_definitions(HxUi PRIVATE HXUI_VERSION="${PROJECT_VERSION}")

@@ -4,6 +4,21 @@ All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
 ## Unreleased (modern-ui, phase 1)
 
+Sidebar vibrancy on KDE Plasma (Wayland) and Liquid Glass:
+
+- `HxBackdropBlur.available` is no longer CONSTANT: on Wayland KWin's blur manager global binds after a roundtrip,
+  so the first answer (read while QML loads) was false and AppWindow never turned vibrancy on. It is re-read after
+  start and on expose (NOTIFY), and the region is handed to KWindowEffects even before (it installs it later).
+  `HXUI_FORCE_BLUR=1` forces it for compositors that blur translucent windows anyway.
+- `hxui::prepareTranslucency()`: default alpha-8 surface format and `QQuickWindow::setDefaultAlphaBuffer(true)`
+  before the first window (gallery calls it; `HXUI_TRANSLUCENCY=0` skips).
+- Theme primitive `material`: `solid` (no see-through glass) | `frosted` (default) | `liquid`; presets `Frosted`
+  (Vetta colours, ~70 % tint) and `Liquid Glass` (~45 % tint, liquid). Vetta stays faithful (96 %, nearly opaque).
+  ThemeEditor: 侧栏材质 and 玻璃着色 rows. New tokens glassSpecular, glassLensTint, glassLensTintLight.
+- `LiquidGlass` (ShaderEffect, shaders/liquidglass.frag): blur, rim refraction by the rounded-rect SDF, chromatic
+  fringe, luminance-adaptive tint, specular rim, soft shadow; for floating toolbars, segmented controls, composers.
+  Glass adds it (rim, and lensing of the wallpaper tier) with material `liquid`. Gallery page 液态玻璃.
+
 Smooth scrolling:
 
 - `HxSmoothScroll` (C++ attached object, `HxSmoothScroll.duration: Theme.durBase`) on every scrolling view of the

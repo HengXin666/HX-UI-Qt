@@ -40,6 +40,7 @@ struct ThemeVariant {
     bool translucentSidebar = false;
     QColor sidebarTint; // invalid (JSON null) = derived from the surface
     int glassOpacity = -1; // 0-100: how much the glass tint covers the backdrop; -1 (JSON null) = the default
+    QString material = QStringLiteral("frosted"); // solid (no see-through glass) | frosted | liquid (Liquid Glass)
     QString fontUi, fontMono; // empty = system
     QColor success, warning, danger, info;
 

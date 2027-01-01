@@ -15,6 +15,7 @@ inline constexpr const char *kThemeTables = R"json({
     "translucentSidebar": true,
     "sidebarTint": null,
     "glassOpacity": null,
+    "material": "frosted",
     "fonts": {
      "ui": null,
      "mono": null
@@ -37,6 +38,7 @@ inline constexpr const char *kThemeTables = R"json({
     "translucentSidebar": true,
     "sidebarTint": null,
     "glassOpacity": null,
+    "material": "frosted",
     "fonts": {
      "ui": null,
      "mono": null
@@ -61,6 +63,7 @@ inline constexpr const char *kThemeTables = R"json({
     "translucentSidebar": true,
     "sidebarTint": null,
     "glassOpacity": null,
+    "material": "frosted",
     "fonts": {
      "ui": null,
      "mono": null
@@ -83,6 +86,7 @@ inline constexpr const char *kThemeTables = R"json({
     "translucentSidebar": true,
     "sidebarTint": null,
     "glassOpacity": null,
+    "material": "frosted",
     "fonts": {
      "ui": null,
      "mono": null
@@ -107,6 +111,7 @@ inline constexpr const char *kThemeTables = R"json({
     "translucentSidebar": true,
     "sidebarTint": null,
     "glassOpacity": null,
+    "material": "frosted",
     "fonts": {
      "ui": null,
      "mono": null
@@ -129,6 +134,7 @@ inline constexpr const char *kThemeTables = R"json({
     "translucentSidebar": true,
     "sidebarTint": null,
     "glassOpacity": null,
+    "material": "frosted",
     "fonts": {
      "ui": null,
      "mono": null
@@ -153,6 +159,7 @@ inline constexpr const char *kThemeTables = R"json({
     "translucentSidebar": true,
     "sidebarTint": "#191a2c",
     "glassOpacity": 96,
+    "material": "frosted",
     "fonts": {
      "ui": null,
      "mono": null
@@ -175,6 +182,103 @@ inline constexpr const char *kThemeTables = R"json({
     "translucentSidebar": true,
     "sidebarTint": "#f1f2f8",
     "glassOpacity": 97,
+    "material": "frosted",
+    "fonts": {
+     "ui": null,
+     "mono": null
+    },
+    "surface": "#fbfbfd",
+    "ink": "#16171f",
+    "accent": "#5b5bf0",
+    "semantic": {
+     "success": "#16a356",
+     "warning": "#f09c17",
+     "danger": "#df2225",
+     "info": "#1289e7"
+    }
+   }
+  },
+  "Frosted": {
+   "dark": {
+    "contrast": 50,
+    "radius": 50,
+    "density": "standard",
+    "motion": "standard",
+    "translucentSidebar": true,
+    "sidebarTint": "#191a2c",
+    "glassOpacity": 68,
+    "material": "frosted",
+    "fonts": {
+     "ui": null,
+     "mono": null
+    },
+    "surface": "#16171f",
+    "ink": "#f4f5fa",
+    "accent": "#7c7cff",
+    "semantic": {
+     "success": "#42c070",
+     "warning": "#f5ae39",
+     "danger": "#fc5855",
+     "info": "#4ba3f7"
+    }
+   },
+   "light": {
+    "contrast": 50,
+    "radius": 50,
+    "density": "standard",
+    "motion": "standard",
+    "translucentSidebar": true,
+    "sidebarTint": "#f1f2f8",
+    "glassOpacity": 72,
+    "material": "frosted",
+    "fonts": {
+     "ui": null,
+     "mono": null
+    },
+    "surface": "#fbfbfd",
+    "ink": "#16171f",
+    "accent": "#5b5bf0",
+    "semantic": {
+     "success": "#16a356",
+     "warning": "#f09c17",
+     "danger": "#df2225",
+     "info": "#1289e7"
+    }
+   }
+  },
+  "Liquid Glass": {
+   "dark": {
+    "contrast": 50,
+    "radius": 50,
+    "density": "standard",
+    "motion": "standard",
+    "translucentSidebar": true,
+    "sidebarTint": "#191a2c",
+    "glassOpacity": 42,
+    "material": "liquid",
+    "fonts": {
+     "ui": null,
+     "mono": null
+    },
+    "surface": "#16171f",
+    "ink": "#f4f5fa",
+    "accent": "#7c7cff",
+    "semantic": {
+     "success": "#42c070",
+     "warning": "#f5ae39",
+     "danger": "#fc5855",
+     "info": "#4ba3f7"
+    }
+   },
+   "light": {
+    "contrast": 50,
+    "radius": 50,
+    "density": "standard",
+    "motion": "standard",
+    "translucentSidebar": true,
+    "sidebarTint": "#f1f2f8",
+    "glassOpacity": 48,
+    "material": "liquid",
     "fonts": {
      "ui": null,
      "mono": null
@@ -199,6 +303,7 @@ inline constexpr const char *kThemeTables = R"json({
     "translucentSidebar": true,
     "sidebarTint": null,
     "glassOpacity": null,
+    "material": "frosted",
     "fonts": {
      "ui": null,
      "mono": null
@@ -221,6 +326,7 @@ inline constexpr const char *kThemeTables = R"json({
     "translucentSidebar": true,
     "sidebarTint": null,
     "glassOpacity": null,
+    "material": "frosted",
     "fonts": {
      "ui": null,
      "mono": null
@@ -245,6 +351,7 @@ inline constexpr const char *kThemeTables = R"json({
     "translucentSidebar": true,
     "sidebarTint": null,
     "glassOpacity": null,
+    "material": "frosted",
     "fonts": {
      "ui": null,
      "mono": null
@@ -267,6 +374,7 @@ inline constexpr const char *kThemeTables = R"json({
     "translucentSidebar": true,
     "sidebarTint": null,
     "glassOpacity": null,
+    "material": "frosted",
     "fonts": {
      "ui": null,
      "mono": null
@@ -288,6 +396,8 @@ inline constexpr const char *kThemeTables = R"json({
   "Paper",
   "Graphite",
   "Vetta",
+  "Frosted",
+  "Liquid Glass",
   "Midnight",
   "High Contrast"
  ],

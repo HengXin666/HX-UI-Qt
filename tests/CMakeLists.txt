@@ -76,6 +76,9 @@ hxui_add_test(tst_sidebar tst_sidebar.cpp)
 hxui_link(tst_sidebar)
 hxui_add_test(tst_glass tst_glass.cpp)
 hxui_link(tst_glass)
+# vibrancy: prepareTranslucency's alpha default, opaque content / translucent sidebar, the material primitive
+hxui_add_test(tst_translucency tst_translucency.cpp)
+hxui_link(tst_translucency)
 
 # media and viewer components: ZoomPanView, ThumbnailGrid, SeekBar + MediaControlBar, AutoHideOverlay; Toaster actions;
 # PlayerBar with the Media* pieces; LyricsView; SegmentBar; file manager views (DetailList / ThumbnailGrid / Menu

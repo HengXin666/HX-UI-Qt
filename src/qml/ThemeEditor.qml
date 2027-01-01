@@ -171,6 +171,18 @@ ColumnLayout {
             title: qsTr("半透明侧栏"); text: qsTr("合成器支持时透出桌面的模糊")
             ToggleSwitch { checked: root.prim.translucentSidebar === true; onToggled: root.set("translucentSidebar", checked) }
         }
+        SettingRow {
+            title: qsTr("侧栏材质"); text: qsTr("磨砂: 着色 + 模糊; 液态玻璃: 边缘折射与高光 (LiquidGlass)")
+            SegmentedControl {
+                size: "sm"; model: [qsTr("不透明"), qsTr("磨砂"), qsTr("液态玻璃")]
+                currentIndex: Math.max(0, ["solid", "frosted", "liquid"].indexOf(root.prim.material))
+                onActivated: i => root.set("material", ["solid", "frosted", "liquid"][i])
+            }
+        }
+        SettingRow {
+            title: qsTr("玻璃着色"); text: qsTr("着色盖住背景的比例; 越低越通透 (Vetta 96, 磨砂 ~70)")
+            Slider { Layout.preferredWidth: 220; Layout.minimumWidth: 220; Layout.maximumWidth: 220; value: root.prim.glassOpacity === null || root.prim.glassOpacity === undefined ? (Theme.dark ? 72 : 80) : root.prim.glassOpacity; showValue: true; onMoved: root.set("glassOpacity", Math.round(value)) }
+        }
     }
 
     SettingsGroup {
