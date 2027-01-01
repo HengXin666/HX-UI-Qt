@@ -16,7 +16,7 @@ ColumnLayout {
     Layout.fillWidth: true
     spacing: 0
 
-    Rectangle { visible: root.divider; Layout.fillWidth: true; implicitHeight: 1; color: Theme.divider }
+    Rectangle { visible: root.divider; Layout.fillWidth: true; implicitHeight: Theme.hairline; color: Theme.divider }
     RowLayout {
         Layout.fillWidth: true
         Layout.minimumHeight: 44
