@@ -147,16 +147,17 @@ B.ApplicationWindow {
         border.width: win.maximized ? 0 : 1
         border.color: Theme.border
 
-        Rectangle {
+        // the frame's rounded shape seen through the strip right of the sidebar column: a straight joint while the
+        // sidebar shows, the window's own rounded corners once it is gone, the arc followed at every frame between
+        Item {
             id: mainFill
             visible: win.vibrancy && !win.sidebarFloating
-            x: sideColumn.width
+            x: frame.border.width + sideColumn.width
             y: frame.border.width
             width: frame.width - x - frame.border.width
             height: frame.height - 2 * frame.border.width
-            radius: win.cornerRadius
-            color: Theme.background
-            Rectangle { width: parent.radius; height: parent.height; color: parent.color } // square left corners
+            clip: true
+            Rectangle { x: frame.border.width - mainFill.x; width: frame.width - 2 * frame.border.width; height: parent.height; radius: Math.max(0, win.cornerRadius - frame.border.width); color: Theme.background }
         }
 
         RowLayout {
@@ -241,6 +242,8 @@ B.ApplicationWindow {
         roundRight: win.sidebarFloating
     }
     Binding { target: win.sidebar; property: "window"; value: win; when: win.sidebar !== null && win.sidebar.window !== undefined }
+    // while the column animates, the sidebar keeps its rows out of the window's corner arcs (its glass stays put)
+    Binding { target: win.sidebar; property: "cornerClip"; value: win.reflow && !win.sidebarFloating && win.cornerRadius > 0 && sideColumn.width < win.sidebar.width - 0.5; when: win.sidebar !== null && win.sidebar.cornerClip !== undefined }
     Binding {
         target: win.sidebar
         property: "cornerRadius"

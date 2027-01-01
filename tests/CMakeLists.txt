@@ -129,3 +129,8 @@ hxui_link(tst_iconalign)
 set_tests_properties(tst_iconalign PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HXUI_REDUCED_MOTION=0;QT_SCALE_FACTOR=1.6")
 add_test(NAME tst_iconalign_1_7 COMMAND tst_iconalign)
 set_tests_properties(tst_iconalign_1_7 PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HXUI_REDUCED_MOTION=0;QT_SCALE_FACTOR=1.7")
+
+# sidebar collapse / expand at 1.6: nothing painted outside the window's rounded corners at any grabbed frame
+hxui_add_test(tst_collapsecorners tst_collapsecorners.cpp)
+hxui_link(tst_collapsecorners)
+set_tests_properties(tst_collapsecorners PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HXUI_REDUCED_MOTION=0;QT_SCALE_FACTOR=1.6")

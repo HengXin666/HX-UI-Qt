@@ -18,7 +18,9 @@
 // the sidebar with it (`managed`); otherwise the sidebar slides itself out on render-thread Animators while
 // whoever lays it out reserves `collapsed ? 0 : width` once. `divider: true` adds a 1 px Theme.sidebarDivider line
 // on the right edge. `paletteIcon` names the header's command palette icon (e.g. "search"); `footer` takes a
-// SidebarUserRow (avatar, name, chip, bell) for an account footer.
+// SidebarUserRow (avatar, name, chip, bell) for an account footer. While an AppWindow animates a full-height
+// sidebar (cornerClip), the glass stays put at the window's rounded edge and the sliding rows and divider are
+// kept out of the window's corner arcs, so no straight edge is ever drawn over the rounded corner.
 import QtQuick
 import QtQuick.Controls.Basic as B
 import QtQuick.Layouts
@@ -44,6 +46,9 @@ Rectangle {
     property rect wallpaperRect: Qt.rect(0, 0, 0, 0)
     readonly property alias material: glass
     property bool showAppName: true
+    // set by AppWindow while the column animates: keep rows and divider out of the window's rounded corners
+    property bool cornerClip: false
+    readonly property bool pinGlass: managed && !floating // the window moves us; the glass stays at its edge
     readonly property int headerHeight: Theme.titleBarHeight + Theme.space2 // = TitleBar's height
     default property alias items: list.data
     property alias footer: foot.data
@@ -108,7 +113,9 @@ Rectangle {
     // the material: Glass (compositor blur, wallpaper vibrancy or an opaque tint; see Glass.qml)
     Glass {
         id: glass
-        anchors.fill: parent
+        x: root.pinGlass ? -root.x : 0 // full-height column: drawn at the window's edge, only the rows slide
+        width: parent.width
+        height: parent.height
         radius: root.floating ? Theme.radius2xl + 2 : root.cornerRadius
         roundRight: root.floating
         floating: root.floating
@@ -117,99 +124,109 @@ Rectangle {
         wallpaper: root.wallpaper
         wallpaperRect: root.wallpaperRect
     }
-    Rectangle { visible: root.divider; anchors.right: parent.right; width: 1; height: parent.height; color: Theme.sidebarDivider }
+    // rows and divider: during a collapse clipped above and below the corner radius (the corner arcs of the window)
+    Item {
+        id: body
+        readonly property real cut: root.cornerClip ? root.cornerRadius + 1 : 0
+        y: cut
+        width: parent.width
+        height: parent.height - 2 * cut
+        clip: root.cornerClip
+        Rectangle { visible: root.divider; anchors.right: parent.right; y: -body.cut; width: 1; height: root.height; color: Theme.sidebarDivider }
 
-    ColumnLayout {
-        anchors.fill: parent
-        anchors.rightMargin: root.divider ? 1 : 0
-        spacing: 0
-
-        // as tall as the title bar, so the first row lines up with the content's title
-        RowLayout {
-            id: headerRow
-            Layout.fillWidth: true
-            Layout.preferredHeight: root.headerHeight - (root.floating ? root.inset : 0)
-            Layout.leftMargin: Theme.space4
-            Layout.rightMargin: Theme.space3
-            spacing: Theme.space2
-            Avatar {
-                visible: root.showAppName
-                size: 22
-                source: root.appIcon
-                name: root.appName
-                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.headerClicked() }
-            }
-            Text {
-                visible: root.showAppName
-                text: root.appName
-                color: Theme.glassLabel
-                font.pixelSize: Theme.fontLarge
-                font.weight: Font.DemiBold
-                elide: Text.ElideRight
-                Layout.fillWidth: true
-            }
-            Text {
-                visible: root.showAppName && text.length > 0
-                text: root.appVersion
-                color: Theme.glassLabelFaint
-                font.pixelSize: Theme.fontCaption
-                font.features: { "tnum": 1 }
-            }
-            Item { visible: !root.showAppName; Layout.fillWidth: true }
-            IconButton {
-                visible: root.headerButtons && root.window !== null && !!root.window.commandPalette
-                iconName: root.paletteIcon
-                size: Theme.controlHeightSm
-                iconSize: Theme.sidebarIconSize
-                tip: qsTr("命令面板 (Ctrl+K)")
-                onClicked: root.window.openCommandPalette()
-            }
-            IconButton {
-                visible: root.headerButtons && root.window !== null
-                iconName: "panel-left"
-                size: Theme.controlHeightSm
-                iconSize: Theme.sidebarIconSize
-                tip: qsTr("收起侧栏")
-                onClicked: root.window.toggleSidebar()
-            }
-        }
-        Flickable {
-            id: flick
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            contentHeight: list.implicitHeight + Theme.space2
-            clip: true
-            // the software scene graph does not clip Shape icons; a layer does (no cost on GPU backends: off there)
-            layer.enabled: GraphicsInfo.api === GraphicsInfo.Software && contentHeight > height
-            boundsBehavior: Flickable.StopAtBounds
-            HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
-            B.ScrollBar.vertical: ScrollBar {}
-            ColumnLayout {
-                id: list
-                x: Theme.sidebarRowMargin
-                width: flick.width - 2 * Theme.sidebarRowMargin
-                spacing: Theme.sidebarRowGap
-            }
-        }
         ColumnLayout {
-            id: foot
-            visible: children.length > 0
-            Layout.fillWidth: true
-            Layout.leftMargin: Theme.sidebarRowMargin
-            Layout.rightMargin: Theme.sidebarRowMargin
-            Layout.bottomMargin: footBar.visible ? 0 : Theme.space1
-            Layout.topMargin: Theme.space1
-            spacing: 2
-        }
-        // circular ghost buttons and a capsule, spread like a macOS source list's bottom row
-        RowLayout {
-            id: footBar
-            visible: children.length > 0
-            Layout.fillWidth: true
-            Layout.preferredHeight: Theme.controlHeightLg + Theme.space4
-            Layout.leftMargin: Theme.space3
-            Layout.rightMargin: Theme.space3
-            spacing: Theme.space2
+            y: -body.cut
+            width: parent.width - (root.divider ? 1 : 0)
+            height: root.height
+            spacing: 0
+
+            // as tall as the title bar, so the first row lines up with the content's title
+            RowLayout {
+                id: headerRow
+                Layout.fillWidth: true
+                Layout.preferredHeight: root.headerHeight - (root.floating ? root.inset : 0)
+                Layout.leftMargin: Theme.space4
+                Layout.rightMargin: Theme.space3
+                spacing: Theme.space2
+                Avatar {
+                    visible: root.showAppName
+                    size: 22
+                    source: root.appIcon
+                    name: root.appName
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.headerClicked() }
+                }
+                Text {
+                    visible: root.showAppName
+                    text: root.appName
+                    color: Theme.glassLabel
+                    font.pixelSize: Theme.fontLarge
+                    font.weight: Font.DemiBold
+                    elide: Text.ElideRight
+                    Layout.fillWidth: true
+                }
+                Text {
+                    visible: root.showAppName && text.length > 0
+                    text: root.appVersion
+                    color: Theme.glassLabelFaint
+                    font.pixelSize: Theme.fontCaption
+                    font.features: { "tnum": 1 }
+                }
+                Item { visible: !root.showAppName; Layout.fillWidth: true }
+                IconButton {
+                    visible: root.headerButtons && root.window !== null && !!root.window.commandPalette
+                    iconName: root.paletteIcon
+                    size: Theme.controlHeightSm
+                    iconSize: Theme.sidebarIconSize
+                    tip: qsTr("命令面板 (Ctrl+K)")
+                    onClicked: root.window.openCommandPalette()
+                }
+                IconButton {
+                    visible: root.headerButtons && root.window !== null
+                    iconName: "panel-left"
+                    size: Theme.controlHeightSm
+                    iconSize: Theme.sidebarIconSize
+                    tip: qsTr("收起侧栏")
+                    onClicked: root.window.toggleSidebar()
+                }
+            }
+            Flickable {
+                id: flick
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                contentHeight: list.implicitHeight + Theme.space2
+                clip: true
+                // the software scene graph does not clip Shape icons; a layer does (no cost on GPU backends: off there)
+                layer.enabled: GraphicsInfo.api === GraphicsInfo.Software && contentHeight > height
+                boundsBehavior: Flickable.StopAtBounds
+                HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
+                B.ScrollBar.vertical: ScrollBar {}
+                ColumnLayout {
+                    id: list
+                    x: Theme.sidebarRowMargin
+                    width: flick.width - 2 * Theme.sidebarRowMargin
+                    spacing: Theme.sidebarRowGap
+                }
+            }
+            ColumnLayout {
+                id: foot
+                visible: children.length > 0
+                Layout.fillWidth: true
+                Layout.leftMargin: Theme.sidebarRowMargin
+                Layout.rightMargin: Theme.sidebarRowMargin
+                Layout.bottomMargin: footBar.visible ? 0 : Theme.space1
+                Layout.topMargin: Theme.space1
+                spacing: 2
+            }
+            // circular ghost buttons and a capsule, spread like a macOS source list's bottom row
+            RowLayout {
+                id: footBar
+                visible: children.length > 0
+                Layout.fillWidth: true
+                Layout.preferredHeight: Theme.controlHeightLg + Theme.space4
+                Layout.leftMargin: Theme.space3
+                Layout.rightMargin: Theme.space3
+                spacing: Theme.space2
+            }
         }
     }
 }

@@ -79,15 +79,14 @@ QRegion HxBackdropBlur::region(const QRectF &rect, qreal radius, bool roundRight
     const QRect r = rect.toAlignedRect();
     if (r.isEmpty())
         return {};
-    const qreal rad = qBound<qreal>(0, radius, qMin(r.width(), r.height()) / 2.0);
+    // square right edge (a sidebar column): the left corners keep the full radius however narrow the column gets
+    // while it collapses, so the region follows the window's own rounded corner instead of a smaller arc
+    const qreal rad = qBound<qreal>(0, radius, qMin(roundRight ? r.width() / 2.0 : qreal(1e9), r.height() / 2.0));
     if (rad <= 0)
         return QRegion(r);
     QPainterPath path;
-    path.addRoundedRect(QRectF(r), rad, rad);
-    QRegion out(path.toFillPolygon().toPolygon());
-    if (!roundRight) // square right edge: union with the right half
-        out = out.united(QRect(r.x() + r.width() / 2, r.y(), r.width() - r.width() / 2, r.height()));
-    return out;
+    path.addRoundedRect(QRectF(r.x(), r.y(), roundRight ? r.width() : r.width() + 2 * rad + 2, r.height()), rad, rad);
+    return QRegion(path.toFillPolygon().toPolygon()).intersected(r);
 }
 
 void HxBackdropBlur::schedule() {
