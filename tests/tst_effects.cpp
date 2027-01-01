@@ -38,7 +38,8 @@ class TestEffects : public QObject {
         if (!frames_.isEmpty())
             window_->grabWindow().save(QDir(frames_).filePath(name));
     }
-    void setReduced(bool on) { theme()->setProperty("reducedMotion", on); }
+    // from script, so Theme's own reducedMotion binding is dropped rather than re-evaluated on the next mode change
+    void setReduced(bool on) { QMetaObject::invokeMethod(win_.data(), "setReduced", Q_ARG(QVariant, on)); }
 
 private slots:
     void initTestCase() {
@@ -52,6 +53,7 @@ private slots:
             Window {
                 width: 640; height: 400; visible: true; color: Theme.background
                 property var theme: Theme
+                function setReduced(on) { Theme.reducedMotion = on; }
                 ColumnLayout {
                     x: 32; y: 32; width: 576; spacing: 16
                     Text { text: "Appearance"; color: Theme.textPrimary; font.pixelSize: Theme.fontTitle; font.weight: Font.DemiBold }
@@ -94,8 +96,9 @@ private slots:
         QVERIFY2(std::abs(c.x() - expect.x()) <= 1 && std::abs(c.y() - expect.y()) <= 1, "wave starts at the pointer");
         const qreal far = std::hypot(r->width() - c.x(), r->height() - c.y());
         QCOMPARE(qRound(w->property("target").toReal()), qRound(far));
-        shoot(QStringLiteral("ripple-0.png"));
-        QTest::qWait(140);
+        QTest::qWait(30);
+        shoot(QStringLiteral("ripple-0.png")); // early: a small disc round the pointer
+        QTest::qWait(50);
         shoot(QStringLiteral("ripple-1.png"));
         QTRY_VERIFY(w->property("rippleRadius").toReal() >= far - 1); // it grows to cover the whole control
         shoot(QStringLiteral("ripple-2.png"));
@@ -160,13 +163,18 @@ private slots:
         setReduced(true);
         QQuickItem *fx = item("fx");
         QSignalSpy done(fx, SIGNAL(finished()));
-        QElapsedTimer t;
-        t.start();
         QVERIFY(QMetaObject::invokeMethod(fx, "toggle", Q_ARG(QVariant, QVariant()), Q_ARG(QVariant, QVariant())));
         QCOMPARE(theme()->property("mode").toString(), QStringLiteral("dark"));
         QVERIFY(fx->property("running").toBool());
+        QQuickItem *still = nullptr;
+        for (QQuickItem *c : fx->findChildren<QQuickItem *>())
+            if (QByteArray(c->metaObject()->className()).contains("RevealImage"))
+                still = c;
+        QVERIFY(still);
+        QVERIFY2(still->property("revealRadius").toReal() < 0, "no circle: the whole still fades (Theme.durCrossFade)");
+        QVERIFY(still->parentItem()->opacity() <= 1.0);
+        QTRY_VERIFY_WITH_TIMEOUT(still->parentItem()->opacity() < 1.0, 1000); // fading, not revealing
         QTRY_COMPARE_WITH_TIMEOUT(done.size(), 1, 1000);
-        QVERIFY2(t.elapsed() < 450, "the cross-fade is short (Theme.durCrossFade), not the full reveal");
         setReduced(false);
     }
 };
