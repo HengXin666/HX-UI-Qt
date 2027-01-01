@@ -11,7 +11,7 @@ Rectangle {
     width: view.width
     height: Theme.controlHeight - 2
     color: Theme.background
-    Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.divider }
+    Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: Theme.hairline; color: Theme.divider }
     HoverHandler { id: barHover }
     Row {
         anchors.fill: parent
@@ -77,7 +77,7 @@ Rectangle {
                     Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 1
+                        width: Theme.hairline
                         height: parent.height - 12
                         color: grip.containsMouse || grip.pressed ? Theme.focusRing : Theme.border
                         opacity: barHover.hovered || grip.pressed ? 1 : 0 // the grips show while the header is hovered

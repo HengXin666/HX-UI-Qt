@@ -13,7 +13,7 @@ import QtQuick.Layouts
 ColumnLayout {
     id: root
     property var segments: []
-    property int thickness: 6
+    property int thickness: 4
     property int gap: 2
     property bool legend: false
     property var label: v => String(v)
@@ -41,13 +41,15 @@ ColumnLayout {
     }
     spacing: Theme.space2
 
+    // restrained: semantic tones are desaturated a step and laid over the track, so a mostly-green bar reads calm
+    function quiet(c) { return Qt.hsla(c.hslHue, c.hslSaturation * 0.72, c.hslLightness, Theme.dark ? 0.82 : 0.88); }
     function toneColor(s) {
         if (s.color !== undefined) return s.color;
         switch (s.tone) {
-        case "success": return Theme.success;
-        case "warning": return Theme.warning;
-        case "danger": return Theme.destructive;
-        case "info": return Theme.info;
+        case "success": return quiet(Theme.success);
+        case "warning": return quiet(Theme.warning);
+        case "danger": return quiet(Theme.destructive);
+        case "info": return quiet(Theme.info);
         case "neutral": return Theme.textFaint;
         }
         return Theme.brand;

@@ -21,7 +21,7 @@ Item {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: Theme.space2 + 2
+        anchors.leftMargin: Theme.space2
         anchors.rightMargin: Theme.space2
         spacing: Theme.space2
 

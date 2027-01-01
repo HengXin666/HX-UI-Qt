@@ -61,7 +61,7 @@ ColumnLayout {
                 visible: block.index > 0
                 Layout.fillWidth: true
                 Layout.bottomMargin: Theme.space2
-                implicitHeight: 1
+                implicitHeight: Theme.hairline
                 color: Theme.border
             }
             RowLayout {

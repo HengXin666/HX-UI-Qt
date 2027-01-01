@@ -57,7 +57,7 @@ Item {
         anchors.fill: parent
         radius: Math.min(Theme.radiusSm, root.size * 0.28)
         color: Qt.rgba(root.tileTint.r, root.tileTint.g, root.tileTint.b, Theme.dark ? 0.2 : 0.14)
-        border.width: 1
+        border.width: Theme.hairline
         border.color: Qt.rgba(root.tileTint.r, root.tileTint.g, root.tileTint.b, 0.3)
         Text {
             anchors.centerIn: parent

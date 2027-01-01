@@ -134,7 +134,7 @@ Item {
         anchors.fill: parent
         radius: 16
         color: root.fill
-        border.width: 1
+        border.width: Theme.hairline
         border.color: root.edge
     }
 

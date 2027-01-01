@@ -173,7 +173,7 @@ ColumnLayout {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 12; height: 12; radius: 3
                                 color: row.isColor ? row.val : "transparent"
-                                border.width: 1
+                                border.width: Theme.hairline
                                 border.color: Theme.border
                             }
                             Text {

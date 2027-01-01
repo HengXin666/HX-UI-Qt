@@ -13,13 +13,14 @@ ColumnLayout {
     signal action()
     spacing: Theme.space2
 
-    Icon {
+    Rectangle { // the icon sits on a quiet round well, as Codex / macOS empty views
         Layout.alignment: Qt.AlignHCenter
         Layout.bottomMargin: Theme.space2
-        name: root.iconName
-        size: 28
-        strokeWidth: 1.5
-        color: Theme.textFaint
+        implicitWidth: 52
+        implicitHeight: 52
+        radius: 26
+        color: Theme.muted
+        Icon { anchors.centerIn: parent; name: root.iconName; size: 24; strokeWidth: 1.5; color: Theme.textSecondary }
     }
     Text {
         Layout.alignment: Qt.AlignHCenter

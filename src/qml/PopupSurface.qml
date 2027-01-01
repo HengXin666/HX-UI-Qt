@@ -13,6 +13,7 @@ Rectangle {
     readonly property bool software: GraphicsInfo.api === GraphicsInfo.Software
     radius: Theme.radiusLg
     color: Theme.elevated
+    border.width: Theme.hairline
     border.color: Theme.dark ? Theme.borderStrong : Theme.border
     layer.enabled: elevation > 0 && !software
     layer.effect: MultiEffect {

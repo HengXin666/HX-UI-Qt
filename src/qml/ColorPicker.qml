@@ -77,7 +77,7 @@ ColumnLayout {
                 }
             }
         }
-        Rectangle { anchors.fill: parent; radius: Theme.radiusMd; color: "transparent"; border.width: 1; border.color: Theme.border }
+        Rectangle { anchors.fill: parent; radius: Theme.radiusMd; color: "transparent"; border.width: Theme.hairline; border.color: Theme.border }
         Knob { x: root.sat * area.width - width / 2; y: (1 - root.val) * area.height - height / 2; fill: root.current }
         FocusRing { shown: area.activeFocus; radius: Theme.radiusMd + 3 }
         MouseArea {

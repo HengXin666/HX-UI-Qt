@@ -74,7 +74,7 @@ PopupSurface {
         Rectangle {
             visible: root.total.length > 0
             Layout.fillWidth: true
-            implicitHeight: 1
+            implicitHeight: Theme.hairline
             color: Theme.divider
         }
         RowLayout {

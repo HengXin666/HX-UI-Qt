@@ -25,8 +25,9 @@ Item {
         anchors.fill: parent
         radius: root.cornerRadius
         visible: !root.hasImage
-        color: Qt.rgba(root.tint.r, root.tint.g, root.tint.b, Theme.dark ? 0.22 : 0.16)
-        border.color: Qt.rgba(root.tint.r, root.tint.g, root.tint.b, 0.3)
+        color: Qt.rgba(root.tint.r, root.tint.g, root.tint.b, Theme.dark ? 0.16 : 0.12)
+        border.width: Theme.hairline
+        border.color: Qt.rgba(root.tint.r, root.tint.g, root.tint.b, Theme.dark ? 0.22 : 0.18)
         Text {
             anchors.centerIn: parent
             visible: root.initial !== ""

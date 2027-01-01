@@ -133,8 +133,8 @@ Item {
         Rectangle {
             id: line
             anchors.centerIn: parent
-            width: root.horizontal ? (handle.hot ? 3 : 1) : parent.width
-            height: root.horizontal ? parent.height : (handle.hot ? 3 : 1)
+            width: root.horizontal ? (handle.hot ? 3 : Theme.hairline) : parent.width
+            height: root.horizontal ? parent.height : (handle.hot ? 3 : Theme.hairline)
             radius: handle.hot ? 1.5 : 0
             color: drag.active || handle.activeFocus ? Theme.brand : hover.hovered ? Theme.borderStrong : Theme.border
             Behavior on color { ColorAnimation { duration: Theme.durFast } }

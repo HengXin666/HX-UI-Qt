@@ -16,7 +16,7 @@ Rectangle {
     implicitHeight: 188
     radius: p.radiusLg
     color: p.background
-    border.width: 1
+    border.width: Theme.hairline
     border.color: p.border
     clip: true
     Behavior on color { ColorAnimation { duration: Theme.durBase } }

@@ -131,7 +131,7 @@ B.Popup {
                     onClicked: root.close()
                 }
             }
-            Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.border }
+            Rectangle { Layout.fillWidth: true; implicitHeight: Theme.hairline; color: Theme.border }
 
             Item {
                 Layout.fillWidth: true

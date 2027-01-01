@@ -64,7 +64,7 @@ Rectangle {
                     lineHeightMode: Text.FixedHeight
                     lineHeight: root.lineH
                 }
-                Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.divider }
+                Rectangle { anchors.right: parent.right; width: Theme.hairline; height: parent.height; color: Theme.divider }
             }
             Flickable {
                 id: flick

@@ -53,7 +53,7 @@ SettingsGroup {
         property bool divider: false
         Layout.fillWidth: true
         spacing: Theme.space2
-        Rectangle { visible: parent.divider; Layout.fillWidth: true; implicitHeight: 1; color: Theme.border; Layout.bottomMargin: Theme.space1 }
+        Rectangle { visible: parent.divider; Layout.fillWidth: true; implicitHeight: Theme.hairline; color: Theme.border; Layout.bottomMargin: Theme.space1 }
         Text { text: parent.title; color: Theme.foreground; font.pixelSize: Theme.fontBody }
         RowLayout {
             Layout.fillWidth: true
@@ -96,7 +96,7 @@ SettingsGroup {
         property bool divider: false
         Layout.fillWidth: true
         spacing: Theme.space2
-        Rectangle { visible: parent.divider; Layout.fillWidth: true; implicitHeight: 1; color: Theme.border; Layout.bottomMargin: Theme.space1 }
+        Rectangle { visible: parent.divider; Layout.fillWidth: true; implicitHeight: Theme.hairline; color: Theme.border; Layout.bottomMargin: Theme.space1 }
         Text { text: parent.title; color: Theme.foreground; font.pixelSize: Theme.fontBody }
         RowLayout {
             Layout.fillWidth: true

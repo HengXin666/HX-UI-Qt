@@ -25,7 +25,7 @@ Item {
     Rectangle {
         visible: root.separator
         anchors.verticalCenter: parent.verticalCenter
-        x: 10; width: parent.width - 20; height: 1
+        x: 10; width: parent.width - 20; height: Theme.hairline
         color: Qt.rgba(1, 1, 1, 0.12)
     }
     Rectangle {

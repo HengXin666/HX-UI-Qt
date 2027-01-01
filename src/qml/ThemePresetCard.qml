@@ -26,7 +26,7 @@ B.AbstractButton {
             height: 64
             radius: Theme.radiusMd
             color: tile.surface
-            border.width: 1
+            border.width: Theme.hairline
             border.color: Qt.rgba(tile.ink.r, tile.ink.g, tile.ink.b, 0.12)
             scale: tile.pressed ? 0.97 : 1
             Behavior on scale { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }

@@ -20,7 +20,9 @@ Item {
     readonly property bool hovered: hover.hovered
     signal clicked()
 
-    readonly property real w: Math.max(1, band)
+    // thin links: the ribbon takes `weight` of its slot (value still reads as width), centred in the slot
+    property real weight: 0.45
+    readonly property real w: Math.max(1.5, band * weight)
     readonly property real mid: (x0 + x1) / 2
 
     Behavior on x0 { NumberAnimation { duration: Theme.durBase; easing.type: Easing.OutCubic } }

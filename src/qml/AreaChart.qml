@@ -189,8 +189,8 @@ ColumnLayout {
                     required property var modelData
                     required property int index
                     width: plot.width
-                    height: 1
-                    y: root.axes ? Math.round(plot.yOf(modelData)) : Math.round(plot.height * index / root.gridLines)
+                    height: Theme.hairline
+                    y: root.axes ? Theme.snap(plot.yOf(modelData)) : Theme.snap(plot.height * index / root.gridLines)
                     visible: !root.axes || modelData <= root.shownTop * 1.0001
                     color: root.axes && modelData === 0 ? Theme.border : Theme.divider
                 }
@@ -229,8 +229,8 @@ ColumnLayout {
             Rectangle {
                 visible: root.hovering
                 z: 10
-                x: Math.round(plot.xOfAge(root.hoverAge))
-                width: 1
+                x: Theme.snap(plot.xOfAge(root.hoverAge))
+                width: Theme.hairline
                 height: plot.height
                 color: Theme.borderStrong
             }

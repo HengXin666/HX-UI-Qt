@@ -29,7 +29,7 @@ Rectangle {
     implicitHeight: col.implicitHeight + 2 * padding
     radius: Theme.radiusLg
     color: variant === "filled" ? Theme.muted : variant === "ghost" || variant === "plain" ? "transparent" : Theme.card
-    border.width: variant === "outline" || variant === "ghost" || (hoverable && variant !== "plain") ? 1 : 0
+    border.width: variant === "outline" || variant === "ghost" || (hoverable && variant !== "plain") ? Theme.hairline : 0
     border.color: hoverable && hovered ? Theme.borderStrong : hoverable && variant === "soft" ? "transparent" : Theme.border
     Behavior on border.color { ColorAnimation { duration: Theme.durFast } }
 

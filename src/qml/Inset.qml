@@ -21,7 +21,7 @@ Rectangle {
     implicitWidth: col.implicitWidth + 2 * padding
     implicitHeight: col.implicitHeight + 2 * vpadding
     radius: tone === "none" ? 0 : tone === "grouped" ? Theme.radiusXl : Theme.radiusLg
-    border.width: tone === "grouped" ? 1 : 0
+    border.width: tone === "grouped" ? Theme.hairline : 0
     border.color: Theme.border
     color: tone === "subtle" || tone === "grouped" ? Theme.card
          : tone === "raised" ? Theme.popover

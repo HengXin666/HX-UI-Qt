@@ -280,7 +280,7 @@ B.Popup {
                 height: 18
                 radius: Theme.radiusSm
                 color: "transparent"
-                border.width: 1
+                border.width: Theme.hairline
                 border.color: Theme.border
                 Text {
                     id: cap

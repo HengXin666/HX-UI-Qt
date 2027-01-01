@@ -71,7 +71,7 @@ B.AbstractButton {
                 font.pixelSize: Theme.fontSmall
                 font.features: { "tnum": 1 }
             }
-            Rectangle { width: 1; height: 14; color: Theme.mediaTrack; anchors.verticalCenter: parent.verticalCenter }
+            Rectangle { width: Theme.hairline; height: 14; color: Theme.mediaTrack; anchors.verticalCenter: parent.verticalCenter }
             MediaTextButton {
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.cancelText

@@ -54,7 +54,7 @@ Item {
         anchors.fill: parent
         radius: Theme.radiusMd
         color: field.visible ? Theme.background : Theme.muted
-        border.width: 1
+        border.width: Theme.hairline
         border.color: field.activeFocus || root.activeFocus ? Theme.focusRing : "transparent"
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
         Behavior on border.color { ColorAnimation { duration: Theme.durFast } }

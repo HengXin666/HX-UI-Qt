@@ -30,10 +30,10 @@ Rectangle {
 
     Layout.fillWidth: true
     implicitWidth: col.implicitWidth + 2 * hpad
-    implicitHeight: col.implicitHeight + 2
+    implicitHeight: col.implicitHeight + 2 * Theme.hairline
     radius: Theme.radiusXl
     color: Theme.card
-    border.width: 1
+    border.width: Theme.hairline
     border.color: Theme.border
     Behavior on color { ColorAnimation { duration: Theme.durFast } }
     Component.onCompleted: relink()
@@ -41,7 +41,7 @@ Rectangle {
     ColumnLayout {
         id: col
         x: root.hpad
-        y: 1
+        y: Theme.hairline
         width: root.width - 2 * root.hpad
         spacing: 0
         Text {
@@ -56,7 +56,7 @@ Rectangle {
             elide: Text.ElideRight
             Accessible.role: Accessible.Heading
         }
-        Rectangle { visible: root.header.length > 0; Layout.fillWidth: true; implicitHeight: 1; color: Theme.divider }
+        Rectangle { visible: root.header.length > 0; Layout.fillWidth: true; implicitHeight: Theme.hairline; color: Theme.divider }
         ColumnLayout {
             id: body
             Layout.fillWidth: true
