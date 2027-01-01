@@ -115,6 +115,7 @@ QtObject {
     readonly property color glassLabelFaint: derived.glassLabelFaint // captions and counts on glass
     readonly property color glassHover: derived.glassHover // hover veil on glass rows
     readonly property color glassSelected: derived.glassSelected // selected row on glass: a translucent ink veil
+    readonly property color sidebarDivider: derived.sidebarDivider // the 1 px line between the sidebar and the content plane
     readonly property color mediaInk: "#fffafafa" // icons and text over video
     readonly property color mediaInkMuted: "#b8ffffff" // secondary text over video (time total, hints)
     readonly property color mediaScrim: "#a6000000" // strongest stop of the gradient behind controls over video
@@ -147,6 +148,13 @@ QtObject {
     // ---- layout ----
     readonly property int maxContentWidth: 820
     readonly property int titleBarHeight: 44
+    readonly property int sidebarRowHeight: 31
+    readonly property int sidebarRowGap: 2
+    readonly property int sidebarIconSize: 16
+    readonly property int sidebarRowInset: 12
+    readonly property int sidebarRowMargin: 5
+    readonly property int sidebarIndent: 24
+    readonly property int sidebarFooterHeight: 44
 
     // ---- type scale in px ----
     readonly property int fontCaption: 12

@@ -74,6 +74,8 @@ QJsonObject ThemeVariant::toJson() const {
         {QStringLiteral("density"), density},
         {QStringLiteral("motion"), motion},
         {QStringLiteral("translucentSidebar"), translucentSidebar},
+        {QStringLiteral("sidebarTint"), sidebarTint.isValid() ? QJsonValue(hex(sidebarTint)) : QJsonValue(QJsonValue::Null)},
+        {QStringLiteral("glassOpacity"), glassOpacity < 0 ? QJsonValue(QJsonValue::Null) : QJsonValue(glassOpacity)},
         {QStringLiteral("fonts"), QJsonObject{{QStringLiteral("ui"), font(fontUi)}, {QStringLiteral("mono"), font(fontMono)}}},
         {QStringLiteral("semantic"), QJsonObject{{QStringLiteral("success"), hex(success)},
                                                  {QStringLiteral("warning"), hex(warning)},
@@ -125,6 +127,18 @@ bool ThemeVariant::fromJson(const QJsonObject &o, const ThemeVariant &fallback, 
             return bad(QStringLiteral("translucentSidebar"), o[QStringLiteral("translucentSidebar")], "true or false");
         v.translucentSidebar = o[QStringLiteral("translucentSidebar")].toBool();
     }
+    if (o.contains(QStringLiteral("sidebarTint"))) {
+        if (o[QStringLiteral("sidebarTint")].isNull())
+            v.sidebarTint = QColor();
+        else if (!colour(o, QStringLiteral("sidebarTint"), QStringLiteral("sidebarTint"), &v.sidebarTint))
+            return false;
+    }
+    if (o.contains(QStringLiteral("glassOpacity"))) {
+        if (o[QStringLiteral("glassOpacity")].isNull())
+            v.glassOpacity = -1;
+        else if (!level(QStringLiteral("glassOpacity"), &v.glassOpacity))
+            return false;
+    }
     const QJsonObject fonts = o[QStringLiteral("fonts")].toObject();
     for (const auto &[key, dst] : {std::pair{QStringLiteral("ui"), &v.fontUi}, std::pair{QStringLiteral("mono"), &v.fontMono}}) {
         if (!fonts.contains(key))
@@ -170,21 +184,28 @@ QVariantMap HxThemeEngine::derive(const ThemeVariant &v) {
     QColor sidebar = D && sL < 0.08 ? step(0.045) : toColor({std::max(0.0, sL - 0.027 * k), fromColor(S).a, fromColor(S).b});
     if (!D)
         sidebar = step(0.032);
+    const bool tinted = v.sidebarTint.isValid(); // a preset's own sidebar colour (e.g. Vetta's blue-grey)
+    if (tinted)
+        sidebar = v.sidebarTint.toRgb();
     p[QStringLiteral("sidebar")] = v.translucentSidebar ? withAlpha(sidebar, 0.8) : sidebar;
     // glass (the sidebar material): tint over a blurred, saturated backdrop; rim, top highlight, edge, vibrant labels
     p[QStringLiteral("sidebarSolid")] = sidebar;
     const QColor whiteA(255, 255, 255), blackA(0, 0, 0);
-    p[QStringLiteral("glassTint")] = D ? withAlpha(mix(sidebar, blackA, 0.25), 0.72) : withAlpha(mix(sidebar, whiteA, 0.6), 0.8);
+    const double glassA = v.glassOpacity >= 0 ? v.glassOpacity / 100.0 : D ? 0.72 : 0.8;
+    const QColor glassBase = tinted ? sidebar : D ? mix(sidebar, blackA, 0.25) : mix(sidebar, whiteA, 0.6);
+    p[QStringLiteral("glassTint")] = withAlpha(glassBase, glassA);
     p[QStringLiteral("glassRim")] = withAlpha(whiteA, D ? 0.16 : 0.85);
     p[QStringLiteral("glassRimSoft")] = withAlpha(whiteA, D ? 0.06 : 0.4);
     p[QStringLiteral("glassHighlight")] = withAlpha(whiteA, D ? 0.05 : 0.3);
     p[QStringLiteral("glassEdge")] = withAlpha(blackA, D ? 0.55 : 0.1);
     p[QStringLiteral("glassShadow")] = withAlpha(blackA, D ? 0.5 : 0.16);
     p[QStringLiteral("glassLabel")] = withAlpha(I, 0.88);
-    p[QStringLiteral("glassLabelSecondary")] = withAlpha(I, 0.56);
+    p[QStringLiteral("glassLabelSecondary")] = withAlpha(I, 0.5); // measured: Vetta muted labels
     p[QStringLiteral("glassLabelFaint")] = withAlpha(I, 0.4);
-    p[QStringLiteral("glassHover")] = withAlpha(I, D ? 0.07 : 0.05);
-    p[QStringLiteral("glassSelected")] = withAlpha(I, D ? 0.12 : 0.085);
+    p[QStringLiteral("glassHover")] = withAlpha(I, D ? 0.05 : 0.045);
+    p[QStringLiteral("glassSelected")] = withAlpha(I, D ? 0.08 : 0.07); // measured: Vetta's selected row (ink ~8%)
+    // the 1 px line between the sidebar and the content plane (opaque: it never doubles over the glass)
+    p[QStringLiteral("sidebarDivider")] = mix(mix(S, sidebar, 0.5), I, std::clamp((D ? 0.055 : 0.07) * k, 0.0, 1.0));
     // grouped panels: a tiny tonal step above the page (Codex: #181818 -> ~#212121, #ffffff -> ~#fafafa)
     p[QStringLiteral("card")] = step(D ? (sL < 0.08 ? 0.06 : 0.032) : 0.02); // near-black needs a bigger step
     const QColor elevated = D ? step(0.075) : S;

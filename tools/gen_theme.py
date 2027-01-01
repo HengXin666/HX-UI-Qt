@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # colour from them at runtime (OKLab). HX is the default: neutral greys, one restrained blue accent; its semantic
 # colours come from the HX-UI tokens. Fields a preset leaves out fall back to HX's.
 BASE_PRIMITIVES = {"contrast": 50, "radius": 50, "density": "standard", "motion": "standard",
-                   "translucentSidebar": True, "fonts": {"ui": None, "mono": None}}
+                   "translucentSidebar": True, "sidebarTint": None, "glassOpacity": None, "fonts": {"ui": None, "mono": None}}
 PRESETS = {
     # HX follows the Codex desktop default theme (DESIGN.md, 2027-01-01 revision)
     "HX": {"dark": {"surface": "#181818", "ink": "#ffffff", "accent": "#339cff", "contrast": 60},
@@ -37,6 +37,11 @@ PRESETS = {
               "light": {"surface": "#fbf9f5", "ink": "#2a2622", "accent": "#b5562b", "contrast": 45}},
     "Graphite": {"dark": {"surface": "#1b1d20", "ink": "#e4e7eb", "accent": "#6aaee6", "radius": 35},
                  "light": {"surface": "#f5f6f8", "ink": "#1a1d21", "accent": "#2f6fb0", "radius": 35}},
+    # Vetta follows the Open Vetta desktop (measured: content #16171f, sidebar #191a2c, selected ink ~8%)
+    "Vetta": {"dark": {"surface": "#16171f", "ink": "#f4f5fa", "accent": "#7c7cff", "contrast": 50,
+                       "sidebarTint": "#191a2c", "glassOpacity": 96},
+              "light": {"surface": "#fbfbfd", "ink": "#16171f", "accent": "#5b5bf0", "contrast": 50,
+                        "sidebarTint": "#f1f2f8", "glassOpacity": 97}},
     "Midnight": {"dark": {"surface": "#0e1117", "ink": "#e6edf3", "accent": "#4493f8", "contrast": 55},
                  "light": {"surface": "#f6f8fa", "ink": "#0e1117", "accent": "#0969da", "contrast": 55}},
     "High Contrast": {"dark": {"surface": "#000000", "ink": "#ffffff", "accent": "#4cc2ff", "contrast": 100},
@@ -95,6 +100,7 @@ ENGINE_DERIVED = [
     ("glassLabelFaint", "glassLabelFaint", "captions and counts on glass"),
     ("glassHover", "glassHover", "hover veil on glass rows"),
     ("glassSelected", "glassSelected", "selected row on glass: a translucent ink veil"),
+    ("sidebarDivider", "sidebarDivider", "the 1 px line between the sidebar and the content plane"),
 ]
 # Over video the controls stay dark in both themes (video pixels are never themed): constants, not derived.
 MEDIA = {
@@ -131,7 +137,11 @@ MOTION = {"durFast": 120, "durBase": 200, "durSlow": 320, "durRipple": 420, "dur
 TYPE = {"fontCaption": 12, "fontSmall": 13, "fontBody": 14, "fontLarge": 15, "fontTitle": 20, "fontHeading": 22,
         "fontStat": 24, "fontDisplay": 28}
 # Content column cap (px) for pages in the app shell
-LAYOUT = {"maxContentWidth": 820, "titleBarHeight": 44}
+LAYOUT = {"maxContentWidth": 820, "titleBarHeight": 44,
+          # sidebar rows (measured on Open Vetta): 31 px rows + 2 px gap = 33 px pitch, 16 px icon 12 px from the
+          # sidebar's edge, rows 5 px in from each side, child rows indented 24 px
+          "sidebarRowHeight": 31, "sidebarRowGap": 2, "sidebarIconSize": 16, "sidebarRowInset": 12,
+          "sidebarRowMargin": 5, "sidebarIndent": 24, "sidebarFooterHeight": 44}
 # UI / code stacks (DESIGN.md revision): PingFang SC where the system has it (never bundled), then the open Source
 # Han / Noto CJK families (the AppImage bundles Noto Sans CJK SC). These replace the HX-UI web token stacks.
 UI_STACK = ["PingFang SC", "Source Han Sans SC", "Noto Sans CJK SC", "Noto Sans SC"]

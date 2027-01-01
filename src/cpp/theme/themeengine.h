@@ -1,6 +1,7 @@
 // HxThemeEngine: the runtime theme. A theme is a set of primitives per variant (dark / light):
 //   surface, ink, accent (colours), contrast 0-100, radius 0-100, density compact|standard|comfortable,
-//   motion off|reduced|standard, translucentSidebar, fonts.ui / fonts.mono (null = system),
+//   motion off|reduced|standard, translucentSidebar, sidebarTint (null = derived), glassOpacity 0-100 (null =
+//   default), fonts.ui / fonts.mono (null = system),
 //   semantic.success / warning / danger / info
 // Every semantic value components read (background, sidebar, card, hover, border, text levels, accent soft/ink,
 // focus ring, chart palette, radii, spacing, control heights, durations) is derived from them in OKLab, so the
@@ -37,6 +38,8 @@ struct ThemeVariant {
     QString density = QStringLiteral("standard");
     QString motion = QStringLiteral("standard");
     bool translucentSidebar = false;
+    QColor sidebarTint; // invalid (JSON null) = derived from the surface
+    int glassOpacity = -1; // 0-100: how much the glass tint covers the backdrop; -1 (JSON null) = the default
     QString fontUi, fontMono; // empty = system
     QColor success, warning, danger, info;
 
