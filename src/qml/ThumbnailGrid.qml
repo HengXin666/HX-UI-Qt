@@ -57,6 +57,8 @@ GridView {
     readonly property alias kit: kit
     signal activated(int index)
     signal contextRequested(int index, real x, real y)
+    property var contextMenu: null // a Menu opened where contextRequested fires (the rows are selected first)
+    onContextRequested: (i, px, py) => { if (contextMenu) contextMenu.popup(root, px, py); }
     signal renameCommitted(int index, string text)
     signal dropOnIndex(int index, var urls, int action)
     signal cellActionTriggered(int index)

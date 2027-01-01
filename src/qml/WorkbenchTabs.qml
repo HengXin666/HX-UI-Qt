@@ -22,6 +22,8 @@ RowLayout {
     property bool attached: false
     signal activated(int index)
     signal closeRequested(int index)
+    property var contextMenu: null // per tab on a right click / Menu key; contextIndex is the tab it opened on
+    property int contextIndex: -1
     signal addRequested()
 
     spacing: 2
@@ -55,6 +57,8 @@ RowLayout {
                     rightPadding: closable ? Theme.space1 : Theme.space3
                     onClicked: root.activated(index)
                     Keys.onDeletePressed: if (closable) root.closeRequested(index)
+                    TapHandler { acceptedButtons: Qt.MiddleButton; onTapped: if (tab.closable) root.closeRequested(tab.index) } // middle-click closes
+                    ContextMenuArea { anchors.fill: parent; menu: root.contextMenu; onOpening: { root.contextIndex = tab.index; root.activated(tab.index); } }
                     Keys.onLeftPressed: if (index > 0) { rep.itemAt(index - 1).forceActiveFocus(Qt.TabFocusReason); root.activated(index - 1); }
                     Keys.onRightPressed: if (index < rep.count - 1) { rep.itemAt(index + 1).forceActiveFocus(Qt.TabFocusReason); root.activated(index + 1); }
                     background: Rectangle {

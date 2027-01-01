@@ -18,6 +18,7 @@ TreeView {
     property int indentWidth: 14
     readonly property var currentIndex: selectionModel.currentIndex
     signal activated(var index)
+    property var contextMenu: null // a Menu for a right click / Menu key on a row; the row is made current first
 
     function reveal(index) {
         if (!index || !index.valid)
@@ -105,6 +106,7 @@ TreeView {
             onClicked: { root.forceActiveFocus(Qt.MouseFocusReason); root.activateRow(node.row); }
             onDoubleClicked: root.toggleExpanded(node.row)
         }
+        ContextMenuArea { anchors.fill: parent; menu: root.contextMenu; keyTarget: node.current ? root : null; onOpening: root.activateRow(node.row) }
         Row {
             x: 8 + node.depth * root.indentWidth
             height: parent.height

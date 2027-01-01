@@ -60,4 +60,6 @@ B.TextField {
             spacing: 2
         }
     }
+    property var contextMenu: null // replaces the built-in 剪切 / 复制 / 粘贴 / 全选 menu
+    ContextMenuArea { anchors.fill: parent; textTarget: field; menu: field.contextMenu }
 }

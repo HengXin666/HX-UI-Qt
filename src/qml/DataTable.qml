@@ -36,6 +36,7 @@ Rectangle {
     signal rowActivated(int row, var rowData)
     signal cellAction(int row, string key, var rowData)
     signal rowMenuRequested(int row, var rowData)
+    property var contextMenu: null // a Menu opened at the pointer on a right click, after the row is selected
 
     readonly property var widths: {
         const w = view.width;
@@ -116,7 +117,7 @@ Rectangle {
                         anchors.fill: parent
                         enabled: !head.modelData.icon && head.modelData.sortable !== false
                         hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
+                        cursorShape: Theme.clickCursor
                         onClicked: root.sortBy(head.modelData.key)
                     }
                 }
@@ -223,7 +224,7 @@ Rectangle {
             }
             TapHandler {
                 acceptedButtons: Qt.RightButton
-                onTapped: { root.selectedRow = cell.row; root.rowMenuRequested(cell.row, cell.rowData); }
+                onTapped: ev => { root.selectedRow = cell.row; root.rowMenuRequested(cell.row, cell.rowData); if (root.contextMenu) root.contextMenu.popup(cell, ev.position.x, ev.position.y); }
             }
         }
     }

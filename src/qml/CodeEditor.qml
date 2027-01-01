@@ -8,6 +8,7 @@ import QtQuick.Layouts
 
 Rectangle {
     id: root
+    property var contextMenu: null // replaces the built-in 剪切 / 复制 / 粘贴 / 全选 menu
     property alias text: area.text
     property alias readOnly: area.readOnly
     property alias placeholderText: area.placeholderText
@@ -107,6 +108,7 @@ Rectangle {
                     topPadding: 8
                     bottomPadding: 8
                     background: null
+                    ContextMenuArea { anchors.fill: parent; textTarget: area; menu: root.contextMenu }
                     Keys.onTabPressed: event => {
                         if (readOnly) { event.accepted = false; return; }
                         insert(cursorPosition, root.tabText);

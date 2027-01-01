@@ -18,6 +18,8 @@ Item {
     property string placeholder: qsTr("输入路径, 回车前往")
     readonly property bool editing: field.visible
     signal activated(string path)
+    property var contextMenu: null // a Menu on a right click on a segment; contextPath is that segment's path
+    property string contextPath: ""
 
     implicitHeight: Theme.controlHeight
     implicitWidth: 320
@@ -104,6 +106,7 @@ Item {
                         rightPadding: 6
                         focusPolicy: Qt.NoFocus
                         onClicked: if (!crumb.last) root.activated(crumb.modelData)
+                        ContextMenuArea { anchors.fill: parent; menu: root.contextMenu; onOpening: root.contextPath = crumb.modelData }
                         background: Rectangle {
                             Ripple { anchors.fill: parent; radius: parent.radius; control: btn }
                             radius: Theme.radiusSm

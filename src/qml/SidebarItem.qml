@@ -35,6 +35,7 @@ B.AbstractButton {
     property string subtitleIcon: ""
     property string status: ""
     signal menuRequested(real x, real y)
+    property var contextMenu: null // a Menu opened at the pointer on a right click (menuRequested still fires)
 
     readonly property bool hasImage: image.toString() !== ""
     readonly property bool twoLine: subtitle !== ""
@@ -161,7 +162,8 @@ B.AbstractButton {
     Component.onCompleted: if (selected) reveal()
     TapHandler {
         acceptedButtons: Qt.RightButton
-        onTapped: (ev, button) => nav.menuRequested(ev.position.x, ev.position.y)
+        onTapped: (ev, button) => { nav.menuRequested(ev.position.x, ev.position.y); if (nav.contextMenu) nav.contextMenu.popup(nav, ev.position.x, ev.position.y); }
     }
     Tooltip { text: nav.text; shown: nav.hovered && label.truncated }
+    HoverHandler { cursorShape: Theme.clickCursor } // the pointing hand when Theme.pointerCursors is on
 }

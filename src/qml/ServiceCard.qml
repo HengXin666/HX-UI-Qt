@@ -17,6 +17,8 @@ import QtQuick.Controls.Basic as B
 B.AbstractButton {
     id: root
     property string badge: ""
+    property var contextMenu: null // a Menu on right click / Menu key
+    ContextMenuArea { anchors.fill: parent; menu: root.contextMenu }
     property string title: ""
     property string titleIcon: ""
     property string meta: ""
