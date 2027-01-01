@@ -20,7 +20,7 @@ set(HXUI_QML
     qml/MediaScrim.qml qml/MediaOsd.qml qml/MediaPopup.qml qml/MediaTextButton.qml qml/MediaOptionList.qml
     qml/MediaEpisodeGrid.qml qml/MediaVolumeButton.qml qml/MediaUpNextChip.qml qml/MediaTopBar.qml qml/PlayerBar.qml qml/LyricsView.qml
     qml/VerticalTabBar.qml qml/SplitPane.qml
-    qml/WorkbenchTabs.qml qml/TitleBarButton.qml qml/SidebarSwitcher.qml
+    qml/WorkbenchTabs.qml qml/TitleBarButton.qml qml/SidebarSwitcher.qml qml/SidebarUserRow.qml
     qml/TaskPanel.qml qml/PreviewOverlay.qml
     qml/Section.qml qml/Inset.qml qml/InsetGroup.qml qml/Divider.qml qml/Stack.qml qml/Workbench.qml qml/Slider.qml
     qml/CommandPalette.qml qml/Inspector.qml qml/SettingsPage.qml qml/SettingsSection.qml qml/SettingsGroup.qml

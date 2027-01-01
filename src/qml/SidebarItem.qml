@@ -1,6 +1,11 @@
-// SidebarItem: one navigation row: Lucide icon or cover image, a label (15 px) with an optional muted second line
-// (a tiny icon + text, e.g. the project a session belongs to), and on the right a count, a badge or a status dot.
-// Selected rows get a very soft rounded fill (Theme.selected) and medium weight: no colour bar, no border.
+// SidebarItem: one navigation row (31 px, 33 px pitch in a Sidebar): a 16 px thin Lucide icon or cover image, a
+// 13 px label with an optional muted second line (a tiny icon + text), and on the right a count, a badge, a status
+// dot or a trailing chevron. Selected rows get a soft rounded fill (Theme.glassSelected, radiusSm): no bar, no border.
+// Tree rows: `level: 1` indents by Theme.sidebarIndent (muted icon); a folder row sets `expandable: true` and binds
+// `expanded`: its icon turns into a chevron while open and a click emits expandRequested() as well as clicked().
+//   SidebarItem { text: "codespace"; iconName: "folder"; expandable: true; expanded: open; onExpandRequested: open = !open }
+//   SidebarItem { visible: open; level: 1; text: "本机硬件配置查询"; iconName: "message-square" }
+//   SidebarItem { text: "全部"; iconName: "layout-grid"; muted: true; trailingIcon: "chevron-down" }
 //   SidebarItem { text: "全部歌曲"; iconName: "library"; count: 167; selected: page === 0; onClicked: page = 0 }
 //   SidebarItem { text: "东方"; image: cover; count: 2 }                          // 30 px cover, taller row
 //   SidebarItem { text: "30 轮工具调用"; subtitle: "无项目"; subtitleIcon: "inbox"; status: "busy" }
@@ -19,7 +24,13 @@ B.AbstractButton {
     property string badge: ""
     property string badgeTone: "brand"
     property bool selected: false
-    property int indent: 0
+    property int indent: 0 // extra px on top of level * Theme.sidebarIndent
+    property int level: 0
+    property bool muted: false // quiet label and icon (filters, "更多")
+    property bool expandable: false
+    property bool expanded: false
+    property string trailingIcon: ""
+    signal expandRequested()
     property string subtitle: ""
     property string subtitleIcon: ""
     property string status: ""
@@ -31,22 +42,24 @@ B.AbstractButton {
                                        : status === "danger" ? Theme.destructive : status === "info" ? Theme.info
                                        : Theme.brand
     Layout.fillWidth: true
+    readonly property color inkColor: muted ? Theme.glassLabelSecondary : Theme.glassLabel
     implicitHeight: twoLine ? Theme.controlHeightLg * 2 - Theme.space2 + 2
-                  : hasImage ? Theme.controlHeightLg + 12 : Theme.controlHeightLg + Theme.space1
+                  : hasImage ? Theme.controlHeightLg + 12 : Theme.sidebarRowHeight
+    onClicked: if (expandable) expandRequested()
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
     Accessible.role: Accessible.PageTab
     Accessible.name: twoLine ? text + ", " + subtitle : text
 
     background: Rectangle {
-        radius: Theme.radiusLg
+        radius: Theme.radiusSm
         color: nav.selected ? Theme.glassSelected : (nav.pressed ? Theme.glassSelected : nav.hovered ? Theme.glassHover : "transparent")
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
         Ripple { anchors.fill: parent; radius: parent.radius; control: nav }
-        FocusRing { shown: nav.visualFocus; anchors.margins: -2; radius: Theme.radiusLg + 2 }
+        FocusRing { shown: nav.visualFocus; anchors.margins: -2; radius: Theme.radiusSm + 2 }
     }
     contentItem: RowLayout {
-        spacing: Theme.space2 + 2
+        spacing: Theme.space2
         Avatar {
             visible: nav.hasImage
             source: nav.image
@@ -58,23 +71,23 @@ B.AbstractButton {
             visible: !nav.hasImage && nav.iconName !== ""
             Layout.alignment: nav.twoLine ? Qt.AlignTop : Qt.AlignVCenter
             Layout.topMargin: nav.twoLine ? 2 : 0
-            name: nav.iconName
-            size: 18
-            strokeWidth: 1.6
-            color: nav.selected || nav.hovered ? Theme.glassLabel : Theme.glassLabelSecondary
+            name: nav.expandable && nav.expanded ? "chevron-down" : nav.iconName
+            size: Theme.sidebarIconSize
+            strokeWidth: 1.5
+            color: nav.selected || nav.hovered ? Theme.glassLabel : nav.level > 0 || nav.muted ? Theme.glassLabelSecondary : Theme.glassLabel
             Behavior on color { ColorAnimation { duration: Theme.durFast } }
         }
         ColumnLayout {
-            Layout.fillWidth: true
+            Layout.fillWidth: nav.trailingIcon === ""
             Layout.alignment: Qt.AlignVCenter
             spacing: 3
             Text {
                 id: label
                 Layout.fillWidth: true
                 text: nav.text
-                color: nav.selected || nav.hovered || nav.twoLine ? Theme.glassLabel : Theme.glassLabelSecondary
-                font.pixelSize: Theme.fontLarge
-                font.weight: nav.selected ? Font.Medium : Font.Normal
+                color: nav.selected ? Theme.textPrimary : nav.hovered ? Theme.glassLabel : nav.inkColor
+                font.pixelSize: Theme.fontSmall
+                font.weight: Font.Normal
                 elide: Text.ElideRight
                 Behavior on color { ColorAnimation { duration: Theme.durFast } }
             }
@@ -98,6 +111,14 @@ B.AbstractButton {
                 }
             }
         }
+        Icon {
+            visible: nav.trailingIcon !== ""
+            name: nav.trailingIcon
+            size: 12
+            strokeWidth: 1.6
+            color: Theme.glassLabelSecondary
+        }
+        Item { visible: nav.trailingIcon !== ""; Layout.fillWidth: true }
         Badge { visible: nav.badge !== ""; text: nav.badge; tone: nav.badgeTone }
         Text {
             visible: nav.count >= 0
@@ -120,8 +141,8 @@ B.AbstractButton {
             color: nav.statusColor
         }
     }
-    leftPadding: Theme.space3 + indent
-    rightPadding: Theme.space3
+    leftPadding: Theme.sidebarRowInset - Theme.sidebarRowMargin + level * Theme.sidebarIndent + indent
+    rightPadding: Theme.space2
     topPadding: nav.twoLine ? Theme.space2 : 0
     bottomPadding: nav.twoLine ? Theme.space2 : 0
     function reveal() {

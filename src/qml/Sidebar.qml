@@ -16,7 +16,9 @@
 // headerButtons: false hides them) and the window's corner radius. `collapsed` hides it; its width stays
 // `expandedWidth`. In an AppWindow with sidebarMotion "reflow" (default) the window animates the column and moves
 // the sidebar with it (`managed`); otherwise the sidebar slides itself out on render-thread Animators while
-// whoever lays it out reserves `collapsed ? 0 : width` once. `divider: true` adds a hairline on the right edge.
+// whoever lays it out reserves `collapsed ? 0 : width` once. `divider: true` adds a 1 px Theme.sidebarDivider line
+// on the right edge. `paletteIcon` names the header's command palette icon (e.g. "search"); `footer` takes a
+// SidebarUserRow (avatar, name, chip, bell) for an account footer.
 import QtQuick
 import QtQuick.Controls.Basic as B
 import QtQuick.Layouts
@@ -33,6 +35,7 @@ Rectangle {
     property int cornerRadius: 0 // set by AppWindow
     property var window: null // set by AppWindow: the header buttons act on it
     property bool headerButtons: true
+    property string paletteIcon: "command"
     // floating: an inset rounded glass pane over the content plane (macOS 26); AppWindow insets it by `inset`
     property bool floating: false
     property int inset: Theme.space2 + 2
@@ -114,7 +117,7 @@ Rectangle {
         wallpaper: root.wallpaper
         wallpaperRect: root.wallpaperRect
     }
-    Rectangle { visible: root.divider; anchors.right: parent.right; width: 1; height: parent.height; color: Theme.divider }
+    Rectangle { visible: root.divider; anchors.right: parent.right; width: 1; height: parent.height; color: Theme.sidebarDivider }
 
     ColumnLayout {
         anchors.fill: parent
@@ -155,17 +158,17 @@ Rectangle {
             Item { visible: !root.showAppName; Layout.fillWidth: true }
             IconButton {
                 visible: root.headerButtons && root.window !== null && !!root.window.commandPalette
-                iconName: "command"
-                size: Theme.controlHeight
-                iconSize: 17
+                iconName: root.paletteIcon
+                size: Theme.controlHeightSm
+                iconSize: Theme.sidebarIconSize
                 tip: qsTr("命令面板 (Ctrl+K)")
                 onClicked: root.window.openCommandPalette()
             }
             IconButton {
                 visible: root.headerButtons && root.window !== null
                 iconName: "panel-left"
-                size: Theme.controlHeight
-                iconSize: 17
+                size: Theme.controlHeightSm
+                iconSize: Theme.sidebarIconSize
                 tip: qsTr("收起侧栏")
                 onClicked: root.window.toggleSidebar()
             }
@@ -183,19 +186,19 @@ Rectangle {
             B.ScrollBar.vertical: ScrollBar {}
             ColumnLayout {
                 id: list
-                x: Theme.space2
-                width: flick.width - 2 * Theme.space2
-                spacing: 2
+                x: Theme.sidebarRowMargin
+                width: flick.width - 2 * Theme.sidebarRowMargin
+                spacing: Theme.sidebarRowGap
             }
         }
         ColumnLayout {
             id: foot
             visible: children.length > 0
             Layout.fillWidth: true
-            Layout.leftMargin: Theme.space2
-            Layout.rightMargin: Theme.space2
-            Layout.bottomMargin: footBar.visible ? 0 : Theme.space2
-            Layout.topMargin: Theme.space2
+            Layout.leftMargin: Theme.sidebarRowMargin
+            Layout.rightMargin: Theme.sidebarRowMargin
+            Layout.bottomMargin: footBar.visible ? 0 : Theme.space1
+            Layout.topMargin: Theme.space1
             spacing: 2
         }
         // circular ghost buttons and a capsule, spread like a macOS source list's bottom row

@@ -17,7 +17,7 @@ B.ScrollBar {
         implicitHeight: 4
         radius: width / 2
         color: bar.pressed ? Theme.mutedForeground : Theme.borderStrong
-        opacity: bar.policy === B.ScrollBar.AlwaysOn || bar.active || bar.scrolled || bar.hovered ? 1 : 0
+        opacity: bar.policy === B.ScrollBar.AlwaysOn || (bar.size < 1 && (bar.active || bar.scrolled || bar.hovered)) ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.durBase } }
     }
     background: Item {}
