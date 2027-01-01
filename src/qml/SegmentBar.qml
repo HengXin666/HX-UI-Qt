@@ -13,7 +13,7 @@ import QtQuick.Layouts
 ColumnLayout {
     id: root
     property var segments: []
-    property int thickness: 4
+    property int thickness: 6
     property int gap: 2
     property bool legend: false
     property var label: v => String(v)
