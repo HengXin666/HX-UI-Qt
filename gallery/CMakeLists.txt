@@ -42,6 +42,7 @@ qt_add_qml_module(hxui-gallery
         qml/InspectorPage.qml
         qml/SettingsDemoPage.qml
         qml/demo.js
+        qml/shots.js
     RESOURCES
         assets/hx-pxy.png
         assets/hxloli-studio.png

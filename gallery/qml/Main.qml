@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Layouts
 import HxUi
 import "demo.js" as Demo
+import "shots.js" as Shots
 
 AppWindow {
     id: win
@@ -199,53 +200,8 @@ AppWindow {
         for (const theme of ["dark", "light"]) {
             for (let i = 0; i < pages.length; ++i)
                 out.push({ theme: theme, page: i, file: theme + "-" + String(i + 1).padStart(2, "0") + "-" + pages[i].file });
-            // extras are numbered after the pages, so a new page never collides with them
-            const extras = [
-                { on: "feedback", extra: "dialog", file: "dialog" }, { on: "data", extra: "menu", file: "menu" },
-                { on: "feedback", extra: "toasts", file: "toasts", wait: 700 }, { on: "controls", extra: "pink", file: "host-brand" },
-                { on: "overview", extra: "chartHover", file: "chart-hover" }, { on: "brands", extra: "wall", file: "brand-wall" },
-                { on: "topology", extra: "pin", file: "topology-hover" }, { on: "topology", extra: "fold", file: "topology-fold" },
-                { on: "data", extra: "collapsed", file: "sidebar-collapsed" },
-                { on: "player", extra: "tracks", file: "player-tracks", wait: 600 },
-                { on: "island", extra: "menu", file: "island-menu" },
-                { on: "notices", extra: "notices", file: "notices-live", wait: 600 },
-                { on: "player", extra: "barPopup", file: "player-bar-episodes", wait: 600 },
-                { on: "island", extra: "lyrics", file: "island-lyrics", wait: 600 },
-                { on: "checks", extra: "flow", file: "checks-flowing", wait: 400 },
-                { on: "preview", extra: "preview", file: "preview-open", wait: 500 },
-                { on: "files", extra: "menu", file: "files-menu", wait: 300 },
-                { on: "files", extra: "rename", file: "files-rename" },
-                { on: "viewer", extra: "rename", file: "viewer-rename", wait: 400 },
-                { on: "files", extra: "openWith", file: "files-open-with", wait: 500 },
-                { on: "viewer", extra: "check", file: "viewer-check", wait: 400 },
-                { on: "update", extra: "compare", file: "update-compare", wait: 400 },
-                { on: "shell", extra: "workbench", file: "shell-workbench" },
-                { on: "shell", extra: "palette", file: "shell-palette", wait: 300 },
-                { on: "appearance", extra: "preset", file: "appearance-graphite" },
-                { on: "appearance", extra: "compact", file: "appearance-compact" },
-                { on: "layout", extra: "translucent", file: "layout-translucent" },
-                { on: "palette", extra: "paletteQuery", file: "palette-query", wait: 300 },
-                { on: "palette", extra: "paletteFiles", file: "palette-files", wait: 300 },
-                { on: "inspector", extra: "inspectorFold", file: "inspector-fold" },
-                { on: "settings", extra: "search", file: "settings-search" },
-                { on: "settings", extra: "narrow", file: "settings-column", wait: 500 },
-                { on: "appearance", extra: "picker", file: "appearance-picker", wait: 400 },
-                { on: "appearance", extra: "editOther", file: "appearance-edit-other" },
-                { on: "shell", extra: "shellDemos", file: "shell-demos", wait: 300 },
-                { on: "shell", extra: "classic", file: "shell-classic" },
-                { on: "overview", extra: "classic", file: "overview-classic" },
-                { on: "shell", extra: "opaque", file: "shell-opaque" },
-                { on: "shell", extra: "frosted", file: "shell-frosted" },
-                { on: "shell", extra: "liquid", file: "shell-liquid" },
-                { on: "liquid", extra: "lens", file: "liquid-lens" },
-                { on: "liquid", extra: "liquid", file: "liquid-material" },
-                { on: "feedback", extra: "sideToasts", file: "feedback-side-toasts", wait: 900 },
-                { on: "feedback", extra: "ctxMenu", file: "feedback-context-menu", wait: 400 },
-                { on: "charts", extra: "chartHover", file: "charts-hover" },
-                { on: "charts", extra: "scroll1", file: "charts-2" }, { on: "charts", extra: "scroll2", file: "charts-3" },
-                { on: "charts", extra: "scroll3", file: "charts-4" }, { on: "charts", extra: "scroll9", file: "charts-5" }
-            ];
-            extras.forEach((e, k) => out.push(Object.assign({}, e, { theme: theme, page: indexOf(e.on),
+            // extras (shots.js) are numbered after the pages, so a new page never collides with them
+            Shots.extras.forEach((e, k) => out.push(Object.assign({}, e, { theme: theme, page: indexOf(e.on),
                 file: theme + "-" + String(pages.length + k + 1).padStart(2, "0") + "-" + e.file })));
         }
         return out;
