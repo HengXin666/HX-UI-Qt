@@ -88,8 +88,8 @@ TreeView {
             anchors.fill: parent
             anchors.leftMargin: 4
             anchors.rightMargin: 4
-            radius: Theme.radiusSm
-            color: node.current ? Theme.brandSoft : hover.hovered ? Theme.hover : "transparent"
+            radius: Theme.radiusMd
+            color: node.current ? Theme.selected : hover.hovered ? Theme.hover : "transparent"
             Behavior on color { ColorAnimation { duration: Theme.durFast } }
         }
         MouseArea {
@@ -129,14 +129,14 @@ TreeView {
                 anchors.verticalCenter: parent.verticalCenter
                 name: root.iconName !== "" ? root.iconName : (node.expanded ? "folder-open" : "folder")
                 size: 16
-                color: node.current ? Theme.brand : Theme.mutedForeground
+                color: node.current ? Theme.textPrimary : Theme.textSecondary
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 width: root.width - x - 8 - node.depth * root.indentWidth - 40
                 text: node.display
                 elide: Text.ElideRight
-                color: node.current ? Theme.foreground : Theme.mutedForeground
+                color: node.current ? Theme.textPrimary : Theme.textSecondary
                 font.pixelSize: Theme.fontBody
             }
         }

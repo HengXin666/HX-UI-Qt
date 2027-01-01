@@ -19,7 +19,7 @@ Rectangle {
     readonly property bool relevant: st === "available" || st === "downloading" || st === "ready"
                                      || (st === "error" && version !== "")
     readonly property bool shown: relevant && key !== dismissedKey
-    readonly property color toneColor: st === "error" ? Theme.destructive : st === "ready" ? Theme.success : Theme.brand
+    readonly property color toneColor: st === "error" ? Theme.destructive : st === "ready" ? Theme.success : Theme.textSecondary
 
     Layout.fillWidth: true
     implicitWidth: 520
@@ -27,7 +27,7 @@ Rectangle {
     visible: implicitHeight > 0.5
     opacity: shown ? 1 : 0
     clip: true
-    color: Qt.rgba(toneColor.r, toneColor.g, toneColor.b, Theme.dark ? 0.14 : 0.1)
+    color: Theme.muted
     Behavior on implicitHeight { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
     Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
     Behavior on color { ColorAnimation { duration: Theme.durBase } }
@@ -37,7 +37,7 @@ Rectangle {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         height: 1
-        color: Qt.rgba(root.toneColor.r, root.toneColor.g, root.toneColor.b, 0.3)
+        color: Theme.divider
     }
 
     RowLayout {
@@ -51,7 +51,7 @@ Rectangle {
 
         Icon {
             name: root.st === "error" ? "circle-x" : root.st === "ready" ? "circle-check"
-                : root.st === "downloading" ? "download" : "rocket"
+                : root.st === "downloading" ? "download" : "arrow-up"
             size: 16
             color: root.toneColor
         }

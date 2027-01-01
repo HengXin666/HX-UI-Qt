@@ -110,10 +110,9 @@ Item {
                         background: Rectangle {
                             radius: Theme.radiusMd
                             color: cell.bad ? Theme.destructiveSoft
-                                 : hop.current ? Theme.brandSoft : hop.hovered ? Qt.tint(Theme.card, Theme.hover) : Theme.card
-                            border.width: cell.bad || hop.current ? 1.5 : 1
-                            border.color: cell.bad ? Theme.destructive
-                                        : hop.current ? Qt.rgba(Theme.brand.r, Theme.brand.g, Theme.brand.b, 0.6) : Theme.border
+                                 : hop.current ? Theme.selected : hop.hovered ? Theme.accent : Theme.muted
+                            border.width: cell.bad || hop.current ? 1.5 : 0
+                            border.color: cell.bad ? Theme.destructive : Theme.brand
                             Behavior on color { ColorAnimation { duration: Theme.durBase } }
                             Behavior on border.color { ColorAnimation { duration: Theme.durBase } }
                             FocusRing { shown: hop.visualFocus; radius: Theme.radiusMd + 3 }

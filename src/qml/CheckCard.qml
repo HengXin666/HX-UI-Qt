@@ -38,24 +38,14 @@ B.AbstractButton {
 
     background: Rectangle {
         radius: Theme.radiusLg
-        color: root.selected ? Theme.brandSoft : root.hovered ? Qt.tint(Theme.card, Theme.hover) : Theme.card
-        border.width: 1
-        border.color: root.selected ? Qt.rgba(Theme.brand.r, Theme.brand.g, Theme.brand.b, 0.55)
-                    : root.tone === "danger" ? Qt.rgba(root.toneColor.r, root.toneColor.g, root.toneColor.b, 0.55)
-                    : root.hovered ? Theme.borderStrong : Theme.border
+        // no border and no tone strip: a soft fill; selected = the selected fill and an accent ring, a failed
+        // check a danger hairline (the status line inside carries the tone)
+        color: root.selected ? Theme.selected : root.hovered ? Theme.accent : Theme.muted
+        border.width: root.selected ? 1.5 : root.tone === "danger" ? 1 : 0
+        border.color: root.selected ? Theme.brand : Qt.rgba(root.toneColor.r, root.toneColor.g, root.toneColor.b, 0.5)
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
         Behavior on border.color { ColorAnimation { duration: Theme.durBase } }
         clip: true
-        // the tone as a strip along the top edge
-        Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            height: 3
-            color: root.toneColor
-            opacity: root.tone === "neutral" ? 0 : 0.9
-            Behavior on color { ColorAnimation { duration: Theme.durBase } }
-        }
         FocusRing { shown: root.visualFocus; radius: Theme.radiusLg + 3 }
         HoverHandler { enabled: root.interactive; cursorShape: Qt.PointingHandCursor }
     }
