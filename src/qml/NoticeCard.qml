@@ -1,4 +1,4 @@
-// NoticeCard: one desktop notification card: tone stripe, icon, title, text, action buttons, close. NoticeStack
+// NoticeCard: one desktop notification card: an elevated surface, a small tone icon, title, text, action buttons, close. NoticeStack
 // makes one per shown notice of a NoticeHost; use it alone for a notice inside a window.
 //   NoticeCard { title: "需要授权"; text: "pacman -Syu"; tone: "warning"; iconName: "shield"
 //                actions: [{ id: "deny", label: "拒绝", style: "danger" }, { id: "allow", label: "允许", style: "primary" }]
@@ -50,20 +50,14 @@ Item {
             radius: Theme.radiusLg
             elevation: 1
         }
-        Rectangle {
-            width: 3
-            radius: 2
-            color: root.toneColor
-            anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: Theme.space3 }
-        }
         ColumnLayout {
             id: col
-            anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.space4; leftMargin: Theme.space5 }
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.space4 }
             spacing: Theme.space2
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Theme.space2
-                Icon { name: root.iconName; size: 18; color: root.toneColor }
+                Icon { name: root.iconName; size: 16; color: root.toneColor }
                 Text {
                     text: root.title
                     color: Theme.foreground
