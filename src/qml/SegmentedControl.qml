@@ -1,4 +1,4 @@
-// SegmentedControl: pick one of a few options; a raised thumb slides to the current one (Theme easing).
+// SegmentedControl: pick one of a few options (quiet: borderless soft track); a lighter thumb slides to the current one (Theme easing).
 //   SegmentedControl { model: ["规则", "全局", "直连"]; currentIndex: 0; onActivated: i => mode = i }
 // model items may be strings or { text, icon } objects. Keyboard: Left / Right move the selection.
 import QtQuick
@@ -40,9 +40,7 @@ FocusScope {
         width: cur ? cur.width : 0
         height: root.h - 6
         radius: Math.max(2, Theme.radiusMd - 3)
-        color: Theme.dark ? Theme.pressed : Theme.background
-        border.width: Theme.dark ? 0 : 1
-        border.color: Theme.divider
+        color: Theme.dark ? Theme.pressed : Theme.background // a slightly lighter block, no border, no shadow
         Behavior on x { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
         Behavior on width { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
     }

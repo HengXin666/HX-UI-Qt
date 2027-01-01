@@ -137,13 +137,13 @@ QtObject {
     readonly property int titleBarHeight: 44
 
     // ---- type scale in px ----
-    readonly property int fontCaption: 11
-    readonly property int fontSmall: 12
-    readonly property int fontBody: 13
+    readonly property int fontCaption: 12
+    readonly property int fontSmall: 13
+    readonly property int fontBody: 14
     readonly property int fontLarge: 15
-    readonly property int fontTitle: 18
-    readonly property int fontHeading: 20
-    readonly property int fontStat: 22
+    readonly property int fontTitle: 20
+    readonly property int fontHeading: 22
+    readonly property int fontStat: 24
     readonly property int fontDisplay: 28
     // the theme's fonts.ui / fonts.mono, else what hxui::init() resolved from the token stack
     property string fontSans: derived.fontUi !== "" ? derived.fontUi : Qt.application.font.family

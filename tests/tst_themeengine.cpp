@@ -37,7 +37,7 @@ private slots:
                 QVERIFY2(hxui::oklab::contrast(col(a, "link"), v.surface) >= 4.5, qPrintable(name));
                 // the sidebar is a different step from the main area, the card too
                 QVERIFY(col(a, "sidebar") != v.surface);
-                QVERIFY(col(a, "card") != v.surface);
+                QVERIFY2(col(a, "card") != v.surface, qPrintable(name + (dark ? " dark " : " light ") + col(a, "card").name()));
                 for (const char *key : {"hover", "pressed", "selected", "border", "divider", "elevated", "chart2", "chart5",
                                         "successSoft", "latencyFair"})
                     QVERIFY2(a.contains(QLatin1String(key)), key);

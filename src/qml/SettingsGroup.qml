@@ -1,5 +1,5 @@
-// SettingsGroup: a titled block of setting rows inside a SettingsSection (Codex-style: a soft fill, rows split by
-// hairlines, no border). Rows are SettingRow (or anything with `title` / `text` / optional `keywords`); the group
+// SettingsGroup: a titled block of setting rows inside a SettingsSection (Codex inset grouped list: an InsetGroup
+// panel, rows split by inset hairlines). Rows are SettingRow (or anything with `title` / `text` / optional `keywords`); the group
 // draws the hairlines itself, so a row filtered out by the page's search leaves no double line.
 //   SettingsGroup {
 //       title: "启动"
@@ -75,15 +75,12 @@ ColumnLayout {
             wrapMode: Text.Wrap
         }
     }
-    Inset {
+    InsetGroup {
         Layout.fillWidth: true
-        tone: "subtle"
-        padding: Theme.space4
-        spacing: Theme.space3
         ColumnLayout {
             id: body
             Layout.fillWidth: true
-            spacing: Theme.space3
+            spacing: 0
         }
     }
 }

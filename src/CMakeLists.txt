@@ -21,7 +21,7 @@ set(HXUI_QML
     qml/MediaEpisodeGrid.qml qml/MediaVolumeButton.qml qml/MediaUpNextChip.qml qml/MediaTopBar.qml qml/PlayerBar.qml qml/LyricsView.qml
     qml/VerticalTabBar.qml qml/SplitPane.qml
     qml/TaskPanel.qml qml/PreviewOverlay.qml
-    qml/Section.qml qml/Inset.qml qml/Divider.qml qml/Stack.qml qml/Workbench.qml qml/Slider.qml
+    qml/Section.qml qml/Inset.qml qml/InsetGroup.qml qml/Divider.qml qml/Stack.qml qml/Workbench.qml qml/Slider.qml
     qml/CommandPalette.qml qml/Inspector.qml qml/SettingsPage.qml qml/SettingsSection.qml qml/SettingsGroup.qml
     qml/ColorPicker.qml qml/ColorField.qml qml/ThemePresetCard.qml qml/ThemePreview.qml qml/ThemeShare.qml qml/ThemeEditor.qml
     generated/Theme.qml generated/Icons.qml

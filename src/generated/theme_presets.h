@@ -8,17 +8,17 @@ inline constexpr const char *kThemeTables = R"json({
  "presets": {
   "HX": {
    "dark": {
-    "contrast": 50,
+    "contrast": 60,
     "radius": 50,
     "density": "standard",
     "motion": "standard",
-    "translucentSidebar": false,
+    "translucentSidebar": true,
     "fonts": {
      "ui": null,
      "mono": null
     },
     "surface": "#181818",
-    "ink": "#f2f2f2",
+    "ink": "#ffffff",
     "accent": "#339cff",
     "semantic": {
      "success": "#42c070",
@@ -28,18 +28,18 @@ inline constexpr const char *kThemeTables = R"json({
     }
    },
    "light": {
-    "contrast": 50,
+    "contrast": 45,
     "radius": 50,
     "density": "standard",
     "motion": "standard",
-    "translucentSidebar": false,
+    "translucentSidebar": true,
     "fonts": {
      "ui": null,
      "mono": null
     },
     "surface": "#ffffff",
     "ink": "#0d0d0d",
-    "accent": "#0a7ae6",
+    "accent": "#0285ff",
     "semantic": {
      "success": "#16a356",
      "warning": "#f09c17",
@@ -54,7 +54,7 @@ inline constexpr const char *kThemeTables = R"json({
     "radius": 50,
     "density": "standard",
     "motion": "standard",
-    "translucentSidebar": false,
+    "translucentSidebar": true,
     "fonts": {
      "ui": null,
      "mono": null
@@ -74,7 +74,7 @@ inline constexpr const char *kThemeTables = R"json({
     "radius": 50,
     "density": "standard",
     "motion": "standard",
-    "translucentSidebar": false,
+    "translucentSidebar": true,
     "fonts": {
      "ui": null,
      "mono": null
@@ -96,7 +96,7 @@ inline constexpr const char *kThemeTables = R"json({
     "radius": 35,
     "density": "standard",
     "motion": "standard",
-    "translucentSidebar": false,
+    "translucentSidebar": true,
     "fonts": {
      "ui": null,
      "mono": null
@@ -116,7 +116,7 @@ inline constexpr const char *kThemeTables = R"json({
     "radius": 35,
     "density": "standard",
     "motion": "standard",
-    "translucentSidebar": false,
+    "translucentSidebar": true,
     "fonts": {
      "ui": null,
      "mono": null
@@ -138,7 +138,7 @@ inline constexpr const char *kThemeTables = R"json({
     "radius": 50,
     "density": "standard",
     "motion": "standard",
-    "translucentSidebar": false,
+    "translucentSidebar": true,
     "fonts": {
      "ui": null,
      "mono": null
@@ -158,7 +158,7 @@ inline constexpr const char *kThemeTables = R"json({
     "radius": 50,
     "density": "standard",
     "motion": "standard",
-    "translucentSidebar": false,
+    "translucentSidebar": true,
     "fonts": {
      "ui": null,
      "mono": null
@@ -180,7 +180,7 @@ inline constexpr const char *kThemeTables = R"json({
     "radius": 50,
     "density": "standard",
     "motion": "standard",
-    "translucentSidebar": false,
+    "translucentSidebar": true,
     "fonts": {
      "ui": null,
      "mono": null
@@ -200,7 +200,7 @@ inline constexpr const char *kThemeTables = R"json({
     "radius": 50,
     "density": "standard",
     "motion": "standard",
-    "translucentSidebar": false,
+    "translucentSidebar": true,
     "fonts": {
      "ui": null,
      "mono": null

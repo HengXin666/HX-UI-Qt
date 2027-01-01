@@ -1,7 +1,7 @@
 // TextField: single-line input with optional leading icon, error state and trailing items.
 //   TextField { placeholderText: "订阅地址"; iconName: "link"; error: !valid }
 // `trailing` takes extra items shown inside the field on the right (e.g. an IconButton).
-// A quiet neutral fill with no border at rest; focus draws an accent hairline and a soft accent halo.
+// Codex-flat: no fill, a low contrast hairline at rest; focus draws an accent hairline and a soft accent halo.
 //   size: sm | md | lg (Theme.controlHeightSm / controlHeight / controlHeightLg)
 import QtQuick
 import QtQuick.Controls.Basic as B
@@ -28,9 +28,9 @@ B.TextField {
 
     background: Rectangle {
         radius: Theme.radiusMd
-        color: field.activeFocus ? Theme.background : field.hovered ? Theme.accent : Theme.muted
+        color: field.hovered && !field.activeFocus ? Theme.hover : "transparent"
         border.width: 1
-        border.color: field.error ? Theme.destructive : field.activeFocus ? Theme.focusRing : "transparent"
+        border.color: field.error ? Theme.destructive : field.activeFocus ? Theme.focusRing : Theme.input
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
         Behavior on border.color { ColorAnimation { duration: Theme.durFast } }
         Rectangle { // soft focus halo

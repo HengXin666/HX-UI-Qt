@@ -55,13 +55,13 @@ RowLayout {
             x: slider.leftPadding + 8
             y: slider.topPadding + slider.availableHeight / 2 - height / 2
             width: slider.availableWidth - 16
-            height: 4
-            radius: 2
-            color: Theme.muted
+            height: 3
+            radius: 1.5
+            color: Theme.input
             Rectangle {
                 width: slider.visualPosition * parent.width
                 height: parent.height
-                radius: 2
+                radius: 1.5
                 color: Theme.brand
             }
         }
@@ -72,9 +72,8 @@ RowLayout {
             width: d
             height: d
             radius: d / 2
-            color: Theme.dark ? Theme.foreground : Theme.background
-            border.width: 1
-            border.color: Theme.borderStrong
+            color: Theme.ink // Codex: a white knob on dark, a black one on light
+            border.width: 0
             Behavior on d { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
             FocusRing { shown: slider.visualFocus; radius: width / 2 + 3 }
         }

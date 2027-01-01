@@ -13,8 +13,9 @@
 //   window.toast("已保存", "success")   window.toast("已删除", "info", 6000, "撤销", () => undo())
 // sidebarMotion: "reflow" (default: the sidebar column's width animates and the content follows it) | "overlay"
 // (the content resizes once, the sidebar slides over it on render-thread animators; for heavy content).
-// Theme.translucentSidebar leaves the sidebar's part of the window unpainted under its translucent fill, so a
-// compositor that blurs translucent windows shows through it. closeHides: the close button hides the window.
+// Theme.translucentSidebar with backdropBlur: true (the host knows its compositor blurs translucent windows) leaves
+// the sidebar's part of the window unpainted under its translucent fill, so the blurred desktop shows through;
+// without backdropBlur the window stays opaque and the sidebar reads as a soft tint of the main area. closeHides: the close button hides the window.
 import QtQuick
 import QtQuick.Controls.Basic as B
 import QtQuick.Effects
@@ -28,6 +29,7 @@ B.ApplicationWindow {
     property var commandPalette: null
     property string sidebarMotion: "reflow"
     property string titleText: ""
+    property bool backdropBlur: false
     property alias titleCrumbs: titleBar.crumbs
     property alias titleActions: titleBar.actions
     property alias titleLeading: titleBar.leading
@@ -107,13 +109,13 @@ B.ApplicationWindow {
         anchors.margins: win.frameMargin
         radius: win.cornerRadius
         // translucent sidebar: only the main area is painted (mainFill), the sidebar's own fill is translucent
-        color: Theme.translucentSidebar ? "transparent" : Theme.background
+        color: Theme.translucentSidebar && win.backdropBlur ? "transparent" : Theme.background
         border.width: win.maximized ? 0 : 1
         border.color: Theme.border
 
         Rectangle {
             id: mainFill
-            visible: Theme.translucentSidebar
+            visible: Theme.translucentSidebar && win.backdropBlur
             x: sideColumn.width
             y: frame.border.width
             width: frame.width - x - frame.border.width

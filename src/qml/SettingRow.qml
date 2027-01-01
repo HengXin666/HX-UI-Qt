@@ -1,7 +1,8 @@
 // SettingRow: one line of a settings card: title and hint on the left, the control(s) on the right.
 //   SettingRow { title: "登录时启动"; text: "启动后只在托盘"; ToggleSwitch { checked: on; onToggled: ... } }
 //   SettingRow { iconName: "link"; title: "控制面地址"; TextField { implicitWidth: 260 } }
-// Long hints wrap under the title; the controls stay vertically centred. divider draws a hairline above.
+// Long hints wrap under the title; the controls stay vertically centred. divider draws a hairline above (an
+// InsetGroup / SettingsGroup sets it). At least 44 px tall (Codex row); a row with a hint grows to fit it.
 import QtQuick
 import QtQuick.Layouts
 
@@ -13,11 +14,14 @@ ColumnLayout {
     property bool divider: false
     default property alias controls: ctl.data
     Layout.fillWidth: true
-    spacing: Theme.space3
+    spacing: 0
 
     Rectangle { visible: root.divider; Layout.fillWidth: true; implicitHeight: 1; color: Theme.divider }
     RowLayout {
         Layout.fillWidth: true
+        Layout.minimumHeight: 44
+        Layout.topMargin: root.text.length > 0 ? 10 : 0
+        Layout.bottomMargin: root.text.length > 0 ? 10 : 0
         spacing: Theme.space4
         Icon {
             visible: root.iconName !== ""
@@ -29,7 +33,7 @@ ColumnLayout {
         }
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: 2
+            spacing: 3
             Text {
                 Layout.fillWidth: true
                 text: root.title

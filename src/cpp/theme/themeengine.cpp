@@ -171,7 +171,8 @@ QVariantMap HxThemeEngine::derive(const ThemeVariant &v) {
     if (!D)
         sidebar = step(0.032);
     p[QStringLiteral("sidebar")] = v.translucentSidebar ? withAlpha(sidebar, 0.8) : sidebar;
-    p[QStringLiteral("card")] = step(D ? 0.045 : 0.032);
+    // grouped panels: a tiny tonal step above the page (Codex: #181818 -> ~#212121, #ffffff -> ~#fafafa)
+    p[QStringLiteral("card")] = step(D ? (sL < 0.08 ? 0.06 : 0.032) : 0.02); // near-black needs a bigger step
     const QColor elevated = D ? step(0.075) : S;
     p[QStringLiteral("elevated")] = elevated;
     p[QStringLiteral("muted")] = step(D ? 0.06 : 0.045);
@@ -180,9 +181,9 @@ QVariantMap HxThemeEngine::derive(const ThemeVariant &v) {
     p[QStringLiteral("pressed")] = inkA(D ? 0.10 : 0.08);
     p[QStringLiteral("selected")] = inkA(D ? 0.085 : 0.065);
     p[QStringLiteral("popoverHover")] = mix(elevated, I, std::clamp((D ? 0.08 : 0.06) * k, 0.0, 1.0));
-    p[QStringLiteral("border")] = inkA(D ? 0.10 : 0.11);
+    p[QStringLiteral("border")] = inkA(D ? 0.075 : 0.085);
     p[QStringLiteral("borderStrong")] = inkA(D ? 0.18 : 0.20);
-    p[QStringLiteral("divider")] = inkA(D ? 0.07 : 0.08);
+    p[QStringLiteral("divider")] = inkA(D ? 0.06 : 0.065);
     p[QStringLiteral("input")] = inkA(D ? 0.13 : 0.15);
     p[QStringLiteral("textPrimary")] = I;
     p[QStringLiteral("textSecondary")] = text(0.60 + 0.15 * c, 4.5);
@@ -198,7 +199,7 @@ QVariantMap HxThemeEngine::derive(const ThemeVariant &v) {
     p[QStringLiteral("accentInk")] = contrast(white, accent) >= contrast(black, accent) ? white : black;
     p[QStringLiteral("focusRing")] = accent;
     p[QStringLiteral("scrim")] = withAlpha(QColor(0, 0, 0), D ? 0.6 : 0.32);
-    p[QStringLiteral("shadow")] = withAlpha(QColor(0, 0, 0), D ? 0.55 : 0.14);
+    p[QStringLiteral("shadow")] = withAlpha(QColor(0, 0, 0), D ? 0.40 : 0.10); // popups only, faint
     p[QStringLiteral("onSolid")] = white;
 
     const QColor success = ensureContrast(v.success, S, 3.0), warning = ensureContrast(v.warning, S, 2.2),
