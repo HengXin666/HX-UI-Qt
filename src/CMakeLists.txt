@@ -2,7 +2,9 @@
 # HxUi::HxUi links both; the consumer's main.cpp includes <HxUi/HxUi.h> to import the plugin.
 
 set(HXUI_QML
-    qml/AppWindow.qml qml/AreaChart.qml qml/ChatMessage.qml qml/DisclosureRow.qml qml/InlineRuns.qml qml/TreeGuideList.qml
+    qml/AppWindow.qml qml/AreaChart.qml qml/ChartFrame.qml qml/ChartLegend.qml qml/LineChart.qml qml/BarChart.qml qml/DonutChart.qml
+    qml/Histogram.qml qml/ScatterChart.qml qml/Heatmap.qml qml/RadialGauge.qml qml/RadarChart.qml qml/BoxPlot.qml
+    qml/ChatMessage.qml qml/DisclosureRow.qml qml/InlineRuns.qml qml/TreeGuideList.qml
     qml/Composer.qml qml/TerminalPanel.qml qml/StatusDots.qml qml/GroupLabel.qml qml/ServiceCard.qml qml/Avatar.qml qml/Badge.qml qml/Banner.qml qml/Button.qml
     qml/Card.qml qml/ChartTooltip.qml qml/CodeEditor.qml qml/Collapsible.qml qml/ContextMenuArea.qml qml/ConfirmDialog.qml qml/DataTable.qml qml/DetailList.qml
     qml/Dialog.qml qml/EmptyState.qml qml/FocusRing.qml qml/Icon.qml qml/IconButton.qml
@@ -61,6 +63,8 @@ qt_add_qml_module(HxUi
         cpp/wallpaper.h cpp/wallpaper.cpp
         cpp/glassbackdrop.h cpp/glassbackdrop.cpp
         cpp/sparkline.h cpp/sparkline.cpp
+        cpp/chartscale.h cpp/chartscale.cpp
+        cpp/stats.h cpp/stats.cpp
         cpp/spring.h cpp/spring.cpp
         cpp/effects.h cpp/effects.cpp
         cpp/smoothscroll.h cpp/smoothscroll.cpp cpp/autoscroll.h cpp/autoscroll.cpp

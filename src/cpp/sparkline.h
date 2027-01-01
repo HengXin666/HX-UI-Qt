@@ -30,6 +30,8 @@ class Sparkline : public QQuickPaintedItem {
     Q_PROPERTY(int capacity READ capacity WRITE setCapacity NOTIFY styleChanged)
     Q_PROPERTY(bool smooth READ smoothCurve WRITE setSmoothCurve NOTIFY styleChanged)
     Q_PROPERTY(bool showLastPoint READ showLastPoint WRITE setShowLastPoint NOTIFY styleChanged)
+    // step: hold each value flat until the next sample (overrides smooth)
+    Q_PROPERTY(bool step READ step WRITE setStep NOTIFY styleChanged)
     Q_PROPERTY(qreal dataMax READ dataMax NOTIFY valuesChanged)
 public:
     explicit Sparkline(QQuickItem *parent = nullptr);
@@ -57,6 +59,8 @@ public:
     void setSmoothCurve(bool v);
     bool showLastPoint() const { return showLastPoint_; }
     void setShowLastPoint(bool v);
+    bool step() const { return step_; }
+    void setStep(bool v) { set(step_, v); }
     qreal dataMax() const;
 
     // Tangents of the monotone cubic through (xs, ys); public for tests
@@ -87,6 +91,7 @@ private:
     int capacity_ = 0;
     bool smooth_ = true;
     bool showLastPoint_ = false;
+    bool step_ = false;
 };
 
 } // namespace hxui

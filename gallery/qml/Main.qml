@@ -24,6 +24,7 @@ AppWindow {
         { group: 1, title: "图标", icon: "star", file: "icons", sub: "Lucide 线性图标" },
         { group: 1, title: "品牌图标", icon: "tag", file: "brands", sub: "品牌与程序图标" },
         { group: 1, title: "检查与链路", icon: "shield-check", file: "checks", sub: "检查项与链路" },
+        { group: 1, title: "数据可视化", icon: "chart-column", file: "charts", sub: "统计图与数值计算" },
         { group: 2, title: "命令面板", icon: "command", file: "palette", sub: "Ctrl+K 跳转与命令", side: "CommandPalette", sideIcon: "code" },
         { group: 2, title: "检查器", icon: "panel-right", file: "inspector", sub: "右侧检查器" },
         { group: 2, title: "设置页", icon: "settings", file: "settings", sub: "分组设置列表", side: "SettingsPage", sideIcon: "code" },
@@ -117,10 +118,11 @@ AppWindow {
             editor: editor, icons: icons, brands: brands, checks: checks, overview: overview, update: update,
             topology: topology, viewer: viewer, player: player, island: island, audio: audioPage, notices: notices, files: filesPage,
             tasks: tasks, preview: preview, desktop: desktop, shell: shell, appearance: appearance,
-            palette: palettePage, inspector: inspectorPage, settings: settingsPage, replica: replicaPage, liquid: liquidPage
+            palette: palettePage, inspector: inspectorPage, settings: settingsPage, replica: replicaPage, liquid: liquidPage, charts: chartsPage
         })[win.pages[win.page].file]
     }
     Component { id: layoutPage; LayoutPage {} }
+    Component { id: chartsPage; ChartsPage { live: !win.shooting && win.visible } }
     Component { id: overview; OverviewPage { live: !win.shooting && win.visible } }
     Component { id: controls; ControlsPage {} }
     Component { id: data; DataPage {} }
@@ -238,7 +240,10 @@ AppWindow {
                 { on: "liquid", extra: "lens", file: "liquid-lens" },
                 { on: "liquid", extra: "liquid", file: "liquid-material" },
                 { on: "feedback", extra: "sideToasts", file: "feedback-side-toasts", wait: 900 },
-                { on: "feedback", extra: "ctxMenu", file: "feedback-context-menu", wait: 400 }
+                { on: "feedback", extra: "ctxMenu", file: "feedback-context-menu", wait: 400 },
+                { on: "charts", extra: "chartHover", file: "charts-hover" },
+                { on: "charts", extra: "scroll1", file: "charts-2" }, { on: "charts", extra: "scroll2", file: "charts-3" },
+                { on: "charts", extra: "scroll3", file: "charts-4" }, { on: "charts", extra: "scroll9", file: "charts-5" }
             ];
             extras.forEach((e, k) => out.push(Object.assign({}, e, { theme: theme, page: indexOf(e.on),
                 file: theme + "-" + String(pages.length + k + 1).padStart(2, "0") + "-" + e.file })));
@@ -255,6 +260,7 @@ AppWindow {
         else if (shot.extra === "sideToasts") it.sideBurst();
         else if (shot.extra === "ctxMenu") it.openContext();
         else if (shot.extra === "chartHover") it.pinHover();
+        else if ((shot.extra || "").startsWith("scroll")) it.contentY = Math.min(it.contentHeight - it.height, Number(shot.extra.slice(6)) * (it.height - 80));
         else if (shot.extra === "wall") it.showWall();
         else if (shot.extra === "pin") it.pin();
         else if (shot.extra === "fold") it.showFold();

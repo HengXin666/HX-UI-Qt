@@ -32,6 +32,12 @@ if(HXUI_UPDATE_CORE_ONLY)
     return()
 endif()
 
+# charts: HxChartScale ticks / format, HxStats against known values, every chart with empty / one / NaN data, hit-testing
+hxui_add_test(tst_charts tst_charts.cpp)
+hxui_link(tst_charts)
+target_include_directories(tst_charts PRIVATE ${PROJECT_SOURCE_DIR}/src/cpp)
+set_tests_properties(tst_charts PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HXUI_REDUCED_MOTION=1")
+
 # pure helpers: avatar initials, byte formatting, version / checksum / asset name logic, curve tangents
 hxui_add_test(tst_util tst_util.cpp)
 target_link_libraries(tst_util PRIVATE HxUi)
