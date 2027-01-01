@@ -134,9 +134,7 @@ ColumnLayout {
                         Layout.alignment: Qt.AlignTop
                         Layout.topMargin: Theme.space2
                         implicitWidth: 28; implicitHeight: 28
-                        radius: Theme.radiusSm
-                        color: Qt.rgba(row.tone.r, row.tone.g, row.tone.b, 0.14)
-                        Behavior on color { ColorAnimation { duration: Theme.durFast } }
+                        color: "transparent"
                         Icon {
                             anchors.centerIn: parent
                             size: 15

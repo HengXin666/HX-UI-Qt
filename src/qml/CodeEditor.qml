@@ -21,8 +21,8 @@ Rectangle {
     implicitWidth: 480
     implicitHeight: 260
     radius: Theme.radiusLg
-    color: Theme.dark ? Theme.background : Theme.muted
-    border.color: area.activeFocus ? Theme.ring : Theme.border
+    color: Theme.muted
+    border.color: area.activeFocus ? Theme.focusRing : "transparent"
     clip: true
     Behavior on border.color { ColorAnimation { duration: Theme.durFast } }
 
@@ -64,7 +64,7 @@ Rectangle {
                     lineHeightMode: Text.FixedHeight
                     lineHeight: root.lineH
                 }
-                Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.border }
+                Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.divider }
             }
             Flickable {
                 id: flick
