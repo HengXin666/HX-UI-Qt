@@ -22,12 +22,11 @@ Page {
         Button { size: "sm"; iconName: "zap"; text: "测速" }
     ]
 
-    Card {
-        title: "代理组 · 自动选择"
-        subtitle: "url-test · 每 300 秒测一次 · 当前 " + page.current
+    Section {
+        title: "自动选择"
+        description: "url-test · " + page.nodes.length + " 个节点 · 当前 " + page.current
         actions: [
-            Badge { text: page.nodes.length + " 个节点" },
-            IconButton { iconName: "chevrons-up-down"; size: 26; iconSize: 14; tip: "折叠" }
+            IconButton { iconName: "chevrons-up-down"; size: Theme.controlHeightSm; iconSize: 14; tip: "折叠" }
         ]
         GridLayout {
             id: grid
@@ -66,7 +65,7 @@ Page {
             columns: [
                 { key: "host", title: "主机", flex: 2 },
                 { key: "rule", title: "规则", flex: 1.4, mono: true },
-                { key: "chain", title: "出口", width: 120, badge: v => v === "DIRECT" ? "success" : v === "REJECT" ? "danger" : "brand" },
+                { key: "chain", title: "出口", width: 120, badge: v => v === "REJECT" ? "danger" : "neutral" },
                 { key: "down", title: "下载", width: 100, align: "right", format: v => HxUtil.formatBytes(v) },
                 { key: "up", title: "上传", width: 96, align: "right", format: v => HxUtil.formatBytes(v) },
                 { key: "time", title: "时长", width: 80, align: "right", format: v => Math.floor(v / 60) + ":" + String(v % 60).padStart(2, "0") }

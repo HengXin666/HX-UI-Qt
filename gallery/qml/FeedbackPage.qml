@@ -49,7 +49,7 @@ Page {
             Layout.fillHeight: true
             ProgressBar { Layout.fillWidth: true; value: 0.62 }
             ProgressBar { Layout.fillWidth: true; value: 0.9; tone: "success" }
-            ProgressBar { Layout.fillWidth: true; indeterminate: true; tone: "warning" }
+            ProgressBar { Layout.fillWidth: true; indeterminate: true }
             SegmentBar {
                 Layout.fillWidth: true
                 legend: true
@@ -64,8 +64,8 @@ Page {
             Row {
                 spacing: Theme.space4
                 Spinner { size: 16 }
-                Spinner { size: 22; color: Theme.info }
-                Spinner { size: 28; color: Theme.mutedForeground }
+                Spinner { size: 22; color: Theme.textPrimary }
+                Spinner { size: 28; color: Theme.brand }
             }
         }
     }
@@ -123,7 +123,7 @@ Page {
             Text { text: "每 12 小时自动更新"; color: Theme.mutedForeground; font.pixelSize: Theme.fontBody }
         }
         buttons: [
-            Button { text: "取消"; onClicked: form.close() },
+            Button { text: "取消"; kind: "ghost"; onClicked: form.close() },
             Button { text: "添加"; kind: "primary"; onClicked: { form.close(); win.toast("订阅已添加", "success"); } }
         ]
     }

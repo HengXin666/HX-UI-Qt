@@ -61,13 +61,13 @@ Page {
                 StatTile { value: (page.frame[page.frame.length - 1] / 2).toFixed(2) + " ms"; caption: "裁剪缩放" }
                 StatTile { value: "24.0"; caption: "帧率" }
             }
-            Sparkline { Layout.fillWidth: true; implicitHeight: 70; values: page.frame; color: Theme.info; capacity: 30; maxValue: 12 }
+            Sparkline { Layout.fillWidth: true; implicitHeight: 70; values: page.frame; color: Theme.brand; capacity: 30; maxValue: 12 }
         }
     }
 
     Card {
         title: "网络 (每秒)"
-        actions: [ Badge { text: "规则模式"; tone: "brand"; dot: true } ]
+        actions: [ Badge { text: "规则模式" } ]
         RowLayout {
             spacing: Theme.space6
             StatTile { value: HxUtil.formatBytes(page.up[page.up.length - 1] * 1024); unit: "/s"; caption: "上传" }
@@ -81,7 +81,7 @@ Page {
             chartHeight: 110
             yTickBase: 1024
             capacity: 60
-            series: [{ name: "下载", values: page.down, color: Theme.chart2 }, { name: "上传", values: page.up, color: Theme.chart1 }]
+            series: [{ name: "下载", values: page.down }, { name: "上传", values: page.up }]
             label: v => HxUtil.formatBytes(v * 1024) + "/s"
         }
         AreaChart {
@@ -91,7 +91,7 @@ Page {
             yTickBase: 1024
             capacity: 60
             stacked: true
-            series: [{ name: "直连", values: page.up, color: Theme.success }, { name: "代理", values: page.down, color: Theme.brand }]
+            series: [{ name: "直连", values: page.up, color: Theme.textFaint }, { name: "代理", values: page.down, color: Theme.brand }]
             label: v => HxUtil.formatBytes(v * 1024) + "/s"
         }
         // gaps: NaN / null slots were not recorded, so the line and area break there
@@ -100,7 +100,7 @@ Page {
             chartHeight: 80
             yTickBase: 1024
             capacity: 60
-            series: [{ name: "有空缺", values: page.down.map((v, i) => i % 24 >= 10 && i % 24 < 15 || i % 24 === 18 ? NaN : v), color: Theme.chart3 }]
+            series: [{ name: "有空缺", values: page.down.map((v, i) => i % 24 >= 10 && i % 24 < 15 || i % 24 === 18 ? NaN : v) }]
             label: v => HxUtil.formatBytes(v * 1024) + "/s"
         }
     }
@@ -139,7 +139,7 @@ Page {
                     Layout.fillWidth: true
                     spacing: 1
                     Text { text: modelData.name; color: Theme.foreground; font.pixelSize: Theme.fontBody }
-                    Text { text: modelData.hint; color: Theme.textFaint; font.pixelSize: Theme.fontCaption; Layout.fillWidth: true; elide: Text.ElideRight }
+                    Text { text: modelData.hint; color: Theme.textSecondary; font.pixelSize: Theme.fontSmall; Layout.fillWidth: true; elide: Text.ElideRight }
                 }
                 Text {
                     text: HxUtil.formatBytes(modelData.bytes) + "  ·  " + modelData.files + " 个文件"
