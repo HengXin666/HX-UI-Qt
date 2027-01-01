@@ -163,8 +163,7 @@ B.ApplicationWindow {
                 Layout.fillHeight: true
                 property real w: win.workbench && win.workbenchOpen ? full : 0
                 Layout.preferredWidth: w
-                visible: width > 0
-                clip: true
+                clip: true // (an invisible item would drop out of the RowLayout: the panel hides instead)
                 children: win.workbench ? [win.workbench] : []
                 Behavior on w {
                     NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }
@@ -199,6 +198,7 @@ B.ApplicationWindow {
         when: win.reflow && win.sidebar !== null
     }
     Binding { target: win.workbench; property: "x"; value: 0; when: win.workbench !== null }
+    Binding { target: win.workbench; property: "visible"; value: benchColumn.width > 0; when: win.workbench !== null }
     Binding { target: win.workbench; property: "width"; value: benchColumn.full; when: win.workbench !== null }
     Binding { target: win.workbench; property: "height"; value: benchColumn.height; when: win.workbench !== null }
     Connections {

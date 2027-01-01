@@ -66,6 +66,7 @@ B.Popup {
             model: root.matches
             boundsBehavior: Flickable.StopAtBounds
             highlightMoveDuration: 0
+            layer.enabled: GraphicsInfo.api === GraphicsInfo.Software && contentHeight > height // software: clip the icons
             delegate: B.ItemDelegate {
                 id: row
                 required property var modelData

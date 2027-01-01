@@ -121,6 +121,8 @@ Rectangle {
             Layout.fillHeight: true
             contentHeight: list.implicitHeight + Theme.space2
             clip: true
+            // the software scene graph does not clip Shape icons; a layer does (no cost on GPU backends: off there)
+            layer.enabled: GraphicsInfo.api === GraphicsInfo.Software && contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
             B.ScrollBar.vertical: ScrollBar {}
             ColumnLayout {

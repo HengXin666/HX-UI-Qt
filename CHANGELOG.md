@@ -2,6 +2,27 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## Unreleased (modern-ui, phase 1)
+
+Redesign foundation (#56): runtime theme primitives, layout primitives, a quieter app shell, a grouped gallery.
+
+- `HxThemeEngine` (C++ singleton, `Theme.engine`): primitives per variant (surface, ink, accent, contrast, radius,
+  density, motion, translucentSidebar, fonts, semantic colours) -> every Theme value, derived in OKLab; presets HX
+  (default), Paper, Graphite, Midnight, High Contrast; `hxui-theme-v1:` share strings and JSON files with validation;
+  QSettings persistence. `Theme.qml` stays generated and keeps every existing property name.
+- Look: neutral greys (#181818 dark, white light), one blue accent instead of indigo; radii 6 / 8 / 10 / 12 / 16;
+  durations 120 / 200 / 320 ms; spacing and control heights follow density.
+- New: `Section`, `Inset`, `Divider`, `Stack`, `Slider`, `Workbench`. `SplitPane`: `collapsed`, `collapseSide`,
+  `settingsKey`.
+- `AppWindow`: `sidebarMotion` reflow (default, width animation) | overlay (previous behaviour), `workbench` /
+  `workbenchOpen`, `titleCrumbs`, `commandPalette` + Ctrl+K (`commandPaletteRequested`), translucent sidebar.
+  `Sidebar`: quiet header, no border (`divider` opt-in), `managed`. `SidebarItem`: selected = soft fill, no bar.
+  `TitleBar`: `crumbs`. `Page`: centred column capped at `Theme.maxContentWidth`, fade + 8 px rise on creation,
+  20 px titles. `Card`: default variant `soft` (no border); `outline`, `filled`, `ghost` kept, `plain` added.
+- Gallery: 布局 / 组件 / 面板 / 整体 groups, new 布局原语, 应用外壳 and 外观 (live theme editor) pages, inspector
+  workbench, Ctrl+K page switcher.
+- Tests: tst_themeengine; tst_theme follows the engine; tst_sidebar covers reflow and the workbench.
+
 ## 0.23.0
 
 For HX-MiteMite's 倍速 menu (HX-MiteMite #71): a speed set by a key (1.2x) was in no row and nothing was lit.

@@ -43,6 +43,8 @@ AppWindow {
     width: shooting ? 1268 : 1200
     height: shooting ? 828 : 780
     visible: true
+    // shots: an opaque margin, so the software renderer leaves no stale pixels around the frame
+    color: shooting ? "#000000" : "transparent"
     title: "HX-UI Qt Gallery"
     titleCrumbs: [groups[pages[page].group], pages[page].title]
     commandPalette: jump

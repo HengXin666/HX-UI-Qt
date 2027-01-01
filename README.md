@@ -138,18 +138,53 @@ types. Import `HxUi` after `QtQuick.Controls`, or import it qualified (`import H
 
 ## Theme
 
+A theme is a few **primitives** per variant (dark / light); `HxThemeEngine` (C++) derives every value components
+read from them at runtime, in OKLab, so the same primitives always give the same palette:
+
+| Primitive | Values | Drives |
+|---|---|---|
+| `surface`, `ink`, `accent` | `#rrggbb` | background, sidebar / card / popover steps, hover / pressed / selected fills, borders, text levels (ink at readable contrast), accent soft / ink, link, focus ring |
+| `contrast` | 0-100 (50) | how far derived fills, borders and text sit from the surface |
+| `radius` | 0-100 (50) | `radiusSm..radius2xl` (6 / 8 / 10 / 12 / 16 at 50, linear) |
+| `density` | compact / standard / comfortable | `space1..space8`, `controlHeight` (28 / 32 / 36), `rowHeight`, `sidebarWidth` |
+| `motion` | off / reduced / standard | `durFast / durBase / durSlow` (120 / 200 / 320; reduced x0.6; off = 0, reducedMotion) |
+| `translucentSidebar` | bool | the sidebar fill is translucent and the window leaves its area unpainted |
+| `fonts.ui`, `fonts.mono` | family or null | `fontSans`, `fontMono` (null = the HX-UI stack / system) |
+| `semantic.success / warning / danger / info` | `#rrggbb` | semantic colours (kept at readable contrast) and their soft fills |
+
+Built-in presets: **HX** (default: neutral greys, #181818 / white, one blue accent), Paper, Graphite, Midnight,
+High Contrast.
+
 ```qml
-Theme.mode = "system"          // system | dark | light
-Theme.skin = "emerald"         // an HX-UI skin: default, indigo, emerald, rose, amber, zinc
-Theme.brandOverride = "#ff88ff" // the app's own brand (Studio pink); "transparent" follows the skin
-Theme.reducedMotion = true     // defaults to HXUI_REDUCED_MOTION or KDE's AnimationDurationFactor = 0
+Theme.mode = "system"                              // system | dark | light
+Theme.engine.applyPreset("Graphite")
+Theme.engine.setPrimitive("dark", "accent", "#10a37f")
+const s = Theme.engine.exportString("dark")        // hxui-theme-v1:{"name":..,"variant":"dark","theme":{...}}
+if (!Theme.engine.importString(s)) console.warn(Theme.engine.lastError)
+Theme.engine.exportFile(path); Theme.engine.importFile(path)   // both variants, JSON
+Theme.engine.persistent = true                     // load from and save to QSettings
+Theme.skin = "emerald"         // an HX-UI skin; "default" = the theme's accent
+Theme.brandOverride = "#ff88ff" // the app's own brand (Studio pink); "transparent" follows skin / accent
+Theme.reducedMotion = true     // defaults to HXUI_REDUCED_MOTION, KDE's AnimationDurationFactor = 0 or motion: off
 ```
 
-Colour tokens keep their HX-UI names in camelCase (`background`, `card`, `mutedForeground`, `border`,
-`destructive`, `chart2`, `sidebar`, ...). `brand`, `brandSoft`, `brandHover` and `brandForeground` (the ink on
-a brand fill: dark on light accents) follow the skin or override. Desktop-only values HX-UI has no token for
-(`hover`, `pressed`, `textFaint`, `shadow`, the spacing steps and the type scale) are derived in
-`tools/gen_theme.py` and marked there.
+Import validates: a malformed colour, an unknown density / motion or a wrong prefix rejects the whole import with a
+message naming the field (nothing changes); missing fields come from the current preset; unknown fields are ignored.
+
+Every existing `Theme` name still works: the HX-UI colour tokens keep their camelCase names (`background`, `card`,
+`mutedForeground`, `border`, `destructive`, `chart2`, `sidebar`, ...) and now map to derived values; `brand`,
+`brandSoft`, `brandHover`, `brandForeground` follow the accent, skin or override. New names: `surface`, `ink`,
+`elevated`, `selected`, `divider`, `textPrimary`, `textSecondary`, `textFaint`, `accentSoft`, `accentInk`, `link`,
+`focusRing`, `controlHeight*`, `rowHeight`, `sidebarWidth`, `maxContentWidth`, `titleBarHeight`, `fontHeading`.
+`tools/gen_theme.py` still generates `Theme.qml` from the HX-UI tokens (TOKEN_MAP) and writes the presets and the
+radius / density / motion tables to `theme_presets.h`.
+
+### Layout primitives
+
+`Section` (a borderless titled region; `surface: true` for a soft block), `Inset` (padding, optional soft fill),
+`Divider` (1 px, low contrast), `Stack` (row / column whose gap is a density step), `SplitPane` (draggable, minimum
+sizes, `collapsed` with a width animation, `settingsKey` remembers it), `Workbench` (AppWindow's right panel).
+`Page` caps its column at `Theme.maxContentWidth` and centres it.
 
 Refresh from HX-UI and regenerate (ctest fails when the committed `src/generated/Theme.qml` is stale):
 
