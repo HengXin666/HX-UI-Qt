@@ -2,7 +2,8 @@
 # HxUi::HxUi links both; the consumer's main.cpp includes <HxUi/HxUi.h> to import the plugin.
 
 set(HXUI_QML
-    qml/AppWindow.qml qml/AreaChart.qml qml/Avatar.qml qml/Badge.qml qml/Banner.qml qml/Button.qml
+    qml/AppWindow.qml qml/AreaChart.qml qml/ChatMessage.qml qml/DisclosureRow.qml qml/InlineRuns.qml qml/TreeGuideList.qml
+    qml/Composer.qml qml/TerminalPanel.qml qml/StatusDots.qml qml/GroupLabel.qml qml/ServiceCard.qml qml/Avatar.qml qml/Badge.qml qml/Banner.qml qml/Button.qml
     qml/Card.qml qml/ChartTooltip.qml qml/CodeEditor.qml qml/Collapsible.qml qml/ConfirmDialog.qml qml/DataTable.qml qml/DetailList.qml
     qml/Dialog.qml qml/EmptyState.qml qml/FocusRing.qml qml/Icon.qml qml/IconButton.qml
     qml/KeyValueRow.qml qml/Menu.qml qml/MenuItem.qml qml/MenuSeparator.qml qml/Page.qml qml/PathBar.qml
