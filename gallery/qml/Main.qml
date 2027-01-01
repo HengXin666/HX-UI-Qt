@@ -1,5 +1,5 @@
-// Gallery window: AppWindow + Sidebar grouped as 布局 / 组件 / 面板 / 整体, a Workbench inspector, a Ctrl+K page
-// switcher and the 外观 page that edits the theme primitives live. Also the screenshot script
+// Gallery window: AppWindow + Sidebar grouped as 布局 / 组件 / 面板 / 整体, a Workbench inspector, the Ctrl+K
+// CommandPalette (pages and actions) and the 外观 page (ThemeEditor) that edits the theme primitives live. Also the screenshot script
 // (shotList / prepareShot / finishShot) the C++ Shooter drives.
 import QtQuick
 import QtQuick.Layouts
@@ -24,6 +24,9 @@ AppWindow {
         { group: 1, title: "图标", icon: "star", file: "icons" },
         { group: 1, title: "品牌图标", icon: "tag", file: "brands" },
         { group: 1, title: "检查与链路", icon: "shield-check", file: "checks" },
+        { group: 2, title: "命令面板", icon: "command", file: "palette" },
+        { group: 2, title: "检查器", icon: "panel-right", file: "inspector" },
+        { group: 2, title: "设置页", icon: "settings", file: "settings" },
         { group: 2, title: "性能概览", icon: "gauge", file: "overview" },
         { group: 2, title: "自动更新", icon: "download", file: "update" },
         { group: 2, title: "拓扑", icon: "route", file: "topology" },
@@ -48,7 +51,7 @@ AppWindow {
     title: "HX-UI Qt Gallery"
     titleCrumbs: [groups[pages[page].group], pages[page].title]
     commandPalette: jump
-    workbench: Inspector { current: win.pages[win.page] }
+    workbench: GalleryInspector { current: win.pages[win.page]; window: win }
     Component.onCompleted: {
         Theme.mode = startTheme;
         if (!shooting)
@@ -123,7 +126,8 @@ AppWindow {
             layout: layoutPage, split: splitPage, tabs: tabsPage, controls: controls, data: data, feedback: feedback,
             editor: editor, icons: icons, brands: brands, checks: checks, overview: overview, update: update,
             topology: topology, viewer: viewer, player: player, island: island, notices: notices, files: filesPage,
-            tasks: tasks, preview: preview, desktop: desktop, shell: shell, appearance: appearance
+            tasks: tasks, preview: preview, desktop: desktop, shell: shell, appearance: appearance,
+            palette: palettePage, inspector: inspectorPage, settings: settingsPage
         })[win.pages[win.page].file]
     }
     Component { id: layoutPage; LayoutPage {} }
@@ -149,12 +153,35 @@ AppWindow {
     Component { id: preview; PreviewPage {} }
     Component { id: shell; ShellPage { window: win } }
     Component { id: appearance; AppearancePage {} }
+    Component { id: palettePage; PalettePage { window: win } }
+    Component { id: inspectorPage; InspectorPage { window: win } }
+    Component { id: settingsPage; SettingsDemoPage {} }
 
-    GalleryPalette {
+    function toggleTheme() { Theme.mode = Theme.dark ? "light" : "dark"; }
+    Shortcut { sequences: ["Ctrl+B"]; onActivated: win.toggleSidebar() }
+    Shortcut { sequences: ["Ctrl+I"]; onActivated: win.toggleWorkbench() }
+    Shortcut { sequences: ["Ctrl+Shift+L"]; onActivated: win.toggleTheme() }
+
+    CommandPalette {
         id: jump
-        pages: win.pages
-        groups: win.groups
-        onPicked: i => win.page = i
+        placeholderText: "搜索页面和命令…"
+        model: {
+            const out = win.pages.map((p, i) => ({ group: "页面", title: p.title, subtitle: win.groups[p.group], icon: p.icon,
+                                                  keywords: p.file, action: () => win.page = i }));
+            out.push({ group: "命令", title: Theme.dark ? "切换到亮色" : "切换到暗色", icon: Theme.dark ? "sun" : "moon",
+                       keywords: "theme dark light 主题 明暗", shortcut: "Ctrl+Shift+L", action: win.toggleTheme });
+            out.push({ group: "命令", title: win.sidebar.collapsed ? "展开侧栏" : "收起侧栏", icon: "panel-left",
+                       keywords: "sidebar", shortcut: "Ctrl+B", action: win.toggleSidebar });
+            out.push({ group: "命令", title: win.workbenchOpen ? "收起检查器" : "打开检查器", icon: "panel-right",
+                       keywords: "workbench inspector 工作台", shortcut: "Ctrl+I", action: win.toggleWorkbench });
+            out.push({ group: "命令", title: "重置主题", icon: "rotate-ccw", keywords: "reset theme", enabled: Theme.engine.modified,
+                       action: () => Theme.engine.reset() });
+            out.push({ group: "命令", title: "关于 HX-UI Qt", icon: "info", keywords: "about version", action: () => about.open() });
+            for (const name of Theme.engine.presets)
+                out.push({ group: "主题预设", title: name, subtitle: Theme.engine.presetName === name ? "当前" : "",
+                           icon: "palette", keywords: "preset theme 主题 预设", action: () => Theme.engine.applyPreset(name) });
+            return out;
+        }
     }
 
     Dialog {
@@ -199,7 +226,14 @@ AppWindow {
                 { on: "shell", extra: "palette", file: "shell-palette", wait: 300 },
                 { on: "appearance", extra: "preset", file: "appearance-graphite" },
                 { on: "appearance", extra: "compact", file: "appearance-compact" },
-                { on: "layout", extra: "translucent", file: "layout-translucent" }
+                { on: "layout", extra: "translucent", file: "layout-translucent" },
+                { on: "palette", extra: "paletteQuery", file: "palette-query", wait: 300 },
+                { on: "palette", extra: "paletteFiles", file: "palette-files", wait: 300 },
+                { on: "inspector", extra: "inspectorFold", file: "inspector-fold" },
+                { on: "settings", extra: "search", file: "settings-search" },
+                { on: "settings", extra: "narrow", file: "settings-column", wait: 500 },
+                { on: "appearance", extra: "picker", file: "appearance-picker", wait: 400 },
+                { on: "appearance", extra: "editOther", file: "appearance-edit-other" }
             ];
             extras.forEach((e, k) => out.push(Object.assign({}, e, { theme: theme, page: indexOf(e.on),
                 file: theme + "-" + String(pages.length + k + 1).padStart(2, "0") + "-" + e.file })));
@@ -233,6 +267,13 @@ AppWindow {
         else if (shot.extra === "palette") jump.open();
         else if (shot.extra === "preset") Theme.engine.applyPreset("Graphite");
         else if (shot.extra === "compact") { Theme.engine.setPrimitive(shot.theme, "density", "compact"); Theme.engine.setPrimitive(shot.theme, "radius", 20); }
+        else if (shot.extra === "paletteQuery") jump.open("主题");
+        else if (shot.extra === "paletteFiles") it.openFiles();
+        else if (shot.extra === "inspectorFold") { it.foldAll(); workbenchOpen = true; }
+        else if (shot.extra === "search") it.search("更新");
+        else if (shot.extra === "narrow") { sidebar.collapsed = true; workbenchOpen = true; it.settings.columnLayout = true; }
+        else if (shot.extra === "picker") it.openPicker();
+        else if (shot.extra === "editOther") it.editOther();
         else if (shot.extra === "translucent") Theme.engine.setPrimitive(shot.theme, "translucentSidebar", true);
     }
     function finishShot(shot) {
