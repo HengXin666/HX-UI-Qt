@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Measure a gallery shot against the Open Vetta reference and print ref vs ours with pass / fail.
 
-Usage: tools/compare_ref.py REF.png OURS.png [--composite OUT.png]
+Usage: tools/compare_ref.py REF.png OURS.png [--composite OUT.png] [--sidebar-only]
 Renders nothing. Both images are located by their window frame (the first column / row where the window's dark
 plane starts), then matching points are sampled relative to that frame: sidebar and content backgrounds, the
 sidebar/content divider, the selected row's fill, primary and muted text peaks, the nav row pitch (icon bands) and
@@ -250,7 +250,7 @@ def main():
             "nav row pitch": pitch,
             "first nav row y": first,
         }
-        if "--content" in sys.argv or True:
+        if "--sidebar-only" not in sys.argv:  # a page without the replica's content (e.g. the overview)
             m[name].update(content_metrics(im, ox, oy, div))
     tol = {"sidebar width (divider x)": 6, "selected height": 3, "nav row pitch": 2, "first nav row y": 6,
            "list card pitch": 2, "right panel radius (approx)": 3, "right panel x": 3, "right panel top": 3,
