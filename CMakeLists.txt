@@ -12,7 +12,8 @@ option(HXUI_UPDATE_CORE_ONLY "Build only the UI-independent updater core" OFF)
 if(HXUI_UPDATE_CORE_ONLY)
     set(_hxui_qt_components Core Network)
 else()
-    set(_hxui_qt_components Core Gui Network Qml Quick QuickControls2)
+    # ShaderTools: qsb compiles the effect shaders (ThemeTransition) at build time
+    set(_hxui_qt_components Core Gui Network Qml Quick QuickControls2 ShaderTools)
 endif()
 
 # Qt targets a consumer has not found yet: created here, promoted to global below so the consumer sees them

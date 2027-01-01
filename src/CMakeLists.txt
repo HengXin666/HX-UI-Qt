@@ -24,6 +24,7 @@ set(HXUI_QML
     qml/Section.qml qml/Inset.qml qml/InsetGroup.qml qml/Divider.qml qml/Stack.qml qml/Workbench.qml qml/Slider.qml
     qml/CommandPalette.qml qml/Inspector.qml qml/SettingsPage.qml qml/SettingsSection.qml qml/SettingsGroup.qml
     qml/ColorPicker.qml qml/ColorField.qml qml/ThemePresetCard.qml qml/ThemePreview.qml qml/ThemeShare.qml qml/ThemeEditor.qml
+    qml/Ripple.qml qml/ThemeTransition.qml
     generated/Theme.qml generated/Icons.qml
 )
 set_source_files_properties(generated/Theme.qml generated/Icons.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
@@ -55,6 +56,7 @@ qt_add_qml_module(HxUi
         cpp/desktop/trayindicator.h cpp/desktop/trayindicator.cpp
         cpp/sparkline.h cpp/sparkline.cpp
         cpp/spring.h cpp/spring.cpp
+        cpp/effects.h cpp/effects.cpp
         cpp/smoothscroll.h cpp/smoothscroll.cpp
         cpp/fuzzy.h cpp/fuzzy.cpp
         cpp/topology_layout.h cpp/topology_layout.cpp
@@ -73,6 +75,12 @@ qt_add_qml_module(HxUi
     IMPORTS QtQuick QtQuick.Controls.Basic QtQuick.Layouts QtQuick.Shapes QtQuick.Effects QtQuick.Window QtCore
     NO_PLUGIN_OPTIONAL
     OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/qml/HxUi
+)
+
+# effect shaders (ThemeTransition under RHI), at qrc:/qt/qml/HxUi/shaders/<name>.frag.qsb
+qt_add_shaders(HxUi "hxui_shaders"
+    PREFIX "/qt/qml/HxUi"
+    FILES shaders/reveal.frag
 )
 
 target_compile_definitions(HxUi PRIVATE HXUI_VERSION="${PROJECT_VERSION}")

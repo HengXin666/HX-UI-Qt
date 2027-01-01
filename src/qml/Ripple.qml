@@ -1,0 +1,114 @@
+// Ripple: press ink. On press a soft disc grows from the pointer until it covers the whole control (radius = the
+// distance to the farthest corner), clipped to the control's rounded shape; on release it fades out. Rapid presses
+// stack several waves. A keyboard press (Space / Enter) starts from the centre. Under reduced motion no wave is
+// drawn (the control's own pressed veil is the feedback). Nothing runs while idle: a wave exists only from press
+// until its fade ends, then it is destroyed.
+//   AbstractButton-based control: put it in the background, under the content, and hand it the control
+//     background: Rectangle { radius: Theme.radiusMd; Ripple { anchors.fill: parent; radius: parent.radius; control: root } }
+//   Solid fill: contrasting ink      Ripple { control: root; color: Theme.primaryForeground; strength: 0.16 }
+//   MouseArea / TapHandler row:      Ripple { id: rip; anchors.fill: parent }
+//     MouseArea { onPressed: m => rip.press(m.x, m.y); onReleased: rip.release(); onCanceled: rip.release() }
+//   Knob halo (ToggleSwitch, CheckBox): a square around the knob, always from its centre
+//     Ripple { width: 28; height: 28; anchors.centerIn: knob; radius: width / 2; centered: true; control: root }
+//   Sidebar / TitleBar buttons: the same one-liner as an AbstractButton, inside their hover background.
+import QtQuick
+
+Item {
+    objectName: "ripple"
+    id: root
+    // the AbstractButton whose pressed / pressX / pressY drive the ripple (optional: call press() / release())
+    property Item control: null
+    // corner radius of the clip (the control's background radius); width / 2 for a circle
+    property real radius: 0
+    // ink of the wave: text ink on neutral fills, the fill's foreground on solid fills
+    property color color: Theme.textPrimary
+    // peak opacity of a wave
+    property real strength: 0.10
+    // always start from the centre (knob halos, icon buttons)
+    property bool centered: false
+    // false: no waves (e.g. a disabled or non-clickable row)
+    property bool active: true
+    readonly property int waves: layer.children.length
+
+    readonly property bool _pressed: control !== null && control.pressed === true
+    on_PressedChanged: {
+        if (_pressed) {
+            const p = mapFromItem(control, control.pressX, control.pressY);
+            press(p.x, p.y);
+        } else {
+            release();
+        }
+    }
+
+    // start a wave at (x, y) in this item's coordinates
+    function press(x, y) {
+        if (!active || Theme.reducedMotion || width <= 0 || height <= 0)
+            return;
+        release(); // a new press ends the wave of the previous one
+        const cx = centered ? width / 2 : Math.max(0, Math.min(width, x));
+        const cy = centered ? height / 2 : Math.max(0, Math.min(height, y));
+        const far = centered ? Math.min(width, height) / 2
+            : Math.max(Math.hypot(cx, cy), Math.hypot(width - cx, cy), Math.hypot(cx, height - cy), Math.hypot(width - cx, height - cy));
+        const kids = layer.children;
+        if (kids.length >= 6)
+            kids[0].finish();
+        wave.createObject(layer, { center: Qt.point(cx, cy), target: far });
+    }
+    // fade the held wave out
+    function release() {
+        const kids = layer.children;
+        for (let i = 0; i < kids.length; ++i)
+            if (kids[i].held)
+                kids[i].finish();
+    }
+    // a press and release in one (keyboard activation, programmatic clicks)
+    function pulse(x, y) {
+        press(x === undefined ? width / 2 : x, y === undefined ? height / 2 : y);
+        release();
+    }
+
+    Item { id: layer; anchors.fill: parent }
+
+    Component {
+        id: wave
+        RippleWave {
+            id: w
+            property real target: 0
+            property bool held: true
+            width: layer.width
+            height: layer.height
+            rippleRadius: target * 0.12
+            cornerRadius: root.radius
+            ink: root.color
+
+            function finish() {
+                if (!held)
+                    return;
+                held = false;
+                fadeIn.stop();
+                fadeOut.start();
+            }
+
+            Component.onCompleted: { grow.start(); fadeIn.start(); }
+
+            NumberAnimation {
+                id: grow
+                target: w; property: "rippleRadius"; to: w.target
+                duration: Theme.durRipple
+                easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut
+            }
+            NumberAnimation {
+                id: fadeIn
+                target: w; property: "alpha"; to: root.strength
+                duration: Theme.durFast * 0.6
+            }
+            NumberAnimation {
+                id: fadeOut
+                target: w; property: "alpha"; to: 0
+                duration: Theme.durSlow
+                easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOutCubic
+                onFinished: { grow.stop(); w.destroy(); }
+            }
+        }
+    }
+}
