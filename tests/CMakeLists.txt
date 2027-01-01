@@ -108,3 +108,9 @@ endforeach()
 # Menu entries with theme icons, image files and urls (ThemeIcons), Lucide fallback; the menu's new Lucide names
 hxui_add_test(tst_menuicons tst_menuicons.cpp)
 hxui_link(tst_menuicons)
+
+# CommandPalette: HxFuzzy scoring and grouped ranking, filtering as you type, keyboard run / move / close
+hxui_add_test(tst_commandpalette tst_commandpalette.cpp)
+hxui_link(tst_commandpalette)
+target_include_directories(tst_commandpalette PRIVATE ${PROJECT_SOURCE_DIR}/src/cpp)
+set_tests_properties(tst_commandpalette PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HXUI_REDUCED_MOTION=1")
