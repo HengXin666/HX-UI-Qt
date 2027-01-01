@@ -105,7 +105,7 @@ Item {
                         Accessible.name: (cell.modelData.name || "") + " " + (cell.modelData.label || "")
                         onClicked: if (root.interactive) root.clicked(cell.index)
                         readonly property bool current: root.currentIndex === cell.index
-                        HoverHandler { enabled: root.interactive; cursorShape: Qt.PointingHandCursor }
+                        HoverHandler { enabled: root.interactive; cursorShape: Theme.clickCursor }
 
                         background: Rectangle {
                             radius: Theme.radiusMd

@@ -19,6 +19,9 @@ QtObject {
     // the active variant's derived values (HxThemeEngine.darkPalette / lightPalette)
     readonly property var derived: dark ? HxThemeEngine.darkPalette : HxThemeEngine.lightPalette
     property bool reducedMotion: HxUtil.systemReducedMotion || derived.motion === "off"
+    // clickable controls show the pointing hand when on (like macOS / Codex "Use pointer cursors"); off: the arrow
+    property bool pointerCursors: false
+    readonly property int clickCursor: pointerCursors ? Qt.PointingHandCursor : Qt.ArrowCursor
     readonly property string presetName: HxThemeEngine.presetName
     readonly property string motion: derived.motion // off | reduced | standard
     readonly property string density: derived.density // compact | standard | comfortable

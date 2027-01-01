@@ -4,7 +4,7 @@
 set(HXUI_QML
     qml/AppWindow.qml qml/AreaChart.qml qml/ChatMessage.qml qml/DisclosureRow.qml qml/InlineRuns.qml qml/TreeGuideList.qml
     qml/Composer.qml qml/TerminalPanel.qml qml/StatusDots.qml qml/GroupLabel.qml qml/ServiceCard.qml qml/Avatar.qml qml/Badge.qml qml/Banner.qml qml/Button.qml
-    qml/Card.qml qml/ChartTooltip.qml qml/CodeEditor.qml qml/Collapsible.qml qml/ConfirmDialog.qml qml/DataTable.qml qml/DetailList.qml
+    qml/Card.qml qml/ChartTooltip.qml qml/CodeEditor.qml qml/Collapsible.qml qml/ContextMenuArea.qml qml/ConfirmDialog.qml qml/DataTable.qml qml/DetailList.qml
     qml/Dialog.qml qml/EmptyState.qml qml/FocusRing.qml qml/Icon.qml qml/IconButton.qml
     qml/KeyValueRow.qml qml/Menu.qml qml/MenuItem.qml qml/MenuSeparator.qml qml/Page.qml qml/PathBar.qml
     qml/PopupSurface.qml qml/ProgressBar.qml qml/ScrollBar.qml qml/SearchField.qml qml/SegmentBar.qml qml/SegmentedControl.qml
@@ -63,7 +63,7 @@ qt_add_qml_module(HxUi
         cpp/sparkline.h cpp/sparkline.cpp
         cpp/spring.h cpp/spring.cpp
         cpp/effects.h cpp/effects.cpp
-        cpp/smoothscroll.h cpp/smoothscroll.cpp
+        cpp/smoothscroll.h cpp/smoothscroll.cpp cpp/autoscroll.h cpp/autoscroll.cpp
         cpp/fuzzy.h cpp/fuzzy.cpp
         cpp/topology_layout.h cpp/topology_layout.cpp
         cpp/tablemodel.h cpp/tablemodel.cpp

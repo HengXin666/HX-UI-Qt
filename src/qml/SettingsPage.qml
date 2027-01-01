@@ -117,7 +117,7 @@ Item {
                     id: navMouse
                     anchors.fill: parent
                     hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
+                    cursorShape: Theme.clickCursor
                     onClicked: { search.clear(); root.currentIndex = navItem.index; }
                 }
                 RowLayout {

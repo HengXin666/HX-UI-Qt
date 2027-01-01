@@ -74,7 +74,7 @@ ColumnLayout {
                     id: headerMouse
                     anchors.fill: parent
                     hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
+                    cursorShape: Theme.clickCursor
                     onClicked: root.toggle(group.modelData)
                 }
                 RowLayout {
@@ -153,7 +153,7 @@ ColumnLayout {
                                 id: rowMouse
                                 anchors.fill: parent
                                 hoverEnabled: true
-                                cursorShape: row.canCopy ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                cursorShape: row.canCopy ? Theme.clickCursor : Qt.ArrowCursor
                                 onClicked: if (row.canCopy) root.copy(row.rid, row.modelData.key, row.val)
                             }
                             Text {

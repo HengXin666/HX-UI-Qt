@@ -192,7 +192,7 @@ Item {
 
                 HoverHandler {
                     id: nodeHover
-                    cursorShape: Qt.PointingHandCursor
+                    cursorShape: Theme.clickCursor
                     onHoveredChanged: {
                         if (hovered) root.hoverNode = cell.key;
                         else if (root.hoverNode === cell.key) root.hoverNode = "";

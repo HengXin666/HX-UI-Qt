@@ -86,4 +86,5 @@ B.AbstractButton {
             color: root.color
         }
     }
+    HoverHandler { cursorShape: Theme.clickCursor } // the pointing hand when Theme.pointerCursors is on
 }

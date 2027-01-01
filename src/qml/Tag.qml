@@ -48,7 +48,7 @@ B.AbstractButton {
                     anchors.fill: parent
                     anchors.margins: -4
                     hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
+                    cursorShape: Theme.clickCursor
                     onPressed: removeRip.pulse()
                     onClicked: root.removed()
                 }

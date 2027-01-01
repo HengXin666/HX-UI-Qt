@@ -193,7 +193,7 @@ B.Popup {
                 MouseArea {
                     anchors.fill: parent
                     hoverEnabled: true
-                    cursorShape: row.runnable ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    cursorShape: row.runnable ? Theme.clickCursor : Qt.ArrowCursor
                     // only a real pointer move selects: the list scrolling under a resting pointer must not
                     onPositionChanged: if (!row.current && row.runnable) list.currentIndex = row.index
                     onClicked: root.trigger(row.index)

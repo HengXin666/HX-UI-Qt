@@ -71,7 +71,7 @@ Item {
         x: 0
         width: row.x + 24 + row.spacing + 80
         height: parent.height
-        cursorShape: Qt.PointingHandCursor
+        cursorShape: Theme.clickCursor
         onPressed: m => userRip.press(m.x, m.y)
         onReleased: userRip.release()
         onCanceled: userRip.release()

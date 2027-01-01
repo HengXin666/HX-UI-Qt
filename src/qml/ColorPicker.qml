@@ -119,7 +119,7 @@ ColumnLayout {
         MouseArea {
             anchors.fill: parent
             anchors.margins: -4
-            cursorShape: Qt.PointingHandCursor
+            cursorShape: Theme.clickCursor
             function pick(m, done) { root.set((m.x - 4) / strip.width, root.sat, root.val, done); }
             onPressed: m => { root.dragging = true; strip.forceActiveFocus(); pick(m, false); }
             onPositionChanged: m => pick(m, false)

@@ -154,7 +154,7 @@ Rectangle {
                     source: root.appIcon
                     name: root.appName
                     Ripple { id: markRip; anchors.fill: parent; anchors.margins: -3; radius: Theme.radiusMd }
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onPressed: m => markRip.press(m.x + 3, m.y + 3); onReleased: markRip.release(); onCanceled: markRip.release(); onClicked: root.headerClicked() }
+                    MouseArea { anchors.fill: parent; cursorShape: Theme.clickCursor; onPressed: m => markRip.press(m.x + 3, m.y + 3); onReleased: markRip.release(); onCanceled: markRip.release(); onClicked: root.headerClicked() }
                 }
                 Text {
                     visible: root.showAppName

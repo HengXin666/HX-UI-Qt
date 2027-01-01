@@ -56,6 +56,9 @@ B.ApplicationWindow {
     property bool closeHides: false
     property bool showTitleBar: true
     property alias toastPosition: toaster.position
+    property alias toastPlacement: toaster.placement // bottom | top | bottom-right | top-right | ... | right | left (see Toaster)
+    property bool pointerCursors: false // true turns Theme.pointerCursors on: clickable controls show the pointing hand
+    Binding { target: Theme; property: "pointerCursors"; value: true; when: win.pointerCursors }
     default property alias content: body.data
     signal commandPaletteRequested()
 

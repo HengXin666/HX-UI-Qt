@@ -65,7 +65,7 @@ Item {
             GradientStop { position: 0; color: root.color0 }
             GradientStop { position: 1; color: root.color1 }
         }
-        HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+        HoverHandler { id: hover; cursorShape: Theme.clickCursor }
         TapHandler { onTapped: root.clicked() }
     }
 

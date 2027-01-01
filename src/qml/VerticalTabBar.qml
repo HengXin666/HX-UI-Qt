@@ -206,7 +206,7 @@ FocusScope {
                 onClicked: root.close(tab.index)
             }
 
-            HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+            HoverHandler { id: hover; cursorShape: Theme.clickCursor }
             TapHandler {
                 id: press
                 acceptedButtons: Qt.LeftButton

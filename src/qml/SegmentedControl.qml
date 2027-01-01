@@ -82,7 +82,7 @@ FocusScope {
                     id: area
                     anchors.fill: parent
                     hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
+                    cursorShape: Theme.clickCursor
                     onClicked: { root.forceActiveFocus(); root.select(seg.index); }
                     onPressed: m => rip.press(m.x, m.y)
                     onReleased: rip.release()

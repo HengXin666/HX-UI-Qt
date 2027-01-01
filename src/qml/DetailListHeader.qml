@@ -51,7 +51,7 @@ Rectangle {
                     anchors.fill: parent
                     enabled: !!head.modelData.sortKey
                     hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
+                    cursorShape: Theme.clickCursor
                     onPressed: m => headRip.press(m.x, m.y)
                     onReleased: headRip.release()
                     onCanceled: headRip.release()

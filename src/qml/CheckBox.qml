@@ -79,4 +79,5 @@ B.CheckBox {
         elide: Text.ElideRight
         verticalAlignment: Text.AlignVCenter
     }
+    HoverHandler { cursorShape: Theme.clickCursor } // the pointing hand when Theme.pointerCursors is on
 }

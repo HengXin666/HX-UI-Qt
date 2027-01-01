@@ -149,3 +149,10 @@ set_tests_properties(tst_ripple PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscree
 # intro vs drop, BPM, WAV decode, the push path, and the visualisers rendering differently on a kick and after it
 hxui_add_test(tst_audio tst_audio.cpp)
 hxui_link(tst_audio)
+
+# middle-button autoscroll: proportional speed, click / Escape / release stop it, the cursor, items keep the middle button
+hxui_add_test(tst_autoscroll tst_autoscroll.cpp)
+hxui_link(tst_autoscroll)
+# ContextMenuArea (right click selects and opens at the pointer, Menu key, text field menu) and cursor shapes
+hxui_add_test(tst_contextmenu tst_contextmenu.cpp)
+hxui_link(tst_contextmenu)

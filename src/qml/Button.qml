@@ -102,4 +102,5 @@ B.AbstractButton {
         }
     }
     Tooltip { text: root.tip; shown: root.hovered && root.tip.length > 0 }
+    HoverHandler { cursorShape: Theme.clickCursor } // the pointing hand when Theme.pointerCursors is on
 }

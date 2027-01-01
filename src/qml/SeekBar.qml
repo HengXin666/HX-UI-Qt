@@ -167,7 +167,7 @@ Item {
         hoverEnabled: true
         preventStealing: true
         enabled: root.duration > 0
-        cursorShape: Qt.PointingHandCursor
+        cursorShape: Theme.clickCursor
         onPressed: mouse => {
             priv.mouseFocus = true;
             root.forceActiveFocus(Qt.MouseFocusReason);

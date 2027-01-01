@@ -48,7 +48,7 @@ B.AbstractButton {
         clip: true
         Ripple { anchors.fill: parent; radius: parent.radius; control: root; strength: 0.14 }
         FocusRing { shown: root.visualFocus; radius: Theme.radiusLg + 3 }
-        HoverHandler { enabled: root.interactive; cursorShape: Qt.PointingHandCursor }
+        HoverHandler { enabled: root.interactive; cursorShape: Theme.clickCursor }
     }
 
     contentItem: Item {

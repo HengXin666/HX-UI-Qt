@@ -50,4 +50,5 @@ B.AbstractButton {
     rightPadding: 0
     topPadding: 0
     bottomPadding: 0
+    HoverHandler { cursorShape: Theme.clickCursor } // the pointing hand when Theme.pointerCursors is on
 }
