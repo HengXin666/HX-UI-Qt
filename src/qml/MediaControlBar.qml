@@ -74,8 +74,9 @@ Item {
         anchors.fill: parent
         visible: root.floating
         radius: Theme.radiusXl
-        color: Qt.rgba(Theme.popover.r, Theme.popover.g, Theme.popover.b, 0.92)
-        border.color: Theme.borderStrong
+        color: Qt.rgba(Theme.popover.r, Theme.popover.g, Theme.popover.b, 0.9)
+        border.width: Theme.hairline
+        border.color: Theme.border
     }
 
     ColumnLayout {

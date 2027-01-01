@@ -26,7 +26,7 @@ Item {
     property color fillColor: Theme.brand
     property bool onMedia: false
     property string chapterStyle: "line"
-    property real thickness: 4
+    property real thickness: 3
     property real hoverThickness: 6
     property bool knobAlways: false
     readonly property bool pressed: area.pressed

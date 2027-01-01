@@ -62,6 +62,7 @@ Page {
             subtitle: files.count + " 项 · 选中 " + list.selectionCount + " · " + page.last
             DetailList {
                 id: list
+                headerColor: Theme.card
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 model: files

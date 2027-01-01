@@ -14,7 +14,7 @@ Page {
     readonly property var lyrics: [{ time: 0.5, text: "示例歌词 (演示用)" }, { time: 8.1, text: "清晨的风吹过安静的街角" },
                                    { time: 13.6, text: "我把昨天折成一只纸飞机" }, { time: 19.8, text: "等它飞过屋顶 飞过云层" },
                                    { time: 25.4, text: "落在你窗前的那一刻" }, { time: 31, text: "" }, { time: 33.2, text: "再唱一遍 那首没写完的歌" }]
-    readonly property color strip: Theme.dark ? "#2b2f3a" : "#d9dde6"
+    readonly property color strip: Theme.dark ? "#262626" : "#e9e9e9" // neutral wallpaper stand-in, no blue cast
     readonly property var menuModel: [
         { id: 1, label: "打开主窗口", icon: "external-link" }, { id: 2, label: "_静音通知", toggle: "checkmark", checked: true },
         { separator: true }, { id: 3, label: "状态", children: [{ id: 4, label: "在线", toggle: "radio", checked: true }, { id: 5, label: "离开", toggle: "radio" }] },
@@ -31,8 +31,10 @@ Page {
             id: stage
             Layout.fillWidth: true
             implicitHeight: 230
-            radius: Theme.radiusLg
+            radius: Theme.radiusXl
             color: page.strip
+            border.width: Theme.hairline
+            border.color: Theme.border
             Row {
                 x: 24; y: 20; spacing: 24
                 IslandShape { targetWidth: 126; targetHeight: 36 }

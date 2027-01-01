@@ -10,7 +10,7 @@ Rectangle {
     z: 2
     width: view.width
     height: Theme.controlHeight - 2
-    color: Theme.background
+    color: view.headerColor !== undefined ? view.headerColor : Theme.background
     Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: Theme.hairline; color: Theme.divider }
     HoverHandler { id: barHover }
     Row {

@@ -30,6 +30,7 @@ import QtQuick.Controls.Basic as B
 ListView {
     id: root
     property var columns: []
+    property color headerColor: Theme.background // the pinned header's fill: match the surface the list sits on (Theme.card in a Card)
     property string iconRole: "icon"
     property string iconNameRole: "iconName"
     property string titleRole: "title"

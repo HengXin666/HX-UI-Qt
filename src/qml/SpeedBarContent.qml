@@ -25,6 +25,7 @@ Rectangle {
     implicitHeight: 34
     radius: height / 2
     color: Theme.dark ? Qt.rgba(0.07, 0.07, 0.08, 0.92) : Qt.rgba(1, 1, 1, 0.94)
+    border.width: Theme.hairline
     border.color: Theme.border
 
     RowLayout {

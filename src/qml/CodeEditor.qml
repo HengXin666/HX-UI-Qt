@@ -21,8 +21,9 @@ Rectangle {
     implicitWidth: 480
     implicitHeight: 260
     radius: Theme.radiusLg
-    color: Theme.muted
-    border.color: area.activeFocus ? Theme.focusRing : "transparent"
+    color: Theme.card // Codex code block: card fill, a hairline edge; focus turns the edge to the accent
+    border.width: area.activeFocus ? 1 : Theme.hairline
+    border.color: area.activeFocus ? Theme.focusRing : Theme.border
     clip: true
     Behavior on border.color { ColorAnimation { duration: Theme.durFast } }
 
@@ -116,8 +117,9 @@ Rectangle {
         Rectangle {
             visible: root.errorLine > 0 && root.errorText.length > 0
             Layout.fillWidth: true
-            implicitHeight: errRow.implicitHeight + 12
-            color: Theme.destructiveSoft
+            implicitHeight: errRow.implicitHeight + 14
+            color: "transparent" // quiet footer: a hairline and the tone only in the icon
+            Rectangle { width: parent.width; height: Theme.hairline; color: Theme.divider }
             RowLayout {
                 id: errRow
                 anchors.fill: parent
@@ -128,7 +130,7 @@ Rectangle {
                 Text {
                     Layout.fillWidth: true
                     text: qsTr("第 %1 行: %2").arg(root.errorLine).arg(root.errorText)
-                    color: Theme.destructive
+                    color: Theme.textSecondary
                     font.pixelSize: Theme.fontSmall
                     elide: Text.ElideRight
                 }
