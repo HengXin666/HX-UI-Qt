@@ -18,6 +18,10 @@
 // the desktop behind exactly that rounded region, following collapse and resize. backdropBlur defaults to on when
 // that blur is available (HxBackdropBlur.available); set it true yourself when another compositor blurs translucent
 // windows anyway. Without it the window stays opaque and the sidebar reads as a soft tint of the main area.
+// Sidebar.floating: the sidebar is an inset rounded glass pane over the opaque content plane (macOS 26); with
+// vibrancy only the pane is left unpainted for the compositor. Without compositor blur the sidebar's Glass samples
+// the desktop wallpaper (HxWallpaper). demoWallpaper: an image painted as the desktop around a non-maximized window
+// (labelled as a demo; screenshots), which the Glass then samples instead of the real wallpaper.
 // When a Sidebar with headerButtons collapses, the title bar shows an expand button. closeHides: close hides.
 import QtQuick
 import QtQuick.Controls.Basic as B
@@ -33,6 +37,10 @@ B.ApplicationWindow {
     property string sidebarMotion: "reflow"
     property string titleText: ""
     property bool backdropBlur: blur.available
+    property string demoWallpaper: ""
+    readonly property bool demoDesktop: demoWallpaper !== "" && !maximized
+    readonly property bool sidebarFloating: sidebar !== null && sidebar.floating === true
+    readonly property int sidebarInset: sidebarFloating ? sidebar.inset : 0
     readonly property bool vibrancy: Theme.translucentSidebar && backdropBlur
     property alias titleSubtitle: titleBar.subtitle
     property alias titleCrumbs: titleBar.crumbs
@@ -46,7 +54,7 @@ B.ApplicationWindow {
     signal commandPaletteRequested()
 
     readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen
-    readonly property int frameMargin: maximized || !shadow ? 0 : 14
+    readonly property int frameMargin: maximized || !shadow ? 0 : demoDesktop ? 44 : 14
     readonly property int cornerRadius: maximized ? 0 : Theme.radius2xl
     readonly property int resizeGrip: 6
     readonly property bool sidebarShown: sidebar !== null && sidebar.collapsed !== true
@@ -86,6 +94,15 @@ B.ApplicationWindow {
     }
     Shortcut { sequences: ["Ctrl+K"]; context: Qt.WindowShortcut; onActivated: win.openCommandPalette() }
 
+    // ---- demo desktop (screenshots): the wallpaper the sidebar's glass samples, honestly labelled ----
+    Image {
+        anchors.fill: parent
+        visible: win.demoDesktop
+        source: win.demoDesktop ? win.demoWallpaper : ""
+        fillMode: Image.PreserveAspectCrop
+        Text { anchors { right: parent.right; bottom: parent.bottom; margins: Theme.space3 } text: qsTr("演示壁纸"); color: Theme.mediaInkMuted; font.pixelSize: Theme.fontCaption }
+    }
+
     // ---- shadow ----
     Rectangle {
         id: shadowSource
@@ -115,12 +132,20 @@ B.ApplicationWindow {
         radius: win.cornerRadius
         // translucent sidebar: only the main area is painted (mainFill), the sidebar's own fill is translucent
         color: win.vibrancy ? "transparent" : Theme.background
+        // vibrancy with a floating pane: the content plane everywhere but the pane (an even-odd hole)
+        ContentPlane {
+            anchors.fill: parent
+            visible: win.vibrancy && win.sidebarFloating
+            radius: win.cornerRadius
+            hole: Qt.rect(blur.rect.x - frame.x, blur.rect.y - frame.y, blur.rect.width, blur.rect.height)
+            holeRadius: blur.radius
+        }
         border.width: win.maximized ? 0 : 1
         border.color: Theme.border
 
         Rectangle {
             id: mainFill
-            visible: win.vibrancy
+            visible: win.vibrancy && !win.sidebarFloating
             x: sideColumn.width
             y: frame.border.width
             width: frame.width - x - frame.border.width
@@ -139,7 +164,7 @@ B.ApplicationWindow {
             Item {
                 id: sideColumn
                 Layout.fillHeight: true
-                property real w: win.sidebarShown ? win.sidebar.width : 0
+                property real w: win.sidebarShown ? win.sidebar.width + 2 * win.sidebarInset : 0
                 Layout.preferredWidth: w
                 Behavior on w {
                     enabled: win.reflow
@@ -190,7 +215,7 @@ B.ApplicationWindow {
             id: sideLayer
             x: row.x
             y: row.y
-            width: win.reflow ? sideColumn.width : (win.sidebar ? win.sidebar.width : 0)
+            width: win.reflow ? sideColumn.width : (win.sidebar ? win.sidebar.width + 2 * win.sidebarInset : 0)
             height: row.height
             clip: true
             visible: win.sidebar !== null && (!win.reflow || width > 0)
@@ -204,8 +229,12 @@ B.ApplicationWindow {
         window: win
         active: win.vibrancy && win.visible && span > 0
         readonly property real span: win.reflow ? sideColumn.width : (win.sidebarShown ? win.sidebar.width : 0)
-        rect: Qt.rect(frame.x + row.x, frame.y + row.y, span, row.height)
-        radius: win.cornerRadius
+        readonly property real inset: win.sidebarInset
+        rect: win.sidebarFloating && win.sidebar
+              ? Qt.rect(frame.x + row.x + win.sidebar.x, frame.y + row.y + inset, win.sidebar.width, row.height - 2 * inset)
+              : Qt.rect(frame.x + row.x, frame.y + row.y, span, row.height)
+        radius: win.sidebarFloating ? win.sidebar.material.radius : win.cornerRadius
+        roundRight: win.sidebarFloating
     }
     Binding { target: win.sidebar; property: "window"; value: win; when: win.sidebar !== null && win.sidebar.window !== undefined }
     Binding {
@@ -219,9 +248,14 @@ B.ApplicationWindow {
     Binding {
         target: win.sidebar
         property: "x"
-        value: sideColumn.width - (win.sidebar ? win.sidebar.width : 0)
+        value: sideColumn.width - (win.sidebar ? win.sidebar.width : 0) - win.sidebarInset
         when: win.reflow && win.sidebar !== null
     }
+    Binding { target: win.sidebar; property: "y"; value: win.sidebarInset; when: win.sidebarFloating }
+    Binding { target: win.sidebar; property: "height"; value: sideLayer.height - 2 * win.sidebarInset; when: win.sidebarFloating }
+    Binding { target: win.sidebar; property: "compositorBlur"; value: win.vibrancy; when: win.sidebar !== null && win.sidebar.compositorBlur !== undefined }
+    Binding { target: win.sidebar; property: "wallpaper"; value: win.demoWallpaper; when: win.demoDesktop && win.sidebar !== null && win.sidebar.wallpaper !== undefined }
+    Binding { target: win.sidebar; property: "wallpaperRect"; value: Qt.rect(0, 0, win.width, win.height); when: win.demoDesktop && win.sidebar !== null }
     Binding { target: win.workbench; property: "x"; value: 0; when: win.workbench !== null }
     Binding {
         target: win.workbench

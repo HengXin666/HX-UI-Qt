@@ -21,7 +21,7 @@ RowLayout {
     Accessible.name: count >= 0 ? text + " " + count : text
     Text {
         text: root.text
-        color: Theme.textSecondary
+        color: Theme.glassLabelSecondary
         font.pixelSize: Theme.fontSmall
         font.weight: Font.Medium
         elide: Text.ElideRight
@@ -32,7 +32,7 @@ RowLayout {
         id: countText
         visible: root.count >= 0
         text: root.count
-        color: Theme.textFaint
+        color: Theme.glassLabelFaint
         font.pixelSize: Theme.fontCaption
         font.features: { "tnum": 1 }
     }

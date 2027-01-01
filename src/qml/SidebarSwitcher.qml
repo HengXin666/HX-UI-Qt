@@ -28,7 +28,7 @@ B.AbstractButton {
 
     background: Rectangle {
         radius: height / 2
-        color: root.pressed || menu.visible ? Theme.pressed : root.hovered ? Theme.hover : Theme.muted
+        color: root.pressed || menu.visible ? Theme.glassSelected : root.hovered ? Theme.glassSelected : Theme.glassHover
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
         Ripple { anchors.fill: parent; radius: parent.radius; control: root }
         FocusRing { shown: root.visualFocus; anchors.margins: -2; radius: height / 2 }
@@ -36,16 +36,16 @@ B.AbstractButton {
     contentItem: RowLayout {
         id: row
         spacing: Theme.space1 + 2
-        Icon { visible: root.iconName !== ""; name: root.iconName; size: 15; color: Theme.textSecondary }
+        Icon { visible: root.iconName !== ""; name: root.iconName; size: 15; color: Theme.glassLabelSecondary }
         Text {
             Layout.fillWidth: true
             text: root.text
-            color: Theme.textPrimary
+            color: Theme.glassLabel
             font.pixelSize: Theme.fontBody
             font.weight: Font.Medium
             elide: Text.ElideRight
         }
-        Icon { name: "chevrons-up-down"; size: 14; strokeWidth: 1.6; color: Theme.textSecondary }
+        Icon { name: "chevrons-up-down"; size: 14; strokeWidth: 1.6; color: Theme.glassLabelSecondary }
     }
     onClicked: { menuMade = true; menu.open(); }
     Menu {

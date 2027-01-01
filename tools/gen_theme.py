@@ -83,6 +83,18 @@ ENGINE_DERIVED = [
     ("warningSoft", "warningSoft", "soft fill of warning"),
     ("infoSoft", "infoSoft", "soft fill of info"),
     ("destructiveSoft", "dangerSoft", "soft fill of destructive"),
+    ("sidebarSolid", "sidebarSolid", "the sidebar's fill with no translucency (opaque glass tier)"),
+    ("glassTint", "glassTint", "tint laid over the blurred backdrop of a Glass material"),
+    ("glassRim", "glassRim", "specular rim of a Glass pane, brightest along the top"),
+    ("glassRimSoft", "glassRimSoft", "the rim's base strength around the whole pane"),
+    ("glassHighlight", "glassHighlight", "inner top highlight of a Glass pane (fades downwards)"),
+    ("glassEdge", "glassEdge", "faint dark hairline just outside a Glass pane"),
+    ("glassShadow", "glassShadow", "soft shadow a floating Glass pane casts on the content plane"),
+    ("glassLabel", "glassLabel", "primary label on glass: vibrant ink"),
+    ("glassLabelSecondary", "glassLabelSecondary", "secondary label / icon on glass"),
+    ("glassLabelFaint", "glassLabelFaint", "captions and counts on glass"),
+    ("glassHover", "glassHover", "hover veil on glass rows"),
+    ("glassSelected", "glassSelected", "selected row on glass: a translucent ink veil"),
 ]
 # Over video the controls stay dark in both themes (video pixels are never themed): constants, not derived.
 MEDIA = {

@@ -41,6 +41,7 @@ qt_add_qml_module(hxui-gallery
         assets/hxloli-studio.png
         assets/photo-1.jpg assets/photo-2.jpg assets/photo-3.jpg assets/photo-4.jpg assets/photo-5.jpg assets/photo-6.jpg
         assets/photo-large.jpg
+        assets/demo-wallpaper.png
         assets/releases-demo.json
 )
 target_link_libraries(hxui-gallery PRIVATE Qt6::Quick)

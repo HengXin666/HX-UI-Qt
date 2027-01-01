@@ -25,7 +25,7 @@ set(HXUI_QML
     qml/Section.qml qml/Inset.qml qml/InsetGroup.qml qml/Divider.qml qml/Stack.qml qml/Workbench.qml qml/Slider.qml
     qml/CommandPalette.qml qml/Inspector.qml qml/SettingsPage.qml qml/SettingsSection.qml qml/SettingsGroup.qml
     qml/ColorPicker.qml qml/ColorField.qml qml/ThemePresetCard.qml qml/ThemePreview.qml qml/ThemeShare.qml qml/ThemeEditor.qml
-    qml/Ripple.qml qml/ThemeTransition.qml
+    qml/Ripple.qml qml/ThemeTransition.qml qml/Glass.qml qml/ContentPlane.qml
     generated/Theme.qml generated/Icons.qml
 )
 set_source_files_properties(generated/Theme.qml generated/Icons.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
@@ -56,6 +56,8 @@ qt_add_qml_module(HxUi
         cpp/themeicons.h cpp/themeicons.cpp
         cpp/desktop/trayindicator.h cpp/desktop/trayindicator.cpp
         cpp/backdropblur.h cpp/backdropblur.cpp
+        cpp/wallpaper.h cpp/wallpaper.cpp
+        cpp/glassbackdrop.h cpp/glassbackdrop.cpp
         cpp/sparkline.h cpp/sparkline.cpp
         cpp/spring.h cpp/spring.cpp
         cpp/effects.h cpp/effects.cpp

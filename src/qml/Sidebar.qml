@@ -1,8 +1,9 @@
 // Sidebar: the app's left navigation column, airy like a macOS source list: a header (small app mark, name,
 // version and two ghost icon buttons: command palette, collapse), a scrolling list of SidebarSection / SidebarItem,
 // an optional pinned footer and a footer bar (circular ghost buttons and a SidebarSwitcher capsule). It sits one
-// lightness step below the main area (Theme.sidebar) with no border; Theme.translucentSidebar makes that fill
-// translucent, and an AppWindow with backdropBlur has the compositor blur the desktop behind it.
+// Glass material (Glass.qml): with Theme.translucentSidebar the desktop shows through blurred and tinted, by the
+// compositor (AppWindow backdropBlur) or by sampling the wallpaper; `floating: true` makes it an inset rounded
+// glass pane with a rim and a soft shadow over the opaque content plane (macOS 26), else a full-height column.
 //   Sidebar {
 //       appName: "HX Proxy"; appVersion: "v0.4.0"; appIcon: "qrc:/icon.png"
 //       SidebarSection { text: "进行中"; count: 1 }
@@ -32,6 +33,13 @@ Rectangle {
     property int cornerRadius: 0 // set by AppWindow
     property var window: null // set by AppWindow: the header buttons act on it
     property bool headerButtons: true
+    // floating: an inset rounded glass pane over the content plane (macOS 26); AppWindow insets it by `inset`
+    property bool floating: false
+    property int inset: Theme.space2 + 2
+    property bool compositorBlur: false // set by AppWindow: the compositor blurs the desktop behind us
+    property string wallpaper: HxWallpaper.path // set by AppWindow when it shows a demo desktop
+    property rect wallpaperRect: Qt.rect(0, 0, 0, 0)
+    readonly property alias material: glass
     property bool showAppName: true
     readonly property int headerHeight: Theme.titleBarHeight + Theme.space2 // = TitleBar's height
     default property alias items: list.data
@@ -94,11 +102,17 @@ Rectangle {
         onFinished: if (root.collapsed) root.visible = false
     }
 
-    // one fill rounded on the left only (wider than the sidebar and clipped), so a translucent fill never doubles up
-    Item {
+    // the material: Glass (compositor blur, wallpaper vibrancy or an opaque tint; see Glass.qml)
+    Glass {
+        id: glass
         anchors.fill: parent
-        clip: true
-        Rectangle { width: parent.width + root.cornerRadius; height: parent.height; radius: root.cornerRadius; color: Theme.sidebar }
+        radius: root.floating ? Theme.radius2xl + 2 : root.cornerRadius
+        roundRight: root.floating
+        floating: root.floating
+        rim: root.floating
+        compositorBlur: root.compositorBlur
+        wallpaper: root.wallpaper
+        wallpaperRect: root.wallpaperRect
     }
     Rectangle { visible: root.divider; anchors.right: parent.right; width: 1; height: parent.height; color: Theme.divider }
 
@@ -111,7 +125,7 @@ Rectangle {
         RowLayout {
             id: headerRow
             Layout.fillWidth: true
-            Layout.preferredHeight: root.headerHeight
+            Layout.preferredHeight: root.headerHeight - (root.floating ? root.inset : 0)
             Layout.leftMargin: Theme.space4
             Layout.rightMargin: Theme.space3
             spacing: Theme.space2
@@ -125,7 +139,7 @@ Rectangle {
             Text {
                 visible: root.showAppName
                 text: root.appName
-                color: Theme.textPrimary
+                color: Theme.glassLabel
                 font.pixelSize: Theme.fontLarge
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
@@ -134,7 +148,7 @@ Rectangle {
             Text {
                 visible: root.showAppName && text.length > 0
                 text: root.appVersion
-                color: Theme.textFaint
+                color: Theme.glassLabelFaint
                 font.pixelSize: Theme.fontCaption
                 font.features: { "tnum": 1 }
             }

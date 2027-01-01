@@ -40,7 +40,7 @@ B.AbstractButton {
 
     background: Rectangle {
         radius: Theme.radiusLg
-        color: nav.selected ? Theme.selected : (nav.pressed ? Theme.pressed : nav.hovered ? Theme.hover : "transparent")
+        color: nav.selected ? Theme.glassSelected : (nav.pressed ? Theme.glassSelected : nav.hovered ? Theme.glassHover : "transparent")
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
         Ripple { anchors.fill: parent; radius: parent.radius; control: nav }
         FocusRing { shown: nav.visualFocus; anchors.margins: -2; radius: Theme.radiusLg + 2 }
@@ -61,7 +61,7 @@ B.AbstractButton {
             name: nav.iconName
             size: 18
             strokeWidth: 1.6
-            color: nav.selected || nav.hovered ? Theme.textPrimary : Theme.textSecondary
+            color: nav.selected || nav.hovered ? Theme.glassLabel : Theme.glassLabelSecondary
             Behavior on color { ColorAnimation { duration: Theme.durFast } }
         }
         ColumnLayout {
@@ -72,7 +72,7 @@ B.AbstractButton {
                 id: label
                 Layout.fillWidth: true
                 text: nav.text
-                color: nav.selected || nav.hovered || nav.twoLine ? Theme.textPrimary : Theme.textSecondary
+                color: nav.selected || nav.hovered || nav.twoLine ? Theme.glassLabel : Theme.glassLabelSecondary
                 font.pixelSize: Theme.fontLarge
                 font.weight: nav.selected ? Font.Medium : Font.Normal
                 elide: Text.ElideRight
@@ -87,12 +87,12 @@ B.AbstractButton {
                     name: nav.subtitleIcon
                     size: 13
                     strokeWidth: 1.6
-                    color: Theme.textFaint
+                    color: Theme.glassLabelSecondary
                 }
                 Text {
                     Layout.fillWidth: true
                     text: nav.subtitle
-                    color: Theme.textFaint
+                    color: Theme.glassLabelSecondary
                     font.pixelSize: Theme.fontSmall
                     elide: Text.ElideRight
                 }
@@ -102,7 +102,7 @@ B.AbstractButton {
         Text {
             visible: nav.count >= 0
             text: nav.count
-            color: Theme.textFaint
+            color: Theme.glassLabelFaint
             font.pixelSize: Theme.fontSmall
             font.features: { "tnum": 1 }
         }
@@ -110,7 +110,7 @@ B.AbstractButton {
             visible: nav.status === "busy"
             running: visible
             size: 14
-            color: Theme.textFaint
+            color: Theme.glassLabelFaint
         }
         Rectangle {
             visible: nav.status !== "" && nav.status !== "busy"

@@ -43,6 +43,7 @@ AppWindow {
     ]
     function indexOf(file) { return pages.findIndex(p => p.file === file); }
 
+    property bool floatingSidebar: true
     width: shooting ? 1268 : 1200
     height: shooting ? 828 : 780
     visible: true
@@ -52,6 +53,9 @@ AppWindow {
     titleText: pages[page].title
     titleSubtitle: pages[page].sub
     commandPalette: jump
+    // shots: a demo desktop around the window (HXUI_WALLPAPER or the bundled gradient), so the glass sidebar has a
+    // wallpaper to sample; live, the Glass samples the real desktop wallpaper (or the compositor blurs)
+    demoWallpaper: shooting ? (HxWallpaper.found ? "file://" + HxWallpaper.path : "qrc:/qt/qml/Gallery/assets/demo-wallpaper.png") : ""
     workbench: GalleryInspector { current: win.pages[win.page]; window: win }
     Component.onCompleted: {
         Theme.mode = startTheme;
@@ -84,6 +88,7 @@ AppWindow {
         appVersion: "v" + HxUtil.version
         appIcon: Demo.icon
         expandedWidth: Theme.sidebarWidth + 24
+        floating: win.floatingSidebar
         Repeater {
             model: win.groups
             delegate: ColumnLayout {
@@ -241,7 +246,10 @@ AppWindow {
                 { on: "settings", extra: "narrow", file: "settings-column", wait: 500 },
                 { on: "appearance", extra: "picker", file: "appearance-picker", wait: 400 },
                 { on: "appearance", extra: "editOther", file: "appearance-edit-other" },
-                { on: "shell", extra: "shellDemos", file: "shell-demos", wait: 300 }
+                { on: "shell", extra: "shellDemos", file: "shell-demos", wait: 300 },
+                { on: "shell", extra: "classic", file: "shell-classic" },
+                { on: "overview", extra: "classic", file: "overview-classic" },
+                { on: "shell", extra: "opaque", file: "shell-opaque" }
             ];
             extras.forEach((e, k) => out.push(Object.assign({}, e, { theme: theme, page: indexOf(e.on),
                 file: theme + "-" + String(pages.length + k + 1).padStart(2, "0") + "-" + e.file })));
@@ -283,6 +291,8 @@ AppWindow {
         else if (shot.extra === "picker") it.openPicker();
         else if (shot.extra === "editOther") it.editOther();
         else if (shot.extra === "shellDemos") it.showDemos();
+        else if (shot.extra === "classic") floatingSidebar = false;
+        else if (shot.extra === "opaque") Theme.engine.setPrimitive(shot.theme, "translucentSidebar", false);
         else if (shot.extra === "translucent") Theme.engine.setPrimitive(shot.theme, "translucentSidebar", true);
     }
     function finishShot(shot) {
@@ -290,6 +300,7 @@ AppWindow {
         clearToasts();
         jump.close();
         sidebar.collapsed = false;
+        floatingSidebar = true;
         workbenchOpen = false;
         Theme.brandOverride = "transparent";
         if (Theme.engine.modified || Theme.engine.presetName !== "HX")

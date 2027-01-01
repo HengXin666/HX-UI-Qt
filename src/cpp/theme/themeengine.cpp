@@ -171,6 +171,20 @@ QVariantMap HxThemeEngine::derive(const ThemeVariant &v) {
     if (!D)
         sidebar = step(0.032);
     p[QStringLiteral("sidebar")] = v.translucentSidebar ? withAlpha(sidebar, 0.8) : sidebar;
+    // glass (the sidebar material): tint over a blurred, saturated backdrop; rim, top highlight, edge, vibrant labels
+    p[QStringLiteral("sidebarSolid")] = sidebar;
+    const QColor whiteA(255, 255, 255), blackA(0, 0, 0);
+    p[QStringLiteral("glassTint")] = D ? withAlpha(mix(sidebar, blackA, 0.15), 0.6) : withAlpha(mix(sidebar, whiteA, 0.6), 0.66);
+    p[QStringLiteral("glassRim")] = withAlpha(whiteA, D ? 0.16 : 0.85);
+    p[QStringLiteral("glassRimSoft")] = withAlpha(whiteA, D ? 0.06 : 0.4);
+    p[QStringLiteral("glassHighlight")] = withAlpha(whiteA, D ? 0.05 : 0.3);
+    p[QStringLiteral("glassEdge")] = withAlpha(blackA, D ? 0.55 : 0.1);
+    p[QStringLiteral("glassShadow")] = withAlpha(blackA, D ? 0.5 : 0.16);
+    p[QStringLiteral("glassLabel")] = withAlpha(I, 0.88);
+    p[QStringLiteral("glassLabelSecondary")] = withAlpha(I, 0.56);
+    p[QStringLiteral("glassLabelFaint")] = withAlpha(I, 0.4);
+    p[QStringLiteral("glassHover")] = withAlpha(I, D ? 0.07 : 0.05);
+    p[QStringLiteral("glassSelected")] = withAlpha(I, D ? 0.12 : 0.085);
     // grouped panels: a tiny tonal step above the page (Codex: #181818 -> ~#212121, #ffffff -> ~#fafafa)
     p[QStringLiteral("card")] = step(D ? (sL < 0.08 ? 0.06 : 0.032) : 0.02); // near-black needs a bigger step
     const QColor elevated = D ? step(0.075) : S;

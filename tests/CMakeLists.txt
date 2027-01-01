@@ -74,6 +74,8 @@ target_link_libraries(tst_topology PRIVATE HxUi)
 # Sidebar collapse in an AppWindow: one content relayout per toggle, render-thread slide, reduced motion
 hxui_add_test(tst_sidebar tst_sidebar.cpp)
 hxui_link(tst_sidebar)
+hxui_add_test(tst_glass tst_glass.cpp)
+hxui_link(tst_glass)
 
 # media and viewer components: ZoomPanView, ThumbnailGrid, SeekBar + MediaControlBar, AutoHideOverlay; Toaster actions;
 # PlayerBar with the Media* pieces; LyricsView; SegmentBar; file manager views (DetailList / ThumbnailGrid / Menu

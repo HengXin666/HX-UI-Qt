@@ -103,6 +103,18 @@ QtObject {
     readonly property color warningSoft: derived.warningSoft // soft fill of warning
     readonly property color infoSoft: derived.infoSoft // soft fill of info
     readonly property color destructiveSoft: derived.dangerSoft // soft fill of destructive
+    readonly property color sidebarSolid: derived.sidebarSolid // the sidebar's fill with no translucency (opaque glass tier)
+    readonly property color glassTint: derived.glassTint // tint laid over the blurred backdrop of a Glass material
+    readonly property color glassRim: derived.glassRim // specular rim of a Glass pane, brightest along the top
+    readonly property color glassRimSoft: derived.glassRimSoft // the rim's base strength around the whole pane
+    readonly property color glassHighlight: derived.glassHighlight // inner top highlight of a Glass pane (fades downwards)
+    readonly property color glassEdge: derived.glassEdge // faint dark hairline just outside a Glass pane
+    readonly property color glassShadow: derived.glassShadow // soft shadow a floating Glass pane casts on the content plane
+    readonly property color glassLabel: derived.glassLabel // primary label on glass: vibrant ink
+    readonly property color glassLabelSecondary: derived.glassLabelSecondary // secondary label / icon on glass
+    readonly property color glassLabelFaint: derived.glassLabelFaint // captions and counts on glass
+    readonly property color glassHover: derived.glassHover // hover veil on glass rows
+    readonly property color glassSelected: derived.glassSelected // selected row on glass: a translucent ink veil
     readonly property color mediaInk: "#fffafafa" // icons and text over video
     readonly property color mediaInkMuted: "#b8ffffff" // secondary text over video (time total, hints)
     readonly property color mediaScrim: "#a6000000" // strongest stop of the gradient behind controls over video
