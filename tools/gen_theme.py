@@ -74,6 +74,8 @@ ENGINE_DERIVED = [
     ("textSecondary", "textSecondary", "secondary text (muted-foreground)"),
     ("textFaint", "textFaint", "captions, placeholders"),
     ("accentSoft", "accentSoft", "soft tint of the accent"),
+    ("accentFill", "accentFill", "solid accent fill: badges, counts (a step deeper than accent on dark)"),
+    ("accentLine", "accentLine", "accent outline of a chosen card or row (a step lighter on dark)"),
     ("accentInk", "accentInk", "ink on a solid accent fill"),
     ("link", "link", "link text: the accent at readable contrast"),
     ("focusRing", "focusRing", "keyboard focus ring"),

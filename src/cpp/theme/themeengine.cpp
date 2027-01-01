@@ -230,6 +230,16 @@ QVariantMap HxThemeEngine::derive(const ThemeVariant &v) {
     p[QStringLiteral("accent")] = accent;
     p[QStringLiteral("link")] = ensureContrast(accent, S, 4.5);
     p[QStringLiteral("accentSoft")] = withAlpha(accent, D ? 0.16 : 0.12);
+    // solid accent badges and the accent outline of a chosen card (measured on Open Vetta: #5e61f6 fill, #8884fa line)
+    const auto shifted = [&](double dL, double kC, double dh) {
+        Lch l = toLch(fromColor(accent));
+        l.L = std::clamp(l.L + dL, 0.0, 1.0);
+        l.C *= kC;
+        l.h += dh;
+        return toColor(fromLch(l));
+    };
+    p[QStringLiteral("accentFill")] = D ? shifted(-0.074, 1.15, -3.5) : shifted(-0.03, 1.0, 0);
+    p[QStringLiteral("accentLine")] = D ? shifted(0.02, 0.9, 2.5) : accent;
     const QColor white(0xfa, 0xfa, 0xfa), black(0x11, 0x11, 0x14);
     p[QStringLiteral("accentInk")] = contrast(white, accent) >= contrast(black, accent) ? white : black;
     p[QStringLiteral("focusRing")] = accent;

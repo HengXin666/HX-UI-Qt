@@ -89,6 +89,8 @@ QtObject {
     readonly property color textSecondary: derived.textSecondary // secondary text (muted-foreground)
     readonly property color textFaint: derived.textFaint // captions, placeholders
     readonly property color accentSoft: derived.accentSoft // soft tint of the accent
+    readonly property color accentFill: derived.accentFill // solid accent fill: badges, counts (a step deeper than accent on dark)
+    readonly property color accentLine: derived.accentLine // accent outline of a chosen card or row (a step lighter on dark)
     readonly property color accentInk: derived.accentInk // ink on a solid accent fill
     readonly property color link: derived.link // link text: the accent at readable contrast
     readonly property color focusRing: derived.focusRing // keyboard focus ring
