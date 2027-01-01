@@ -48,6 +48,7 @@ B.ApplicationWindow {
     property alias titleChipIcon: titleBar.chipIcon
     property alias titleCrumbs: titleBar.crumbs
     property alias titleActions: titleBar.actions
+    property alias titleTopMargin: titleBar.contentTopMargin // TitleBar.contentTopMargin
     property alias titleLeading: titleBar.leading
     property bool shadow: true
     property bool closeHides: false

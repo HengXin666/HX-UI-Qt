@@ -24,6 +24,8 @@ Item {
     property bool showMinimize: true
     property bool showMaximize: true
     property bool showClose: true
+    // moves the title, chip and actions down inside the bar (Open Vetta centres them 30 px down a 52 px bar)
+    property int contentTopMargin: 0
     default property alias actions: actionRow.data
     property alias leading: leadRow.data
     readonly property bool maximized: window && (window.visibility === Window.Maximized || window.visibility === Window.FullScreen)
@@ -58,6 +60,7 @@ Item {
 
     RowLayout {
         anchors.fill: parent
+        anchors.topMargin: bar.contentTopMargin
         anchors.leftMargin: Theme.space3
         anchors.rightMargin: Theme.space3
         spacing: Theme.space1
