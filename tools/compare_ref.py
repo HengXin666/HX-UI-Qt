@@ -5,8 +5,10 @@ Usage: tools/compare_ref.py REF.png OURS.png [--composite OUT.png]
 Renders nothing. Both images are located by their window frame (the first column / row where the window's dark
 plane starts), then matching points are sampled relative to that frame: sidebar and content backgrounds, the
 sidebar/content divider, the selected row's fill, primary and muted text peaks, the nav row pitch (icon bands) and
-the sidebar width (divider x). Tolerances: colours |dR|+|dG|+|dB| <= 12 (text stroke colours <= 30, as
-font rasterisers differ), widths +-6 px, pitch +-2 px.
+the sidebar width (divider x); then the content: conversation / right panel / composer / terminal fills, the composer
+border, the panel's edges and corner radius, the list card pitch, the mapped port badge, the selected card's
+outline, body and muted text, the title's centre and the tab strip's top. Tolerances: colours |dR|+|dG|+|dB| <= 12 (text stroke colours <= 30, as
+font rasterisers differ), widths +-6 px, content sizes / positions +-3 px, pitches +-2 px.
 --composite writes ref (left) and ours (right) cropped to their frames at the same scale.
 """
 import sys
@@ -116,6 +118,109 @@ def cdist(a, b):
     return sum(abs(x - y) for x, y in zip(a, b))
 
 
+# ---- content metrics (conversation, composer, terminal, right panel); offsets are from the frame origin ----
+
+def first_run(seq, pred, minlen=3):
+    """First index in seq (a list of (k, colour)) where pred holds for minlen consecutive entries."""
+    for i in range(len(seq) - minlen):
+        if all(pred(seq[i + j][1]) for j in range(minlen)):
+            return seq[i][0]
+    return None
+
+
+def right_panel(im, ox, oy):
+    """The right panel's left edge and top: scanning right along a row in the panel's middle for the panel's
+    border ridge, then up a column inside it for where the panel's fill stops."""
+    p = im.load()
+    cbg = median_colour(im, (ox + 500, oy + 440, ox + 510, oy + 450))
+    y = oy + 600
+    x0 = next(x for x in range(ox + 800, ox + 1000) if cdist(p[x, y], cbg) > 14)
+    fill = median_colour(im, (x0 + 100, oy + 440, x0 + 180, oy + 450))
+    xs = x0 + 12
+    top = next(yy for yy in range(oy + 160, oy + 60, -1) if cdist(p[xs, yy], fill) > 8)
+    # the radius: how far from the corner the top edge starts reading as the border along the top row
+    r = next((d for d in range(0, 30) if cdist(p[x0 + d, top], fill) > 8 and lum(p[x0 + d, top]) > lum(fill)), 0)
+    return x0 - ox, top - oy, fill, r
+
+
+def box_edges(im, x, y0, y1, bg):
+    """Vertical run, at column x, of a box that differs from bg: (top, bottom) of the first such run."""
+    p = im.load()
+    top = next(y for y in range(y0, y1) if cdist(p[x, y], bg) > 10)
+    bot = next(y for y in range(top + 20, y1) if cdist(p[x, y], bg) > 10 and cdist(p[x, y + 2], bg) <= 6)
+    return top, bot
+
+
+def max_lum_in(im, box):
+    x0, y0, x1, y1 = box
+    p = im.load()
+    return max((p[x, y] for x in range(x0, x1) for y in range(y0, y1)), key=lum)
+
+
+def card_pitch(im, px, pr_top, fill):
+    """Pitch of the one-line list cards at the foot of the panel: bright bands (badge digits) in the badge column."""
+    p = im.load()
+    rows = []
+    for y in range(pr_top + 510, pr_top + 690):
+        m = max(lum(p[x, y]) for x in range(px + 24, px + 60))
+        rows.append((y, m > lum(fill) + 90))
+    bands, start = [], None
+    for y, on in rows:
+        if on and start is None:
+            start = y
+        if not on and start is not None:
+            if y - start >= 4:
+                bands.append((start + y - 1) / 2)
+            start = None
+    d = [b - a for a, b in zip(bands, bands[1:])]
+    return round(sum(d) / len(d), 1) if d else 0
+
+
+def content_metrics(im, ox, oy, div):
+    px, ptop, pfill, prad = right_panel(im, ox, oy)
+    P = lambda x, y: (ox + x, oy + y)
+    cbg = median_colour(im, (ox + div + 10, oy + 450, ox + div + 20, oy + 470))
+    # composer: column 300 px into the content, rows 470..620 of the frame
+    cx = ox + div + 300
+    ctop, cbot = box_edges(im, cx, oy + 470, oy + 600, cbg)
+    comp_fill = median_colour(im, (cx, ctop + 30, cx + 60, ctop + 40))
+    # terminal: below the composer
+    p0 = im.load()
+    ttop = next(y for y in range(cbot + 3, oy + 650) if cdist(p0[cx, y], cbg) > 10)
+    term_fill = median_colour(im, (ox + div + 360, ttop + 120, ox + div + 380, ttop + 160))
+    # selected card outline: brightest pixel on the card's left edge (panel x + 9..12, 60..80 px below the top)
+    line = max_lum_in(im, (ox + px + 9, oy + ptop + 100, ox + px + 12, oy + ptop + 130))
+    # the mapped port badge: median of its fill left of the digits (badge 12 px into the card)
+    badge = median_colour(im, (ox + px + 23, oy + ptop + 102, ox + px + 25, oy + ptop + 108))
+    # title text centre: the bright band at the title's start column
+    p = im.load()
+    tys = [y for y in range(oy + 10, oy + 50) if max(lum(p[x, y]) for x in range(ox + div + 12, ox + div + 90)) > 200]
+    title_cy = (tys[0] + tys[-1]) / 2 - oy if tys else 0
+    # tab strip: the active tab's top edge (the panel fill rising above the panel top)
+    tab_top = next((yy for yy in range(oy + ptop - 1, oy + ptop - 60, -1)
+                    if cdist(p[ox + px + 99, yy], pfill) > 8), 0) - oy
+    return {
+        "content bg (conversation)": cbg,
+        "right panel x": px,
+        "right panel top": ptop,
+        "right panel bg": pfill,
+        "right panel radius (approx)": prad,
+        "composer top": ctop - oy,
+        "composer height": cbot - ctop,
+        "composer bg": comp_fill,
+        "composer border": max_lum_in(im, (cx, ctop - 1, cx + 1, ctop + 2)),
+        "terminal top": ttop - oy,
+        "terminal bg": term_fill,
+        "list card pitch": card_pitch(im, ox + px, oy + ptop, pfill),
+        "port badge fill": badge,
+        "selected card outline": line,
+        "body text": text_core(im, (ox + div + 30, oy + 168, ox + div + 330, oy + 184)),
+        "muted text (step row)": text_core(im, (ox + div + 48, oy + 141, ox + div + 220, oy + 157)),
+        "title text centre y": title_cy,
+        "tab strip top": tab_top,
+    }
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     comp = sys.argv[sys.argv.index("--composite") + 1] if "--composite" in sys.argv else None
@@ -145,7 +250,11 @@ def main():
             "nav row pitch": pitch,
             "first nav row y": first,
         }
-    tol = {"sidebar width (divider x)": 6, "selected height": 3, "nav row pitch": 2, "first nav row y": 6}
+        if "--content" in sys.argv or True:
+            m[name].update(content_metrics(im, ox, oy, div))
+    tol = {"sidebar width (divider x)": 6, "selected height": 3, "nav row pitch": 2, "first nav row y": 6,
+           "list card pitch": 2, "right panel radius (approx)": 3, "right panel x": 3, "right panel top": 3,
+           "composer top": 3, "composer height": 3, "terminal top": 3, "title text centre y": 3, "tab strip top": 3}
     print(f"{'metric':28} {'ref':>18} {'ours':>18} {'delta':>7}  result")
     for k in m["ref"]:
         if k == "frame":

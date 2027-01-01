@@ -39,7 +39,9 @@ AppWindow {
         { group: 2, title: "预览", icon: "eye", file: "preview", sub: "文件快速预览" },
         { group: 2, title: "桌面", icon: "monitor", file: "desktop", sub: "托盘与桌面集成" },
         { group: 3, title: "应用外壳", icon: "app-window", file: "shell", sub: "窗口、侧栏、标题栏", side: "AppWindow · Sidebar", sideIcon: "app-window" },
-        { group: 3, title: "外观", icon: "palette", file: "appearance", sub: "主题原语与预设", side: "ThemeEditor", sideIcon: "code" }
+        { group: 3, title: "外观", icon: "palette", file: "appearance", sub: "主题原语与预设", side: "ThemeEditor", sideIcon: "code" },
+        { group: 3, title: "Vetta 复刻", icon: "message-square", file: "replica", sub: "Open Vetta 对话窗口 1:1",
+          windowTitle: "React鹈鹕骑车小游戏开发", chip: "ubuntu", chipIcon: "server" }
     ]
     function indexOf(file) { return pages.findIndex(p => p.file === file); }
 
@@ -52,10 +54,12 @@ AppWindow {
     // shots: an opaque margin, so the software renderer leaves no stale pixels around the frame
     color: shooting ? "#000000" : "transparent"
     title: "HX-UI Qt Gallery"
-    titleText: pages[page].title
+    titleText: pages[page].windowTitle || pages[page].title
     titleSize: Theme.fontSmall
-    titleChip: groups[pages[page].group]
-    titleChipIcon: "folder"
+    titleTopMargin: 7 // Open Vetta: title and actions centred 30 px down the 52 px bar
+    titleChip: pages[page].chip || groups[pages[page].group]
+    titleChipIcon: pages[page].chipIcon || "folder"
+    readonly property bool replica: pages[page].file === "replica"
     commandPalette: jump
     // shots: a demo desktop around the window (HXUI_WALLPAPER or the bundled gradient), so the glass sidebar has a
     // wallpaper to sample; live, the Glass samples the real desktop wallpaper (or the compositor blurs)
@@ -69,14 +73,21 @@ AppWindow {
             Theme.engine.applyPreset(galleryPreset); // the gallery wears Open Vetta's look unless the user chose
     }
 
+    // the Vetta 复刻 page wears Open Vetta's own title actions (share, pin, layout, panel) instead of the gallery's
     titleActions: [
+        TitleBarButton { visible: win.replica; kind: "ghost"; size: Theme.controlHeightSm; iconSize: 15; iconName: "external-link"; tip: "分享" },
+        TitleBarButton { visible: win.replica; kind: "ghost"; size: Theme.controlHeightSm; iconSize: 15; iconName: "pin"; tip: "置顶" },
+        TitleBarButton { visible: win.replica; kind: "ghost"; size: Theme.controlHeightSm; iconSize: 15; iconName: "layout-dashboard"; tip: "布局" },
+        TitleBarButton { visible: win.replica; kind: "ghost"; size: Theme.controlHeightSm; iconSize: 15; iconName: "panel-right"; tip: "面板"; active: true },
         TitleBarButton {
+            visible: !win.replica
             kind: "ghost"; size: Theme.controlHeightSm; iconSize: Theme.sidebarIconSize
             iconName: "search"
             tip: "跳转 (Ctrl+K)"
             onClicked: win.openCommandPalette()
         },
         TitleBarButton {
+            visible: !win.replica
             kind: "ghost"; size: Theme.controlHeightSm; iconSize: Theme.sidebarIconSize
             iconName: Theme.dark ? "sun" : "moon"
             tip: Theme.dark ? "亮色" : "暗色"
@@ -84,6 +95,7 @@ AppWindow {
             onClicked: { const p = mapToItem(null, width / 2, height / 2); win.toggleTheme(p.x, p.y); }
         },
         TitleBarButton {
+            visible: !win.replica
             kind: "ghost"; size: Theme.controlHeightSm; iconSize: Theme.sidebarIconSize
             iconName: "panel-right"
             active: win.workbenchOpen
@@ -103,7 +115,7 @@ AppWindow {
             editor: editor, icons: icons, brands: brands, checks: checks, overview: overview, update: update,
             topology: topology, viewer: viewer, player: player, island: island, notices: notices, files: filesPage,
             tasks: tasks, preview: preview, desktop: desktop, shell: shell, appearance: appearance,
-            palette: palettePage, inspector: inspectorPage, settings: settingsPage
+            palette: palettePage, inspector: inspectorPage, settings: settingsPage, replica: replicaPage
         })[win.pages[win.page].file]
     }
     Component { id: layoutPage; LayoutPage {} }
@@ -132,6 +144,7 @@ AppWindow {
     Component { id: palettePage; PalettePage { window: win } }
     Component { id: inspectorPage; InspectorPage { window: win } }
     Component { id: settingsPage; SettingsDemoPage {} }
+    Component { id: replicaPage; ReplicaPage {} }
 
     ThemeTransition { id: themeFx }
     // x / y: where the wave starts, in window coordinates; none = the window centre (shortcut, command palette)
