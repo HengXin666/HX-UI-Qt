@@ -49,6 +49,9 @@ Flickable {
     boundsBehavior: Flickable.StopAtBounds
     B.ScrollBar.vertical: ScrollBar { visible: page.scrollable }
 
+    // that software layer can lose the transparent areas of a tall page (they read black): paint the background in it
+    Rectangle { parent: page; z: -1; anchors.fill: parent; color: Theme.background; visible: page.layer.enabled }
+
     Component.onCompleted: if (Theme.durBase > 0) enter.start()
     NumberAnimation {
         id: enter
