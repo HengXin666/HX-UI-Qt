@@ -34,6 +34,7 @@ B.AbstractButton {
     Accessible.name: hint.text
 
     background: Rectangle {
+        Ripple { anchors.fill: parent; radius: parent.radius; control: root }
         id: bg
         radius: Theme.radiusSm
         color: root.pressed ? Theme.pressed : root.hovered ? Theme.hover : "transparent"

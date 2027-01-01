@@ -105,6 +105,7 @@ Item {
                         focusPolicy: Qt.NoFocus
                         onClicked: if (!crumb.last) root.activated(crumb.modelData)
                         background: Rectangle {
+                            Ripple { anchors.fill: parent; radius: parent.radius; control: btn }
                             radius: Theme.radiusSm
                             color: btn.pressed ? Theme.pressed : btn.hovered ? Theme.hover : "transparent"
                             Behavior on color { ColorAnimation { duration: Theme.durFast } }

@@ -96,8 +96,12 @@ TreeView {
             color: node.current ? Theme.selected : hover.hovered ? Theme.hover : "transparent"
             Behavior on color { enabled: node.settled; ColorAnimation { duration: Theme.durFast } }
         }
+        Ripple { id: nodeRip; anchors.fill: parent; radius: Theme.radiusMd }
         MouseArea {
             anchors.fill: parent
+            onPressed: m => nodeRip.press(m.x, m.y)
+            onReleased: nodeRip.release()
+            onCanceled: nodeRip.release()
             onClicked: { root.forceActiveFocus(Qt.MouseFocusReason); root.activateRow(node.row); }
             onDoubleClicked: root.toggleExpanded(node.row)
         }

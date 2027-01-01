@@ -30,6 +30,7 @@ B.AbstractButton {
     rightPadding: 0
 
     background: Item {
+        Ripple { anchors.fill: parent; anchors.margins: -2; radius: Theme.radiusSm; control: root }
         FocusRing { shown: root.visualFocus; radius: Theme.radiusSm }
     }
     contentItem: Item {

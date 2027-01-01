@@ -46,7 +46,7 @@ B.AbstractButton {
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
         Behavior on border.color { ColorAnimation { duration: Theme.durBase } }
         clip: true
-        Ripple { anchors.fill: parent; radius: parent.radius; control: root; strength: 0.08 }
+        Ripple { anchors.fill: parent; radius: parent.radius; control: root; strength: 0.14 }
         FocusRing { shown: root.visualFocus; radius: Theme.radiusLg + 3 }
         HoverHandler { enabled: root.interactive; cursorShape: Qt.PointingHandCursor }
     }

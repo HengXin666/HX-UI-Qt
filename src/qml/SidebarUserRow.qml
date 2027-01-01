@@ -65,11 +65,16 @@ Item {
             onClicked: root.trailingClicked()
         }
     }
+    Ripple { id: userRip; width: userArea.width; height: parent.height; radius: Theme.radiusMd }
     MouseArea {
+        id: userArea
         x: 0
         width: row.x + 24 + row.spacing + 80
         height: parent.height
         cursorShape: Qt.PointingHandCursor
+        onPressed: m => userRip.press(m.x, m.y)
+        onReleased: userRip.release()
+        onCanceled: userRip.release()
         onClicked: root.clicked()
     }
 }

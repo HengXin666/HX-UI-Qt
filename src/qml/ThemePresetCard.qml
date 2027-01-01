@@ -48,6 +48,8 @@ B.AbstractButton {
                 Rectangle { width: 46; height: 4; radius: 2; color: Qt.rgba(tile.ink.r, tile.ink.g, tile.ink.b, 0.35) }
             }
             Rectangle { x: parent.width - 26; y: parent.height - 18; width: 16; height: 8; radius: 4; color: tile.accent }
+            // press ink over the preview, clipped to its rounded shape
+            Ripple { anchors.fill: parent; radius: parent.radius; control: tile; color: tile.ink }
         }
         Rectangle {
             anchors.fill: shot

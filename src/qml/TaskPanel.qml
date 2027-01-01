@@ -39,6 +39,7 @@ ColumnLayout {
         Accessible.role: Accessible.Button
         Accessible.name: root.summary
         background: Rectangle {
+            Ripple { anchors.fill: parent; radius: parent.radius; control: header }
             radius: Theme.radiusMd
             color: header.hovered ? Theme.hover : "transparent"
             Behavior on color { ColorAnimation { duration: Theme.durFast } }

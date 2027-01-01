@@ -50,7 +50,7 @@ B.AbstractButton {
                            root.pressed ? 0.18 : root.hovered ? 0.1 : 0)
             Behavior on color { ColorAnimation { duration: Theme.durFast } }
         }
-        Ripple { anchors.fill: parent; radius: parent.radius; control: root; strength: root.filled ? 0.16 : 0.10
+        Ripple { anchors.fill: parent; radius: parent.radius; control: root; strength: root.filled ? 0.18 : 0.16
                  color: root.filled ? Theme.primaryForeground : Theme.textPrimary }
         FocusRing { shown: root.visualFocus; radius: parent.radius + 3 }
     }

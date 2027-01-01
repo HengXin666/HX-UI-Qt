@@ -71,7 +71,7 @@ B.AbstractButton {
             radius: parent.radius
             control: root
             color: root.solid ? Theme.primaryForeground : root.kind === "danger" ? Theme.destructive : root.ink
-            strength: root.solid ? 0.12 : 0.10
+            strength: root.solid ? 0.18 : 0.16
         }
         FocusRing { shown: root.visualFocus; radius: Theme.radiusMd + 3 }
     }

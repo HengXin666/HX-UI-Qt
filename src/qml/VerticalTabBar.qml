@@ -260,6 +260,7 @@ FocusScope {
                 Accessible.name: text
                 onClicked: root.newRequested()
                 background: Rectangle {
+                    Ripple { anchors.fill: parent; radius: parent.radius; control: add }
                     radius: Theme.radiusMd
                     color: add.pressed ? Theme.pressed : add.hovered ? Theme.hover : "transparent"
                     Behavior on color { ColorAnimation { duration: Theme.durFast } }

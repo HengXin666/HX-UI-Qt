@@ -45,12 +45,16 @@ Rectangle {
                         color: Theme.textPrimary
                     }
                 }
+                Ripple { id: headRip; anchors.fill: parent; active: !!head.modelData.sortKey }
                 MouseArea {
                     id: headArea
                     anchors.fill: parent
                     enabled: !!head.modelData.sortKey
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
+                    onPressed: m => headRip.press(m.x, m.y)
+                    onReleased: headRip.release()
+                    onCanceled: headRip.release()
                     onClicked: bar.view.requestSort(head.modelData.sortKey)
                 }
                 // grip between this fixed column and the one before it

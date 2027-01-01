@@ -134,3 +134,10 @@ set_tests_properties(tst_iconalign_1_7 PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=o
 hxui_add_test(tst_collapsecorners tst_collapsecorners.cpp)
 hxui_link(tst_collapsecorners)
 set_tests_properties(tst_collapsecorners PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HXUI_REDUCED_MOTION=0;QT_SCALE_FACTOR=1.6")
+
+# Ripple on every clickable library control (walk of the module's types, exemptions listed), reduced motion,
+# and the growing disc of a press on a wide Button at 1.6
+hxui_add_test(tst_ripple tst_ripple.cpp)
+hxui_link(tst_ripple)
+target_compile_definitions(tst_ripple PRIVATE HXUI_QML_DIR="${PROJECT_SOURCE_DIR}/src/qml")
+set_tests_properties(tst_ripple PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HXUI_REDUCED_MOTION=0;QT_SCALE_FACTOR=1.6")

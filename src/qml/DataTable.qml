@@ -138,6 +138,17 @@ Rectangle {
         B.ScrollBar.vertical: ScrollBar {}
         B.ScrollBar.horizontal: ScrollBar {}
 
+        // the row-level press ink, laid over the pressed row (over the cell fills, under nothing opaque)
+        Item {
+            id: rowRip
+            parent: view.contentItem
+            z: 1
+            width: view.contentWidth
+            height: root.rowHeight
+            readonly property alias ripple: rowWave
+            function pressAt(cell, p) { y = cell.y; rowWave.press(cell.x + p.x, p.y); }
+            Ripple { id: rowWave; anchors.fill: parent }
+        }
         delegate: Rectangle {
             id: cell
             required property string display
@@ -204,6 +215,9 @@ Rectangle {
             }
             HoverHandler { onHoveredChanged: if (hovered) root.hoveredRow = cell.row; else if (root.hoveredRow === cell.row) root.hoveredRow = -1 }
             TapHandler {
+                // row-level ripple: one wave across the whole row, from the press point
+                onPressedChanged: if (pressed) rowRip.pressAt(cell, point.position); else rowRip.ripple.release()
+                onCanceled: rowRip.ripple.release()
                 onTapped: root.selectedRow = cell.row
                 onDoubleTapped: root.rowActivated(cell.row, cell.rowData)
             }

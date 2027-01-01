@@ -30,6 +30,7 @@ RowLayout {
         scale: pressed ? 0.94 : 1
         Behavior on scale { NumberAnimation { duration: Theme.durFast; easing.type: Easing.OutCubic } }
         background: Rectangle {
+            Ripple { anchors.fill: parent; radius: parent.radius; control: swatch }
             radius: Theme.radiusSm
             color: root.value
             border.width: 1
@@ -76,6 +77,7 @@ RowLayout {
                             Accessible.name: modelData
                             onClicked: root.edited(modelData)
                             background: Rectangle {
+                                Ripple { anchors.fill: parent; radius: parent.radius; control: quick }
                                 radius: 10
                                 color: quick.modelData
                                 border.width: root.value.toLowerCase() === quick.modelData.toLowerCase() ? 2 : 1

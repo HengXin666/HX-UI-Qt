@@ -142,11 +142,14 @@ Item {
         }
     }
     HoverHandler { id: hover }
+    Ripple { id: cellRip; anchors.fill: parent; radius: Theme.radiusMd }
     MouseArea {
         id: area
         anchors.fill: parent
         drag.target: cell.view.dragData ? dragProxy : null
+        onCanceled: cellRip.release()
         onPressed: mouse => {
+            cellRip.press(mouse.x, mouse.y);
             // with dragData a press on an unselected cell selects it, so a drag carries it
             if (cell.view.dragData && !cell.selected && mouse.modifiers === Qt.NoModifier)
                 cell.view.select(cell.index, 0);
@@ -156,6 +159,7 @@ Item {
             cell.view.select(cell.index, cell.view.checkMode ? mouse.modifiers | Qt.ControlModifier : mouse.modifiers);
         }
         onReleased: {
+            cellRip.release();
             dragProxy.Drag.drop();
             dragProxy.x = 0;
             dragProxy.y = 0;

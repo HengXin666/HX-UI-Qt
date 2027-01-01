@@ -42,12 +42,14 @@ B.AbstractButton {
                 size: 12
                 alignText: label
                 color: removeArea.containsMouse ? Theme.textPrimary : Theme.textFaint
+                Ripple { id: removeRip; anchors.fill: parent; anchors.margins: -4; radius: width / 2; centered: true }
                 MouseArea {
                     id: removeArea
                     anchors.fill: parent
                     anchors.margins: -4
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
+                    onPressed: removeRip.pulse()
                     onClicked: root.removed()
                 }
             }

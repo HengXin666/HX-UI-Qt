@@ -80,6 +80,7 @@ Rectangle {
             leftPadding: 6; rightPadding: 8
             onClicked: root.permissionClicked()
             background: Rectangle {
+                Ripple { anchors.fill: parent; radius: parent.radius; control: pill }
                 radius: Theme.radiusSm
                 color: pill.hovered ? Theme.hover : "transparent"
                 FocusRing { shown: pill.visualFocus; radius: Theme.radiusSm + 2 }
@@ -111,6 +112,7 @@ Rectangle {
             leftPadding: 6; rightPadding: 4
             onClicked: root.modelClicked()
             background: Rectangle {
+                Ripple { anchors.fill: parent; radius: parent.radius; control: model }
                 radius: Theme.radiusSm
                 color: model.hovered ? Theme.hover : "transparent"
                 FocusRing { shown: model.visualFocus; radius: Theme.radiusSm + 2 }
@@ -143,6 +145,7 @@ Rectangle {
             Accessible.name: qsTr("发送")
             onClicked: root.submit()
             background: Rectangle {
+                Ripple { anchors.fill: parent; radius: parent.radius; control: send }
                 radius: width / 2
                 color: send.hovered ? Theme.neutralAccent : Theme.muted
                 Behavior on color { ColorAnimation { duration: Theme.durFast } }

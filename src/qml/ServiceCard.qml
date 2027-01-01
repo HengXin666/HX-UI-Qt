@@ -38,6 +38,7 @@ B.AbstractButton {
     Accessible.name: badge + " " + title
 
     background: Rectangle {
+        Ripple { anchors.fill: parent; radius: parent.radius; control: root }
         radius: Theme.radiusLg
         color: root.lifted && !root.selected ? Theme.hover : "transparent"
         border.width: root.selected ? 1.5 : 0
@@ -126,7 +127,7 @@ B.AbstractButton {
                     hoverEnabled: true
                     leftPadding: 8; rightPadding: 8
                     onClicked: root.actionTriggered()
-                    background: Rectangle { radius: Theme.radiusSm; color: Theme.brandSoft }
+                    background: Rectangle { radius: Theme.radiusSm; color: Theme.brandSoft; Ripple { anchors.fill: parent; radius: parent.radius; control: action; color: Theme.brand; strength: 0.18 } }
                     contentItem: Row {
                         spacing: 5
                         Icon { anchors.verticalCenter: parent.verticalCenter; name: root.actionIcon; size: 12; color: Theme.brand; alignText: actionLabel }

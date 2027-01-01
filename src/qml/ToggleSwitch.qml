@@ -38,7 +38,7 @@ B.AbstractButton {
                 centered: true
                 control: sw
                 color: sw.checked ? Theme.brand : Theme.textPrimary
-                strength: 0.14
+                strength: 0.16
             }
             color: Theme.onSolid
             border.width: Theme.dark || sw.checked ? 0 : 1

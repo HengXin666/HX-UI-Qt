@@ -45,7 +45,7 @@ B.CheckBox {
             centered: true
             control: cb
             color: cb.marked ? Theme.brand : Theme.textPrimary
-            strength: 0.12
+            strength: 0.16
         }
 
         // the tick's strokes only move rightwards, so widening a clip from the left draws it in stroke order

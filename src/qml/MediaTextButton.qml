@@ -16,7 +16,7 @@ B.AbstractButton {
     opacity: enabled ? 1 : 0.4
     Accessible.name: text
 
-    background: Item { FocusRing { shown: root.visualFocus; radius: Theme.radiusSm } }
+    background: Item { Ripple { anchors.fill: parent; radius: Theme.radiusSm; control: root; color: Theme.mediaInk; strength: 0.18 } FocusRing { shown: root.visualFocus; radius: Theme.radiusSm } }
     contentItem: Text {
         id: label
         text: root.text

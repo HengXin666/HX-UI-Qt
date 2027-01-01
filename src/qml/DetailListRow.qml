@@ -29,7 +29,7 @@ Item {
         border.width: line.dropTarget ? 1.5 : line.current && line.view.activeFocus ? 1 : 0
         border.color: Theme.focusRing
         Behavior on color { enabled: line.settled; ColorAnimation { duration: Theme.durFast } }
-        Ripple { id: rip; anchors.fill: parent; radius: parent.radius; strength: 0.06 }
+        Ripple { id: rip; anchors.fill: parent; radius: parent.radius }
     }
     Row {
         anchors.fill: parent

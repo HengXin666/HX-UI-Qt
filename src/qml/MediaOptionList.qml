@@ -60,6 +60,7 @@ Column {
             Accessible.name: modelData.text
             onClicked: root.picked(modelData.value, index)
             background: Rectangle {
+                Ripple { anchors.fill: parent; radius: parent.radius; control: row; color: Theme.mediaInk; strength: 0.18 }
                 radius: Theme.radiusSm - 2
                 color: row.pressed ? Theme.mediaHover : row.hovered ? Qt.rgba(Theme.mediaHover.r, Theme.mediaHover.g, Theme.mediaHover.b, Theme.mediaHover.a * 0.7) : "transparent"
                 FocusRing { shown: row.visualFocus; radius: parent.radius + 2 }
