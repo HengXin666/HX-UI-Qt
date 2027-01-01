@@ -11,6 +11,7 @@
 //   whose drag does something else, e.g. reorders tabs, but still scrolls by wheel).
 // - at its edge a view lets the wheel through, so an enclosing Page scrolls on (no trapped wheel).
 // - a drag, a flick, the scroll bar or code moving contentX / contentY stops the wheel animation.
+// - the middle button autoscrolls like a browser (see autoscroll.h); `autoScrolling` is true meanwhile.
 // It also tunes the flick for drag / touch (flickDeceleration, maximumFlickVelocity) unless `tuneFlick` is false.
 #pragma once
 
@@ -24,6 +25,8 @@ class QWheelEvent;
 
 namespace hxui {
 
+class HxAutoScroll;
+
 class HxSmoothScroll : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -35,6 +38,7 @@ class HxSmoothScroll : public QObject {
     Q_PROPERTY(bool wheelOnly READ wheelOnly WRITE setWheelOnly NOTIFY wheelOnlyChanged)
     Q_PROPERTY(bool tuneFlick READ tuneFlick WRITE setTuneFlick NOTIFY tuneFlickChanged)
     Q_PROPERTY(bool animating READ animating NOTIFY animatingChanged)
+    Q_PROPERTY(bool autoScrolling READ autoScrolling)
 public:
     // natural drag / touch flick on a desktop: a firm fling travels far, and it comes to rest without drifting
     static constexpr qreal kFlickDeceleration = 4000;
@@ -56,6 +60,7 @@ public:
     bool tuneFlick() const { return tuneFlick_; }
     void setTuneFlick(bool t);
     bool animating() const { return ticker_.state() == QAbstractAnimation::Running; }
+    bool autoScrolling() const;
 
     // px one wheel notch moves: QStyleHints::wheelScrollLines() × lineHeight
     qreal notchPixels() const;
@@ -123,6 +128,7 @@ private:
     bool writing_ = false;
     int duration_ = kDefaultDuration;
     qreal lineHeight_ = kDefaultLineHeight;
+    HxAutoScroll *auto_ = nullptr;
 };
 
 } // namespace hxui

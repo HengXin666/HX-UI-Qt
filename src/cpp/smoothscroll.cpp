@@ -1,6 +1,7 @@
 // HxSmoothScroll: see smoothscroll.h. Eases wheel notches on the critically damped spring of spring.h.
 #include "smoothscroll.h"
 #include "spring.h"
+#include "autoscroll.h"
 
 #include <QGuiApplication>
 #include <QQuickItem>
@@ -22,7 +23,22 @@ HxSmoothScroll::HxSmoothScroll(QObject *parent) : QObject(parent), view_(qobject
     connect(view_, SIGNAL(draggingChanged()), this, SLOT(stop()));
     connect(view_, SIGNAL(flickStarted()), this, SLOT(stop()));
     applyFlickTuning();
+    HxAutoScroll::Hooks hooks;
+    hooks.canScroll = [this](Qt::Orientation o) {
+        const Axis &a = o == Qt::Vertical ? y_ : x_;
+        return view_ && maxPos(a) > minPos(a) + 0.5;
+    };
+    hooks.scrollBy = [this](Qt::Orientation o, qreal d) {
+        Axis &a = o == Qt::Vertical ? y_ : x_;
+        stop();
+        a.value = pos(a);
+        write(a, std::clamp(a.value + d, minPos(a), maxPos(a)));
+    };
+    hooks.enabled = [this] { return enabled_ && (wheelOnly_ || view_->property("interactive").toBool()); };
+    auto_ = new HxAutoScroll(view_, hooks, this);
 }
+
+bool HxSmoothScroll::autoScrolling() const { return auto_ && auto_->active(); }
 
 void HxSmoothScroll::setEnabled(bool e) {
     if (e == enabled_)
