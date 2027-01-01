@@ -33,6 +33,8 @@ Flickable {
     }
 
     clip: true
+    // the software scene graph does not clip Shape icons (they would paint outside the page); a layer does
+    layer.enabled: GraphicsInfo.api === GraphicsInfo.Software && contentHeight > height
     contentWidth: width
     contentHeight: scrollable ? col.implicitHeight + 2 * padding : height
     interactive: scrollable
