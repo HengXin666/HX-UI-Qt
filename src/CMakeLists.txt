@@ -22,6 +22,7 @@ set(HXUI_QML
     qml/VerticalTabBar.qml qml/SplitPane.qml
     qml/TaskPanel.qml qml/PreviewOverlay.qml
     qml/Section.qml qml/Inset.qml qml/Divider.qml qml/Stack.qml qml/Workbench.qml qml/Slider.qml
+    qml/CommandPalette.qml
     generated/Theme.qml generated/Icons.qml
 )
 set_source_files_properties(generated/Theme.qml generated/Icons.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
@@ -53,6 +54,7 @@ qt_add_qml_module(HxUi
         cpp/desktop/trayindicator.h cpp/desktop/trayindicator.cpp
         cpp/sparkline.h cpp/sparkline.cpp
         cpp/spring.h cpp/spring.cpp
+        cpp/fuzzy.h cpp/fuzzy.cpp
         cpp/topology_layout.h cpp/topology_layout.cpp
         cpp/tablemodel.h cpp/tablemodel.cpp
         cpp/listtablemodel.h cpp/listtablemodel.cpp
