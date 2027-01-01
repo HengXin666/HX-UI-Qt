@@ -27,7 +27,7 @@ Page {
     title: "预览"
     subtitle: "PreviewOverlay: 空格预览浮层. 盖在窗口上的居中面板, 标题栏有文件名, 打开和关闭; 内容区是插槽, 放 Image, 文本或 ZoomPanView."
 
-    Section {
+    Demo {
         name: "PreviewOverlay"
         note: "网格 spaceSelects: false 时空格交给宿主打开预览; ← → 发 previousRequested / nextRequested (宿主换内容, 面板不动), Esc 或 Space 关闭, 点背景关闭; 打开 / 关闭用 Theme.dur* 淡入缩放, 减少动效时直接到终态"
         actions: [

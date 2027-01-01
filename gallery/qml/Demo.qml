@@ -1,13 +1,13 @@
-// Gallery block: a Card titled with the component name and a one-line note on what it is for.
+// Gallery block: a borderless Section titled with the component name and a one-line note on what it is for.
 import QtQuick
 import QtQuick.Layouts
 import HxUi
 
-Card {
+Section {
     id: root
     property string name
     property string note: ""
     title: name
-    subtitle: note
+    description: note
     Layout.fillWidth: true
 }

@@ -21,6 +21,7 @@ set(HXUI_QML
     qml/MediaEpisodeGrid.qml qml/MediaVolumeButton.qml qml/MediaUpNextChip.qml qml/MediaTopBar.qml qml/PlayerBar.qml qml/LyricsView.qml
     qml/VerticalTabBar.qml qml/SplitPane.qml
     qml/TaskPanel.qml qml/PreviewOverlay.qml
+    qml/Section.qml qml/Inset.qml qml/Divider.qml qml/Stack.qml qml/Workbench.qml qml/Slider.qml
     generated/Theme.qml generated/Icons.qml
 )
 set_source_files_properties(generated/Theme.qml generated/Icons.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
@@ -60,6 +61,8 @@ qt_add_qml_module(HxUi
         cpp/notice/notice_handoff.h
         cpp/notice/notice_ledger.h cpp/notice/notice_ledger.cpp
         cpp/notice/notice_host.h cpp/notice/notice_host.cpp cpp/notice/notice_shell.cpp
+        cpp/theme/oklab.h cpp/theme/oklab.cpp
+        cpp/theme/themeengine.h cpp/theme/themeengine.cpp generated/theme_presets.h
         cpp/hxui.cpp
         generated/theme_fonts.h
         ${PROJECT_SOURCE_DIR}/include/HxUi/HxUi.h
@@ -76,6 +79,7 @@ target_include_directories(HxUi
     PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/generated
         ${CMAKE_CURRENT_SOURCE_DIR}/cpp/notice
+        ${CMAKE_CURRENT_SOURCE_DIR}/cpp/theme
 )
 target_link_libraries(HxUi PUBLIC HxUpdateCore Qt6::Core Qt6::Gui Qt6::Network Qt6::Qml Qt6::Quick Qt6::QuickControls2)
 

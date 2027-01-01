@@ -27,7 +27,13 @@ qt_add_qml_module(hxui-gallery
         qml/SplitPage.qml
         qml/TasksPage.qml
         qml/PreviewPage.qml
-        qml/Section.qml
+        qml/Demo.qml
+        qml/LayoutPage.qml
+        qml/ShellPage.qml
+        qml/AppearancePage.qml
+        qml/PresetTile.qml
+        qml/Inspector.qml
+        qml/GalleryPalette.qml
         qml/demo.js
     RESOURCES
         assets/hx-pxy.png

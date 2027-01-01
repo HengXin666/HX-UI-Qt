@@ -48,6 +48,10 @@ if(Python3_FOUND)
              COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/gen_theme.py --check)
 endif()
 
+# HxThemeEngine: deterministic OKLab derivation, presets, hxui-theme-v1 import / export and validation, persistence
+hxui_add_test(tst_themeengine tst_themeengine.cpp)
+target_link_libraries(tst_themeengine PRIVATE HxUi)
+
 # font fallback lists, tofu counting, QML font.families from Theme
 hxui_add_test(tst_fonts tst_fonts.cpp)
 hxui_link(tst_fonts)

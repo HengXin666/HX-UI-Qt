@@ -1,16 +1,20 @@
-// AppWindow: frameless application window in the Studio look: rounded frame with a soft shadow when
-// not maximized, a Sidebar on the left (full height), a TitleBar over the content, edge resizing through
-// startSystemResize (KWin on Wayland and X11 window managers support it), and a built-in Toaster.
+// AppWindow: frameless application window: rounded frame with a soft shadow when not maximized, a Sidebar on
+// the left (full height), a minimal TitleBar over the content, an optional Workbench on the right that slides in,
+// edge resizing through startSystemResize, a built-in Toaster and a Ctrl+K hook for a command palette.
 //   AppWindow {
-//       width: 1160; height: 740; titleText: "..."
+//       width: 1160; height: 740
+//       titleCrumbs: ["组件", "按钮"]                 // or titleText: "..."
 //       sidebar: Sidebar { SidebarItem { ... } }
 //       titleActions: [ IconButton { iconName: "info" } ]
-//       Page { anchors.fill: parent; ... }          // content fills the area under the title bar
+//       workbench: Workbench { title: "检查器"; ... }  // workbenchOpen toggles it (width animates, content reflows)
+//       commandPalette: myPalette                      // Ctrl+K calls its open(); commandPaletteRequested() fires too
+//       Page { anchors.fill: parent; ... }            // content fills the area under the title bar
 //   }
 //   window.toast("已保存", "success")   window.toast("已删除", "info", 6000, "撤销", () => undo())
-// toastPosition: "bottom" (default) | "top" for the built-in Toaster.
-// closeHides: the close button hides the window (tray apps); otherwise it closes.
-// The shadow is a blurred copy of one plain rectangle, so it re-renders only on resize.
+// sidebarMotion: "reflow" (default: the sidebar column's width animates and the content follows it) | "overlay"
+// (the content resizes once, the sidebar slides over it on render-thread animators; for heavy content).
+// Theme.translucentSidebar leaves the sidebar's part of the window unpainted under its translucent fill, so a
+// compositor that blurs translucent windows shows through it. closeHides: the close button hides the window.
 import QtQuick
 import QtQuick.Controls.Basic as B
 import QtQuick.Effects
@@ -19,7 +23,12 @@ import QtQuick.Layouts
 B.ApplicationWindow {
     id: win
     property Item sidebar: null
+    property Item workbench: null
+    property bool workbenchOpen: false
+    property var commandPalette: null
+    property string sidebarMotion: "reflow"
     property string titleText: ""
+    property alias titleCrumbs: titleBar.crumbs
     property alias titleActions: titleBar.actions
     property alias titleLeading: titleBar.leading
     property bool shadow: true
@@ -27,15 +36,25 @@ B.ApplicationWindow {
     property bool showTitleBar: true
     property alias toastPosition: toaster.position
     default property alias content: body.data
+    signal commandPaletteRequested()
 
     readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen
     readonly property int frameMargin: maximized || !shadow ? 0 : 14
-    readonly property int cornerRadius: maximized ? 0 : Theme.radiusXl + 2
+    readonly property int cornerRadius: maximized ? 0 : Theme.radiusXl
     readonly property int resizeGrip: 6
+    readonly property bool sidebarShown: sidebar !== null && sidebar.collapsed !== true
+    readonly property bool reflow: sidebarMotion !== "overlay"
 
     function toggleMaximized() { if (maximized) showNormal(); else showMaximized(); }
     function toast(text, kind, ms, actionText, action) { toaster.show(text, kind, ms, actionText, action); }
     function clearToasts() { toaster.clear(); }
+    function toggleSidebar() { if (sidebar) sidebar.collapsed = !sidebar.collapsed; }
+    function toggleWorkbench() { workbenchOpen = !workbenchOpen; }
+    function openCommandPalette() {
+        commandPaletteRequested();
+        if (commandPalette && typeof commandPalette.open === "function")
+            commandPalette.open();
+    }
 
     width: 1160
     height: 740
@@ -58,6 +77,7 @@ B.ApplicationWindow {
     onClosing: close => {
         if (closeHides) { close.accepted = false; hide(); }
     }
+    Shortcut { sequences: ["Ctrl+K"]; context: Qt.WindowShortcut; onActivated: win.openCommandPalette() }
 
     // ---- shadow ----
     Rectangle {
@@ -86,19 +106,38 @@ B.ApplicationWindow {
         anchors.fill: parent
         anchors.margins: win.frameMargin
         radius: win.cornerRadius
-        color: Theme.background
+        // translucent sidebar: only the main area is painted (mainFill), the sidebar's own fill is translucent
+        color: Theme.translucentSidebar ? "transparent" : Theme.background
         border.width: win.maximized ? 0 : 1
-        border.color: Theme.dark ? Theme.borderStrong : Theme.border
+        border.color: Theme.border
+
+        Rectangle {
+            id: mainFill
+            visible: Theme.translucentSidebar
+            x: sideColumn.width
+            y: frame.border.width
+            width: frame.width - x - frame.border.width
+            height: frame.height - 2 * frame.border.width
+            radius: win.cornerRadius
+            color: Theme.background
+            Rectangle { width: parent.radius; height: parent.height; color: parent.color } // square left corners
+        }
 
         RowLayout {
             id: row
             anchors.fill: parent
             anchors.margins: frame.border.width
             spacing: 0
-            // the sidebar's column: changes once per collapse or expand, the sidebar slides in sideLayer
+            // the sidebar's column: animates in reflow mode; in overlay mode it changes once per toggle
             Item {
+                id: sideColumn
                 Layout.fillHeight: true
-                Layout.preferredWidth: !win.sidebar || win.sidebar.collapsed === true ? 0 : win.sidebar.width
+                property real w: win.sidebarShown ? win.sidebar.width : 0
+                Layout.preferredWidth: w
+                Behavior on w {
+                    enabled: win.reflow
+                    NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }
+                }
             }
             ColumnLayout {
                 Layout.fillWidth: true
@@ -117,16 +156,30 @@ B.ApplicationWindow {
                     Layout.fillHeight: true
                 }
             }
+            // the workbench column: its width animates, the panel inside slides in with its left edge
+            Item {
+                id: benchColumn
+                readonly property int full: win.workbench ? win.workbench.implicitWidth : 0
+                Layout.fillHeight: true
+                property real w: win.workbench && win.workbenchOpen ? full : 0
+                Layout.preferredWidth: w
+                visible: width > 0
+                clip: true
+                children: win.workbench ? [win.workbench] : []
+                Behavior on w {
+                    NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }
+                }
+            }
         }
         // over the content, clipped to the frame so the slide never paints into the shadow margin
         Item {
             id: sideLayer
             x: row.x
             y: row.y
-            width: win.sidebar ? win.sidebar.width : 0
+            width: win.reflow ? sideColumn.width : (win.sidebar ? win.sidebar.width : 0)
             height: row.height
             clip: true
-            visible: win.sidebar !== null
+            visible: win.sidebar !== null && (!win.reflow || width > 0)
             children: win.sidebar ? [win.sidebar] : []
         }
         Toaster { id: toaster }
@@ -136,6 +189,22 @@ B.ApplicationWindow {
         property: "cornerRadius"
         value: Math.max(0, win.cornerRadius - 1)
         when: win.sidebar !== null && win.sidebar.cornerRadius !== undefined
+    }
+    // reflow: the window moves the sidebar with its column's edge; the sidebar's own slide stays off
+    Binding { target: win.sidebar; property: "managed"; value: win.reflow; when: win.sidebar !== null && win.sidebar.managed !== undefined }
+    Binding {
+        target: win.sidebar
+        property: "x"
+        value: sideColumn.width - (win.sidebar ? win.sidebar.width : 0)
+        when: win.reflow && win.sidebar !== null
+    }
+    Binding { target: win.workbench; property: "x"; value: 0; when: win.workbench !== null }
+    Binding { target: win.workbench; property: "width"; value: benchColumn.full; when: win.workbench !== null }
+    Binding { target: win.workbench; property: "height"; value: benchColumn.height; when: win.workbench !== null }
+    Connections {
+        target: win.workbench
+        ignoreUnknownSignals: true
+        function onCloseRequested() { win.workbenchOpen = false; }
     }
 
     // ---- edge resize (only when not maximized) ----

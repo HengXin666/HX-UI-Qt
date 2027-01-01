@@ -23,7 +23,7 @@ Page {
         ListElement { title: "移动硬盘"; icon: "hard-drive"; path: "/run/media/hx/T7" }
     }
 
-    Section {
+    Demo {
         name: "VerticalTabBar"
         note: "模型驱动: 标签栏只发 activated / closeRequested / moved / newRequested, 由页面改模型"
         RowLayout {
@@ -88,7 +88,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         name: "固定标签"
         note: "closable: false, showNew: false, reorderable: false; 数组模型, switchShortcuts: false (一个窗口只让一个标签栏响应 Ctrl+Tab)"
         VerticalTabBar {

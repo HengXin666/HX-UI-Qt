@@ -9,7 +9,7 @@ Page {
     title: "按钮与输入"
     subtitle: "所有颜色都来自 Theme (HX-UI 令牌); 键盘 Tab 可达, 有焦点环; 悬停与按下有过渡, 减弱动效时直接到终态."
 
-    Section {
+    Demo {
         name: "Button"
         note: "primary / secondary / ghost / soft / outline / danger, 三种尺寸, 可带图标与加载态"
         Flow {
@@ -38,7 +38,7 @@ Page {
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.space4
-        Section {
+        Demo {
             name: "IconButton"
             note: "工具栏与行内操作; filled 用于播放键, danger 用于关闭"
             Layout.preferredWidth: 1
@@ -54,7 +54,7 @@ Page {
                 IconButton { iconName: "zap"; busy: true; tip: "测速中 (busy)" }
             }
         }
-        Section {
+        Demo {
             name: "ToggleSwitch · SegmentedControl"
             note: "开关与单选分段"
             Layout.preferredWidth: 1
@@ -70,7 +70,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         name: "CheckBox"
         note: "选中, 未选与半选; 表头全选在部分选中时显示横杠, 点它全选; 空格切换, 勾号从左到右画出"
         RowLayout {
@@ -126,7 +126,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         name: "TextField · SearchField"
         note: "输入框带前置图标, 错误态与聚焦光晕; 搜索框带清除按钮, Esc 清空"
         RowLayout {
@@ -138,7 +138,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         name: "PathBar"
         note: "面包屑路径; 点一段前往, 点空白处 (或聚焦后回车) 直接输入, Tab 补全, ↑↓ 选补全, Esc 退出"
         PathBar {
@@ -163,7 +163,7 @@ Page {
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.space4
-        Section {
+        Demo {
             name: "Badge · Tag"
             note: "状态, 数量与类型; Tag 可选中, 可移除"
             Layout.preferredWidth: 1
@@ -189,7 +189,7 @@ Page {
                 Tag { text: "低延迟 < 100 ms"; removable: true; selected: true }
             }
         }
-        Section {
+        Demo {
             name: "Avatar"
             note: "图片圆形遮罩; 没有图片时取名字首字 (跳过 emoji), 颜色按名字固定"
             Layout.preferredWidth: 1
@@ -210,7 +210,7 @@ Page {
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.space4
-        Section {
+        Demo {
             name: "SettingRow"
             note: "设置页的一行: 标题与说明在左, 控件在右; divider 画分隔线"
             Layout.preferredWidth: 3
@@ -225,7 +225,7 @@ Page {
                 SegmentedControl { size: "sm"; model: ["跟随系统", "深色", "浅色"] }
             }
         }
-        Section {
+        Demo {
             name: "StatusLine"
             note: "卡片里的状态标题, 按 tone 着色"
             Layout.preferredWidth: 2

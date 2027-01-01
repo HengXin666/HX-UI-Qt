@@ -24,7 +24,7 @@ Page {
     function closeAll() { menu.close() }
     function showLyrics() { page.scrollTo(lyricsSection) }
 
-    Section {
+    Demo {
         name: "IslandShape"
         note: "一个连续的黑色形状: 空闲小药丸, 紧凑 (左右各一个元素), 两个活动时分出圆泡, 点一下展开; 尺寸与圆角跟一个临界阻尼弹簧走, 不回弹, 半路连点也从当前速度拐回"
         Rectangle {
@@ -71,7 +71,7 @@ Page {
             TapHandler { acceptedButtons: Qt.RightButton; onTapped: e => menu.openAt(e.position.x, e.position.y) }
         }
     }
-    Section {
+    Demo {
         name: "LevelBars"
         note: "电平条: 实时电平, 每条给值, 静止的歌曲形状, 渐变 (通话); 只有输入变化时才动"
         RowLayout {
@@ -91,7 +91,7 @@ Page {
             }
         }
     }
-    Section {
+    Demo {
         name: "GlyphButton / MenuPopup"
         note: "字形按钮没有底色, 按下变暗缩小; 带文字时是白色药丸或纯文字. 右键上面的条纹打开岛内菜单"
         Rectangle {
@@ -112,7 +112,7 @@ Page {
             }
         }
     }
-    Section {
+    Demo {
         id: lyricsSection
         name: "LyricsView"
         note: "同步歌词: 唱到的一行亮, 后面暗, 到下一行时上滑; 点一行跳到那里. 下面的滑块是播放位置"

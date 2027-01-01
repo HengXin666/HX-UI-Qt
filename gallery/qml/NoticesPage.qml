@@ -30,7 +30,7 @@ Page {
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.space4
-        Section {
+        Demo {
             name: "NoticeCard"
             note: "info / success / warning / danger; 操作按钮, 关闭, 可放输入框 (密码卡片会拿键盘焦点)"
             Layout.preferredWidth: 1
@@ -49,7 +49,7 @@ Page {
                 TextField { Layout.fillWidth: true; placeholderText: "密码"; echoMode: TextInput.Password }
             }
         }
-        Section {
+        Demo {
             id: demo
             name: "NoticeHost · NoticeStack"
             note: "岛在线时卡片先交给岛 (300 ms 内没确认就自己显示); 岛上 打开 会把卡片也显示出来"
@@ -103,7 +103,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         name: "放置"
         note: "左: 笔记本 eDP-1 1.5x, 右: 27\" HDMI-A-3 1.7x (主屏), 两块屏顶部都有 50 px 面板, 灵动岛在各屏顶部居中. 卡片在光标 (或活动窗口) 所在屏的右上角, 面板下方"
         RowLayout {

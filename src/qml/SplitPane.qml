@@ -13,7 +13,12 @@
 // Every user change emits ratioEdited(ratio) first; when the owner writes it back to what `ratio` is bound to,
 // the binding stays. `live: false` drags a guide line and resizes the panes once on release (heavy panes).
 // Panes never shrink under their minimums while there is room; with too little room both shrink in proportion.
+// collapsed: true folds `collapseSide` ("first" | "second") away with a width animation (Theme.durSlow) and back
+// to where it was. settingsKey: remembers the ratio and collapsed state in QSettings under that key (for a
+// standalone pane; an owner that keeps `ratio` itself leaves it empty).
+//   SplitPane { settingsKey: "files/split"; collapsed: !showTree; TreeList {} DetailList {} }
 import QtQuick
+import QtCore
 
 Item {
     id: root
@@ -26,6 +31,9 @@ Item {
     property int keyStep: 16
     property bool live: true
     property bool resizable: true
+    property bool collapsed: false
+    property string collapseSide: "first"
+    property string settingsKey: ""
     default property alias content: panes.data
     readonly property bool horizontal: orientation === Qt.Horizontal
     readonly property bool dragging: drag.active
@@ -35,7 +43,13 @@ Item {
 
     // room for the panes, and the first pane's size after the minimums
     readonly property real span: Math.max(0, (horizontal ? width : height) - 1)
-    readonly property real firstSize: sizeFor(ratio)
+    readonly property real openSize: sizeFor(ratio)
+    // 0 open .. 1 folded; animates on collapse / expand only
+    property real folded: collapsed ? 1 : 0
+    property bool restoring: false
+    Behavior on folded { enabled: !root.restoring; NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
+    readonly property real firstSize: folded === 0 ? openSize
+        : Math.round(collapseSide === "second" ? openSize + (span - openSize) * folded : openSize * (1 - folded))
     // where the line sits while a non-live drag is under way
     property real guide: -1
 
@@ -58,6 +72,23 @@ Item {
         ratioEdited(r);
         if (Math.abs(r - ratio) >= 1e-6) // the owner did not write it back through the binding: keep it here
             ratio = r;
+        if (store.item)
+            store.item.setValue(settingsKey + "/ratio", r);
+    }
+    onCollapsedChanged: if (store.item) store.item.setValue(settingsKey + "/collapsed", collapsed)
+    Loader {
+        id: store
+        active: root.settingsKey !== ""
+        sourceComponent: Settings { category: "HxUiSplitPane" }
+        onLoaded: {
+            const r = Number(item.value(root.settingsKey + "/ratio", root.ratio));
+            if (r > 0 && r < 1)
+                root.ratio = r;
+            const c = item.value(root.settingsKey + "/collapsed", root.collapsed);
+            root.restoring = true; // restore without animating
+            root.collapsed = c === true || c === "true";
+            root.restoring = false;
+        }
     }
     function reset() {
         setSize(span * defaultRatio);
@@ -94,8 +125,8 @@ Item {
         width: root.horizontal ? root.handleSize : root.width
         height: root.horizontal ? root.height : root.handleSize
         z: 1
-        visible: root.second !== null
-        activeFocusOnTab: root.resizable
+        visible: root.second !== null && root.folded < 1
+        activeFocusOnTab: root.resizable && !root.collapsed
         Accessible.role: Accessible.Separator
         Accessible.name: "分隔条"
 

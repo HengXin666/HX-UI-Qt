@@ -40,7 +40,7 @@ Page {
         releaseUrl: "qrc:/qt/qml/Gallery/assets/releases-demo.json"
     }
 
-    Section {
+    Demo {
         name: "UpdateBanner"
         note: "窗口顶部的提示条: 有新版 / 下载进度 / 重启生效, 失败可重试; 点 x 稍后再说, 不会自己重启"
         spacing: Theme.space3
@@ -52,7 +52,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         name: "ReleaseNotesView / ReleaseCompareView"
         note: "HxReleaseNotes 读 Release 列表 (此处为内置演示, 当前 0.1.0-r18); 对比默认 当前 → 最新, 区间内的改动按类型合并, 同一 PR 只出现一次"
         SegmentedControl {
@@ -65,7 +65,7 @@ Page {
         ReleaseCompareView { visible: notesTabs.currentIndex === 1; notes: demoNotes }
     }
 
-    Section {
+    Demo {
         name: "UpdateStatus"
         note: "设置页里的一行: 按状态给出 检查更新 / 下载并安装 / 立即重启"
         spacing: Theme.space5
@@ -83,7 +83,7 @@ Page {
         UpdateStatus { updater: FakeUpdater { state: "error"; latest: "0.2.0"; message: "校验不符, 已丢弃下载: 期望 3f2a…, 实际 9c41…" } }
     }
 
-    Section {
+    Demo {
         name: "接入"
         note: "宿主程序里的写法"
         CodeEditor {

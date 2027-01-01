@@ -1,5 +1,8 @@
-// Card: rounded surface that groups related content (Studio's 性能 cards).
-//   variant: outline (card fill + border, default) | filled (muted fill, no border) | ghost (border only)
+// Card: a soft surface that groups related content. The default is quiet: a lightness step of the page, no border,
+// so stacked cards read by fill and whitespace. Prefer Section for plain groups; use Card for a block that must
+// stand apart (a stat, a preview).
+//   variant: soft (card fill, no border; default) | outline (card fill + border) | filled (muted fill)
+//            | ghost (border only) | plain (nothing: padding only)
 //   title / subtitle: small caption header;  actions: items placed at the right of the header
 //   Card { title: "CPU (本进程)"; actions: [IconButton { iconName: "refresh-cw" }]; StatTile { ... } }
 // Children stack in a ColumnLayout with `spacing`; give them Layout.fillWidth to stretch.
@@ -12,7 +15,7 @@ Rectangle {
     id: card
     property string title: ""
     property string subtitle: ""
-    property string variant: "outline"
+    property string variant: "soft"
     property int padding: Theme.space5
     property int spacing: Theme.space3
     property bool hoverable: false
@@ -24,10 +27,10 @@ Rectangle {
     Layout.fillWidth: true
     implicitWidth: 320 // fixed: content that reflows with width (Flow, grids) must not feed back into it
     implicitHeight: col.implicitHeight + 2 * padding
-    radius: Theme.radiusXl
-    color: variant === "filled" ? Theme.muted : variant === "ghost" ? "transparent" : Theme.card
-    border.width: variant === "filled" ? 0 : 1
-    border.color: hoverable && hovered ? Theme.borderStrong : Theme.border
+    radius: Theme.radiusLg
+    color: variant === "filled" ? Theme.muted : variant === "ghost" || variant === "plain" ? "transparent" : Theme.card
+    border.width: variant === "outline" || variant === "ghost" || (hoverable && variant !== "plain") ? 1 : 0
+    border.color: hoverable && hovered ? Theme.borderStrong : hoverable && variant === "soft" ? "transparent" : Theme.border
     Behavior on border.color { ColorAnimation { duration: Theme.durFast } }
 
     HoverHandler { id: hoverHandler; enabled: card.hoverable }
@@ -51,9 +54,9 @@ Rectangle {
                 Text {
                     visible: text.length > 0
                     text: card.title
-                    color: Theme.mutedForeground
-                    font.pixelSize: Theme.fontSmall
-                    font.letterSpacing: 0.3
+                    color: Theme.textPrimary
+                    font.pixelSize: Theme.fontBody
+                    font.weight: Font.DemiBold
                     Layout.fillWidth: true
                     elide: Text.ElideRight
                 }

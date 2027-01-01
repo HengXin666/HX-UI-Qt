@@ -35,7 +35,7 @@ Page {
     Component.onCompleted: if (win.shooting) { osd.timeout = 60000; osd.show("音量 60%", "volume-2"); }
     subtitle: "进度条, 控制栏与自动隐藏浮层. 控制栏只显示状态并发出请求, 由播放器更新属性."
 
-    Section {
+    Demo {
         name: "SeekBar"
         note: "缓冲区间, 章节标记, 悬停时间与预览插槽, 拖动实时跳转, ← → 步进 (Shift ×6)"
         SeekBar {
@@ -67,7 +67,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         name: "MediaControlBar · AutoHideOverlay"
         note: "播放 / 上下集 / 时间 / 音量 / 速度 / 音轨与字幕菜单 / 全屏; 浮层 2.5 秒不动后淡出并隐藏光标, 暂停或菜单打开时保持"
         Rectangle {
@@ -145,7 +145,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         id: barSection
         name: "PlayerBar · MediaTopBar · MediaOsd · MediaUpNextChip"
         note: "Bilibili 风格: 进度条在控制栏上沿 (章节为小缺口, 悬停变粗并显示时间与预览); 倍速 / 字幕 / 设置 / 选集向上弹出紧凑列表; 音量悬停出竖直滑块; 中央小提示; 右下 即将播放. 视频上方的控件在亮色主题下也保持深色"

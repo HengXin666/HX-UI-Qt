@@ -1,5 +1,5 @@
 // SidebarItem: one navigation row: Lucide icon or cover image, label, trailing count or badge.
-// Selected rows get the brand tint and a short brand bar on the left (Studio's NavItem).
+// Selected rows get a soft neutral fill (Theme.selected) and full-strength text: no colour bar, no tint.
 //   SidebarItem { text: "全部歌曲"; iconName: "library"; count: 167; selected: page === 0; onClicked: page = 0 }
 //   SidebarItem { text: "东方"; image: cover; count: 2 }         // 30 px cover, taller row
 // Signals: clicked(), menuRequested(x, y) on right click. Keyboard: Tab focus, Space / Enter.
@@ -20,29 +20,20 @@ B.AbstractButton {
 
     readonly property bool hasImage: image.toString() !== ""
     Layout.fillWidth: true
-    implicitHeight: hasImage ? 44 : 36
+    implicitHeight: hasImage ? 44 : Theme.rowHeight
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
     Accessible.role: Accessible.PageTab
     Accessible.name: text
 
     background: Rectangle {
-        radius: Theme.radiusSm
-        color: nav.selected ? Theme.brandSoft : (nav.pressed ? Theme.pressed : nav.hovered ? Theme.hover : "transparent")
+        radius: Theme.radiusMd
+        color: nav.selected ? Theme.selected : (nav.pressed ? Theme.pressed : nav.hovered ? Theme.hover : "transparent")
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
-        Rectangle {
-            width: 3
-            height: nav.selected ? parent.height * 0.5 : 0
-            radius: 2
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            color: Theme.brand
-            Behavior on height { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
-        }
-        FocusRing { shown: nav.visualFocus; radius: Theme.radiusSm + 3 }
+        FocusRing { shown: nav.visualFocus; anchors.margins: -2; radius: Theme.radiusMd + 2 }
     }
     contentItem: RowLayout {
-        spacing: 10
+        spacing: Theme.space2 + 2
         Avatar {
             visible: nav.hasImage
             source: nav.image
@@ -53,15 +44,15 @@ B.AbstractButton {
         Icon {
             visible: !nav.hasImage && nav.iconName !== ""
             name: nav.iconName
-            size: 17
-            color: nav.selected ? Theme.brand : (nav.hovered ? Theme.foreground : Theme.mutedForeground)
+            size: 16
+            color: nav.selected || nav.hovered ? Theme.textPrimary : Theme.textSecondary
+            Behavior on color { ColorAnimation { duration: Theme.durFast } }
         }
         Text {
             id: label
             Layout.fillWidth: true
             text: nav.text
-            color: nav.selected ? Theme.brand : (nav.hovered ? Theme.foreground : Theme.sidebarForeground)
-            opacity: nav.selected || nav.hovered ? 1 : 0.86
+            color: nav.selected || nav.hovered ? Theme.textPrimary : Theme.textSecondary
             font.pixelSize: Theme.fontBody
             font.weight: nav.selected ? Font.Medium : Font.Normal
             elide: Text.ElideRight
@@ -76,8 +67,8 @@ B.AbstractButton {
             font.features: { "tnum": 1 }
         }
     }
-    leftPadding: 10 + indent
-    rightPadding: 10
+    leftPadding: Theme.space2 + 2 + indent
+    rightPadding: Theme.space2 + 2
     TapHandler {
         acceptedButtons: Qt.RightButton
         onTapped: (ev, button) => nav.menuRequested(ev.position.x, ev.position.y)

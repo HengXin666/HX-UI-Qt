@@ -34,7 +34,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         name: "SplitPane"
         note: "嵌套: 左右分 (文件夹 | 右边), 右边再上下分 (列表 / 预览); 比例绑在页面属性上, onRatioEdited 写回, 绑定不断"
         actions: [ Button { size: "sm"; kind: "ghost"; iconName: "rotate-ccw"; text: "还原"; onClicked: { page.outer = 0.3; page.inner = 0.62; } } ]
@@ -65,7 +65,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         name: "双栏 (live: false)"
         note: "拖动时只画一条引导线, 松手才排一次版, 给重的面板 (十万行列表) 用"
         SplitPane {

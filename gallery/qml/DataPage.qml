@@ -53,7 +53,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         name: "DataTable"
         note: "TableView + 表头排序 (点表头), 委托复用, 文字省略, 徽章列 (出口); 双击行发出 rowActivated"
         DataTable {
@@ -73,7 +73,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         name: "DataTable · sourceModel"
         note: "直接显示一个列表模型 (这里是 ListModel; 宿主的 C++ 模型同理): 增删改流式更新不重置, 行尾操作列, 右键行"
         DataTable {

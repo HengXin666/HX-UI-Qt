@@ -1,0 +1,74 @@
+// Workbench: the collapsible right-hand panel of an AppWindow (inspector, details, a chat, a log). The window
+// animates its column's width and the panel slides in with the column's edge; the content reflows beside it.
+//   AppWindow {
+//       workbench: Workbench {
+//           title: "检查器"
+//           actions: [ IconButton { iconName: "pin" } ]
+//           KeyValueRow { key: "大小"; value: "1.2 MB" }
+//       }
+//       workbenchOpen: showInspector               // the close button emits closeRequested() -> closes it
+//   }
+// panelWidth sets the open width. Children stack in a scrolling ColumnLayout with Theme spacing.
+import QtQuick
+import QtQuick.Controls.Basic as B
+import QtQuick.Layouts
+
+Rectangle {
+    id: root
+    property string title: ""
+    property int panelWidth: 320
+    property bool closable: true
+    property alias actions: actionRow.data
+    default property alias content: body.data
+    signal closeRequested()
+
+    implicitWidth: panelWidth
+    color: Theme.sidebar
+
+    Divider { orientation: Qt.Vertical; height: parent.height }
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.leftMargin: 1
+        spacing: 0
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.preferredHeight: Theme.titleBarHeight
+            Layout.leftMargin: Theme.space4
+            Layout.rightMargin: Theme.space2
+            spacing: Theme.space1
+            Text {
+                Layout.fillWidth: true
+                text: root.title
+                color: Theme.textPrimary
+                font.pixelSize: Theme.fontBody
+                font.weight: Font.DemiBold
+                elide: Text.ElideRight
+            }
+            Row { id: actionRow; spacing: 2 }
+            IconButton {
+                visible: root.closable
+                iconName: "x"
+                size: Theme.controlHeightSm
+                iconSize: 15
+                tip: qsTr("关闭")
+                onClicked: root.closeRequested()
+            }
+        }
+        Flickable {
+            id: flick
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            clip: true
+            contentHeight: body.implicitHeight + Theme.space4
+            boundsBehavior: Flickable.StopAtBounds
+            B.ScrollBar.vertical: ScrollBar {}
+            ColumnLayout {
+                id: body
+                x: Theme.space4
+                width: flick.width - 2 * Theme.space4
+                spacing: Theme.space3
+            }
+        }
+    }
+}

@@ -1,7 +1,9 @@
-// TitleBar: custom title bar for a frameless window: drag to move (startSystemMove, works on KDE Wayland
-// and X11), double-click to maximize, minimize / maximize / close buttons on the right.
-//   TitleBar { window: win; text: "華鳥風月 · 幽閉サテライト"; IconButton { iconName: "info" } }
-// Children become extra buttons before the window buttons. AppWindow includes one already.
+// TitleBar: minimal title bar for a frameless window: leading items, a breadcrumb (or plain text), a few actions
+// and the window buttons. Drag to move (startSystemMove, works on KDE Wayland and X11), double-click to maximize.
+//   TitleBar { window: win; crumbs: ["组件", "按钮"]; IconButton { iconName: "info" } }
+//   TitleBar { window: win; text: "華鳥風月 · 幽閉サテライト" }
+// Children become actions before the window buttons. AppWindow includes one already (titleCrumbs, titleActions).
+// The last crumb is the current place (primary ink), earlier ones are weak; no separators or frames.
 import QtQuick
 import QtQuick.Layouts
 
@@ -9,6 +11,7 @@ Item {
     id: bar
     required property var window
     property string text: ""
+    property var crumbs: []
     property bool showMinimize: true
     property bool showMaximize: true
     property bool showClose: true
@@ -17,7 +20,7 @@ Item {
     readonly property bool maximized: window && (window.visibility === Window.Maximized || window.visibility === Window.FullScreen)
     signal closeRequested()
 
-    implicitHeight: 44
+    implicitHeight: Theme.titleBarHeight
 
     function toggleMaximized() {
         if (maximized) window.showNormal(); else window.showMaximized();
@@ -33,45 +36,76 @@ Item {
         onDoubleTapped: bar.toggleMaximized()
     }
 
+    component WindowButton: IconButton {
+        size: Theme.controlHeightSm
+        iconSize: 14
+        focusPolicy: Qt.NoFocus
+        opacity: hovered ? 1 : 0.7
+    }
+
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: Theme.space4
+        anchors.leftMargin: Theme.space3
         anchors.rightMargin: Theme.space2
-        spacing: 4
-        Row { id: leadRow; spacing: 6; Layout.alignment: Qt.AlignVCenter }
-        Text {
+        spacing: Theme.space1
+        Row { id: leadRow; spacing: 2; Layout.alignment: Qt.AlignVCenter }
+        // breadcrumb: weak parents, the current place in primary ink
+        Row {
             Layout.fillWidth: true
+            Layout.leftMargin: leadRow.children.length > 0 ? Theme.space1 : Theme.space2
+            Layout.alignment: Qt.AlignVCenter
+            spacing: Theme.space2
+            clip: true
+            visible: bar.crumbs.length > 0
+            Repeater {
+                model: bar.crumbs
+                delegate: Row {
+                    required property var modelData
+                    required property int index
+                    spacing: Theme.space2
+                    Text {
+                        visible: index > 0
+                        text: "/"
+                        color: Theme.textFaint
+                        font.pixelSize: Theme.fontSmall
+                    }
+                    Text {
+                        text: modelData
+                        color: index === bar.crumbs.length - 1 ? Theme.textPrimary : Theme.textSecondary
+                        font.pixelSize: Theme.fontSmall
+                        font.weight: index === bar.crumbs.length - 1 ? Font.Medium : Font.Normal
+                        Behavior on color { ColorAnimation { duration: Theme.durFast } }
+                    }
+                }
+            }
+        }
+        Text {
+            visible: bar.crumbs.length === 0
+            Layout.fillWidth: true
+            Layout.leftMargin: Theme.space2
             text: bar.text
-            color: Theme.textFaint
+            color: Theme.textSecondary
             font.pixelSize: Theme.fontSmall
             elide: Text.ElideRight
             opacity: text.length ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: Theme.durBase } }
         }
         Row { id: actionRow; spacing: 2; Layout.alignment: Qt.AlignVCenter }
-        Rectangle {
-            visible: actionRow.children.length > 0
-            implicitWidth: 1; implicitHeight: 16
-            color: Theme.border
-            Layout.leftMargin: 4
-            Layout.rightMargin: 4
-        }
-        IconButton { visible: bar.showMinimize; iconName: "minus"; iconSize: 15; tip: qsTr("最小化"); focusPolicy: Qt.NoFocus; onClicked: bar.window.showMinimized() }
-        IconButton {
+        Item { visible: actionRow.children.length > 0; implicitWidth: Theme.space2 }
+        WindowButton { visible: bar.showMinimize; iconName: "minus"; tip: qsTr("最小化"); onClicked: bar.window.showMinimized() }
+        WindowButton {
             visible: bar.showMaximize
             iconName: bar.maximized ? "copy" : "square"
-            iconSize: 13
+            iconSize: 12
             tip: bar.maximized ? qsTr("还原") : qsTr("最大化")
-            focusPolicy: Qt.NoFocus
             onClicked: bar.toggleMaximized()
         }
-        IconButton {
+        WindowButton {
             visible: bar.showClose
             iconName: "x"
-            iconSize: 16
+            iconSize: 15
             kind: "danger"
             tip: qsTr("关闭")
-            focusPolicy: Qt.NoFocus
             onClicked: { bar.closeRequested(); bar.window.close(); }
         }
     }

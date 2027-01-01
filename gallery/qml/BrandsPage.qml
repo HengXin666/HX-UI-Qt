@@ -23,7 +23,7 @@ Page {
         Layout.fillWidth: true
         spacing: Theme.space4
 
-        Section {
+        Demo {
             name: "名称匹配"
             note: "代理组名 (带 emoji, 中文别名) → 品牌; 单色跟随文字色, colored 用品牌色"
             Layout.alignment: Qt.AlignTop
@@ -75,7 +75,7 @@ Page {
             Layout.alignment: Qt.AlignTop
             spacing: Theme.space4
 
-            Section {
+            Demo {
                 name: "LatencyPill"
                 note: "< 200 绿 · 200-299 青柠 · 300-499 黄 · ≥ 500 橙 · 超时红 · 未测灰; 点击测速; quiet 让超时变灰"
                 Repeater {
@@ -115,7 +115,7 @@ Page {
                 }
             }
 
-            Section {
+            Demo {
                 name: "长值不遮挡"
                 note: "窄卡片里: 键保持宽度, 值先缩并省略 (悬停看全文), wrap 时换行"
                 Rectangle {
@@ -141,7 +141,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         id: wall
         name: "品牌墙"
         note: "每个品牌: 单色 (Theme.foreground) 和品牌色; 品牌色太接近背景时 (黑色 / 近白) 改用前景色"

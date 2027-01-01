@@ -102,7 +102,7 @@ Page {
         id: more
         Layout.fillWidth: true
         spacing: Theme.space4
-        Section {
+        Demo {
             name: "折叠"
             note: "maxPerColumn: 5, 其余合并成「其他 N 项」"
             Layout.preferredWidth: 2
@@ -115,7 +115,7 @@ Page {
                 links: page.wideLinks
             }
         }
-        Section {
+        Demo {
             name: "空状态"
             note: "没有连线时显示 emptyState"
             Layout.preferredWidth: 1

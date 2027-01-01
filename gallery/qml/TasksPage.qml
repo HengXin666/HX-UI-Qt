@@ -60,7 +60,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         name: "TaskPanel"
         note: "角色 title / progress (0..1, -1 未知 = 不定进度) / detail / state (running, paused, done, failed) / canUndo, 可选 iconName; 头部 Space / Enter 折叠成一行汇总"
         actions: [
@@ -80,7 +80,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         name: "TaskPanel · 折叠"
         note: "collapsed: true 只留一行: 汇总文字和总进度 (overallProgress, 宿主给; -1 不显示进度条). 同一个模型, 两个面板一起更新"
         TaskPanel {

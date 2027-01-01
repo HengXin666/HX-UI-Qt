@@ -2,7 +2,7 @@
 """Generate the HxUi Theme singleton from the HX-UI token export (dist/tokens.json, schema hx-ui-tokens/1).
 
 Usage: tools/gen_theme.py [--check] [tokens.json] [out-dir]
-Defaults: tokens/hx-ui-tokens.json -> src/generated/{Theme.qml,theme_fonts.h}.
+Defaults: tokens/hx-ui-tokens.json -> src/generated/{Theme.qml,theme_fonts.h,theme_presets.h}.
 --check   exit 1 when the committed output differs from what the tokens produce (ctest runs this).
 
 Refresh the token copy from HX-UI with:  hxoa cat infra/HX-UI/dist/tokens.json > tokens/hx-ui-tokens.json
@@ -12,8 +12,9 @@ Rules
   CSS #RRGGBBAA is rewritten to Qt's #AARRGGBB.
 - `brand` follows the HX-UI skin (`Theme.skin`, default = the token default) unless the host sets
   `Theme.brandOverride`.
-- A few desktop-only values HX-UI does not have (hover fills, faint text, spacing, type scale) are derived
-  here in DERIVED / SPACING / TYPE and marked as such in the output. Components never hold raw colours.
+- Colours are no longer constants: each token maps (TOKEN_MAP) to a key of the palette HxThemeEngine derives
+  from the active theme's primitives; the built-in presets (PRESETS) and the radius / density / motion tables go
+  to theme_presets.h for the engine. Components never hold raw colours.
 """
 import json
 import re
@@ -22,32 +23,101 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# Desktop-only colours (dark, light, why). Not HX-UI tokens; kept here so they are reviewed in one place.
-DERIVED = {
-    "hover": ("#0dffffff", "#0a000000", "hover fill on rows, buttons and tiles"),
-    "pressed": ("#1affffff", "#14000000", "pressed / selected neutral fill"),
-    "borderStrong": ("#2effffff", "#ffd0d2d6", "focused or emphasised border"),
-    "textFaint": ("#ff6f727a", "#ff9a9da4", "captions, placeholders (between muted-foreground and border)"),
-    "shadow": ("#8c000000", "#290e0f12", "drop shadow under the window and popups"),
-    "scrim": ("#99000000", "#4d0e0f12", "modal dialog backdrop"),
-    "popoverHover": ("#ff1f2125", "#fff3f4f5", "hovered item inside menus and popovers"),
-    "onSolid": ("#fffafafa", "#fffafafa", "ink on solid destructive / success / info fills"),
-    "latencyFair": ("#ffa3d63c", "#ff5f9a0c", "latency 200-299 ms: lime between success and warning"),
-    "latencySlow": ("#fffb8a3c", "#ffe5600f", "latency 500 ms and up: orange between warning and destructive"),
-    # over video the controls stay dark in both themes (video pixels are never themed)
-    "mediaInk": ("#fffafafa", "#fffafafa", "icons and text over video"),
-    "mediaInkMuted": ("#b8ffffff", "#b8ffffff", "secondary text over video (time total, hints)"),
-    "mediaScrim": ("#a6000000", "#a6000000", "strongest stop of the gradient behind controls over video"),
-    "mediaSurface": ("#eb18191c", "#eb18191c", "popups, menus and the OSD over video"),
-    "mediaHover": ("#1fffffff", "#1fffffff", "hover fill inside media popups and on media buttons"),
-    "mediaTrack": ("#40ffffff", "#40ffffff", "seek / volume track at rest over video"),
-    "mediaBuffered": ("#73ffffff", "#73ffffff", "buffered range on a seek bar over video"),
+# ---- theme primitives (hxui-theme-v1) ----
+# Every built-in preset is a set of primitives per variant; src/cpp/theme/themeengine.cpp derives every semantic
+# colour from them at runtime (OKLab). HX is the default: neutral greys, one restrained blue accent; its semantic
+# colours come from the HX-UI tokens. Fields a preset leaves out fall back to HX's.
+BASE_PRIMITIVES = {"contrast": 50, "radius": 50, "density": "standard", "motion": "standard",
+                   "translucentSidebar": False, "fonts": {"ui": None, "mono": None}}
+PRESETS = {
+    "HX": {"dark": {"surface": "#181818", "ink": "#f2f2f2", "accent": "#339cff"},
+           "light": {"surface": "#ffffff", "ink": "#0d0d0d", "accent": "#0a7ae6"}},
+    "Paper": {"dark": {"surface": "#1c1a17", "ink": "#ede7dc", "accent": "#e08a5c", "contrast": 45},
+              "light": {"surface": "#fbf9f5", "ink": "#2a2622", "accent": "#b5562b", "contrast": 45}},
+    "Graphite": {"dark": {"surface": "#1b1d20", "ink": "#e4e7eb", "accent": "#6aaee6", "radius": 35},
+                 "light": {"surface": "#f5f6f8", "ink": "#1a1d21", "accent": "#2f6fb0", "radius": 35}},
+    "Midnight": {"dark": {"surface": "#0e1117", "ink": "#e6edf3", "accent": "#4493f8", "contrast": 55},
+                 "light": {"surface": "#f6f8fa", "ink": "#0e1117", "accent": "#0969da", "contrast": 55}},
+    "High Contrast": {"dark": {"surface": "#000000", "ink": "#ffffff", "accent": "#4cc2ff", "contrast": 100},
+                      "light": {"surface": "#ffffff", "ink": "#000000", "accent": "#0050c8", "contrast": 100}},
 }
-# 4 px grid; HX-UI uses Tailwind spacing, these are the steps the desktop components use.
-SPACING = {"space1": 4, "space2": 8, "space3": 12, "space4": 16, "space5": 20, "space6": 24, "space8": 32}
-# Type scale in px (Studio's density: 13 px body, 22 px stat numbers).
-TYPE = {"fontCaption": 11, "fontSmall": 12, "fontBody": 13, "fontLarge": 15, "fontTitle": 18, "fontStat": 22,
-        "fontDisplay": 28}
+# HX-UI colour token -> derived palette key (the engine's output). Every token colour keeps its Theme property.
+TOKEN_MAP = {
+    "background": "background", "foreground": "textPrimary", "card": "card", "card-foreground": "textPrimary",
+    "popover": "elevated", "popover-foreground": "textPrimary", "primary": "primary",
+    "primary-foreground": "primaryInk", "secondary": "muted", "secondary-foreground": "textPrimary",
+    "muted": "muted", "muted-foreground": "textSecondary", "accent": "neutralAccent",
+    "accent-foreground": "textPrimary", "destructive": "danger", "success": "success", "warning": "warning",
+    "info": "info", "border": "border", "input": "input", "ring": "focusRing", "chart-2": "chart2",
+    "chart-3": "chart3", "chart-4": "chart4", "chart-5": "chart5", "sidebar": "sidebar",
+    "sidebar-foreground": "textPrimary", "sidebar-primary": "primary", "sidebar-primary-foreground": "primaryInk",
+    "sidebar-accent": "selected", "sidebar-accent-foreground": "textPrimary", "sidebar-border": "divider",
+    "sidebar-ring": "focusRing",
+}
+# Desktop-only colours derived by the engine (Theme name, palette key, why)
+ENGINE_DERIVED = [
+    ("surface", "background", "the variant's surface primitive (main area)"),
+    ("ink", "textPrimary", "the variant's ink primitive (primary text)"),
+    ("elevated", "elevated", "menus, popovers, dialogs"),
+    ("hover", "hover", "hover fill on rows, buttons and tiles"),
+    ("pressed", "pressed", "pressed neutral fill"),
+    ("selected", "selected", "selected row / nav item: a soft fill, no bar"),
+    ("borderStrong", "borderStrong", "focused or emphasised border"),
+    ("divider", "divider", "1 px separators, lower contrast than border"),
+    ("textPrimary", "textPrimary", "primary text"),
+    ("textSecondary", "textSecondary", "secondary text (muted-foreground)"),
+    ("textFaint", "textFaint", "captions, placeholders"),
+    ("accentSoft", "accentSoft", "soft tint of the accent"),
+    ("accentInk", "accentInk", "ink on a solid accent fill"),
+    ("link", "link", "link text: the accent at readable contrast"),
+    ("focusRing", "focusRing", "keyboard focus ring"),
+    ("shadow", "shadow", "drop shadow under the window and popups"),
+    ("scrim", "scrim", "modal dialog backdrop"),
+    ("popoverHover", "popoverHover", "hovered item inside menus and popovers"),
+    ("onSolid", "onSolid", "ink on solid destructive / success / info fills"),
+    ("latencyFair", "latencyFair", "latency 200-299 ms: between success and warning"),
+    ("latencySlow", "latencySlow", "latency 500 ms and up: between warning and danger"),
+    ("danger", "danger", "alias of destructive"),
+    ("successSoft", "successSoft", "soft fill of success"),
+    ("warningSoft", "warningSoft", "soft fill of warning"),
+    ("infoSoft", "infoSoft", "soft fill of info"),
+    ("destructiveSoft", "dangerSoft", "soft fill of destructive"),
+]
+# Over video the controls stay dark in both themes (video pixels are never themed): constants, not derived.
+MEDIA = {
+    "mediaInk": ("#fffafafa", "icons and text over video"),
+    "mediaInkMuted": ("#b8ffffff", "secondary text over video (time total, hints)"),
+    "mediaScrim": ("#a6000000", "strongest stop of the gradient behind controls over video"),
+    "mediaSurface": ("#eb18191c", "popups, menus and the OSD over video"),
+    "mediaHover": ("#1fffffff", "hover fill inside media popups and on media buttons"),
+    "mediaTrack": ("#40ffffff", "seek / volume track at rest over video"),
+    "mediaBuffered": ("#73ffffff", "buffered range on a seek bar over video"),
+}
+# Numbers the engine derives from radius / density / motion (Theme name, palette key)
+ENGINE_NUMBERS = ["radiusSm", "radiusMd", "radiusLg", "radiusXl", "radius2xl", "space1", "space2", "space3",
+                  "space4", "space5", "space6", "space8", "controlHeightSm", "controlHeight", "controlHeightLg",
+                  "rowHeight", "sidebarWidth", "contrast"]
+# Radius steps at radius = 50 (scaled linearly by radius / 50, so 0 is square and 100 doubles them)
+RADIUS = {"radiusSm": 6, "radiusMd": 8, "radiusLg": 10, "radiusXl": 12, "radius2xl": 16}
+# Density: spacing steps (4 px grid), control heights, nav row height and sidebar width
+DENSITY = {
+    "compact": {"space1": 4, "space2": 6, "space3": 10, "space4": 12, "space5": 16, "space6": 20, "space8": 28,
+                "controlHeightSm": 24, "controlHeight": 28, "controlHeightLg": 32, "rowHeight": 28,
+                "sidebarWidth": 224},
+    "standard": {"space1": 4, "space2": 8, "space3": 12, "space4": 16, "space5": 20, "space6": 24, "space8": 32,
+                 "controlHeightSm": 28, "controlHeight": 32, "controlHeightLg": 36, "rowHeight": 32,
+                 "sidebarWidth": 240},
+    "comfortable": {"space1": 6, "space2": 10, "space3": 14, "space4": 18, "space5": 24, "space6": 28,
+                    "space8": 36, "controlHeightSm": 32, "controlHeight": 36, "controlHeightLg": 40,
+                    "rowHeight": 36, "sidebarWidth": 256},
+}
+# Motion: fast (hover, press) / base (expand, switch) / slow (panel slide). reduced scales by 0.6; off is 0.
+MOTION = {"durFast": 120, "durBase": 200, "durSlow": 320, "reducedScale": 0.6}
+# Type scale in px (13 px UI base, 20/600 page titles).
+TYPE = {"fontCaption": 11, "fontSmall": 12, "fontBody": 13, "fontLarge": 15, "fontTitle": 18, "fontHeading": 20,
+        "fontStat": 22, "fontDisplay": 28}
+# Content column cap (px) for pages in the app shell
+LAYOUT = {"maxContentWidth": 820, "titleBarHeight": 44}
 # Families tried after the token stack when none of it is installed (Linux desktops).
 FONT_FALLBACK_SANS = ["Inter", "Noto Sans CJK SC", "Noto Sans SC", "Noto Sans", "Cantarell", "DejaVu Sans"]
 FONT_FALLBACK_MONO = ["Noto Sans Mono CJK SC", "Noto Sans Mono", "DejaVu Sans Mono"]
@@ -93,42 +163,100 @@ def families(stack: str) -> list:
     return out
 
 
+def css_hex(css: str) -> str:
+    """CSS colour -> lowercase #rrggbb (primitives are opaque)."""
+    q = qt_color(css)
+    return "#" + q[-6:]
+
+
+def presets(tokens: dict) -> dict:
+    """Full primitives per preset and variant: BASE, then HX semantics from the tokens, then the preset's own."""
+    sem = {m: {"success": css_hex(tokens["colors"][m]["success"]), "warning": css_hex(tokens["colors"][m]["warning"]),
+               "danger": css_hex(tokens["colors"][m]["destructive"]), "info": css_hex(tokens["colors"][m]["info"])}
+           for m in ("dark", "light")}
+    out = {}
+    for name, variants in PRESETS.items():
+        out[name] = {}
+        for m in ("dark", "light"):
+            prim = json.loads(json.dumps(BASE_PRIMITIVES))
+            prim.update({k: v for k, v in PRESETS["HX"][m].items()})
+            prim["semantic"] = dict(sem[m])
+            for k, v in variants[m].items():
+                if k == "semantic":
+                    prim["semantic"].update(v)
+                elif k == "fonts":
+                    prim["fonts"].update(v)
+                else:
+                    prim[k] = v
+            out[name][m] = prim
+    return out
+
+
+def render_presets(tokens: dict) -> str:
+    tables = {"presets": presets(tokens), "order": list(PRESETS), "radius": RADIUS, "density": DENSITY,
+              "motion": MOTION}
+    body = json.dumps(tables, ensure_ascii=False, indent=1)
+    return "\n".join([
+        f"// GENERATED by tools/gen_theme.py from HX-UI tokens v{tokens.get('version', '?')}. Do not edit.",
+        "// Built-in theme presets (hxui-theme-v1 primitives per variant) and the radius / density / motion tables the",
+        "// engine derives numbers from (src/cpp/theme/themeengine.cpp).",
+        "#pragma once",
+        "",
+        "namespace hxui::tokens {",
+        f'inline constexpr const char *kThemeTables = R"json({body})json";',
+        "} // namespace hxui::tokens",
+        "",
+    ])
+
+
 def render_theme(tokens: dict, src_name: str) -> str:
-    dark, light = tokens["colors"]["dark"], tokens["colors"]["light"]
-    skins = {"default": tokens["colors"]}
-    skins.update({k: v for k, v in tokens.get("skins", {}).items()
+    dark = tokens["colors"]["dark"]
+    skins = {k: v for k, v in tokens.get("skins", {}).items()
              if all(v[m].get(x) == tokens["colors"][m].get(x) or x in ("brand", "chart-1", "brand-soft")
-                    for m in ("dark", "light") for x in v[m])})
+                    for m in ("dark", "light") for x in v[m])}
     L = [
         f"// GENERATED by tools/gen_theme.py from HX-UI tokens v{tokens.get('version', '?')} ({src_name}).",
-        "// Do not edit: change the tokens in HX-UI (or DERIVED/SPACING/TYPE in the script) and regenerate.",
+        "// Do not edit: change the tokens in HX-UI (or the tables in the script) and regenerate.",
         "//",
-        "// Theme: the one place components read colours, radii, spacing, type and motion from.",
-        "// Host apps set: mode (system | dark | light), skin (an HX-UI skin), brandOverride (own brand colour,",
-        "// e.g. pink for Studio; transparent = follow the skin) and reducedMotion (defaults to the desktop setting).",
+        "// Theme: the one place components read colours, radii, spacing, type and motion from. Every value is derived",
+        "// at runtime by HxThemeEngine from the active theme's primitives (surface, ink, accent, contrast, radius,",
+        "// density, motion, fonts, semantic colours), so editing a primitive or importing a theme restyles every",
+        "// component at once. Host apps set: mode (system | dark | light), skin (an HX-UI skin; default = the",
+        "// theme's accent), brandOverride (own brand colour; transparent = follow skin / accent) and reducedMotion",
+        "// (defaults to the desktop setting or the theme's motion: off). Theme.engine edits and shares themes.",
         "pragma Singleton",
         "import QtQuick",
         "",
         "QtObject {",
         '    property string mode: "system"',
         '    readonly property bool dark: mode === "dark" || (mode === "system" && Qt.styleHints.colorScheme !== Qt.ColorScheme.Light)',
-        f'    property string skin: "default" // one of: {", ".join(skins)}',
+        f'    property string skin: "default" // default (the theme accent) or one of: {", ".join(skins)}',
         '    property color brandOverride: "transparent"',
-        "    property bool reducedMotion: HxUtil.systemReducedMotion",
+        "    readonly property var engine: HxThemeEngine",
+        "    // the active variant's derived values (HxThemeEngine.darkPalette / lightPalette)",
+        "    readonly property var derived: dark ? HxThemeEngine.darkPalette : HxThemeEngine.lightPalette",
+        '    property bool reducedMotion: HxUtil.systemReducedMotion || derived.motion === "off"',
+        "    readonly property string presetName: HxThemeEngine.presetName",
+        "    readonly property string motion: derived.motion // off | reduced | standard",
+        "    readonly property string density: derived.density // compact | standard | comfortable",
+        "    readonly property bool translucentSidebar: derived.translucentSidebar",
         "",
-        "    // ---- HX-UI colour tokens ----",
+        "    // ---- HX-UI colour tokens (derived) ----",
     ]
     for key in dark:
-        if key not in light or key in ("brand", "brand-soft", "brand-foreground", "chart-1"):
+        if key in ("brand", "brand-soft", "brand-foreground", "chart-1"):
             continue
-        L.append(f'    readonly property color {camel(key)}: dark ? "{qt_color(dark[key])}" : "{qt_color(light[key])}"')
-    L += ["", "    // ---- brand: skin or host accent ----", "    readonly property var skins: ({"]
-    for i, (name, s) in enumerate(skins.items()):
+        if key not in TOKEN_MAP:
+            raise SystemExit(f"token {key!r} has no entry in TOKEN_MAP")
+        L.append(f"    readonly property color {camel(key)}: derived.{TOKEN_MAP[key]}")
+    L += ["", "    // ---- brand: the theme accent, an HX-UI skin or the host's colour ----",
+          "    readonly property var skins: ({"]
+    for i, (name, sk) in enumerate(skins.items()):
         comma = "," if i < len(skins) - 1 else ""
-        L.append(f'        "{name}": ["{qt_color(s["dark"]["brand"])}", "{qt_color(s["light"]["brand"])}"]{comma}')
+        L.append(f'        "{name}": ["{qt_color(sk["dark"]["brand"])}", "{qt_color(sk["light"]["brand"])}"]{comma}')
     L += [
         "    })",
-        f'    readonly property color skinBrand: (skins[skin] || skins["default"])[dark ? 0 : 1]',
+        "    readonly property color skinBrand: skins[skin] !== undefined ? skins[skin][dark ? 0 : 1] : derived.accent",
         "    readonly property color brand: brandOverride.a > 0 ? brandOverride : skinBrand",
         "    readonly property color brandSoft: Qt.rgba(brand.r, brand.g, brand.b, dark ? 0.16 : 0.12)",
         "    readonly property color brandHover: dark ? Qt.lighter(brand, 1.08) : Qt.darker(brand, 1.08)",
@@ -140,35 +268,31 @@ def render_theme(tokens: dict, src_name: str) -> str:
         "",
         "    // ---- derived for the desktop (not HX-UI tokens) ----",
     ]
-    for key, (d, l, why) in DERIVED.items():
-        L.append(f'    readonly property color {key}: dark ? "{d}" : "{l}" // {why}')
-    L += [
-        "    readonly property color successSoft: Qt.rgba(success.r, success.g, success.b, 0.14)",
-        "    readonly property color warningSoft: Qt.rgba(warning.r, warning.g, warning.b, 0.14)",
-        "    readonly property color infoSoft: Qt.rgba(info.r, info.g, info.b, 0.14)",
-        "    readonly property color destructiveSoft: Qt.rgba(destructive.r, destructive.g, destructive.b, 0.14)",
-        "",
-        "    // ---- radius (HX-UI) ----",
-    ]
-    for key, v in tokens["radius"].items():
-        L.append(f"    readonly property int radius{key[:1].upper() + key[1:]}: {v}")
+    for key, src, why in ENGINE_DERIVED:
+        L.append(f"    readonly property color {key}: derived.{src} // {why}")
+    for key, (v, why) in MEDIA.items():
+        L.append(f'    readonly property color {key}: "{v}" // {why}')
+    L += ["", "    // ---- radius / spacing / control sizes (derived from the radius and density primitives) ----"]
+    for key in ENGINE_NUMBERS:
+        L.append(f"    readonly property int {key}: derived.{key}")
     L.append("    readonly property int radiusFull: 9999")
-    L += ["", "    // ---- spacing (derived, 4 px grid) ----"]
-    L += [f"    readonly property int {k}: {v}" for k, v in SPACING.items()]
-    L += ["", "    // ---- type scale in px (derived) ----"]
+    L += ["", "    // ---- layout ----"]
+    L += [f"    readonly property int {k}: {v}" for k, v in LAYOUT.items()]
+    L += ["", "    // ---- type scale in px ----"]
     L += [f"    readonly property int {k}: {v}" for k, v in TYPE.items()]
     L += [
-        "    // resolved by hxui::init() from the token stack; empty = application default font",
-        "    property string fontSans: Qt.application.font.family",
-        "    property string fontMono: HxUtil.monoFamily",
+        "    // the theme's fonts.ui / fonts.mono, else what hxui::init() resolved from the token stack",
+        '    property string fontSans: derived.fontUi !== "" ? derived.fontUi : Qt.application.font.family',
+        '    property string fontMono: derived.fontMono !== "" ? derived.fontMono : HxUtil.monoFamily',
         "",
-        "    // ---- motion (HX-UI); 0 under reduced motion so every Behavior lands on its end state at once ----",
+        "    // ---- motion (motion primitive); 0 under reduced motion so every Behavior lands on its end state ----",
     ]
-    for key, v in tokens["motion"]["duration"].items():
-        L.append(f"    readonly property int dur{key[:1].upper() + key[1:]}: reducedMotion ? 0 : {v}")
+    for key in ("durFast", "durBase", "durSlow"):
+        L.append(f"    readonly property int {key}: reducedMotion ? 0 : derived.{key}")
     for key, v in tokens["motion"]["easing"].items():
         # QML BezierSpline wants the curve's control points followed by its end point (1, 1)
         L.append(f"    readonly property var ease{camel('-' + key)}: [{', '.join(str(x) for x in v)}, 1, 1]")
+    L.append("    readonly property var easeOutCubic: [0.33, 1, 0.68, 1, 1, 1]")
     L += ["}", ""]
     return "\n".join(L)
 
@@ -206,7 +330,8 @@ def main() -> int:
     if tokens.get("$schema") != "hx-ui-tokens/1":
         print(f"unexpected schema {tokens.get('$schema')!r}", file=sys.stderr)
         return 2
-    files = {"Theme.qml": render_theme(tokens, src.name), "theme_fonts.h": render_fonts(tokens)}
+    files = {"Theme.qml": render_theme(tokens, src.name), "theme_fonts.h": render_fonts(tokens),
+             "theme_presets.h": render_presets(tokens)}
     stale = []
     for name, text in files.items():
         path = out / name

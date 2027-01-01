@@ -1,4 +1,5 @@
-// Gallery window: AppWindow + Sidebar + one page per component group. Also the screenshot script
+// Gallery window: AppWindow + Sidebar grouped as 布局 / 组件 / 面板 / 整体, a Workbench inspector, a Ctrl+K page
+// switcher and the 外观 page that edits the theme primitives live. Also the screenshot script
 // (shotList / prepareShot / finishShot) the C++ Shooter drives.
 import QtQuick
 import QtQuick.Layouts
@@ -11,88 +12,103 @@ AppWindow {
     property int page: 0
     property bool shooting: false
 
+    readonly property var groups: ["布局", "组件", "面板", "整体"]
     readonly property var pages: [
-        { title: "概览", icon: "layout-dashboard", file: "overview" },
-        { title: "按钮与输入", icon: "sliders-horizontal", file: "controls" },
-        { title: "数据展示", icon: "table", file: "data" },
-        { title: "反馈与浮层", icon: "bell", file: "feedback" },
-        { title: "编辑与详情", icon: "code", file: "editor" },
-        { title: "自动更新", icon: "download", file: "update" },
-        { title: "图标", icon: "sparkles", file: "icons" },
-        { title: "桌面", icon: "monitor", file: "desktop" },
-        { title: "品牌图标", icon: "tag", file: "brands" },
-        { title: "拓扑", icon: "route", file: "topology" },
-        { title: "看图", icon: "image", file: "viewer" },
-        { title: "播放器", icon: "play", file: "player" },
-        { title: "灵动岛", icon: "audio-lines", file: "island" },
-        { title: "桌面通知", icon: "bell", file: "notices" },
-        { title: "文件", icon: "folder-tree", file: "files" },
-        { title: "检查与链路", icon: "shield-check", file: "checks" },
-        { title: "竖排标签", icon: "panel-left", file: "tabs" },
-        { title: "分栏", icon: "layout-grid", file: "split" },
-        { title: "任务", icon: "layers", file: "tasks" },
-        { title: "预览", icon: "eye", file: "preview" }
+        { group: 0, title: "布局原语", icon: "layout-grid", file: "layout" },
+        { group: 0, title: "分栏", icon: "panel-right", file: "split" },
+        { group: 0, title: "竖排标签", icon: "panel-left", file: "tabs" },
+        { group: 1, title: "按钮与输入", icon: "sliders-horizontal", file: "controls" },
+        { group: 1, title: "数据展示", icon: "table", file: "data" },
+        { group: 1, title: "反馈与浮层", icon: "bell", file: "feedback" },
+        { group: 1, title: "编辑与详情", icon: "code", file: "editor" },
+        { group: 1, title: "图标", icon: "sparkles", file: "icons" },
+        { group: 1, title: "品牌图标", icon: "tag", file: "brands" },
+        { group: 1, title: "检查与链路", icon: "shield-check", file: "checks" },
+        { group: 2, title: "性能概览", icon: "gauge", file: "overview" },
+        { group: 2, title: "自动更新", icon: "download", file: "update" },
+        { group: 2, title: "拓扑", icon: "route", file: "topology" },
+        { group: 2, title: "看图", icon: "image", file: "viewer" },
+        { group: 2, title: "播放器", icon: "play", file: "player" },
+        { group: 2, title: "灵动岛", icon: "audio-lines", file: "island" },
+        { group: 2, title: "桌面通知", icon: "inbox", file: "notices" },
+        { group: 2, title: "文件", icon: "folder-tree", file: "files" },
+        { group: 2, title: "任务", icon: "layers", file: "tasks" },
+        { group: 2, title: "预览", icon: "eye", file: "preview" },
+        { group: 2, title: "桌面", icon: "monitor", file: "desktop" },
+        { group: 3, title: "应用外壳", icon: "app-window", file: "shell" },
+        { group: 3, title: "外观", icon: "palette", file: "appearance" }
     ]
+    function indexOf(file) { return pages.findIndex(p => p.file === file); }
 
     width: shooting ? 1268 : 1200
     height: shooting ? 828 : 780
     visible: true
     title: "HX-UI Qt Gallery"
-    titleText: "HX-UI-Qt " + HxUtil.version + "  ·  HX-UI tokens " + HxUtil.tokensVersion
-    Component.onCompleted: Theme.mode = startTheme
+    titleCrumbs: [groups[pages[page].group], pages[page].title]
+    commandPalette: jump
+    workbench: Inspector { current: win.pages[win.page] }
+    Component.onCompleted: {
+        Theme.mode = startTheme;
+        if (!shooting)
+            Theme.engine.persistent = true; // the 外观 page's edits survive a restart
+    }
 
     titleLeading: [
         IconButton {
             iconName: "panel-left"
+            size: Theme.controlHeightSm
             tip: win.sidebar.collapsed ? "展开侧栏" : "收起侧栏"
-            onClicked: win.sidebar.collapsed = !win.sidebar.collapsed
+            onClicked: win.toggleSidebar()
         }
     ]
     titleActions: [
         IconButton {
+            iconName: "search"
+            size: Theme.controlHeightSm
+            tip: "跳转 (Ctrl+K)"
+            onClicked: win.openCommandPalette()
+        },
+        IconButton {
             iconName: Theme.dark ? "sun" : "moon"
+            size: Theme.controlHeightSm
             tip: Theme.dark ? "亮色" : "暗色"
             onClicked: Theme.mode = Theme.dark ? "light" : "dark"
         },
         IconButton {
-            id: brandButton
-            iconName: "palette"
-            tip: "品牌色"
-            onClicked: brandMenu.popup(brandButton, 0, brandButton.height + 4)
+            iconName: "panel-right"
+            size: Theme.controlHeightSm
+            active: win.workbenchOpen
+            tip: win.workbenchOpen ? "收起检查器" : "打开检查器"
+            onClicked: win.toggleWorkbench()
         }
     ]
-
-    Menu {
-        id: brandMenu
-        MenuItem { text: "默认 (HX-UI)"; checkable: true; checked: Theme.skin === "default" && Theme.brandOverride.a === 0; onTriggered: { Theme.brandOverride = "transparent"; Theme.skin = "default"; } }
-        MenuItem { text: "Emerald"; checkable: true; checked: Theme.skin === "emerald" && Theme.brandOverride.a === 0; onTriggered: { Theme.brandOverride = "transparent"; Theme.skin = "emerald"; } }
-        MenuItem { text: "Rose"; checkable: true; checked: Theme.skin === "rose" && Theme.brandOverride.a === 0; onTriggered: { Theme.brandOverride = "transparent"; Theme.skin = "rose"; } }
-        MenuItem { text: "Amber"; checkable: true; checked: Theme.skin === "amber" && Theme.brandOverride.a === 0; onTriggered: { Theme.brandOverride = "transparent"; Theme.skin = "amber"; } }
-        MenuSeparator {}
-        MenuItem { text: "Studio 粉 (宿主覆盖)"; iconName: "heart"; onTriggered: Theme.brandOverride = "#ff88ff" }
-    }
 
     sidebar: Sidebar {
         appName: "HX-UI Qt"
         appVersion: "v" + HxUtil.version
         appIcon: Demo.icon
-        SidebarSection { text: "组件" }
         Repeater {
-            model: win.pages
-            delegate: SidebarItem {
-                required property var modelData
+            model: win.groups
+            delegate: ColumnLayout {
+                id: group
                 required property int index
-                text: modelData.title
-                iconName: modelData.icon
-                selected: win.page === index
-                onClicked: win.page = index
+                required property string modelData
+                Layout.fillWidth: true
+                spacing: 1
+                SidebarSection { text: group.modelData; Layout.topMargin: group.index === 0 ? Theme.space1 : Theme.space4 }
+                Repeater {
+                    model: win.pages.map((p, i) => Object.assign({ index: i }, p)).filter(p => p.group === group.index)
+                    delegate: SidebarItem {
+                        required property var modelData
+                        text: modelData.title
+                        iconName: modelData.icon
+                        selected: win.page === modelData.index
+                        onClicked: win.page = modelData.index
+                    }
+                }
             }
         }
-        SidebarSection { text: "示例分组" }
-        SidebarItem { text: "HXLoLi Studio"; image: Demo.studioIcon; count: 12 }
-        SidebarItem { text: "HX Proxy"; image: Demo.icon; count: 3; badge: "新" }
         footer: [
-            SidebarItem { text: "设置与性能"; iconName: "gauge"; onClicked: win.page = 0 },
             SidebarItem { text: "关于"; iconName: "info"; onClicked: about.open() }
         ]
     }
@@ -101,8 +117,14 @@ AppWindow {
     Loader {
         id: pageLoader
         anchors.fill: parent
-        sourceComponent: [overview, controls, data, feedback, editor, update, icons, desktop, brands, topology, viewer, player, island, notices, filesPage, checks, tabsPage, splitPage, tasks, preview][win.page]
+        sourceComponent: ({
+            layout: layoutPage, split: splitPage, tabs: tabsPage, controls: controls, data: data, feedback: feedback,
+            editor: editor, icons: icons, brands: brands, checks: checks, overview: overview, update: update,
+            topology: topology, viewer: viewer, player: player, island: island, notices: notices, files: filesPage,
+            tasks: tasks, preview: preview, desktop: desktop, shell: shell, appearance: appearance
+        })[win.pages[win.page].file]
     }
+    Component { id: layoutPage; LayoutPage {} }
     Component { id: overview; OverviewPage { live: !win.shooting && win.visible } }
     Component { id: controls; ControlsPage {} }
     Component { id: data; DataPage {} }
@@ -123,14 +145,24 @@ AppWindow {
     Component { id: splitPage; SplitPage {} }
     Component { id: tasks; TasksPage {} }
     Component { id: preview; PreviewPage {} }
+    Component { id: shell; ShellPage { window: win } }
+    Component { id: appearance; AppearancePage {} }
+
+    GalleryPalette {
+        id: jump
+        pages: win.pages
+        groups: win.groups
+        onPicked: i => win.page = i
+    }
 
     Dialog {
         id: about
         title: "HX-UI Qt"
-        iconName: "sparkles"
-        text: "HX-UI 的 Qt Quick 版本: 同一套令牌 (颜色, 圆角, 动效), 组件只在这里维护, 各个桌面程序共用."
+        iconName: "info"
+        text: "HX-UI 的 Qt Quick 版本: 主题由原语推导 (表面, 文字, 强调色, 对比度, 圆角, 密度, 动效), 组件只在这里维护, 各个桌面程序共用."
         KeyValueRow { key: "版本"; value: HxUtil.version; mono: true }
         KeyValueRow { key: "HX-UI 令牌"; value: HxUtil.tokensVersion; mono: true }
+        KeyValueRow { key: "主题"; value: Theme.engine.name }
         KeyValueRow { key: "图标"; value: "Lucide (ISC) · Simple Icons (CC0) · lobe-icons (MIT)" }
         buttons: [ Button { text: "好的"; kind: "primary"; onClicked: about.close() } ]
     }
@@ -143,26 +175,31 @@ AppWindow {
                 out.push({ theme: theme, page: i, file: theme + "-" + String(i + 1).padStart(2, "0") + "-" + pages[i].file });
             // extras are numbered after the pages, so a new page never collides with them
             const extras = [
-                { page: 3, extra: "dialog", file: "dialog" }, { page: 2, extra: "menu", file: "menu" },
-                { page: 3, extra: "toasts", file: "toasts", wait: 700 }, { page: 1, extra: "pink", file: "host-brand" },
-                { page: 0, extra: "chartHover", file: "chart-hover" }, { page: 8, extra: "wall", file: "brand-wall" },
-                { page: 9, extra: "pin", file: "topology-hover" }, { page: 9, extra: "fold", file: "topology-fold" },
-                { page: 2, extra: "collapsed", file: "sidebar-collapsed" },
-                { page: 11, extra: "tracks", file: "player-tracks", wait: 600 },
-                { page: 12, extra: "menu", file: "island-menu" },
-                { page: 13, extra: "notices", file: "notices-live", wait: 600 },
-                { page: 11, extra: "barPopup", file: "player-bar-episodes", wait: 600 },
-                { page: 12, extra: "lyrics", file: "island-lyrics", wait: 600 },
-                { page: 15, extra: "flow", file: "checks-flowing", wait: 400 },
-                { page: 19, extra: "preview", file: "preview-open", wait: 500 },
-                { page: 14, extra: "menu", file: "files-menu", wait: 300 },
-                { page: 14, extra: "rename", file: "files-rename" },
-                { page: 10, extra: "rename", file: "viewer-rename", wait: 400 },
-                { page: 14, extra: "openWith", file: "files-open-with", wait: 500 },
-                { page: 10, extra: "check", file: "viewer-check", wait: 400 },
-                { page: 5, extra: "compare", file: "update-compare", wait: 400 }
+                { on: "feedback", extra: "dialog", file: "dialog" }, { on: "data", extra: "menu", file: "menu" },
+                { on: "feedback", extra: "toasts", file: "toasts", wait: 700 }, { on: "controls", extra: "pink", file: "host-brand" },
+                { on: "overview", extra: "chartHover", file: "chart-hover" }, { on: "brands", extra: "wall", file: "brand-wall" },
+                { on: "topology", extra: "pin", file: "topology-hover" }, { on: "topology", extra: "fold", file: "topology-fold" },
+                { on: "data", extra: "collapsed", file: "sidebar-collapsed" },
+                { on: "player", extra: "tracks", file: "player-tracks", wait: 600 },
+                { on: "island", extra: "menu", file: "island-menu" },
+                { on: "notices", extra: "notices", file: "notices-live", wait: 600 },
+                { on: "player", extra: "barPopup", file: "player-bar-episodes", wait: 600 },
+                { on: "island", extra: "lyrics", file: "island-lyrics", wait: 600 },
+                { on: "checks", extra: "flow", file: "checks-flowing", wait: 400 },
+                { on: "preview", extra: "preview", file: "preview-open", wait: 500 },
+                { on: "files", extra: "menu", file: "files-menu", wait: 300 },
+                { on: "files", extra: "rename", file: "files-rename" },
+                { on: "viewer", extra: "rename", file: "viewer-rename", wait: 400 },
+                { on: "files", extra: "openWith", file: "files-open-with", wait: 500 },
+                { on: "viewer", extra: "check", file: "viewer-check", wait: 400 },
+                { on: "update", extra: "compare", file: "update-compare", wait: 400 },
+                { on: "shell", extra: "workbench", file: "shell-workbench" },
+                { on: "shell", extra: "palette", file: "shell-palette", wait: 300 },
+                { on: "appearance", extra: "preset", file: "appearance-graphite" },
+                { on: "appearance", extra: "compact", file: "appearance-compact" },
+                { on: "layout", extra: "translucent", file: "layout-translucent" }
             ];
-            extras.forEach((e, k) => out.push(Object.assign({}, e, { theme: theme,
+            extras.forEach((e, k) => out.push(Object.assign({}, e, { theme: theme, page: indexOf(e.on),
                 file: theme + "-" + String(pages.length + k + 1).padStart(2, "0") + "-" + e.file })));
         }
         return out;
@@ -170,30 +207,40 @@ AppWindow {
     function prepareShot(shot) {
         Theme.mode = shot.theme;
         page = shot.page;
-        if (shot.extra === "dialog") pageLoader.item.openConfirm();
-        else if (shot.extra === "menu") pageLoader.item.openMenu();
-        else if (shot.extra === "toasts") pageLoader.item.burst();
-        else if (shot.extra === "chartHover") pageLoader.item.pinHover();
-        else if (shot.extra === "wall") pageLoader.item.showWall();
-        else if (shot.extra === "pin") pageLoader.item.pin();
-        else if (shot.extra === "fold") pageLoader.item.showFold();
+        const it = pageLoader.item;
+        if (shot.extra === "dialog") it.openConfirm();
+        else if (shot.extra === "menu") it.openMenu();
+        else if (shot.extra === "toasts") it.burst();
+        else if (shot.extra === "chartHover") it.pinHover();
+        else if (shot.extra === "wall") it.showWall();
+        else if (shot.extra === "pin") it.pin();
+        else if (shot.extra === "fold") it.showFold();
         else if (shot.extra === "collapsed") sidebar.collapsed = true;
-        else if (shot.extra === "tracks") pageLoader.item.openTracks();
-        else if (shot.extra === "notices") pageLoader.item.seed();
-        else if (shot.extra === "barPopup") pageLoader.item.openBarPopup();
-        else if (shot.extra === "lyrics") pageLoader.item.showLyrics();
-        else if (shot.extra === "flow") pageLoader.item.running = true;
-        else if (shot.extra === "check") pageLoader.item.showCheck();
-        else if (shot.extra === "compare") pageLoader.item.showCompare();
-        else if (shot.extra === "preview") pageLoader.item.openPreview();
-        else if (shot.extra === "rename") pageLoader.item.openRename();
-        else if (shot.extra === "openWith") pageLoader.item.openWith();
+        else if (shot.extra === "tracks") it.openTracks();
+        else if (shot.extra === "notices") it.seed();
+        else if (shot.extra === "barPopup") it.openBarPopup();
+        else if (shot.extra === "lyrics") it.showLyrics();
+        else if (shot.extra === "flow") it.running = true;
+        else if (shot.extra === "check") it.showCheck();
+        else if (shot.extra === "compare") it.showCompare();
+        else if (shot.extra === "preview") it.openPreview();
+        else if (shot.extra === "rename") it.openRename();
+        else if (shot.extra === "openWith") it.openWith();
         else if (shot.extra === "pink") Theme.brandOverride = "#ff88ff"; // a host brand, e.g. Studio's pink
+        else if (shot.extra === "workbench") workbenchOpen = true;
+        else if (shot.extra === "palette") jump.open();
+        else if (shot.extra === "preset") Theme.engine.applyPreset("Graphite");
+        else if (shot.extra === "compact") { Theme.engine.setPrimitive(shot.theme, "density", "compact"); Theme.engine.setPrimitive(shot.theme, "radius", 20); }
+        else if (shot.extra === "translucent") Theme.engine.setPrimitive(shot.theme, "translucentSidebar", true);
     }
     function finishShot(shot) {
         if (pageLoader.item && pageLoader.item.closeAll) pageLoader.item.closeAll();
         clearToasts();
+        jump.close();
         sidebar.collapsed = false;
+        workbenchOpen = false;
         Theme.brandOverride = "transparent";
+        if (Theme.engine.modified || Theme.engine.presetName !== "HX")
+            Theme.engine.applyPreset("HX");
     }
 }

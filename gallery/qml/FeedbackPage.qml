@@ -16,7 +16,7 @@ Page {
     title: "反馈与浮层"
     subtitle: "提示条, 通知, 进度, 空状态与对话框. 浮层画在窗口 overlay 上, 不会被卡片裁掉."
 
-    Section {
+    Demo {
         name: "Banner"
         note: "info / success / warning / error; 可带操作与关闭"
         Banner { tone: "info"; title: "发现新版本 0.5.0"; text: "包含 TUN 模式与新的节点卡片."; actionText: "查看" }
@@ -28,7 +28,7 @@ Page {
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.space4
-        Section {
+        Demo {
             name: "Toaster · Tooltip"
             note: "窗口底部 (或 toastPosition: top 时顶部) 堆叠的短通知, 可带一个操作按钮如 撤销; 悬停提示延迟出现"
             Layout.preferredWidth: 1
@@ -42,7 +42,7 @@ Page {
                 Button { text: "悬停看提示"; kind: "ghost"; tip: "提示画在窗口 overlay 上" }
             }
         }
-        Section {
+        Demo {
             name: "ProgressBar · SegmentBar · Spinner"
             note: "确定进度与不确定进度; 分段条按比例分成几份 (悬停看每份); 只在可见时转动"
             Layout.preferredWidth: 1
@@ -73,7 +73,7 @@ Page {
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.space4
-        Section {
+        Demo {
             name: "EmptyState"
             note: "列表或页面为空时"
             Layout.preferredWidth: 1
@@ -90,7 +90,7 @@ Page {
                 onAction: form.open()
             }
         }
-        Section {
+        Demo {
             name: "Dialog · ConfirmDialog"
             note: "模态对话框: Esc 或点背景关闭; 危险操作用红色确认"
             Layout.preferredWidth: 1
