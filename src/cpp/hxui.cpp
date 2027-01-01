@@ -4,6 +4,7 @@
 #include "util.h"
 
 #include <QFont>
+#include <QQuickWindow>
 
 namespace hxui {
 
@@ -20,6 +21,13 @@ void init(QGuiApplication &app) {
         f.setFamilies(families);
         f.setHintingPreference(QFont::PreferNoHinting);
         app.setFont(f);
+    }
+    // Default render type of every Text / Label / TextField (HxUtil::textRenderType, DESIGN.md "crispness"):
+    // native glyphs on Linux/Windows stay one-pixel sharp at 1.5x / 1.7x where distance fields look soft.
+    switch (HxUtil::textRenderType()) {
+    case 1: QQuickWindow::setTextRenderType(QQuickWindow::NativeTextRendering); break;
+    case 2: QQuickWindow::setTextRenderType(QQuickWindow::CurveTextRendering); break;
+    default: QQuickWindow::setTextRenderType(QQuickWindow::QtTextRendering); break;
     }
 }
 

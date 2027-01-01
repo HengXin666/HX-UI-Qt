@@ -21,6 +21,8 @@ class HxUtil : public QObject {
     // family + every installed CJK / script / emoji / symbol fallback (fonts.h); bind to font.families
     Q_PROPERTY(QStringList sansFamilies READ sansFamilies CONSTANT)
     Q_PROPERTY(QStringList monoFamilies READ monoFamilies CONSTANT)
+    // Text.RenderType every text item uses (hxui::init() also makes it the window default): see textRenderType()
+    Q_PROPERTY(int textRenderType READ textRenderType CONSTANT)
 public:
     explicit HxUtil(QObject *parent = nullptr) : QObject(parent) {}
 
@@ -54,6 +56,10 @@ public:
     static QString sansFamily();
     static QStringList sansFamilies();
     static QStringList monoFamilies();
+    // HXUI_TEXT_RENDER=native|qt|curve wins; else NativeRendering (FreeType glyphs rasterised at the device size,
+    // unhinted) on Linux and Windows, where distance-field text smears at 12-14 px under fractional scaling,
+    // and QtRendering elsewhere. Values are QML Text.RenderType (0 Qt, 1 Native, 2 Curve).
+    static int textRenderType();
 };
 
 } // namespace hxui

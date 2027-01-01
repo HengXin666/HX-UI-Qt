@@ -148,6 +148,15 @@ QtObject {
     // the theme's fonts.ui / fonts.mono, else what hxui::init() resolved from the token stack
     property string fontSans: derived.fontUi !== "" ? derived.fontUi : Qt.application.font.family
     property string fontMono: derived.fontMono !== "" ? derived.fontMono : HxUtil.monoFamily
+    // Text.RenderType the library uses (HxUtil.textRenderType; hxui::init() makes it the window default too)
+    readonly property int textRenderType: HxUtil.textRenderType
+
+    // ---- crispness: one device pixel in logical units, for dividers and outer borders ----
+    // pixelRatio follows the primary screen; a window on another screen may set it from Screen.devicePixelRatio.
+    property real pixelRatio: Qt.application.screens.length > 0 ? Qt.application.screens[0].devicePixelRatio : 1
+    readonly property real hairline: 1 / Math.max(1, pixelRatio)
+    // snap a logical coordinate to the device pixel grid (x: Theme.snap(...)), so a hairline lands on one row
+    function snap(v) { return Math.round(v * pixelRatio) / pixelRatio }
 
     // ---- motion (motion primitive); 0 under reduced motion so every Behavior lands on its end state ----
     readonly property int durFast: reducedMotion ? 0 : derived.durFast

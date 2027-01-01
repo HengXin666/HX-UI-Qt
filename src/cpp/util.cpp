@@ -162,4 +162,19 @@ int HxUtil::missingGlyphs(const QString &text) { return fonts::coverage(text, QG
 QString HxUtil::fontReport() { return fonts::report(); }
 QStringList HxUtil::monoFamilies() { return fonts::monoFamilies(); }
 
+int HxUtil::textRenderType() {
+    const QByteArray env = qgetenv("HXUI_TEXT_RENDER").trimmed().toLower();
+    if (env == "qt")
+        return 0;
+    if (env == "native")
+        return 1;
+    if (env == "curve")
+        return 2;
+#if defined(Q_OS_LINUX) || defined(Q_OS_WIN)
+    return 1;
+#else
+    return 0;
+#endif
+}
+
 } // namespace hxui
