@@ -206,6 +206,7 @@ python3 tools/gen_theme.py
 | Input | `TextField`, `SearchField`, `PathBar`, `CodeEditor` |
 | Display | `Icon`, `BrandIcon` (+ `HxBrands`, C++), `LatencyPill`, `Badge`, `Avatar`, `Tooltip`, `ProgressBar`, `Spinner`, `EmptyState`, `Banner`, `StatusLine` |
 | Overlays | `Toaster`, `Dialog`, `ConfirmDialog`, `Menu`, `MenuItem`, `MenuSeparator` |
+| Panels | `CommandPalette` (+ `HxFuzzy`, C++), `Inspector`, `SettingsPage`, `SettingsSection`, `SettingsGroup`, `ThemeEditor`, `ThemePreview`, `ThemePresetCard`, `ThemeShare`, `ColorField`, `ColorPicker` |
 | Desktop notices | `NoticeHost` (C++: screen choice, corner placement, stacking, island handoff), `NoticeWindow`, `NoticeStack`, `NoticeCard`, `NoticeHandoff` / `ScriptedHandoff` (C++) |
 | Media | `ZoomPanView`, `ThumbnailGrid`, `SeekBar`, `MediaControlBar`, `AutoHideOverlay`, `PlayerBar`, `MediaTopBar`, `MediaScrim`, `MediaOsd`, `MediaPopup`, `MediaOptionList`, `MediaEpisodeGrid`, `MediaTextButton`, `MediaVolumeButton`, `MediaUpNextChip`, `LyricsView` |
 | Update | `HxUpdater`, `HxReleaseNotes` (C++), `UpdateStatus`, `UpdateBanner`, `ReleaseNotesView`, `ReleaseCompareView`, `MarkdownLabel`; `HxUi::UpdateCore`: swap guard, `StateFile`, `migrateSqlite` |
@@ -400,6 +401,17 @@ AppImage apps; ship it as a release asset next to the AppImage. It downloads a r
 `<App>.AppImage` symlink with one rename, keeps 3 builds per app in `.old/`, writes the same swap record, and with
 `--unit` restarts the systemd user unit and rolls back when it does not stay up (or, with `--wait-confirm`, does not
 confirm). `rollback` and `status` subcommands; the header lists every option.
+
+## 试用 gallery
+
+不用自己编译: 打开仓库 Actions 里最新一次成功的 `ci` 运行, 下载 `hxui-gallery-appimage` 产物 (x86_64 Linux), 解压后
+
+```sh
+chmod +x hxui-gallery-x86_64.AppImage
+./hxui-gallery-x86_64.AppImage                  # --theme light 以亮色启动
+```
+
+Ctrl+K 打开命令面板跳到任意页面; "外观" 页里改的主题会保存下来. 没有 FUSE 的系统加 `--appimage-extract-and-run`.
 
 ## Gallery and screenshots
 
