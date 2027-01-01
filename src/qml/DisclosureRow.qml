@@ -44,6 +44,7 @@ B.AbstractButton {
                 name: root.leadingChevron === "down" ? "chevron-down" : "chevron-right"
                 size: 12
                 color: root.iconColor
+                alignText: label
             }
             Icon {
                 visible: root.iconName !== ""
@@ -51,6 +52,7 @@ B.AbstractButton {
                 name: root.iconName
                 size: root.iconSize
                 color: root.iconColor
+                alignText: label
             }
             Text {
                 id: label
@@ -70,6 +72,7 @@ B.AbstractButton {
                 name: root.chevron === "down" ? "chevron-down" : "chevron-right"
                 size: 13
                 color: Theme.textFaint
+                alignText: label
             }
         }
     }

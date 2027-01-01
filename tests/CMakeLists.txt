@@ -122,3 +122,10 @@ set_tests_properties(tst_commandpalette PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=
 # handing the wheel on at their edge, code / scroll bar moves winning, reduced motion jumping
 hxui_add_test(tst_smoothscroll tst_smoothscroll.cpp)
 hxui_link(tst_smoothscroll)
+
+# icon centred on the visual centre of its text at fractional scales (1.6 and 1.7), device-pixel drawn sizes
+hxui_add_test(tst_iconalign tst_iconalign.cpp)
+hxui_link(tst_iconalign)
+set_tests_properties(tst_iconalign PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HXUI_REDUCED_MOTION=0;QT_SCALE_FACTOR=1.6")
+add_test(NAME tst_iconalign_1_7 COMMAND tst_iconalign)
+set_tests_properties(tst_iconalign_1_7 PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HXUI_REDUCED_MOTION=0;QT_SCALE_FACTOR=1.7")

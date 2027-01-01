@@ -92,8 +92,10 @@ RowLayout {
                             size: 14
                             strokeWidth: 1.6
                             color: tab.current ? Theme.textPrimary : Theme.textSecondary
+                            alignText: tabLabel
                         }
                         Text {
+                            id: tabLabel
                             anchors.verticalCenter: parent.verticalCenter
                             text: tab.modelData.title
                             color: tab.current || tab.hovered ? Theme.textPrimary : Theme.textSecondary

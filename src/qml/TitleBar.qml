@@ -133,8 +133,9 @@ Item {
                     size: 13
                     strokeWidth: 1.6
                     color: Theme.link
+                    alignText: chipLabel
                 }
-                Text { text: bar.chip; color: Theme.link; font.pixelSize: Theme.fontCaption }
+                Text { id: chipLabel; anchors.verticalCenter: parent.verticalCenter; text: bar.chip; color: Theme.link; font.pixelSize: Theme.fontCaption }
             }
         }
         Text {

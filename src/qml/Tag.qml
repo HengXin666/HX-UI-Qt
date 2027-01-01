@@ -28,7 +28,7 @@ B.AbstractButton {
             id: row
             anchors.centerIn: parent
             spacing: 5
-            Icon { visible: root.iconName !== ""; name: root.iconName; size: 13; color: label.color }
+            Icon { visible: root.iconName !== ""; name: root.iconName; size: 13; color: label.color; alignText: label }
             Text {
                 id: label
                 text: root.text
@@ -40,6 +40,7 @@ B.AbstractButton {
                 visible: root.removable
                 name: "x"
                 size: 12
+                alignText: label
                 color: removeArea.containsMouse ? Theme.textPrimary : Theme.textFaint
                 MouseArea {
                     id: removeArea

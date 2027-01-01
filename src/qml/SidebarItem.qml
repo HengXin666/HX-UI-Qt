@@ -70,7 +70,10 @@ B.AbstractButton {
         Icon {
             visible: !nav.hasImage && nav.iconName !== ""
             Layout.alignment: nav.twoLine ? Qt.AlignTop : Qt.AlignVCenter
-            Layout.topMargin: nav.twoLine ? 2 : 0
+            // the drawing on the first line's visual centre (cap height), one line or two
+            objectName: "sidebarIcon"
+            textFont: label.font
+            shift: topFor(textCol.y + label.y + label.baselineOffset) - y
             name: nav.expandable && nav.expanded ? "chevron-down" : nav.iconName
             size: Theme.sidebarIconSize
             strokeWidth: 1.5
@@ -78,11 +81,13 @@ B.AbstractButton {
             Behavior on color { ColorAnimation { duration: Theme.durFast } }
         }
         ColumnLayout {
+            id: textCol
             Layout.fillWidth: nav.trailingIcon === ""
             Layout.alignment: Qt.AlignVCenter
             spacing: 3
             Text {
                 id: label
+                objectName: "sidebarLabel"
                 Layout.fillWidth: true
                 text: nav.text
                 color: nav.selected ? Theme.textPrimary : nav.hovered ? Theme.glassLabel : nav.inkColor

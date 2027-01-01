@@ -56,7 +56,7 @@ FocusScope {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: -2
                     spacing: 6
-                    Icon { visible: tab.isObj && !!tab.modelData.icon; name: tab.isObj ? (tab.modelData.icon || "") : ""; size: 14; color: label.color }
+                    Icon { visible: tab.isObj && !!tab.modelData.icon; name: tab.isObj ? (tab.modelData.icon || "") : ""; size: 14; color: label.color; alignText: label }
                     Text {
                         id: label
                         text: tab.isObj ? (tab.modelData.text || "") : tab.modelData

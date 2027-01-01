@@ -89,8 +89,10 @@ B.AbstractButton {
                 name: root.iconName
                 size: root.size === "sm" ? 14 : 15
                 color: root.ink
+                alignText: btnLabel
             }
             Text {
+                id: btnLabel
                 visible: root.text.length > 0
                 text: root.text
                 font: root.font

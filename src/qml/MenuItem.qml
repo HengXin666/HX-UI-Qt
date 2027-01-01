@@ -42,8 +42,10 @@ B.MenuItem {
             visible: (item.iconName !== "" && item.iconSource === "") || item.checkable
             size: 15
             color: item.checkable && item.checked ? Theme.textPrimary : item.danger ? Theme.destructive : Theme.textSecondary
+            alignText: menuLabel
         }
         Text {
+            id: menuLabel
             Layout.fillWidth: true
             text: item.text
             color: item.ink

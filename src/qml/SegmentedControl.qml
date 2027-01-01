@@ -67,7 +67,7 @@ FocusScope {
                     id: content
                     anchors.centerIn: parent
                     spacing: 6
-                    Icon { visible: seg.iconName !== ""; name: seg.iconName; size: 14; color: label.color }
+                    Icon { visible: seg.iconName !== ""; name: seg.iconName; size: 14; color: label.color; alignText: label }
                     Text {
                         id: label
                         text: seg.label

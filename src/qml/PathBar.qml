@@ -117,8 +117,10 @@ Item {
                                 size: 14
                                 color: Theme.mutedForeground
                                 anchors.verticalCenter: parent.verticalCenter
+                                alignText: segLabel
                             }
                             Text {
+                                id: segLabel
                                 text: crumb.index === 0 && root.rootLabel !== "" ? root.rootLabel
                                       : (root.lastPart(crumb.modelData) || "/")
                                 visible: text !== "/" || crumb.index !== 0 || root.rootIcon === ""

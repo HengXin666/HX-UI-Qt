@@ -83,6 +83,7 @@ B.AbstractButton {
                 name: root.titleIcon
                 size: 12
                 color: Theme.textFaint
+                alignText: titleText
             }
             Row {
                 id: tail
@@ -128,8 +129,8 @@ B.AbstractButton {
                     background: Rectangle { radius: Theme.radiusSm; color: Theme.brandSoft }
                     contentItem: Row {
                         spacing: 5
-                        Icon { anchors.verticalCenter: parent.verticalCenter; name: root.actionIcon; size: 12; color: Theme.brand }
-                        Text { anchors.verticalCenter: parent.verticalCenter; text: root.actionText; color: Theme.brand; font.pixelSize: Theme.fontCaption }
+                        Icon { anchors.verticalCenter: parent.verticalCenter; name: root.actionIcon; size: 12; color: Theme.brand; alignText: actionLabel }
+                        Text { id: actionLabel; anchors.verticalCenter: parent.verticalCenter; text: root.actionText; color: Theme.brand; font.pixelSize: Theme.fontCaption }
                     }
                 }
                 Icon {

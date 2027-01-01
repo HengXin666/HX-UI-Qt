@@ -23,18 +23,28 @@ ColumnLayout {
         Layout.topMargin: root.text.length > 0 ? 10 : 0
         Layout.bottomMargin: root.text.length > 0 ? 10 : 0
         spacing: Theme.space4
-        Icon {
+        // the icon's centre on the title's visual centre (cap height), whatever the hint under it adds
+        Item {
+            id: iconSlot
             visible: root.iconName !== ""
-            name: root.iconName
-            size: 16
-            color: Theme.textSecondary
-            Layout.alignment: Qt.AlignTop
-            Layout.topMargin: 1
+            implicitWidth: 16
+            Layout.fillHeight: true
+            Icon {
+                objectName: "settingIcon"
+                name: root.iconName
+                size: 16
+                color: Theme.textSecondary
+                textFont: title.font
+                y: topFor(texts.y + title.y + title.baselineOffset - iconSlot.y)
+            }
         }
         ColumnLayout {
+            id: texts
             Layout.fillWidth: true
             spacing: 3
             Text {
+                id: title
+                objectName: "settingTitle"
                 Layout.fillWidth: true
                 text: root.title
                 color: Theme.textPrimary
