@@ -100,7 +100,6 @@ Page {
                     LatencyPill { size: "sm"; quiet: true; delay: "timeout" }
                     LatencyPill { size: "sm"; quiet: true; delay: -1; testing: true }
                     LatencyPill { size: "sm"; quiet: true; delay: 86 }
-                    Text { text: "quiet: 未测 / 超时 灰色描边, 满屏死节点不刷红"; color: Theme.textFaint; font.pixelSize: Theme.fontCaption }
                 }
                 RowLayout {
                     spacing: Theme.space2
@@ -111,7 +110,6 @@ Page {
                         onClicked: { testing = true; liveTimer.restart(); }
                         Timer { id: liveTimer; interval: 900; onTriggered: { live.testing = false; live.step = (live.step + 1) % 6; } }
                     }
-                    Text { text: "点一下: 测速后换到下一档, 颜色过渡"; color: Theme.textFaint; font.pixelSize: Theme.fontCaption }
                 }
             }
 

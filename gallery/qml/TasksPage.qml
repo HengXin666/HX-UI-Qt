@@ -68,6 +68,7 @@ Page {
             Text { text: "模拟"; color: Theme.mutedForeground; font.pixelSize: Theme.fontCaption },
             Button { size: "sm"; kind: "ghost"; iconName: "refresh-cw"; text: "重置"; onClicked: page.reset() }
         ]
+        Inset { tone: "grouped"; padding: Theme.space2; Layout.fillWidth: true
         TaskPanel {
             Layout.fillWidth: true
             model: jobs
@@ -78,18 +79,20 @@ Page {
             onCancelRequested: i => { jobs.remove(i); page.recount(); }
             onUndoRequested: i => { win.toast("已撤销: " + jobs.get(i).title, "info"); jobs.remove(i); page.recount(); }
         }
+        }
     }
 
     Demo {
         name: "TaskPanel · 折叠"
         note: "collapsed: true 只留一行: 汇总文字和总进度 (overallProgress, 宿主给; -1 不显示进度条). 同一个模型, 两个面板一起更新"
+        Inset { tone: "grouped"; padding: Theme.space2; Layout.fillWidth: false; Layout.preferredWidth: 480
         TaskPanel {
             Layout.fillWidth: true
-            Layout.maximumWidth: 460
             model: jobs
             collapsed: true
             summary: page.summary
             overallProgress: page.overall
+        }
         }
     }
 }

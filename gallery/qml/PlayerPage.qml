@@ -39,31 +39,37 @@ Page {
     Demo {
         name: "SeekBar"
         note: "缓冲区间, 章节标记, 悬停时间与预览插槽, 拖动实时跳转, ← → 步进 (Shift ×6)"
-        SeekBar {
-            Layout.fillWidth: true
-            Layout.topMargin: Theme.space2
-            position: page.position
-            duration: page.duration
-            buffered: [{ start: 0, end: 820 }, { start: 1000, end: 1100 }]
-            chapters: page.chapters
-            onSeekRequested: s => page.position = s
-        }
-        RowLayout {
-            spacing: Theme.space4
-            Text {
-                text: "位置 " + HxUtil.formatDuration(page.position, page.duration) + " / " + HxUtil.formatDuration(page.duration)
-                color: Theme.mutedForeground
-                font.pixelSize: Theme.fontSmall
-                font.family: Theme.fontMono
+        InsetGroup {
+            SeekBar { // the bar itself leads the group, with room for the hover bubble
+                Layout.fillWidth: true
+                Layout.topMargin: Theme.space4
+                Layout.bottomMargin: Theme.space4
+                position: page.position
+                duration: page.duration
+                buffered: [{ start: 0, end: 820 }, { start: 1000, end: 1100 }]
+                chapters: page.chapters
+                onSeekRequested: s => page.position = s
             }
-            Text { text: "当作滑块 (音量):"; color: Theme.mutedForeground; font.pixelSize: Theme.fontSmall }
-            SeekBar {
-                Layout.preferredWidth: 160
-                position: page.volume
-                duration: 1
-                step: 0.05
-                formatTime: v => Math.round(v * 100) + "%"
-                onSeekRequested: v => page.volume = v
+            Divider {}
+            SettingRow {
+                title: "位置"
+                Text {
+                    text: HxUtil.formatDuration(page.position, page.duration) + " / " + HxUtil.formatDuration(page.duration)
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontSmall
+                    font.family: Theme.fontMono
+                }
+            }
+            SettingRow {
+                title: "音量"
+                SeekBar {
+                    Layout.preferredWidth: 180
+                    position: page.volume
+                    duration: 1
+                    step: 0.05
+                    formatTime: v => Math.round(v * 100) + "%"
+                    onSeekRequested: v => page.volume = v
+                }
             }
         }
     }
