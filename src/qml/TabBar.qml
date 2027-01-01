@@ -1,4 +1,4 @@
-// TabBar: a row of tabs with a sliding underline, for switching views inside a card or page (editor
+// TabBar: a row of tabs with a sliding ink underline (Theme easing), for switching views inside a card or page (editor
 // files, detail sections). Lighter than SegmentedControl, and fits many tabs.
 //   TabBar { model: ["Merge", { text: "Script", icon: "code", dot: true }]; currentIndex: 0; onActivated: i => ... }
 // model items: strings or { text, icon, dot, count }; `dot` marks unsaved / attention, `count` a number.
@@ -14,7 +14,7 @@ FocusScope {
     property bool line: true
     signal activated(int index)
 
-    implicitHeight: 34
+    implicitHeight: Theme.controlHeight + 4
     implicitWidth: row.implicitWidth
     activeFocusOnTab: true
 
@@ -27,7 +27,7 @@ FocusScope {
     Keys.onLeftPressed: select(currentIndex - 1)
     Keys.onRightPressed: select(currentIndex + 1)
 
-    Rectangle { visible: root.line; anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.border }
+    Rectangle { visible: root.line; anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.divider }
     Row {
         id: row
         height: parent.height
@@ -61,7 +61,7 @@ FocusScope {
                         text: tab.isObj ? (tab.modelData.text || "") : tab.modelData
                         font.pixelSize: Theme.fontBody
                         font.weight: tab.current ? Font.Medium : Font.Normal
-                        color: tab.current || area.containsMouse ? Theme.foreground : Theme.mutedForeground
+                        color: tab.current || area.containsMouse ? Theme.textPrimary : Theme.textSecondary
                         Behavior on color { ColorAnimation { duration: Theme.durFast } }
                     }
                     Text {
@@ -95,7 +95,7 @@ FocusScope {
         height: 2
         radius: 1
         anchors.bottom: parent.bottom
-        color: Theme.brand
+        color: Theme.textPrimary
         Behavior on x { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
         Behavior on width { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
     }

@@ -8,7 +8,7 @@ Rectangle {
     anchors.margins: -3
     color: "transparent"
     border.width: 2
-    border.color: Theme.ring
+    border.color: Theme.focusRing
     radius: Theme.radiusMd + 3
     visible: shown
 }

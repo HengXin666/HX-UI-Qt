@@ -27,7 +27,7 @@ B.Menu {
     property var model: null
     signal triggered(var id)
 
-    padding: 5
+    padding: 4
     margins: 8
     // as wide as the widest entry (a long label with its shortcut), 180 to 360 px
     readonly property real widest: {
@@ -45,9 +45,11 @@ B.Menu {
         implicitWidth: 180
         radius: Theme.radiusLg
     }
+    // grows from the corner it opened at (the trigger or the pointer): scale 0.96 -> 1 and a fade
+    transformOrigin: B.Popup.TopLeft
     enter: Transition {
         NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.durFast }
-        NumberAnimation { property: "scale"; from: 0.97; to: 1; duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }
+        NumberAnimation { property: "scale"; from: 0.96; to: 1; duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }
     }
     exit: Transition { NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Theme.durFast } }
 

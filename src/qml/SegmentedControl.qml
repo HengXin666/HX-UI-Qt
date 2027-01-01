@@ -1,4 +1,4 @@
-// SegmentedControl: pick one of a few options; a sliding thumb marks the current one.
+// SegmentedControl: pick one of a few options; a raised thumb slides to the current one (Theme easing).
 //   SegmentedControl { model: ["规则", "全局", "直连"]; currentIndex: 0; onActivated: i => mode = i }
 // model items may be strings or { text, icon } objects. Keyboard: Left / Right move the selection.
 import QtQuick
@@ -11,7 +11,7 @@ FocusScope {
     property string size: "md" // sm | md
     signal activated(int index)
 
-    readonly property int h: size === "sm" ? 28 : 32
+    readonly property int h: size === "sm" ? Theme.controlHeightSm : Theme.controlHeight
     implicitHeight: h
     implicitWidth: row.implicitWidth + 6
     activeFocusOnTab: true
@@ -30,7 +30,6 @@ FocusScope {
         anchors.fill: parent
         radius: Theme.radiusMd
         color: Theme.muted
-        border.color: Theme.border
         FocusRing { shown: root.activeFocus; radius: Theme.radiusMd + 3 }
     }
     Rectangle {
@@ -40,9 +39,10 @@ FocusScope {
         y: 3
         width: cur ? cur.width : 0
         height: root.h - 6
-        radius: Theme.radiusSm - 1
-        color: Theme.dark ? Theme.accent : Theme.card
-        border.color: Theme.border
+        radius: Math.max(2, Theme.radiusMd - 3)
+        color: Theme.dark ? Theme.pressed : Theme.background
+        border.width: Theme.dark ? 0 : 1
+        border.color: Theme.divider
         Behavior on x { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
         Behavior on width { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
     }
@@ -74,7 +74,7 @@ FocusScope {
                         visible: text.length > 0
                         font.pixelSize: root.size === "sm" ? Theme.fontSmall : Theme.fontBody
                         font.weight: seg.current ? Font.Medium : Font.Normal
-                        color: seg.current ? Theme.foreground : (area.containsMouse ? Theme.foreground : Theme.mutedForeground)
+                        color: seg.current || area.containsMouse ? Theme.textPrimary : Theme.textSecondary
                         Behavior on color { ColorAnimation { duration: Theme.durFast } }
                     }
                 }

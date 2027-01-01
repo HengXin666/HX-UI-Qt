@@ -64,7 +64,7 @@ Item {
         forceActiveFocus()
         if (!Theme.reducedMotion) {
             opacity = 0
-            scale = 0.94
+            scale = 0.96
             openAnim.restart()
         }
     }
@@ -108,7 +108,7 @@ Item {
     ParallelAnimation {
         id: openAnim
         OpacityAnimator { target: root; to: 1; duration: Theme.durFast }
-        ScaleAnimator { target: root; to: 1; duration: Theme.durBase; easing.type: Easing.OutBack; easing.overshoot: 1.2 }
+        ScaleAnimator { target: root; to: 1; duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }
     }
 
     Keys.onUpPressed: move(-1)

@@ -13,19 +13,19 @@ B.MenuItem {
     property string shortcut: ""
     property bool danger: false
 
-    implicitHeight: 32
+    implicitHeight: Theme.controlHeight - 2
     implicitWidth: row.implicitWidth + 24
-    leftPadding: 10
-    rightPadding: 10
-    readonly property color ink: !enabled ? Theme.textFaint : danger ? Theme.destructive : Theme.popoverForeground
+    leftPadding: 8
+    rightPadding: 8
+    readonly property color ink: !enabled ? Theme.textFaint : danger ? Theme.destructive : Theme.textPrimary
 
     background: Rectangle {
-        radius: Theme.radiusSm
+        radius: Math.max(3, Theme.radiusMd - 2)
         color: item.highlighted ? (item.danger ? Theme.destructiveSoft : Theme.popoverHover) : "transparent"
     }
     contentItem: RowLayout {
         id: row
-        spacing: 9
+        spacing: 8
         Image {
             visible: item.iconSource !== "" && !item.checkable
             source: visible ? item.iconSource : ""
@@ -40,7 +40,7 @@ B.MenuItem {
             name: item.checkable ? (item.checked ? "check" : "") : item.iconName
             visible: (item.iconName !== "" && item.iconSource === "") || item.checkable
             size: 15
-            color: item.checkable && item.checked ? Theme.brand : item.danger ? Theme.destructive : Theme.mutedForeground
+            color: item.checkable && item.checked ? Theme.textPrimary : item.danger ? Theme.destructive : Theme.textSecondary
         }
         Text {
             Layout.fillWidth: true

@@ -12,7 +12,7 @@ import QtQuick.Controls.Basic as B
 B.CheckBox {
     id: cb
     readonly property bool marked: checkState !== Qt.Unchecked
-    readonly property color fill: marked ? (hovered ? Theme.brandHover : Theme.brand) : (hovered ? Theme.hover : "transparent")
+    readonly property color fill: marked ? (hovered ? Theme.brandHover : Theme.brand) : (hovered ? Theme.hover : Theme.background)
     property bool ready: false // marks draw in only after creation, so the first frame is already in place
     Component.onCompleted: ready = true
 
@@ -26,18 +26,18 @@ B.CheckBox {
 
     indicator: Rectangle {
         objectName: "box"
-        implicitWidth: 18
-        implicitHeight: 18
+        implicitWidth: 16
+        implicitHeight: 16
         x: cb.leftPadding
         y: cb.topPadding + (cb.availableHeight - height) / 2
-        radius: Theme.radiusSm / 2
+        radius: Math.min(5, Math.max(2, Theme.radiusSm - 2))
         color: cb.fill
-        border.width: cb.marked ? 0 : 1.5
-        border.color: cb.hovered ? Theme.mutedForeground : Theme.textFaint
-        scale: cb.pressed ? 0.88 : 1
+        border.width: cb.marked ? 0 : 1
+        border.color: cb.hovered ? Theme.textFaint : Theme.input
+        scale: cb.pressed ? 0.9 : 1
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
         Behavior on border.color { ColorAnimation { duration: Theme.durFast } }
-        Behavior on scale { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeSpring } }
+        Behavior on scale { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOutCubic } }
         FocusRing { shown: cb.visualFocus; radius: parent.radius + 3 }
 
         // the tick's strokes only move rightwards, so widening a clip from the left draws it in stroke order
@@ -49,7 +49,7 @@ B.CheckBox {
             height: 12
             clip: true
             Behavior on width { enabled: cb.ready; NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
-            Icon { name: "check"; size: 12; strokeWidth: 3.5; color: Theme.brandForeground }
+            Icon { name: "check"; size: 12; strokeWidth: 3; color: Theme.brandForeground }
         }
         Rectangle {
             objectName: "dash"
@@ -66,7 +66,7 @@ B.CheckBox {
         leftPadding: cb.text !== "" ? cb.indicator.width + cb.spacing : cb.indicator.width
         text: cb.text
         font: cb.font
-        color: Theme.foreground
+        color: Theme.textPrimary
         elide: Text.ElideRight
         verticalAlignment: Text.AlignVCenter
     }

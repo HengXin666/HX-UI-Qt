@@ -1,6 +1,8 @@
 // StatTile: big number with a caption under it (Studio's 性能 metrics), optional unit and trend.
-//   StatTile { value: "25.0"; unit: "%"; caption: "当前"; tint: Theme.brand }
-//   trend: e.g. "+12%"; trendGood picks green (true) or red (false); empty hides it
+//   StatTile { value: "25.0"; unit: "%"; caption: "当前" }
+// Numbers are ink (tint defaults to Theme.textPrimary; tint a value only when it is a warning).
+//   trend: e.g. "+12%", shown as small secondary text after the value; trendGood tints only its arrow (success /
+//   danger); empty hides it
 // A value wider than the tile elides (full text in a tooltip) instead of running past the tile.
 import QtQuick
 import QtQuick.Layouts
@@ -10,7 +12,7 @@ ColumnLayout {
     property string value
     property string unit: ""
     property string caption: ""
-    property color tint: Theme.foreground
+    property color tint: Theme.textPrimary
     property string trend: ""
     property bool trendGood: true
     property int valueSize: Theme.fontStat
@@ -42,19 +44,28 @@ ColumnLayout {
         Text {
             visible: root.unit.length > 0
             text: root.unit
-            color: root.tint
-            opacity: 0.8
-            font.pixelSize: Math.round(root.valueSize * 0.64)
-            font.weight: Font.DemiBold
+            color: Theme.textSecondary
+            font.pixelSize: Math.round(root.valueSize * 0.6)
+            font.weight: Font.Medium
             Layout.alignment: Qt.AlignBaseline
         }
-        Badge {
+        Row {
             visible: root.trend.length > 0
-            text: root.trend
-            tone: root.trendGood ? "success" : "danger"
-            iconName: root.trend.startsWith("-") ? "arrow-down" : "arrow-up"
+            spacing: 2
             Layout.leftMargin: 6
-            Layout.alignment: Qt.AlignVCenter
+            Layout.alignment: Qt.AlignBaseline
+            Icon {
+                name: root.trend.startsWith("-") ? "arrow-down" : "arrow-up"
+                size: 12
+                color: root.trendGood ? Theme.success : Theme.destructive
+                anchors.verticalCenter: parent.verticalCenter
+            }
+            Text {
+                text: root.trend.replace(/^[+-]/, "")
+                color: Theme.textSecondary
+                font.pixelSize: Theme.fontSmall
+                font.features: { "tnum": 1 }
+            }
         }
     }
     Text {
@@ -63,7 +74,7 @@ ColumnLayout {
         elide: Text.ElideRight
         visible: text.length > 0
         text: root.caption
-        color: Theme.textFaint
-        font.pixelSize: Theme.fontCaption
+        color: Theme.textSecondary
+        font.pixelSize: Theme.fontSmall
     }
 }

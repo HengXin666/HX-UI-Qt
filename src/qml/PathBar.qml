@@ -19,7 +19,7 @@ Item {
     readonly property bool editing: field.visible
     signal activated(string path)
 
-    implicitHeight: 32
+    implicitHeight: Theme.controlHeight
     implicitWidth: 320
     activeFocusOnTab: true
     Keys.onReturnPressed: edit()
@@ -53,9 +53,10 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Theme.radiusMd
-        color: Theme.dark ? Theme.muted : Theme.card
+        color: field.visible ? Theme.background : Theme.muted
         border.width: 1
-        border.color: field.activeFocus || root.activeFocus ? Theme.ring : Theme.input
+        border.color: field.activeFocus || root.activeFocus ? Theme.focusRing : "transparent"
+        Behavior on color { ColorAnimation { duration: Theme.durFast } }
         Behavior on border.color { ColorAnimation { duration: Theme.durFast } }
     }
 
@@ -97,7 +98,7 @@ Item {
                     }
                     B.AbstractButton {
                         id: btn
-                        height: 26
+                        height: Theme.controlHeight - 6
                         anchors.verticalCenter: parent.verticalCenter
                         leftPadding: 6
                         rightPadding: 6
@@ -143,7 +144,7 @@ Item {
         font.pixelSize: Theme.fontBody
         font.family: Theme.fontMono
         color: Theme.foreground
-        selectionColor: Theme.brandSoft
+        selectionColor: Theme.accentSoft
         selectedTextColor: Theme.foreground
         placeholderText: root.placeholder
         placeholderTextColor: Theme.textFaint
@@ -194,7 +195,7 @@ Item {
                 onClicked: { field.text = modelData + "/"; field.forceActiveFocus(); root.refreshCompletions(); }
                 background: Rectangle {
                     radius: Theme.radiusSm
-                    color: opt.highlighted ? Theme.brandSoft : opt.hovered ? Theme.popoverHover : "transparent"
+                    color: opt.highlighted ? Theme.selected : opt.hovered ? Theme.popoverHover : "transparent"
                 }
                 contentItem: Text {
                     text: opt.modelData

@@ -1,4 +1,4 @@
-// Badge: small pill for a status, count or type.
+// Badge: small quiet label for a status, count or type: a soft fill, no border, a small radius.
 //   tone: neutral | brand | success | warning | danger | info;  solid: filled instead of tinted
 //   dot: a leading status dot;  iconName: a leading Lucide icon
 //   Badge { text: "UDP"; tone: "info" }   Badge { text: "3"; tone: "danger"; solid: true }
@@ -18,16 +18,14 @@ Rectangle {
         : tone === "warning" ? Theme.warning
         : tone === "danger" ? Theme.destructive
         : tone === "info" ? Theme.info
-        : Theme.mutedForeground
+        : Theme.textSecondary
     readonly property color ink: solid ? (tone === "brand" ? Theme.brandForeground : tone === "neutral" ? Theme.background : Theme.onSolid)
-                                       : (tone === "neutral" ? Theme.mutedForeground : toneColor)
+                                       : (tone === "neutral" ? Theme.textSecondary : toneColor)
 
-    implicitHeight: 20
-    implicitWidth: Math.max(implicitHeight, row.implicitWidth + 14)
-    radius: height / 2
-    color: solid ? toneColor : (tone === "neutral" ? Theme.muted : Qt.rgba(toneColor.r, toneColor.g, toneColor.b, 0.14))
-    border.width: solid ? 0 : 1
-    border.color: tone === "neutral" ? Theme.border : Qt.rgba(toneColor.r, toneColor.g, toneColor.b, 0.28)
+    implicitHeight: 18
+    implicitWidth: Math.max(implicitHeight, row.implicitWidth + 10)
+    radius: Math.min(height / 2, Math.max(3, Theme.radiusSm - 2))
+    color: solid ? toneColor : (tone === "neutral" ? Theme.muted : Qt.rgba(toneColor.r, toneColor.g, toneColor.b, Theme.dark ? 0.14 : 0.1))
 
     RowLayout {
         id: row

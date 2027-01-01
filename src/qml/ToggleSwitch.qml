@@ -1,4 +1,4 @@
-// ToggleSwitch: on/off switch; brand fill when on. Clicking flips `checked` and emits toggled(checked).
+// ToggleSwitch: on/off switch; accent (Theme.brand) track when on, a white knob that slides. Clicking flips `checked` and emits toggled(checked).
 //   ToggleSwitch { checked: settings.autoCheck; onToggled: settings.autoCheck = checked }
 // Keyboard: Tab focus, Space toggles.
 import QtQuick
@@ -7,7 +7,7 @@ import QtQuick.Controls.Basic as B
 B.AbstractButton {
     id: sw
     checkable: true
-    implicitWidth: 38
+    implicitWidth: 36
     implicitHeight: 22
     focusPolicy: Qt.StrongFocus
     hoverEnabled: true
@@ -18,7 +18,7 @@ B.AbstractButton {
 
     background: Rectangle {
         radius: height / 2
-        color: sw.checked ? Theme.brand : (sw.hovered ? Theme.pressed : Theme.input)
+        color: sw.checked ? (sw.hovered ? Theme.brandHover : Theme.brand) : (sw.hovered ? Theme.borderStrong : Theme.input)
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
         FocusRing { shown: sw.visualFocus; radius: height / 2 + 3 }
     }
@@ -30,10 +30,10 @@ B.AbstractButton {
             radius: 8
             y: (parent.height - height) / 2
             x: sw.checked ? (sw.width > 0 ? sw.width : sw.implicitWidth) - width - 3 : 3
-            color: sw.checked ? Theme.brandForeground : (Theme.dark ? Theme.mutedForeground : Theme.card)
+            color: Theme.onSolid
             border.width: Theme.dark || sw.checked ? 0 : 1
-            border.color: Theme.border
-            Behavior on x { enabled: sw.ready; NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
+            border.color: Theme.divider
+            Behavior on x { enabled: sw.ready; NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
         }
     }
     leftPadding: 0

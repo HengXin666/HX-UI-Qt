@@ -1,4 +1,4 @@
-// Tag: a removable chip (filters, selected items, labels).
+// Tag: a removable chip (filters, selected items, labels): a quiet fill, selected = the selected fill.
 //   Tag { text: "香港"; selected: true; removable: true; onRemoved: ... ; onClicked: ... }
 import QtQuick
 import QtQuick.Controls.Basic as B
@@ -11,17 +11,16 @@ B.AbstractButton {
     property string iconName: ""
     signal removed()
 
-    implicitHeight: 26
+    implicitHeight: Theme.controlHeightSm - 2
     implicitWidth: row.implicitWidth + 20
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
 
     background: Rectangle {
-        radius: height / 2
-        color: root.selected ? Theme.brandSoft : (root.hovered ? Theme.hover : "transparent")
-        border.color: root.selected ? Qt.rgba(Theme.brand.r, Theme.brand.g, Theme.brand.b, 0.4) : Theme.border
+        radius: Theme.radiusMd
+        color: root.selected ? (root.hovered ? Theme.pressed : Theme.selected) : (root.hovered ? Theme.accent : Theme.muted)
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
-        FocusRing { shown: root.visualFocus; radius: height / 2 + 3 }
+        FocusRing { shown: root.visualFocus; radius: Theme.radiusMd + 3 }
     }
     contentItem: Item {
         RowLayout {
@@ -33,13 +32,14 @@ B.AbstractButton {
                 id: label
                 text: root.text
                 font.pixelSize: Theme.fontSmall
-                color: root.selected ? Theme.brand : (root.hovered ? Theme.foreground : Theme.mutedForeground)
+                color: root.selected || root.hovered ? Theme.textPrimary : Theme.textSecondary
+                font.weight: root.selected ? Font.Medium : Font.Normal
             }
             Icon {
                 visible: root.removable
                 name: "x"
                 size: 12
-                color: removeArea.containsMouse ? Theme.foreground : Theme.textFaint
+                color: removeArea.containsMouse ? Theme.textPrimary : Theme.textFaint
                 MouseArea {
                     id: removeArea
                     anchors.fill: parent

@@ -1,9 +1,11 @@
 // Button: text button with optional leading icon.
-//   kind: primary (brand fill) | secondary (neutral fill + border) | ghost (no fill) | soft (brand tint)
-//         | danger (destructive fill) | outline (border only)
-//   size: "sm" 28 px | "md" 32 px | "lg" 36 px;  loading swaps the icon for a spinner (gate clicks yourself)
+//   kind: primary (ink fill, surface text: the one main action) | secondary (quiet neutral fill, no border)
+//         | ghost (no fill until hover) | soft (accent tint) | outline (hairline only)
+//         | danger (danger text on a quiet fill) | destructive (solid danger: only for the confirm of a delete)
+//   size: "sm" | "md" | "lg" (Theme.controlHeightSm / controlHeight / controlHeightLg, density driven)
+//   loading swaps the icon for a spinner (gate clicks yourself)
 //   Button { kind: "primary"; iconName: "download"; text: "下载并安装"; onClicked: ... }
-// Keyboard: Tab focus, Space / Enter activate, focus ring on visual focus.
+// Keyboard: Tab focus, Space / Enter activate, focus ring on visual focus. Pressing scales it to 0.97.
 import QtQuick
 import QtQuick.Controls.Basic as B
 import QtQuick.Layouts
@@ -16,41 +18,45 @@ B.AbstractButton {
     property string tip: ""
     property bool loading: false
 
-    readonly property int h: size === "sm" ? 28 : size === "lg" ? 36 : 32
-    readonly property bool solid: kind === "primary" || kind === "danger"
-    readonly property color ink: kind === "primary" ? Theme.brandForeground
-        : kind === "danger" ? Theme.onSolid
-        : kind === "soft" ? Theme.brand
-        : kind === "ghost" && !hovered ? Theme.mutedForeground
-        : Theme.foreground
-    readonly property color fill: kind === "primary" ? (hovered ? Theme.brandHover : Theme.brand)
-        : kind === "danger" ? (hovered ? Qt.darker(Theme.destructive, 1.08) : Theme.destructive)
-        : kind === "soft" ? (hovered ? Qt.rgba(Theme.brand.r, Theme.brand.g, Theme.brand.b, 0.24) : Theme.brandSoft)
-        : kind === "secondary" ? Theme.secondary
+    readonly property int h: size === "sm" ? Theme.controlHeightSm : size === "lg" ? Theme.controlHeightLg : Theme.controlHeight
+    readonly property bool solid: kind === "primary" || kind === "destructive"
+    readonly property color ink: kind === "primary" ? Theme.primaryForeground
+        : kind === "destructive" ? Theme.onSolid
+        : kind === "danger" ? Theme.destructive
+        : kind === "soft" ? Theme.link
+        : kind === "ghost" && !hovered ? Theme.textSecondary
+        : Theme.textPrimary
+    readonly property color fill: kind === "primary" ? Theme.primary
+        : kind === "destructive" ? Theme.destructive
+        : kind === "soft" ? Theme.accentSoft
+        : kind === "secondary" ? Theme.muted
+        : kind === "danger" ? (hovered ? Theme.destructiveSoft : Theme.muted)
         : "transparent"
 
     implicitHeight: h
-    implicitWidth: text.length ? row.implicitWidth + (size === "sm" ? 20 : size === "lg" ? 32 : 26) : h
+    implicitWidth: text.length ? row.implicitWidth + (size === "sm" ? 20 : size === "lg" ? 28 : 24) : h
     focusPolicy: Qt.StrongFocus
     hoverEnabled: true
-    opacity: enabled ? 1 : 0.45
+    opacity: enabled ? 1 : 0.4
     font.pixelSize: size === "sm" ? Theme.fontSmall : Theme.fontBody
     font.weight: Font.Medium
     Accessible.name: text.length ? text : tip
+    scale: pressed ? 0.97 : 1
+    Behavior on scale { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOutCubic } }
 
     background: Rectangle {
         radius: Theme.radiusMd
         color: root.fill
-        border.width: root.kind === "secondary" || root.kind === "outline" ? 1 : 0
+        border.width: root.kind === "outline" ? 1 : 0
         border.color: root.hovered ? Theme.borderStrong : Theme.border
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
-        // neutral press darkening for every kind
+        // hover / press veil: ink over neutral kinds, a light veil over the solid fills
         Rectangle {
             anchors.fill: parent
             radius: parent.radius
-            color: root.kind === "ghost" || root.kind === "outline" || root.kind === "secondary"
-                   ? (root.pressed ? Theme.pressed : root.hovered ? Theme.hover : "transparent")
-                   : (root.pressed ? Theme.pressed : "transparent")
+            readonly property color veil: root.solid ? Theme.primaryForeground : Theme.textPrimary
+            color: Qt.rgba(veil.r, veil.g, veil.b, root.pressed ? (root.solid ? 0.16 : 0.08) : root.hovered ? (root.solid ? 0.10 : 0.05) : 0)
+            visible: root.kind !== "danger" && root.kind !== "soft" || root.pressed
             Behavior on color { ColorAnimation { duration: Theme.durFast } }
         }
         FocusRing { shown: root.visualFocus; radius: Theme.radiusMd + 3 }
@@ -67,7 +73,7 @@ B.AbstractButton {
             Icon {
                 visible: root.iconName !== "" && !root.loading
                 name: root.iconName
-                size: root.size === "sm" ? 14 : 16
+                size: root.size === "sm" ? 14 : 15
                 color: root.ink
             }
             Text {
