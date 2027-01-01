@@ -13,9 +13,12 @@
 //   window.toast("已保存", "success")   window.toast("已删除", "info", 6000, "撤销", () => undo())
 // sidebarMotion: "reflow" (default: the sidebar column's width animates and the content follows it) | "overlay"
 // (the content resizes once, the sidebar slides over it on render-thread animators; for heavy content).
-// Theme.translucentSidebar with backdropBlur: true (the host knows its compositor blurs translucent windows) leaves
-// the sidebar's part of the window unpainted under its translucent fill, so the blurred desktop shows through;
-// without backdropBlur the window stays opaque and the sidebar reads as a soft tint of the main area. closeHides: the close button hides the window.
+// Vibrancy: Theme.translucentSidebar with backdropBlur leaves the sidebar's part of the window unpainted under its
+// translucent fill and asks the compositor (KWin, through KF6 KWindowEffects when HxUi was built with it) to blur
+// the desktop behind exactly that rounded region, following collapse and resize. backdropBlur defaults to on when
+// that blur is available (HxBackdropBlur.available); set it true yourself when another compositor blurs translucent
+// windows anyway. Without it the window stays opaque and the sidebar reads as a soft tint of the main area.
+// When a Sidebar with headerButtons collapses, the title bar shows an expand button. closeHides: close hides.
 import QtQuick
 import QtQuick.Controls.Basic as B
 import QtQuick.Effects
@@ -29,7 +32,9 @@ B.ApplicationWindow {
     property var commandPalette: null
     property string sidebarMotion: "reflow"
     property string titleText: ""
-    property bool backdropBlur: false
+    property bool backdropBlur: blur.available
+    readonly property bool vibrancy: Theme.translucentSidebar && backdropBlur
+    property alias titleSubtitle: titleBar.subtitle
     property alias titleCrumbs: titleBar.crumbs
     property alias titleActions: titleBar.actions
     property alias titleLeading: titleBar.leading
@@ -42,7 +47,7 @@ B.ApplicationWindow {
 
     readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen
     readonly property int frameMargin: maximized || !shadow ? 0 : 14
-    readonly property int cornerRadius: maximized ? 0 : Theme.radiusXl
+    readonly property int cornerRadius: maximized ? 0 : Theme.radius2xl
     readonly property int resizeGrip: 6
     readonly property bool sidebarShown: sidebar !== null && sidebar.collapsed !== true
     readonly property bool reflow: sidebarMotion !== "overlay"
@@ -109,13 +114,13 @@ B.ApplicationWindow {
         anchors.margins: win.frameMargin
         radius: win.cornerRadius
         // translucent sidebar: only the main area is painted (mainFill), the sidebar's own fill is translucent
-        color: Theme.translucentSidebar && win.backdropBlur ? "transparent" : Theme.background
+        color: win.vibrancy ? "transparent" : Theme.background
         border.width: win.maximized ? 0 : 1
         border.color: Theme.border
 
         Rectangle {
             id: mainFill
-            visible: Theme.translucentSidebar && win.backdropBlur
+            visible: win.vibrancy
             x: sideColumn.width
             y: frame.border.width
             width: frame.width - x - frame.border.width
@@ -152,6 +157,8 @@ B.ApplicationWindow {
                     Layout.fillWidth: true
                     window: win
                     text: win.titleText
+                    showSidebarToggle: win.sidebar !== null && win.sidebar.headerButtons === true && !win.sidebarShown
+                    onSidebarToggleRequested: win.toggleSidebar()
                 }
                 RowLayout {
                     Layout.fillWidth: true
@@ -191,6 +198,16 @@ B.ApplicationWindow {
         }
         Toaster { id: toaster }
     }
+    // the compositor blurs the desktop behind the sidebar's region (no-op without KWindowEffects / blur support)
+    HxBackdropBlur {
+        id: blur
+        window: win
+        active: win.vibrancy && win.visible && span > 0
+        readonly property real span: win.reflow ? sideColumn.width : (win.sidebarShown ? win.sidebar.width : 0)
+        rect: Qt.rect(frame.x + row.x, frame.y + row.y, span, row.height)
+        radius: win.cornerRadius
+    }
+    Binding { target: win.sidebar; property: "window"; value: win; when: win.sidebar !== null && win.sidebar.window !== undefined }
     Binding {
         target: win.sidebar
         property: "cornerRadius"

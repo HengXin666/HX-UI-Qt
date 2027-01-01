@@ -9,8 +9,13 @@ Page {
     required property var window
     title: "应用外壳"
     subtitle: "侧栏、检查器与标题栏。"
+    property int wbTab: 1
+    property var wbTabs: [{ title: "文件", icon: "folder" }, { title: "Git", icon: "git-branch" },
+                          { title: "浏览器", icon: "globe" }, { title: "终端", icon: "terminal" }]
 
     function closeAll() { window.workbenchOpen = false; }
+    function showDemos() { scrollTo(items); }
+    HxBackdropBlur { id: probe }
 
     Section {
         title: "窗口"
@@ -47,28 +52,98 @@ Page {
                 onToggled: Theme.engine.setPrimitive(Theme.dark ? "dark" : "light", "translucentSidebar", checked)
             }
         }
-    }
-
-    Section {
-        title: "侧栏条目"
-        description: "选中是一块浅底, 没有左侧色条; 分组标题小而弱."
-        Inset {
-            tone: "sunken"
-            Layout.maximumWidth: 280
-            padding: Theme.space2
-            spacing: 1
-            SidebarSection { text: "曲库"; Layout.topMargin: Theme.space1 }
-            SidebarItem { text: "全部歌曲"; iconName: "library"; count: 167; selected: true }
-            SidebarItem { text: "最近播放"; iconName: "clock"; count: 24 }
-            SidebarSection { text: "分组" }
-            SidebarItem { text: "HXLoLi Studio"; image: Demo.studioIcon; count: 12 }
-            SidebarItem { text: "HX Proxy"; image: Demo.icon; count: 3 }
+        SettingRow {
+            divider: true
+            title: "背景模糊 (backdropBlur)"
+            text: probe.available ? "KWin 模糊可用: 侧栏区域透出模糊后的桌面, 跟着收起与缩放更新"
+                                  : "本构建或合成器没有 KWindowEffects 模糊, 侧栏保持不透明的浅色调"
+            ToggleSwitch { checked: page.window.backdropBlur; onToggled: page.window.backdropBlur = checked }
         }
     }
 
     Section {
+        id: items
+        title: "侧栏条目"
+        description: "15px 条目, 行高宽松; 选中是一块很浅的圆角底, 没有边框和色条. 分组标题带数量, 条目可以两行, 右侧状态点."
+        RowLayout {
+            spacing: Theme.space5
+            Inset {
+                tone: "sunken"
+                Layout.preferredWidth: 280
+                Layout.alignment: Qt.AlignTop
+                padding: Theme.space2
+                spacing: 2
+                SidebarSection { text: "需要你"; count: 1; Layout.topMargin: Theme.space1 }
+                SidebarItem { text: "回答澄清问题"; subtitle: "无项目"; subtitleIcon: "inbox"; status: "warning"; selected: true }
+                SidebarSection { text: "进行中"; count: 1 }
+                SidebarItem { text: "30 轮工具调用测试"; subtitle: "无项目"; subtitleIcon: "inbox"; status: "busy" }
+                SidebarSection { text: "未读"; count: 1 }
+                SidebarItem { text: "桌面上有什么"; subtitle: "hx-proxy"; subtitleIcon: "folder"; status: "success" }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.topMargin: Theme.space3
+                    TitleBarButton { kind: "ghost"; iconName: "settings"; tip: "设置" }
+                    Item { Layout.fillWidth: true }
+                    SidebarSwitcher { model: ["vetta", "hx-proxy", "studio"] ; onActivated: i => currentIndex = i }
+                    Item { Layout.fillWidth: true }
+                    TitleBarButton { kind: "ghost"; iconName: "filter"; tip: "筛选" }
+                }
+            }
+            Inset {
+                tone: "sunken"
+                Layout.preferredWidth: 280
+                Layout.alignment: Qt.AlignTop
+                padding: Theme.space2
+                spacing: 2
+                SidebarItem { text: "新会话"; iconName: "pencil" }
+                SidebarItem { text: "能力"; iconName: "layout-grid"; selected: true }
+                SidebarItem { text: "设计"; iconName: "palette" }
+                SidebarSection { text: "曲库"; count: 2 }
+                SidebarItem { text: "全部歌曲"; iconName: "library"; count: 167 }
+                SidebarItem { text: "最近播放"; iconName: "clock"; count: 24 }
+                SidebarSection { text: "分组" }
+                SidebarItem { text: "HXLoLi Studio"; image: Demo.studioIcon; count: 12 }
+                SidebarItem { text: "HX Proxy"; image: Demo.icon; badge: "新" }
+            }
+        }
+    }
+
+    Section {
+        title: "工作台标签"
+        description: "Workbench.tabs: 小图标 + 标题 + 关闭, 当前标签一块浅底; 末尾可加 +. 左右方向键切换, Delete 关闭."
+        Inset {
+            tone: "subtle"
+            padding: Theme.space2
+            WorkbenchTabs {
+                Layout.fillWidth: true
+                tabs: page.wbTabs
+                currentIndex: page.wbTab
+                addable: true
+                onActivated: i => page.wbTab = i
+                onCloseRequested: i => {
+                    page.wbTabs = page.wbTabs.filter((t, k) => k !== i);
+                    page.wbTab = Math.min(page.wbTab, page.wbTabs.length - 1);
+                }
+                onAddRequested: page.wbTabs = page.wbTabs.concat([{ title: "新标签", icon: "file" }])
+            }
+        }
+    }
+    Section {
         title: "标题栏"
-        description: "面包屑: 前面的层级弱, 当前位置用主文字色. 窗口按钮平时半透明."
+        description: "标题加一行弱色副标题; 右侧动作是 36px 的灰色圆按钮 (TitleBarButton). 窗口按钮是安静的圆形幽灵按钮."
+        Inset {
+            tone: "subtle"
+            padding: 0
+            TitleBar {
+                Layout.fillWidth: true
+                window: page.window
+                text: "对话"
+                subtitle: "一般对话"
+                showMinimize: false; showMaximize: false; showClose: false
+                TitleBarButton { iconName: "pin"; tip: "固定" }
+                TitleBarButton { iconName: "panel-right"; tip: "工作台" }
+            }
+        }
         Inset {
             tone: "subtle"
             padding: 0
@@ -82,4 +157,5 @@ Page {
             }
         }
     }
+
 }

@@ -8,6 +8,9 @@
 //       }
 //       workbenchOpen: showInspector               // the close button emits closeRequested() -> closes it
 //   }
+// Tabs like a macOS workbench ("文件 | Git | 浏览器", icon + close ×) replace the title when `tabs` is set:
+//   Workbench { tabs: [{ title: "文件", icon: "folder" }, { title: "Git", icon: "git-branch" }]; currentTab: t
+//               onTabActivated: i => t = i; onTabCloseRequested: i => ...; tabsAddable: true }
 // panelWidth sets the open width. Children stack in a scrolling ColumnLayout with Theme spacing.
 import QtQuick
 import QtQuick.Controls.Basic as B
@@ -20,6 +23,12 @@ Rectangle {
     property bool closable: true
     property int cornerRadius: 0 // set by AppWindow: the window's bottom-right corner
     property alias actions: actionRow.data
+    property var tabs: []
+    property int currentTab: 0
+    property bool tabsAddable: false
+    signal tabActivated(int index)
+    signal tabCloseRequested(int index)
+    signal tabAddRequested()
     default property alias content: body.data
     signal closeRequested()
 
@@ -48,10 +57,21 @@ Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: Theme.controlHeightLg
             Layout.topMargin: Theme.space1
-            Layout.leftMargin: Theme.space4
+            Layout.leftMargin: root.tabs.length > 0 ? Theme.space2 : Theme.space4
             Layout.rightMargin: Theme.space2
             spacing: Theme.space1
+            WorkbenchTabs {
+                visible: root.tabs.length > 0
+                Layout.fillWidth: true
+                tabs: root.tabs
+                currentIndex: root.currentTab
+                addable: root.tabsAddable
+                onActivated: i => root.tabActivated(i)
+                onCloseRequested: i => root.tabCloseRequested(i)
+                onAddRequested: root.tabAddRequested()
+            }
             Text {
+                visible: root.tabs.length === 0
                 Layout.fillWidth: true
                 text: root.title
                 color: Theme.textPrimary

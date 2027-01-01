@@ -4,6 +4,8 @@
 // in and out on the right the same way.
 #include <HxUi/HxUi.h>
 
+#include "backdropblur.h"
+
 #include <QQmlComponent>
 #include <QQmlEngine>
 #include <QQuickItem>
@@ -59,6 +61,19 @@ private slots:
         QTRY_COMPARE(sidebar_->opacity(), 1.0);
         QTRY_COMPARE(sidebar_->x(), 0.0);
         QCOMPARE(resized.count(), 1);
+    }
+
+    // the blur region: left corners rounded, right edge square; without KWindowEffects the window keeps it off
+    void backdropBlurRegion() {
+        const QRegion r = HxBackdropBlur::region(QRectF(0, 0, 100, 200), 16, false);
+        QVERIFY(!r.contains(QPoint(0, 0)));
+        QVERIFY(!r.contains(QPoint(0, 199)));
+        QVERIFY(r.contains(QPoint(99, 0)));
+        QVERIFY(r.contains(QPoint(50, 100)));
+        QVERIFY(!HxBackdropBlur::region(QRectF(0, 0, 100, 200), 16, true).contains(QPoint(99, 0)));
+        QVERIFY(HxBackdropBlur::region(QRectF(), 16, false).isEmpty());
+        if (!HxBackdropBlur::compiledIn())
+            QVERIFY(!win_->property("backdropBlur").toBool());
     }
 
     void reducedMotionLandsAtOnce() {

@@ -1,13 +1,18 @@
-// Sidebar: the app's left navigation column: a quiet header (small app mark, name, version), a scrolling list of
-// SidebarSection / SidebarItem in the middle and an optional pinned footer. It sits one lightness step below the
-// main area (Theme.sidebar) with no border; Theme.translucentSidebar makes that fill translucent.
+// Sidebar: the app's left navigation column, airy like a macOS source list: a header (small app mark, name,
+// version and two ghost icon buttons: command palette, collapse), a scrolling list of SidebarSection / SidebarItem,
+// an optional pinned footer and a footer bar (circular ghost buttons and a SidebarSwitcher capsule). It sits one
+// lightness step below the main area (Theme.sidebar) with no border; Theme.translucentSidebar makes that fill
+// translucent, and an AppWindow with backdropBlur has the compositor blur the desktop behind it.
 //   Sidebar {
 //       appName: "HX Proxy"; appVersion: "v0.4.0"; appIcon: "qrc:/icon.png"
-//       SidebarSection { text: "代理" }
+//       SidebarSection { text: "进行中"; count: 1 }
 //       SidebarItem { text: "节点"; iconName: "globe"; selected: page === 0; onClicked: page = 0 }
+//       SidebarItem { text: "会话"; subtitle: "hx-proxy"; subtitleIcon: "folder"; status: "success" }
 //       footer: [ SidebarItem { text: "设置"; iconName: "settings" } ]
+//       footerBar: [ TitleBarButton { iconName: "settings"; kind: "ghost" }, SidebarSwitcher { ... } ]
 //   }
-// In an AppWindow the window gives it the window's corner radius. `collapsed` hides it; its width stays
+// In an AppWindow the window gives it `window` (header buttons call openCommandPalette() / toggleSidebar();
+// headerButtons: false hides them) and the window's corner radius. `collapsed` hides it; its width stays
 // `expandedWidth`. In an AppWindow with sidebarMotion "reflow" (default) the window animates the column and moves
 // the sidebar with it (`managed`); otherwise the sidebar slides itself out on render-thread Animators while
 // whoever lays it out reserves `collapsed ? 0 : width` once. `divider: true` adds a hairline on the right edge.
@@ -25,9 +30,14 @@ Rectangle {
     property bool managed: false // set by AppWindow: the window moves the sidebar, no own slide
     property bool divider: false
     property int cornerRadius: 0 // set by AppWindow
+    property var window: null // set by AppWindow: the header buttons act on it
+    property bool headerButtons: true
+    property bool showAppName: true
+    readonly property int headerHeight: Theme.titleBarHeight + Theme.space2 // = TitleBar's height
     default property alias items: list.data
     property alias footer: foot.data
     property alias headerExtra: headerRow.data
+    property alias footerBar: footBar.data
     signal headerClicked()
 
     implicitWidth: expandedWidth
@@ -35,6 +45,18 @@ Rectangle {
     height: parent ? parent.height : implicitHeight
     color: "transparent"
 
+    // SidebarItem calls this when it becomes selected: scroll the list so the row is in view (no animation frames)
+    function hxSidebarReveal(item) {
+        Qt.callLater(() => {
+            if (!item || flick.height <= 0)
+                return;
+            const y = item.mapToItem(list, 0, 0).y;
+            if (y >= flick.contentY && y + item.height <= flick.contentY + flick.height)
+                return;
+            const maxY = Math.max(0, flick.contentHeight - flick.height);
+            flick.contentY = Math.max(0, Math.min(maxY, y - flick.height / 3));
+        });
+    }
     function land(shown) {
         if (managed) {
             opacity = 1;
@@ -89,31 +111,49 @@ Rectangle {
         RowLayout {
             id: headerRow
             Layout.fillWidth: true
-            Layout.preferredHeight: Theme.titleBarHeight
-            Layout.bottomMargin: Theme.space1
+            Layout.preferredHeight: root.headerHeight
             Layout.leftMargin: Theme.space4
             Layout.rightMargin: Theme.space3
             spacing: Theme.space2
             Avatar {
+                visible: root.showAppName
                 size: 22
                 source: root.appIcon
                 name: root.appName
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.headerClicked() }
             }
             Text {
+                visible: root.showAppName
                 text: root.appName
                 color: Theme.textPrimary
-                font.pixelSize: Theme.fontBody
+                font.pixelSize: Theme.fontLarge
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
                 Layout.fillWidth: true
             }
             Text {
-                visible: text.length > 0
+                visible: root.showAppName && text.length > 0
                 text: root.appVersion
                 color: Theme.textFaint
                 font.pixelSize: Theme.fontCaption
                 font.features: { "tnum": 1 }
+            }
+            Item { visible: !root.showAppName; Layout.fillWidth: true }
+            IconButton {
+                visible: root.headerButtons && root.window !== null && !!root.window.commandPalette
+                iconName: "command"
+                size: Theme.controlHeight
+                iconSize: 17
+                tip: qsTr("命令面板 (Ctrl+K)")
+                onClicked: root.window.openCommandPalette()
+            }
+            IconButton {
+                visible: root.headerButtons && root.window !== null
+                iconName: "panel-left"
+                size: Theme.controlHeight
+                iconSize: 17
+                tip: qsTr("收起侧栏")
+                onClicked: root.window.toggleSidebar()
             }
         }
         Flickable {
@@ -131,7 +171,7 @@ Rectangle {
                 id: list
                 x: Theme.space2
                 width: flick.width - 2 * Theme.space2
-                spacing: 1
+                spacing: 2
             }
         }
         ColumnLayout {
@@ -140,9 +180,19 @@ Rectangle {
             Layout.fillWidth: true
             Layout.leftMargin: Theme.space2
             Layout.rightMargin: Theme.space2
-            Layout.bottomMargin: Theme.space2
+            Layout.bottomMargin: footBar.visible ? 0 : Theme.space2
             Layout.topMargin: Theme.space2
-            spacing: 1
+            spacing: 2
+        }
+        // circular ghost buttons and a capsule, spread like a macOS source list's bottom row
+        RowLayout {
+            id: footBar
+            visible: children.length > 0
+            Layout.fillWidth: true
+            Layout.preferredHeight: Theme.controlHeightLg + Theme.space4
+            Layout.leftMargin: Theme.space3
+            Layout.rightMargin: Theme.space3
+            spacing: Theme.space2
         }
     }
 }

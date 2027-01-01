@@ -14,32 +14,32 @@ AppWindow {
 
     readonly property var groups: ["布局", "组件", "面板", "整体"]
     readonly property var pages: [
-        { group: 0, title: "布局原语", icon: "layout-grid", file: "layout" },
-        { group: 0, title: "分栏", icon: "panel-right", file: "split" },
-        { group: 0, title: "竖排标签", icon: "panel-left", file: "tabs" },
-        { group: 1, title: "按钮与输入", icon: "sliders-horizontal", file: "controls" },
-        { group: 1, title: "数据展示", icon: "table", file: "data" },
-        { group: 1, title: "反馈与浮层", icon: "bell", file: "feedback" },
-        { group: 1, title: "编辑与详情", icon: "code", file: "editor" },
-        { group: 1, title: "图标", icon: "star", file: "icons" },
-        { group: 1, title: "品牌图标", icon: "tag", file: "brands" },
-        { group: 1, title: "检查与链路", icon: "shield-check", file: "checks" },
-        { group: 2, title: "命令面板", icon: "command", file: "palette" },
-        { group: 2, title: "检查器", icon: "panel-right", file: "inspector" },
-        { group: 2, title: "设置页", icon: "settings", file: "settings" },
-        { group: 2, title: "性能概览", icon: "gauge", file: "overview" },
-        { group: 2, title: "自动更新", icon: "download", file: "update" },
-        { group: 2, title: "拓扑", icon: "route", file: "topology" },
-        { group: 2, title: "看图", icon: "image", file: "viewer" },
-        { group: 2, title: "播放器", icon: "play", file: "player" },
-        { group: 2, title: "灵动岛", icon: "audio-lines", file: "island" },
-        { group: 2, title: "桌面通知", icon: "inbox", file: "notices" },
-        { group: 2, title: "文件", icon: "folder-tree", file: "files" },
-        { group: 2, title: "任务", icon: "layers", file: "tasks" },
-        { group: 2, title: "预览", icon: "eye", file: "preview" },
-        { group: 2, title: "桌面", icon: "monitor", file: "desktop" },
-        { group: 3, title: "应用外壳", icon: "app-window", file: "shell" },
-        { group: 3, title: "外观", icon: "palette", file: "appearance" }
+        { group: 0, title: "布局原语", icon: "layout-grid", file: "layout", sub: "Stack · Section · Inset" },
+        { group: 0, title: "分栏", icon: "panel-right", file: "split", sub: "可拖动的分隔" },
+        { group: 0, title: "竖排标签", icon: "panel-left", file: "tabs", sub: "竖排的页签" },
+        { group: 1, title: "按钮与输入", icon: "sliders-horizontal", file: "controls", sub: "按钮、输入框、开关" },
+        { group: 1, title: "数据展示", icon: "table", file: "data", sub: "表格、列表与徽章" },
+        { group: 1, title: "反馈与浮层", icon: "bell", file: "feedback", sub: "对话框、提示与通知" },
+        { group: 1, title: "编辑与详情", icon: "code", file: "editor", sub: "代码与详情" },
+        { group: 1, title: "图标", icon: "star", file: "icons", sub: "Lucide 线性图标" },
+        { group: 1, title: "品牌图标", icon: "tag", file: "brands", sub: "品牌与程序图标" },
+        { group: 1, title: "检查与链路", icon: "shield-check", file: "checks", sub: "检查项与链路" },
+        { group: 2, title: "命令面板", icon: "command", file: "palette", sub: "Ctrl+K 跳转与命令", side: "CommandPalette", sideIcon: "code" },
+        { group: 2, title: "检查器", icon: "panel-right", file: "inspector", sub: "右侧检查器" },
+        { group: 2, title: "设置页", icon: "settings", file: "settings", sub: "分组设置列表", side: "SettingsPage", sideIcon: "code" },
+        { group: 2, title: "性能概览", icon: "gauge", file: "overview", sub: "图表与统计" },
+        { group: 2, title: "自动更新", icon: "download", file: "update", sub: "检查、下载与安装", status: "info" },
+        { group: 2, title: "拓扑", icon: "route", file: "topology", sub: "节点与链路图" },
+        { group: 2, title: "看图", icon: "image", file: "viewer", sub: "缩放与切换图片" },
+        { group: 2, title: "播放器", icon: "play", file: "player", sub: "音乐与视频" },
+        { group: 2, title: "灵动岛", icon: "audio-lines", file: "island", sub: "顶部浮动条" },
+        { group: 2, title: "桌面通知", icon: "inbox", file: "notices", sub: "桌面通知窗口", status: "success" },
+        { group: 2, title: "文件", icon: "folder-tree", file: "files", sub: "文件管理视图", side: "ItemViewKit", sideIcon: "code" },
+        { group: 2, title: "任务", icon: "layers", file: "tasks", sub: "后台任务面板", status: "warning" },
+        { group: 2, title: "预览", icon: "eye", file: "preview", sub: "文件快速预览" },
+        { group: 2, title: "桌面", icon: "monitor", file: "desktop", sub: "托盘与桌面集成" },
+        { group: 3, title: "应用外壳", icon: "app-window", file: "shell", sub: "窗口、侧栏、标题栏", side: "AppWindow · Sidebar", sideIcon: "app-window" },
+        { group: 3, title: "外观", icon: "palette", file: "appearance", sub: "主题原语与预设", side: "ThemeEditor", sideIcon: "code" }
     ]
     function indexOf(file) { return pages.findIndex(p => p.file === file); }
 
@@ -49,7 +49,8 @@ AppWindow {
     // shots: an opaque margin, so the software renderer leaves no stale pixels around the frame
     color: shooting ? "#000000" : "transparent"
     title: "HX-UI Qt Gallery"
-    titleCrumbs: [groups[pages[page].group], pages[page].title]
+    titleText: pages[page].title
+    titleSubtitle: pages[page].sub
     commandPalette: jump
     workbench: GalleryInspector { current: win.pages[win.page]; window: win }
     Component.onCompleted: {
@@ -58,31 +59,20 @@ AppWindow {
             Theme.engine.persistent = true; // the 外观 page's edits survive a restart
     }
 
-    titleLeading: [
-        IconButton {
-            iconName: "panel-left"
-            size: Theme.controlHeightSm
-            tip: win.sidebar.collapsed ? "展开侧栏" : "收起侧栏"
-            onClicked: win.toggleSidebar()
-        }
-    ]
     titleActions: [
-        IconButton {
+        TitleBarButton {
             iconName: "search"
-            size: Theme.controlHeightSm
             tip: "跳转 (Ctrl+K)"
             onClicked: win.openCommandPalette()
         },
-        IconButton {
+        TitleBarButton {
             iconName: Theme.dark ? "sun" : "moon"
-            size: Theme.controlHeightSm
             tip: Theme.dark ? "亮色" : "暗色"
             // the theme changes as a circular wave from this button (ThemeTransition)
             onClicked: { const p = mapToItem(null, width / 2, height / 2); win.toggleTheme(p.x, p.y); }
         },
-        IconButton {
+        TitleBarButton {
             iconName: "panel-right"
-            size: Theme.controlHeightSm
             active: win.workbenchOpen
             tip: win.workbenchOpen ? "收起检查器" : "打开检查器"
             onClicked: win.toggleWorkbench()
@@ -93,6 +83,7 @@ AppWindow {
         appName: "HX-UI Qt"
         appVersion: "v" + HxUtil.version
         appIcon: Demo.icon
+        expandedWidth: Theme.sidebarWidth + 24
         Repeater {
             model: win.groups
             delegate: ColumnLayout {
@@ -101,21 +92,34 @@ AppWindow {
                 required property string modelData
                 Layout.fillWidth: true
                 spacing: 1
-                SidebarSection { text: group.modelData; Layout.topMargin: group.index === 0 ? Theme.space1 : Theme.space4 }
+                readonly property var entries: win.pages.map((p, i) => Object.assign({ index: i }, p)).filter(p => p.group === group.index)
+                SidebarSection { text: group.modelData; count: group.entries.length; Layout.topMargin: group.index === 0 ? Theme.space1 : Theme.space5 }
                 Repeater {
-                    model: win.pages.map((p, i) => Object.assign({ index: i }, p)).filter(p => p.group === group.index)
+                    model: group.entries
                     delegate: SidebarItem {
                         required property var modelData
                         text: modelData.title
                         iconName: modelData.icon
+                        subtitle: modelData.side || ""
+                        subtitleIcon: modelData.sideIcon || ""
+                        status: modelData.status || ""
                         selected: win.page === modelData.index
                         onClicked: win.page = modelData.index
                     }
                 }
             }
         }
-        footer: [
-            SidebarItem { text: "关于"; iconName: "info"; onClicked: about.open() }
+        footerBar: [
+            TitleBarButton { kind: "ghost"; iconName: "settings"; tip: "外观"; onClicked: win.page = win.indexOf("appearance") },
+            Item { Layout.fillWidth: true },
+            SidebarSwitcher {
+                iconName: "palette"
+                model: Theme.engine.presets
+                currentIndex: Theme.engine.presets.indexOf(Theme.engine.presetName)
+                onActivated: i => Theme.engine.applyPreset(Theme.engine.presets[i])
+            },
+            Item { Layout.fillWidth: true },
+            TitleBarButton { kind: "ghost"; iconName: "info"; tip: "关于"; onClicked: about.open() }
         ]
     }
 
@@ -236,7 +240,8 @@ AppWindow {
                 { on: "settings", extra: "search", file: "settings-search" },
                 { on: "settings", extra: "narrow", file: "settings-column", wait: 500 },
                 { on: "appearance", extra: "picker", file: "appearance-picker", wait: 400 },
-                { on: "appearance", extra: "editOther", file: "appearance-edit-other" }
+                { on: "appearance", extra: "editOther", file: "appearance-edit-other" },
+                { on: "shell", extra: "shellDemos", file: "shell-demos", wait: 300 }
             ];
             extras.forEach((e, k) => out.push(Object.assign({}, e, { theme: theme, page: indexOf(e.on),
                 file: theme + "-" + String(pages.length + k + 1).padStart(2, "0") + "-" + e.file })));
@@ -277,6 +282,7 @@ AppWindow {
         else if (shot.extra === "narrow") { sidebar.collapsed = true; workbenchOpen = true; it.settings.columnLayout = true; }
         else if (shot.extra === "picker") it.openPicker();
         else if (shot.extra === "editOther") it.editOther();
+        else if (shot.extra === "shellDemos") it.showDemos();
         else if (shot.extra === "translucent") Theme.engine.setPrimitive(shot.theme, "translucentSidebar", true);
     }
     function finishShot(shot) {

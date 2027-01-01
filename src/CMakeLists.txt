@@ -20,6 +20,7 @@ set(HXUI_QML
     qml/MediaScrim.qml qml/MediaOsd.qml qml/MediaPopup.qml qml/MediaTextButton.qml qml/MediaOptionList.qml
     qml/MediaEpisodeGrid.qml qml/MediaVolumeButton.qml qml/MediaUpNextChip.qml qml/MediaTopBar.qml qml/PlayerBar.qml qml/LyricsView.qml
     qml/VerticalTabBar.qml qml/SplitPane.qml
+    qml/WorkbenchTabs.qml qml/TitleBarButton.qml qml/SidebarSwitcher.qml
     qml/TaskPanel.qml qml/PreviewOverlay.qml
     qml/Section.qml qml/Inset.qml qml/InsetGroup.qml qml/Divider.qml qml/Stack.qml qml/Workbench.qml qml/Slider.qml
     qml/CommandPalette.qml qml/Inspector.qml qml/SettingsPage.qml qml/SettingsSection.qml qml/SettingsGroup.qml
@@ -54,6 +55,7 @@ qt_add_qml_module(HxUi
         cpp/roundedimage.h cpp/roundedimage.cpp
         cpp/themeicons.h cpp/themeicons.cpp
         cpp/desktop/trayindicator.h cpp/desktop/trayindicator.cpp
+        cpp/backdropblur.h cpp/backdropblur.cpp
         cpp/sparkline.h cpp/sparkline.cpp
         cpp/spring.h cpp/spring.cpp
         cpp/effects.h cpp/effects.cpp
@@ -94,6 +96,21 @@ target_include_directories(HxUi
         ${CMAKE_CURRENT_SOURCE_DIR}/cpp/theme
 )
 target_link_libraries(HxUi PUBLIC HxUpdateCore Qt6::Core Qt6::Gui Qt6::Network Qt6::Qml Qt6::Quick Qt6::QuickControls2)
+
+# AppWindow asks KWin to blur the desktop behind its translucent sidebar when KF6::WindowSystem is installed
+# (optional; without it HxBackdropBlur.available is false and the sidebar stays an opaque tint)
+option(HXUI_KWINDOWEFFECTS "use KF6::WindowSystem (KWindowEffects) for sidebar blur when found" ON)
+if(HXUI_KWINDOWEFFECTS AND NOT TARGET KF6::WindowSystem)
+    find_package(KF6WindowSystem QUIET)
+    if(KF6WindowSystem_FOUND)
+        set_target_properties(KF6::WindowSystem PROPERTIES IMPORTED_GLOBAL TRUE)
+    endif()
+endif()
+if(HXUI_KWINDOWEFFECTS AND TARGET KF6::WindowSystem)
+    target_link_libraries(HxUi PRIVATE KF6::WindowSystem)
+    target_compile_definitions(HxUi PRIVATE HXUI_HAS_KWINDOWEFFECTS=1)
+    message(STATUS "HxUi: AppWindow sidebar blur uses KF6WindowSystem ${KF6WindowSystem_VERSION}")
+endif()
 
 # NoticeHost places its window as a layer-shell surface on Wayland when LayerShellQt is installed (optional; without
 # it the notices are a frameless tool window, which a Wayland compositor positions itself)

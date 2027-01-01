@@ -1,7 +1,9 @@
 // TitleBar: minimal title bar for a frameless window: leading items, a breadcrumb (or plain text), a few actions
 // and the window buttons. Drag to move (startSystemMove, works on KDE Wayland and X11), double-click to maximize.
 //   TitleBar { window: win; crumbs: ["组件", "按钮"]; IconButton { iconName: "info" } }
-//   TitleBar { window: win; text: "華鳥風月 · 幽閉サテライト" }
+//   TitleBar { window: win; text: "华鸟风月 · 幽闭卫星" }
+//   TitleBar { window: win; text: "对话"; subtitle: "一般对话" }      // title + muted subtitle inline
+//   TitleBar { window: win; text: "对话"; TitleBarButton { iconName: "pin" } } // 36 px grey circle actions
 // Children become actions before the window buttons. AppWindow includes one already (titleCrumbs, titleActions).
 // The last crumb is the current place (primary ink), earlier ones are weak; no separators or frames.
 import QtQuick
@@ -12,6 +14,8 @@ Item {
     required property var window
     property string text: ""
     property var crumbs: []
+    property string subtitle: ""
+    property bool showSidebarToggle: false // AppWindow: the sidebar is collapsed, offer to bring it back
     property bool showMinimize: true
     property bool showMaximize: true
     property bool showClose: true
@@ -19,8 +23,9 @@ Item {
     property alias leading: leadRow.data
     readonly property bool maximized: window && (window.visibility === Window.Maximized || window.visibility === Window.FullScreen)
     signal closeRequested()
+    signal sidebarToggleRequested()
 
-    implicitHeight: Theme.titleBarHeight
+    implicitHeight: Theme.titleBarHeight + Theme.space2 // = Sidebar.headerHeight
 
     function toggleMaximized() {
         if (maximized) window.showNormal(); else window.showMaximized();
@@ -36,22 +41,32 @@ Item {
         onDoubleTapped: bar.toggleMaximized()
     }
 
+    // quiet round ghosts: they sit in the chrome like the actions, brighten on hover (close turns danger)
     component WindowButton: IconButton {
-        size: Theme.controlHeightSm
+        size: Theme.controlHeight
         iconSize: 14
+        round: true
         focusPolicy: Qt.NoFocus
-        opacity: hovered ? 1 : 0.7
+        opacity: hovered ? 1 : 0.55
+        Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
     }
 
     RowLayout {
         anchors.fill: parent
         anchors.leftMargin: Theme.space3
-        anchors.rightMargin: Theme.space2
+        anchors.rightMargin: Theme.space3
         spacing: Theme.space1
+        IconButton {
+            visible: bar.showSidebarToggle
+            iconName: "panel-left"
+            size: Theme.controlHeight
+            iconSize: 17
+            tip: qsTr("展开侧栏")
+            onClicked: bar.sidebarToggleRequested()
+        }
         Row { id: leadRow; spacing: 2; Layout.alignment: Qt.AlignVCenter }
         // breadcrumb: weak parents, the current place in primary ink
         Row {
-            Layout.fillWidth: true
             Layout.leftMargin: leadRow.children.length > 0 ? Theme.space1 : Theme.space2
             Layout.alignment: Qt.AlignVCenter
             spacing: Theme.space2
@@ -72,8 +87,8 @@ Item {
                     Text {
                         text: modelData
                         color: index === bar.crumbs.length - 1 ? Theme.textPrimary : Theme.textSecondary
-                        font.pixelSize: Theme.fontSmall
-                        font.weight: index === bar.crumbs.length - 1 ? Font.Medium : Font.Normal
+                        font.pixelSize: index === bar.crumbs.length - 1 ? Theme.fontLarge : Theme.fontBody
+                        font.weight: index === bar.crumbs.length - 1 ? Font.DemiBold : Font.Normal
                         Behavior on color { ColorAnimation { duration: Theme.durFast } }
                     }
                 }
@@ -81,16 +96,25 @@ Item {
         }
         Text {
             visible: bar.crumbs.length === 0
-            Layout.fillWidth: true
-            Layout.leftMargin: Theme.space2
+            Layout.leftMargin: leadRow.children.length > 0 ? Theme.space1 : Theme.space2
+            Layout.maximumWidth: bar.width / 2
             text: bar.text
-            color: Theme.textSecondary
-            font.pixelSize: Theme.fontSmall
+            color: Theme.textPrimary
+            font.pixelSize: Theme.fontLarge
+            font.weight: Font.DemiBold
             elide: Text.ElideRight
             opacity: text.length ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: Theme.durBase } }
         }
-        Row { id: actionRow; spacing: 2; Layout.alignment: Qt.AlignVCenter }
+        Text {
+            Layout.fillWidth: true
+            Layout.leftMargin: Theme.space1
+            text: bar.subtitle
+            color: Theme.textFaint
+            font.pixelSize: Theme.fontSmall
+            elide: Text.ElideRight
+        }
+        Row { id: actionRow; spacing: Theme.space2; Layout.alignment: Qt.AlignVCenter }
         Item { visible: actionRow.children.length > 0; implicitWidth: Theme.space2 }
         WindowButton { visible: bar.showMinimize; iconName: "minus"; tip: qsTr("最小化"); onClicked: bar.window.showMinimized() }
         WindowButton {
