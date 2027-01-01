@@ -19,7 +19,7 @@ Page {
     function report(ok, okText) { statusError = !ok; status = ok ? okText : Theme.engine.lastError; }
 
     title: "外观"
-    subtitle: "主题由几项原语推导出全部颜色, 圆角, 间距和动效. 改动立即作用于整个应用, 可以导出分享."
+    subtitle: "几项原语决定全部颜色、圆角与动效，可导出分享。"
     actions: [
         Button {
             size: "sm"; kind: "ghost"; iconName: "rotate-ccw"; text: "重置"

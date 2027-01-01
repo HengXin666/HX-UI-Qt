@@ -6,7 +6,7 @@ import HxUi
 
 Page {
     title: "自动更新"
-    subtitle: "HxUpdater: 查 GitHub 最新 Release, 下载 AppImage 与 SHA256SUMS, 校验后原地替换, 提示重启. HxReleaseNotes: 读 Release 正文, 列出与对比."
+    subtitle: "检查、下载、校验并替换。"
     function showCompare() { notesTabs.currentIndex = 1; }
 
     HxUpdater {

@@ -10,7 +10,7 @@ Page {
     property real overall: -1
 
     title: "任务"
-    subtitle: "TaskPanel: 复制 / 移动 / 删除这类文件任务. 宿主拥有任务, 面板只显示模型并发出 暂停 / 继续 / 取消 / 撤销 请求; 进度只改角色, 不重建行."
+    subtitle: "复制、移动与删除任务。"
 
     ListModel {
         id: jobs

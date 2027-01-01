@@ -6,7 +6,7 @@ import "demo.js" as Demo
 
 Page {
     title: "编辑与详情"
-    subtitle: "等宽编辑器带行号与错误行高亮; 键值行可复制; 折叠区块保留内容状态."
+    subtitle: "编辑器、键值与折叠区块。"
 
     Demo {
         name: "TabBar · CodeEditor"

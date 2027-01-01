@@ -7,7 +7,7 @@ Page {
     id: page
     property string filter: ""
     title: "图标"
-    subtitle: Icons.names.length + " 个名字 (Lucide, ISC). Icon { name: \"settings\"; size: 18; color: Theme.mutedForeground }"
+    subtitle: Icons.names.length + " 个 Lucide 图标。"
     actions: [ SearchField { width: 220; size: "sm"; placeholderText: "搜索图标"; onTextChanged: page.filter = text } ]
 
     Card {

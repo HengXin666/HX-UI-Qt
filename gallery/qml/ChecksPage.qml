@@ -9,7 +9,7 @@ Page {
     property bool running: false
 
     title: "检查与链路"
-    subtitle: "一条请求经过的每一跳与每项检查的结论; 红色是出问题的那一跳."
+    subtitle: "一条请求经过的每一跳。"
 
     Demo {
         name: "ChainFlow"

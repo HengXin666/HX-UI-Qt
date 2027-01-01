@@ -11,7 +11,7 @@ Page {
     property int made: 0
 
     title: "竖排标签"
-    subtitle: "VerticalTabBar: 图标 + 标题, 悬停出现 ×, 中键关闭, 拖动排序, 末尾 + 新建; ↑↓ / Ctrl+Tab 切换, Ctrl+↑↓ 移动, Delete 关闭"
+    subtitle: "竖排标签：拖动排序，悬停关闭。"
 
     ListModel {
         id: tabs

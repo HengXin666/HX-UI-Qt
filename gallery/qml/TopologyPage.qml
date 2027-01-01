@@ -25,7 +25,7 @@ Page {
         { id: "tun", column: 0, label: "TUN", sublabel: "utun · 198.18.0.1", icon: "network", tone: "info" },
         { id: "mixed", column: 0, label: "混合端口", sublabel: ":7897", icon: "plug", tone: "warning" },
         { id: "r-google", column: 1, label: "DOMAIN-SUFFIX", sublabel: "google.com", icon: "link", brand: "google" },
-        { id: "r-openai", column: 1, label: "RULE-SET", sublabel: "openai", icon: "sparkles", brand: "openai" },
+        { id: "r-openai", column: 1, label: "RULE-SET", sublabel: "openai", icon: "globe", brand: "openai" },
         { id: "r-netflix", column: 1, label: "RULE-SET", sublabel: "netflix", icon: "play", brand: "netflix" },
         { id: "r-telegram", column: 1, label: "RULE-SET", sublabel: "telegram", icon: "send", brand: "telegram" },
         { id: "r-cn", column: 1, label: "GEOIP", sublabel: "CN", icon: "globe" },
@@ -68,7 +68,7 @@ Page {
     function closeAll() { graph.hoverNode = ""; contentY = 0; }
 
     title: "拓扑"
-    subtitle: "TopologyGraph: 入口 → 规则 → 代理组 → 出口, 节点高度和连线宽度按流量. 悬停节点点亮经过它的路径, 悬停连线看流量; Tab 聚焦节点, 回车选中."
+    subtitle: "入口 → 规则 → 代理组 → 出口。"
     actions: [
         Text { text: "流动"; color: Theme.mutedForeground; font.pixelSize: Theme.fontSmall; anchors.verticalCenter: parent ? parent.verticalCenter : undefined },
         ToggleSwitch { id: flow; checked: true },

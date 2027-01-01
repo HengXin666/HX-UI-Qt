@@ -16,7 +16,7 @@ Page {
     function closeAll() { nodeMenu.close(); }
 
     title: "代理"
-    subtitle: "SelectableTile 组成节点网格: 延迟按阈值着色 (≤ 200 绿, ≤ 500 黄, 其余红), 选中带品牌色. 右键节点打开菜单."
+    subtitle: "节点网格与数据表。"
     actions: [
         SearchField { width: 200; size: "sm"; placeholderText: "搜索节点"; onTextChanged: page.filter = text },
         Button { size: "sm"; iconName: "zap"; text: "测速" }

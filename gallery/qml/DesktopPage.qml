@@ -8,7 +8,7 @@ import "demo.js" as Demo
 Page {
     id: page
     title: "桌面"
-    subtitle: "托盘网速指示, 悬浮网速条, 字体回退"
+    subtitle: "托盘网速、悬浮网速条、字体回退。"
 
     readonly property var samples: [
         { tag: "busy", up: 1.3e6, down: 3.9e7, state: "busy", note: "↑ 1.2 MB/s ↓ 37 MB/s" },

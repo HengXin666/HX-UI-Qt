@@ -7,7 +7,7 @@ import HxUi
 Page {
     id: page
     title: "布局原语"
-    subtitle: "无边框分区, 留白和明度差做层次. 间距随主题密度变化."
+    subtitle: "分区、留白与层次。"
 
     Section {
         title: "Section"

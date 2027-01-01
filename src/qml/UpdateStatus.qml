@@ -33,7 +33,7 @@ ColumnLayout {
                     visible: root.st === "available" || root.st === "ready"
                     text: root.updater ? root.updater.latest : ""
                     tone: "brand"
-                    iconName: "sparkles"
+                    iconName: "arrow-up"
                 }
                 Spinner { visible: root.st === "checking"; size: 13; running: visible }
             }

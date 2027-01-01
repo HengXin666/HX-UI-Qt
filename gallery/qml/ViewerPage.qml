@@ -23,7 +23,7 @@ Page {
     function showCheck() { checkGrid.checkMode = true; checkGrid.setSelection([0, 2, 3]); scrollTo(checkSection); }
 
     title: "看图"
-    subtitle: "缩放平移容器与缩略图网格: 滚轮在光标处缩放, 拖动平移, 双击在适应和 100% 之间切换; 网格按需解码小图."
+    subtitle: "缩放平移与缩略图网格。"
 
     Demo {
         name: "ZoomPanView"

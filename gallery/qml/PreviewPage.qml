@@ -25,7 +25,7 @@ Page {
     Keys.onSpacePressed: peek.toggle() // the grid leaves a plain Space to us
 
     title: "预览"
-    subtitle: "PreviewOverlay: 空格预览浮层. 盖在窗口上的居中面板, 标题栏有文件名, 打开和关闭; 内容区是插槽, 放 Image, 文本或 ZoomPanView."
+    subtitle: "按空格预览文件。"
 
     Demo {
         name: "PreviewOverlay"

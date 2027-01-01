@@ -14,7 +14,7 @@ Page {
     function closeAll() { confirm.close(); form.close(); }
 
     title: "反馈与浮层"
-    subtitle: "提示条, 通知, 进度, 空状态与对话框. 浮层画在窗口 overlay 上, 不会被卡片裁掉."
+    subtitle: "提示、通知、进度与对话框。"
 
     Demo {
         name: "Banner"

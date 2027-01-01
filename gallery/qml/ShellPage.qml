@@ -8,7 +8,7 @@ Page {
     id: page
     required property var window
     title: "应用外壳"
-    subtitle: "侧栏可折叠, 右侧检查器滑入, 标题栏只有面包屑和少量动作. 都在这个窗口上实时演示."
+    subtitle: "侧栏、检查器与标题栏。"
 
     function closeAll() { window.workbenchOpen = false; }
 

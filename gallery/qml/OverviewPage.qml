@@ -14,7 +14,7 @@ Page {
     property int tick: 0
 
     title: "性能"
-    subtitle: "只在这一页打开时采样, 每秒一次, 保留近 30 秒. CPU 按占单核的百分比算."
+    subtitle: "本页打开时每秒采样，保留 30 秒。"
     actions: [
         SegmentedControl { size: "sm"; model: ["30 秒", "5 分钟", "1 小时"] },
         Button { size: "sm"; iconName: "refresh-cw"; text: "刷新" }
@@ -47,7 +47,7 @@ Page {
             Layout.preferredWidth: 1
             RowLayout {
                 spacing: Theme.space6
-                StatTile { value: page.cpu[page.cpu.length - 1].toFixed(1) + "%"; caption: "当前"; tint: Theme.brand }
+                StatTile { value: page.cpu[page.cpu.length - 1].toFixed(1) + "%"; caption: "当前" }
                 StatTile { value: page.avg(page.cpu).toFixed(1) + "%"; caption: "30 秒平均" }
             }
             Sparkline { Layout.fillWidth: true; implicitHeight: 70; values: page.cpu; color: Theme.brand; capacity: 30; maxValue: 40 }
@@ -57,7 +57,7 @@ Page {
             Layout.preferredWidth: 1
             RowLayout {
                 spacing: Theme.space6
-                StatTile { value: page.frame[page.frame.length - 1].toFixed(2) + " ms"; caption: "libass + 混合"; tint: Theme.info }
+                StatTile { value: page.frame[page.frame.length - 1].toFixed(2) + " ms"; caption: "libass + 混合" }
                 StatTile { value: (page.frame[page.frame.length - 1] / 2).toFixed(2) + " ms"; caption: "裁剪缩放" }
                 StatTile { value: "24.0"; caption: "帧率" }
             }
@@ -70,9 +70,9 @@ Page {
         actions: [ Badge { text: "规则模式"; tone: "brand"; dot: true } ]
         RowLayout {
             spacing: Theme.space6
-            StatTile { value: HxUtil.formatBytes(page.up[page.up.length - 1] * 1024); unit: "/s"; caption: "上传"; tint: Theme.chart1 }
-            StatTile { value: HxUtil.formatBytes(page.down[page.down.length - 1] * 1024); unit: "/s"; caption: "下载"; tint: Theme.chart2 }
-            StatTile { value: "2.41 GB"; caption: "今日流量"; trend: "+12%"; trendGood: false }
+            StatTile { value: HxUtil.formatBytes(page.up[page.up.length - 1] * 1024); unit: "/s"; caption: "上传" }
+            StatTile { value: HxUtil.formatBytes(page.down[page.down.length - 1] * 1024); unit: "/s"; caption: "下载" }
+            StatTile { value: "2.41 GB"; caption: "今日流量" }
             StatTile { value: "38"; caption: "活动连接" }
         }
         AreaChart {

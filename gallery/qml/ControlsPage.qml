@@ -7,7 +7,7 @@ import "demo.js" as Demo
 
 Page {
     title: "按钮与输入"
-    subtitle: "所有颜色都来自 Theme (HX-UI 令牌); 键盘 Tab 可达, 有焦点环; 悬停与按下有过渡, 减弱动效时直接到终态."
+    subtitle: "按钮、输入与选择。"
 
     Demo {
         name: "Button"
@@ -18,9 +18,10 @@ Page {
             Button { kind: "primary"; iconName: "download"; text: "下载并安装" }
             Button { kind: "secondary"; iconName: "refresh-cw"; text: "检查更新" }
             Button { kind: "ghost"; text: "稍后" }
-            Button { kind: "soft"; iconName: "sparkles"; text: "试试新功能" }
+            Button { kind: "soft"; iconName: "link"; text: "复制链接" }
             Button { kind: "outline"; iconName: "external-link"; text: "更新说明" }
             Button { kind: "danger"; iconName: "trash"; text: "删除订阅" }
+            Button { kind: "destructive"; text: "永久删除" }
             Button { kind: "primary"; loading: true; text: "正在连接" }
             Button { kind: "secondary"; enabled: false; text: "已禁用" }
         }
@@ -172,13 +173,12 @@ Page {
                 Layout.fillWidth: true
                 spacing: 6
                 Badge { text: "中性" }
-                Badge { text: "品牌"; tone: "brand" }
+                Badge { text: "v0.23"; tone: "brand" }
                 Badge { text: "在线"; tone: "success"; dot: true }
                 Badge { text: "即将过期"; tone: "warning" }
                 Badge { text: "失败"; tone: "danger"; iconName: "circle-x" }
                 Badge { text: "UDP"; tone: "info" }
                 Badge { text: "3"; tone: "danger"; solid: true }
-                Badge { text: "NEW"; tone: "brand"; solid: true }
             }
             Flow {
                 Layout.fillWidth: true

@@ -1,4 +1,5 @@
-// Gallery block: a borderless Section titled with the component name and a one-line note on what it is for.
+// Gallery block: a borderless Section titled with the component name. `note` is kept for the source reader only
+// (the gallery does not print a grey explanation under every block).
 import QtQuick
 import QtQuick.Layouts
 import HxUi
@@ -8,6 +9,5 @@ Section {
     property string name
     property string note: ""
     title: name
-    description: note
     Layout.fillWidth: true
 }

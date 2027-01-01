@@ -34,7 +34,7 @@ Page {
 
     title: "播放器"
     Component.onCompleted: if (win.shooting) { osd.timeout = 60000; osd.show("音量 60%", "volume-2"); }
-    subtitle: "进度条, 控制栏与自动隐藏浮层. 控制栏只显示状态并发出请求, 由播放器更新属性."
+    subtitle: "进度条、控制栏与自动隐藏浮层。"
 
     Demo {
         name: "SeekBar"

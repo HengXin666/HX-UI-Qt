@@ -11,7 +11,7 @@ Page {
     property real dual: 0.5
 
     title: "分栏"
-    subtitle: "SplitPane: 拖分隔条调比例, 双击还原, 最小尺寸; Tab 聚焦分隔条后方向键调 (Shift 4 倍), Home / End 到边, Enter 还原"
+    subtitle: "拖动分隔条调整比例，双击还原。"
 
     component Pane: Rectangle {
         property string name

@@ -8,7 +8,7 @@ import HxUi
 Page {
     id: page
     title: "灵动岛"
-    subtitle: "黑色形状, 电平条, 字形按钮, 岛内菜单 (两种主题下都是黑的)"
+    subtitle: "黑色形状、电平条与岛内菜单。"
     property bool big: false
     property real songAt: 14.2
     readonly property var lyrics: [{ time: 0.5, text: "示例歌词 (演示用)" }, { time: 8.1, text: "清晨的风吹过安静的街角" },

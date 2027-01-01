@@ -21,7 +21,7 @@ AppWindow {
         { group: 1, title: "数据展示", icon: "table", file: "data" },
         { group: 1, title: "反馈与浮层", icon: "bell", file: "feedback" },
         { group: 1, title: "编辑与详情", icon: "code", file: "editor" },
-        { group: 1, title: "图标", icon: "sparkles", file: "icons" },
+        { group: 1, title: "图标", icon: "star", file: "icons" },
         { group: 1, title: "品牌图标", icon: "tag", file: "brands" },
         { group: 1, title: "检查与链路", icon: "shield-check", file: "checks" },
         { group: 2, title: "性能概览", icon: "gauge", file: "overview" },

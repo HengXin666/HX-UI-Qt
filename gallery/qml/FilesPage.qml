@@ -23,7 +23,7 @@ Page {
     function closeAll() { ctx.close(); list.renameIndex = -1; }
 
     title: "文件"
-    subtitle: "TreeList 懒展开的树 (←→ 收起展开, ↑↓ 移动); DetailList 带图标和可排序列, 多选与拖出同 ThumbnailGrid; 右键菜单, 原地改名, 输入跳转, 拖入文件夹, 列宽拖拽"
+    subtitle: "文件树与详细列表。"
 
     ListModel {
         id: files

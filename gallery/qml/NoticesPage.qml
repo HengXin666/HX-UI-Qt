@@ -18,7 +18,7 @@ Page {
     function keysOf() { const out = []; for (let i = 0; i < stateList.count; ++i) out.push(stateList.itemAt(i).noticeKey); return out; }
 
     title: "桌面通知"
-    subtitle: "窗口之外的通知卡片: 选用户正在用的屏幕, 放在面板下方的角落, 可交给灵动岛处理, 每条只被回答一次."
+    subtitle: "窗口之外的通知卡片。"
 
     NoticeHost {
         id: host

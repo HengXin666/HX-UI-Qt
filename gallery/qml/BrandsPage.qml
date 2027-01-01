@@ -16,7 +16,7 @@ Page {
     Timer { id: wallTimer; interval: 120; onTriggered: page.scrollTo(wall) } // after the page has laid out
 
     title: "品牌图标"
-    subtitle: HxBrands.slugs.length + " 个品牌 (Simple Icons, CC0; AI 品牌来自 lobe-icons, MIT). BrandIcon { name: \"🎥 奈飞 Netflix\" } 按关键词匹配, 没有匹配时画字母块"
+    subtitle: HxBrands.slugs.length + " 个品牌图标，按关键词匹配。"
     actions: [ SearchField { width: 220; size: "sm"; placeholderText: "搜索品牌"; onTextChanged: page.filter = text.toLowerCase() } ]
 
     RowLayout {
@@ -134,7 +134,7 @@ Page {
                         KeyValueRow { key: "版本"; value: page.longVersion; mono: true; copyable: true }
                         KeyValueRow { key: "版本 (wrap)"; value: page.longVersion; mono: true; wrap: true }
                         KeyValueRow { key: "订阅"; value: "我的机场 · 到期 2027-03-01 · 剩余 238.4 GB / 500 GB" }
-                        StatTile { Layout.fillWidth: true; value: "9876543210987654321098765432.10"; unit: "MB"; caption: "累计下载 · 自 2026-01-01 起的全部连接"; tint: Theme.brand }
+                        StatTile { Layout.fillWidth: true; value: "9876543210987654321098765432.10"; unit: "MB"; caption: "累计下载 · 自 2026-01-01 起的全部连接" }
                     }
                 }
             }
