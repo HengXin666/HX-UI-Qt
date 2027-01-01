@@ -77,7 +77,8 @@ AppWindow {
             iconName: Theme.dark ? "sun" : "moon"
             size: Theme.controlHeightSm
             tip: Theme.dark ? "亮色" : "暗色"
-            onClicked: Theme.mode = Theme.dark ? "light" : "dark"
+            // the theme changes as a circular wave from this button (ThemeTransition)
+            onClicked: { const p = mapToItem(null, width / 2, height / 2); win.toggleTheme(p.x, p.y); }
         },
         IconButton {
             iconName: "panel-right"
@@ -157,7 +158,9 @@ AppWindow {
     Component { id: inspectorPage; InspectorPage { window: win } }
     Component { id: settingsPage; SettingsDemoPage {} }
 
-    function toggleTheme() { Theme.mode = Theme.dark ? "light" : "dark"; }
+    ThemeTransition { id: themeFx }
+    // x / y: where the wave starts, in window coordinates; none = the window centre (shortcut, command palette)
+    function toggleTheme(x, y) { themeFx.toggle(x, y); }
     Shortcut { sequences: ["Ctrl+B"]; onActivated: win.toggleSidebar() }
     Shortcut { sequences: ["Ctrl+I"]; onActivated: win.toggleWorkbench() }
     Shortcut { sequences: ["Ctrl+Shift+L"]; onActivated: win.toggleTheme() }
