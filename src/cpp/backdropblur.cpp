@@ -1,5 +1,6 @@
 #include "backdropblur.h"
 
+#include <QEvent>
 #include <QPainterPath>
 #include <QTimer>
 
@@ -7,7 +8,16 @@
 #include <KWindowEffects>
 #endif
 
-HxBackdropBlur::HxBackdropBlur(QObject *parent) : QObject(parent) {}
+static bool queryAvailable();
+
+HxBackdropBlur::HxBackdropBlur(QObject *parent) : QObject(parent) {
+    if (!compiledIn())
+        return;
+    cached_ = queryAvailable();
+    // the Wayland blur manager global arrives after a roundtrip: ask again once the event loop runs
+    for (int ms : {0, 300, 1500})
+        QTimer::singleShot(ms, this, &HxBackdropBlur::recheck);
+}
 
 HxBackdropBlur::~HxBackdropBlur() {
 #ifdef HXUI_HAS_KWINDOWEFFECTS
@@ -24,18 +34,44 @@ bool HxBackdropBlur::compiledIn() {
 #endif
 }
 
-bool HxBackdropBlur::available() const {
+static bool queryAvailable() {
 #ifdef HXUI_HAS_KWINDOWEFFECTS
+    if (qEnvironmentVariableIsSet("HXUI_FORCE_BLUR")) // a compositor that blurs translucent windows anyway
+        return true;
     return KWindowEffects::isEffectAvailable(KWindowEffects::BlurBehind);
 #else
     return false;
 #endif
 }
 
+bool HxBackdropBlur::available() const { return cached_; }
+
+void HxBackdropBlur::recheck() {
+    const bool now = queryAvailable();
+    if (now == cached_)
+        return;
+    cached_ = now;
+    emit availableChanged();
+    schedule();
+}
+
+bool HxBackdropBlur::eventFilter(QObject *watched, QEvent *event) {
+    if (watched == window_ && (event->type() == QEvent::Expose || event->type() == QEvent::Show)) {
+        recheck();
+        if (active_)
+            schedule(); // a new wl_surface (hide/show) needs the region again
+    }
+    return QObject::eventFilter(watched, event);
+}
+
 void HxBackdropBlur::setWindow(QWindow *w) {
     if (window_ == w)
         return;
+    if (window_)
+        window_->removeEventFilter(this);
     window_ = w;
+    if (window_ && compiledIn())
+        window_->installEventFilter(this);
     emit changed();
     schedule();
 }
@@ -105,7 +141,9 @@ void HxBackdropBlur::apply() {
     if (!window_)
         return;
     const QRegion reg = region(rect_, radius_, roundRight_);
-    const bool on = active_ && !reg.isEmpty() && available();
+    // not gated on available(): before the Wayland blur manager is bound KWindowEffects keeps the region and
+    // installs it when the manager turns active; on a compositor without blur the call is a no-op
+    const bool on = active_ && !reg.isEmpty();
     if (!on && !applied_)
         return;
     KWindowEffects::enableBlurBehind(window_, on, reg);

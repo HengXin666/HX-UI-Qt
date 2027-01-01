@@ -5,6 +5,7 @@
 
 #include <QFont>
 #include <QQuickWindow>
+#include <QSurfaceFormat>
 
 namespace hxui {
 
@@ -29,6 +30,16 @@ void init(QGuiApplication &app) {
     case 2: QQuickWindow::setTextRenderType(QQuickWindow::CurveTextRendering); break;
     default: QQuickWindow::setTextRenderType(QQuickWindow::QtTextRendering); break;
     }
+}
+
+bool prepareTranslucency() {
+    if (qEnvironmentVariable("HXUI_TRANSLUCENCY") == QLatin1String("0"))
+        return false;
+    QSurfaceFormat f = QSurfaceFormat::defaultFormat();
+    f.setAlphaBufferSize(8);
+    QSurfaceFormat::setDefaultFormat(f);
+    QQuickWindow::setDefaultAlphaBuffer(true);
+    return true;
 }
 
 QString version() { return HxUtil::version(); }

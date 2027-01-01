@@ -18,6 +18,8 @@
 // the desktop behind exactly that rounded region, following collapse and resize. backdropBlur defaults to on when
 // that blur is available (HxBackdropBlur.available); set it true yourself when another compositor blurs translucent
 // windows anyway. Without it the window stays opaque and the sidebar reads as a soft tint of the main area.
+// How see-through the sidebar is comes from the theme (glassOpacity, material): Vetta is faithful and ~96 % opaque,
+// the Frosted and Liquid Glass presets let the blur show. Call hxui::prepareTranslucency() in main() too.
 // Sidebar.floating: the sidebar is an inset rounded glass pane over the opaque content plane (macOS 26); with
 // vibrancy only the pane is left unpainted for the compositor. Without compositor blur the sidebar's Glass samples
 // the desktop wallpaper (HxWallpaper). demoWallpaper: an image painted as the desktop around a non-maximized window

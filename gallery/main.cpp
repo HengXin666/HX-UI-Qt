@@ -44,6 +44,7 @@ int main(int argc, char *argv[]) {
         qputenv("HXUI_REDUCED_MOTION", "1"); // every Behavior lands on its end state at once
 
     hxui::init(app);
+    hxui::prepareTranslucency(); // before the first window: the sidebar's vibrancy needs an alpha channel
 
     QQmlApplicationEngine engine;
     hxui::TrayIndicator::registerProvider(&engine);

@@ -4,6 +4,11 @@
 // effect, `available` is false and nothing happens, so the window keeps its opaque tinted look.
 //   HxBackdropBlur { window: win; active: win.blurActive; rect: Qt.rect(x, y, w, h); radius: 16; roundRight: false }
 // Changes are coalesced to one compositor call per event-loop turn (the region follows a collapse animation).
+// `rect` is in window (device-independent, logical) coordinates: KWin takes blur regions in surface-local logical
+// pixels on Wayland (KWindowEffects scales them itself on X11), so fractional scales (1.6, 1.7) need nothing here.
+// `available` is re-read when the window is exposed and shortly after start: on Wayland the compositor's blur
+// manager global is bound asynchronously, so the first answer (before the event loop ran) is false. The region is
+// handed to KWindowEffects even before that; it installs it once the manager is active.
 #pragma once
 
 #include <QObject>
@@ -16,7 +21,7 @@
 class HxBackdropBlur : public QObject {
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(bool available READ available CONSTANT)
+    Q_PROPERTY(bool available READ available NOTIFY availableChanged)
     Q_PROPERTY(QWindow *window READ window WRITE setWindow NOTIFY changed)
     Q_PROPERTY(bool active READ active WRITE setActive NOTIFY changed)
     Q_PROPERTY(QRectF rect READ rect WRITE setRect NOTIFY changed)
@@ -45,10 +50,15 @@ public:
 
 signals:
     void changed();
+    void availableChanged();
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
     void schedule();
     void apply();
+    void recheck(); // re-reads available (cached_) and emits availableChanged when it flipped
 
     QPointer<QWindow> window_;
     QPointer<QWindow> applied_; // the window that currently has a blur region from us
@@ -57,4 +67,5 @@ private:
     qreal radius_ = 0;
     bool roundRight_ = false;
     bool pending_ = false;
+    bool cached_ = false; // last answer of available
 };
