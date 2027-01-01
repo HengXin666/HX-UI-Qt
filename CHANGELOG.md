@@ -2,6 +2,15 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.23.0
+
+For HX-MiteMite's 倍速 menu (HX-MiteMite #71): a speed set by a key (1.2x) was in no row and nothing was lit.
+
+- `PlayerBar`: `speeds` defaults to 4x down to 0.25x (`[4, 3, 2, 1.5, 1.25, 1, 0.75, 0.5, 0.25]`, was 2x to 0.5x).
+  A current speed that is none of them gets its own lit row, "自定义 1.2x" (`customSpeedText`, `%1` is the speed),
+  placed by value; `speedEntries` is the list the popup shows.
+- Tests: tst_playerbar covers the default rows and the 自定义 row at the top, middle and bottom.
+
 ## 0.22.0
 
 For HX-MiteMite's 应用内更新 (HX-MiteMite #47, HX-UI-Qt #52): what changed between versions, readable in the app.
