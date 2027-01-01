@@ -1,6 +1,7 @@
 #include "shooter.h"
 
 #include <QDir>
+#include <algorithm>
 #include <QImage>
 #include <QQuickWindow>
 #include <QTimer>
@@ -14,6 +15,17 @@ void Shooter::start() {
     QVariant list;
     QMetaObject::invokeMethod(window_, "shotList", Q_RETURN_ARG(QVariant, list));
     shots_ = list.toList();
+    // HXUI_SHOT_FILTER=a,b keeps only the shots whose file name contains one of the words (quick iteration)
+    const QStringList only = qEnvironmentVariable("HXUI_SHOT_FILTER").split(QLatin1Char(','), Qt::SkipEmptyParts);
+    if (!only.isEmpty()) {
+        QVariantList kept;
+        for (const QVariant &v : std::as_const(shots_)) {
+            const QString file = v.toMap().value(QStringLiteral("file")).toString();
+            if (std::any_of(only.begin(), only.end(), [&](const QString &w) { return file.contains(w); }))
+                kept.append(v);
+        }
+        shots_ = kept;
+    }
     // let the first frame, fonts and images land
     QTimer::singleShot(800, this, &Shooter::next);
 }

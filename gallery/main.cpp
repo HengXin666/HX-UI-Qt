@@ -4,7 +4,7 @@
 //   --screenshot-dir DIR     with --screenshot-all: render every page in dark and light (plus the open
 //   --screenshot-all         dialog, menu and toasts) to DIR/<theme>-<NN>-<name>.png, then quit.
 //                            Runs under Xvfb or QT_QPA_PLATFORM=offscreen; motion is reduced so each shot is
-//                            the final state.
+//                            the final state. HXUI_SHOT_FILTER=word,word shoots only matching files.
 //   --qml FILE               load FILE instead of the gallery (component experiments)
 #include "shooter.h"
 
