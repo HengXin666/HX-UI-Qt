@@ -153,6 +153,10 @@ QtObject {
     readonly property int durFast: reducedMotion ? 0 : derived.durFast
     readonly property int durBase: reducedMotion ? 0 : derived.durBase
     readonly property int durSlow: reducedMotion ? 0 : derived.durSlow
+    readonly property int durRipple: reducedMotion ? 0 : derived.durRipple
+    readonly property int durReveal: reducedMotion ? 0 : derived.durReveal
+    // the one fade kept under reduced motion: a large change (theme switch) cross-fades instead of cutting
+    readonly property int durCrossFade: 150
     readonly property var easeOut: [0.22, 1, 0.36, 1, 1, 1]
     readonly property var easeInOut: [0.65, 0, 0.35, 1, 1, 1]
     readonly property var easeSpring: [0.34, 1.56, 0.64, 1, 1, 1]

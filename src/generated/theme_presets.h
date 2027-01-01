@@ -279,6 +279,8 @@ inline constexpr const char *kThemeTables = R"json({
   "durFast": 120,
   "durBase": 200,
   "durSlow": 320,
+  "durRipple": 420,
+  "durReveal": 520,
   "reducedScale": 0.6
  }
 })json";

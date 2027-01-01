@@ -230,7 +230,7 @@ QVariantMap HxThemeEngine::derive(const ThemeVariant &v) {
     const double scale = v.motion == QLatin1String("off") ? 0.0
                          : v.motion == QLatin1String("reduced") ? t.motion[QStringLiteral("reducedScale")].toDouble()
                                                                : 1.0;
-    for (const char *key : {"durFast", "durBase", "durSlow"})
+    for (const char *key : {"durFast", "durBase", "durSlow", "durRipple", "durReveal"})
         p[QLatin1String(key)] = int(std::lround(t.motion[QLatin1String(key)].toDouble() * scale));
     p[QStringLiteral("contrast")] = v.contrast;
     p[QStringLiteral("density")] = v.density;

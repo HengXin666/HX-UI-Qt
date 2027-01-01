@@ -113,7 +113,8 @@ DENSITY = {
                     "rowHeight": 36, "sidebarWidth": 256},
 }
 # Motion: fast (hover, press) / base (expand, switch) / slow (panel slide). reduced scales by 0.6; off is 0.
-MOTION = {"durFast": 120, "durBase": 200, "durSlow": 320, "reducedScale": 0.6}
+# durRipple: press ripple expansion; durReveal: theme switch circular reveal (HX-UI palette switch ~500 ms)
+MOTION = {"durFast": 120, "durBase": 200, "durSlow": 320, "durRipple": 420, "durReveal": 520, "reducedScale": 0.6}
 # Type scale in px (Codex: 14 px UI base, 20/600 section titles, 22/600 page titles).
 TYPE = {"fontCaption": 12, "fontSmall": 13, "fontBody": 14, "fontLarge": 15, "fontTitle": 20, "fontHeading": 22,
         "fontStat": 24, "fontDisplay": 28}
@@ -292,8 +293,10 @@ def render_theme(tokens: dict, src_name: str) -> str:
         "",
         "    // ---- motion (motion primitive); 0 under reduced motion so every Behavior lands on its end state ----",
     ]
-    for key in ("durFast", "durBase", "durSlow"):
+    for key in ("durFast", "durBase", "durSlow", "durRipple", "durReveal"):
         L.append(f"    readonly property int {key}: reducedMotion ? 0 : derived.{key}")
+    L.append("    // the one fade kept under reduced motion: a large change (theme switch) cross-fades instead of cutting")
+    L.append("    readonly property int durCrossFade: 150")
     for key, v in tokens["motion"]["easing"].items():
         # QML BezierSpline wants the curve's control points followed by its end point (1, 1)
         L.append(f"    readonly property var ease{camel('-' + key)}: [{', '.join(str(x) for x in v)}, 1, 1]")
