@@ -1,5 +1,5 @@
 // Interaction effects. Ripple: a press spawns a wave at the pointer that grows to the farthest corner, a keyboard
-// press starts from the centre, rapid presses stack, the wave fades and is destroyed after release, reduced motion
+// press starts from the centre, rapid presses stack, the wave fades and is destroyed after release, reduced motion lands on the end state (ink while held),
 // spawns none. ThemeTransition: the mode flips at once under a frozen frame, the overlay is gone after the reveal,
 // and the reduced motion path cross-fades. With HXUI_FX_FRAMES=<dir> it also writes a frame sequence of the theme
 // reveal (reveal-0..5.png, 0-500 ms) and of a button ripple (ripple-0..2.png) for eyeballing the motion.
@@ -129,12 +129,19 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(waves(r).size(), 0, 2000);
     }
 
-    void reducedMotionNoRipple() {
+    // reduced motion lands on the end state: the press inks the whole control at once (a mis-detected setting
+    // must not hide the feedback), and the ink is gone on release
+    void reducedMotionRippleLandsOnEnd() {
         setReduced(true);
         QQuickItem *b = item("secondary");
+        QQuickItem *r = ripple("secondary");
         QTest::mousePress(window_, Qt::LeftButton, {}, b->mapToScene(QPointF(10, 10)).toPoint());
-        QCOMPARE(waves(ripple("secondary")).size(), 0);
+        QTRY_COMPARE(waves(r).size(), 1);
+        QQuickItem *w = waves(r).first();
+        QTRY_VERIFY(w->property("rippleRadius").toDouble() >= std::hypot(r->width() - 10, r->height() - 10) - 1);
+        QTRY_VERIFY(w->property("alpha").toDouble() > 0.1);
         QTest::mouseRelease(window_, Qt::LeftButton, {}, b->mapToScene(QPointF(10, 10)).toPoint());
+        QTRY_COMPARE(waves(r).size(), 0);
         setReduced(false);
     }
 
