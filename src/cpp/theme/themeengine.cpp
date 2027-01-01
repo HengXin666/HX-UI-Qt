@@ -174,7 +174,7 @@ QVariantMap HxThemeEngine::derive(const ThemeVariant &v) {
     // glass (the sidebar material): tint over a blurred, saturated backdrop; rim, top highlight, edge, vibrant labels
     p[QStringLiteral("sidebarSolid")] = sidebar;
     const QColor whiteA(255, 255, 255), blackA(0, 0, 0);
-    p[QStringLiteral("glassTint")] = D ? withAlpha(mix(sidebar, blackA, 0.15), 0.6) : withAlpha(mix(sidebar, whiteA, 0.6), 0.66);
+    p[QStringLiteral("glassTint")] = D ? withAlpha(mix(sidebar, blackA, 0.25), 0.72) : withAlpha(mix(sidebar, whiteA, 0.6), 0.8);
     p[QStringLiteral("glassRim")] = withAlpha(whiteA, D ? 0.16 : 0.85);
     p[QStringLiteral("glassRimSoft")] = withAlpha(whiteA, D ? 0.06 : 0.4);
     p[QStringLiteral("glassHighlight")] = withAlpha(whiteA, D ? 0.05 : 0.3);

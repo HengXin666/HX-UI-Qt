@@ -24,7 +24,7 @@ Item {
     property bool compositorBlur: false
     property string wallpaper: HxWallpaper.path
     property rect wallpaperRect: Qt.rect(0, 0, 0, 0) // window coordinates; empty = the window's screen
-    property real saturation: 1.7
+    property real saturation: 1.15
     property bool rim: true
     readonly property string tier: !Theme.translucentSidebar ? "opaque" : compositorBlur ? "blur"
                                  : wallpaper !== "" && backdrop.ready ? "wallpaper" : "opaque"

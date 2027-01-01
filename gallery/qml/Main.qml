@@ -43,7 +43,7 @@ AppWindow {
     ]
     function indexOf(file) { return pages.findIndex(p => p.file === file); }
 
-    property bool floatingSidebar: true
+    property bool floatingSidebar: false
     width: shooting ? 1268 : 1200
     height: shooting ? 828 : 780
     visible: true
@@ -300,7 +300,7 @@ AppWindow {
         clearToasts();
         jump.close();
         sidebar.collapsed = false;
-        floatingSidebar = true;
+        floatingSidebar = false;
         workbenchOpen = false;
         Theme.brandOverride = "transparent";
         if (Theme.engine.modified || Theme.engine.presetName !== "HX")
