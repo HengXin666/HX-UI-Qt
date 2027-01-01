@@ -57,7 +57,7 @@ RowLayout {
                         radius: Theme.radiusMd
                         color: tab.current ? Theme.selected : tab.hovered ? Theme.hover : "transparent"
                         Behavior on color { ColorAnimation { duration: Theme.durFast } }
-                        // ripple: add Ripple {}
+                        Ripple { anchors.fill: parent; radius: parent.radius; control: tab }
                         FocusRing { shown: tab.visualFocus; anchors.margins: -2; radius: Theme.radiusMd + 2 }
                     }
                     contentItem: Row {

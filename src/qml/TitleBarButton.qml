@@ -40,7 +40,7 @@ B.AbstractButton {
             color: root.pressed ? Theme.pressed : root.hovered ? Theme.hover : "transparent"
             Behavior on color { ColorAnimation { duration: Theme.durFast } }
         }
-        // ripple: add Ripple {}
+        Ripple { anchors.fill: parent; radius: parent.radius; control: root }
         FocusRing { shown: root.visualFocus; anchors.margins: -2; radius: width / 2 }
     }
     contentItem: Item {

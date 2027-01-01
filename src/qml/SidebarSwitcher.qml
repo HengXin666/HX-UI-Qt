@@ -30,7 +30,7 @@ B.AbstractButton {
         radius: height / 2
         color: root.pressed || menu.visible ? Theme.pressed : root.hovered ? Theme.hover : Theme.muted
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
-        // ripple: add Ripple {}
+        Ripple { anchors.fill: parent; radius: parent.radius; control: root }
         FocusRing { shown: root.visualFocus; anchors.margins: -2; radius: height / 2 }
     }
     contentItem: RowLayout {

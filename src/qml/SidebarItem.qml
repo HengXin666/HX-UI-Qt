@@ -42,7 +42,7 @@ B.AbstractButton {
         radius: Theme.radiusLg
         color: nav.selected ? Theme.selected : (nav.pressed ? Theme.pressed : nav.hovered ? Theme.hover : "transparent")
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
-        // ripple: add Ripple {}
+        Ripple { anchors.fill: parent; radius: parent.radius; control: nav }
         FocusRing { shown: nav.visualFocus; anchors.margins: -2; radius: Theme.radiusLg + 2 }
     }
     contentItem: RowLayout {
