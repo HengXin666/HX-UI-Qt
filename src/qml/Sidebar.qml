@@ -17,7 +17,7 @@
 // `expandedWidth`. In an AppWindow with sidebarMotion "reflow" (default) the window animates the column and moves
 // the sidebar with it (`managed`); otherwise the sidebar slides itself out on render-thread Animators while
 // whoever lays it out reserves `collapsed ? 0 : width` once. `divider: true` adds a 1 px Theme.sidebarDivider line
-// on the right edge. `paletteIcon` names the header's command palette icon (e.g. "search"); `footer` takes a
+// on the right edge (with vibrancy AppWindow draws it, opaque, at the seam). `paletteIcon` names the header's command palette icon (e.g. "search"); `footer` takes a
 // SidebarUserRow (avatar, name, chip, bell) for an account footer. While an AppWindow animates a full-height
 // sidebar (cornerClip), the glass stays put at the window's rounded edge and the sliding rows and divider are
 // kept out of the window's corner arcs, so no straight edge is ever drawn over the rounded corner.
@@ -34,6 +34,7 @@ Rectangle {
     property bool collapsed: false
     property bool managed: false // set by AppWindow: the window moves the sidebar, no own slide
     property bool divider: false
+    property bool windowDivider: false // set by AppWindow under vibrancy: the window draws the divider at the seam
     property int cornerRadius: 0 // set by AppWindow
     property var window: null // set by AppWindow: the header buttons act on it
     property bool headerButtons: true
@@ -132,7 +133,7 @@ Rectangle {
         width: parent.width
         height: parent.height - 2 * cut
         clip: root.cornerClip
-        Rectangle { visible: root.divider; anchors.right: parent.right; y: -body.cut; width: 1; height: root.height; color: Theme.sidebarDivider }
+        Rectangle { visible: root.divider && !root.windowDivider; anchors.right: parent.right; y: -body.cut; width: 1; height: root.height; color: Theme.sidebarDivider }
 
         ColumnLayout {
             y: -body.cut

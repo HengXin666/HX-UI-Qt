@@ -28,7 +28,7 @@ set(HXUI_QML
     qml/Section.qml qml/Inset.qml qml/InsetGroup.qml qml/Divider.qml qml/Stack.qml qml/Workbench.qml qml/Slider.qml
     qml/CommandPalette.qml qml/Inspector.qml qml/SettingsPage.qml qml/SettingsSection.qml qml/SettingsGroup.qml
     qml/ColorPicker.qml qml/ColorField.qml qml/ThemePresetCard.qml qml/ThemePreview.qml qml/ThemeShare.qml qml/ThemeEditor.qml
-    qml/Ripple.qml qml/ThemeTransition.qml qml/Glass.qml qml/ContentPlane.qml qml/LiquidGlass.qml
+    qml/Ripple.qml qml/ThemeTransition.qml qml/Glass.qml qml/ContentPlane.qml qml/VibrancyPlane.qml qml/LiquidGlass.qml
     qml/SpectrumBars.qml qml/CircularSpectrum.qml qml/Oscilloscope.qml qml/BeatPulse.qml
     generated/Theme.qml generated/Icons.qml
 )

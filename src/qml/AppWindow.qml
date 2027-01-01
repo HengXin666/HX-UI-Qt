@@ -19,7 +19,8 @@
 // that blur is available (HxBackdropBlur.available); set it true yourself when another compositor blurs translucent
 // windows anyway. Without it the window stays opaque and the sidebar reads as a soft tint of the main area.
 // How see-through the sidebar is comes from the theme (glassOpacity, material): Vetta is faithful and ~96 % opaque,
-// the Frosted and Liquid Glass presets let the blur show. Call hxui::prepareTranslucency() in main() too.
+// the Frosted and Liquid Glass presets let the blur show. Call hxui::prepareTranslucency() in main() too. The joint
+// between the glass and the content (VibrancyPlane + divider) is opaque and snapped to device pixels.
 // Sidebar.floating: the sidebar is an inset rounded glass pane over the opaque content plane (macOS 26); with
 // vibrancy only the pane is left unpainted for the compositor. Without compositor blur the sidebar's Glass samples
 // the desktop wallpaper (HxWallpaper). demoWallpaper: an image painted as the desktop around a non-maximized window
@@ -149,22 +150,22 @@ B.ApplicationWindow {
             hole: Qt.rect(blur.rect.x - frame.x, blur.rect.y - frame.y, blur.rect.width, blur.rect.height)
             holeRadius: blur.radius
         }
-        border.width: win.maximized ? 0 : 1
+        // with vibrancy the plane draws the outline, so none is drawn over the glass
+        border.width: win.maximized || win.vibrancy ? 0 : 1
         border.color: Theme.border
 
-        // the frame's rounded shape seen through the strip right of the sidebar column: a straight joint while the
-        // sidebar shows, the window's own rounded corners once it is gone, the arc followed at every frame between
-        Item {
-            id: mainFill
+        // vibrancy, full-height sidebar: the opaque content plane right of the column (snapped to device pixels,
+        // reaching under the divider), the window's rounded corners followed at every frame of a collapse
+        VibrancyPlane {
+            id: plane
+            anchors.fill: parent
             visible: win.vibrancy && !win.sidebarFloating
-            x: frame.border.width + sideColumn.width
-            y: frame.border.width
-            width: frame.width - x - frame.border.width
-            height: frame.height - 2 * frame.border.width
-            clip: true
-            Rectangle { x: frame.border.width - mainFill.x; width: frame.width - 2 * frame.border.width; height: parent.height; radius: Math.max(0, win.cornerRadius - frame.border.width); color: Theme.background }
+            seam: row.x + sideColumn.width
+            radius: win.cornerRadius
+            origin: Qt.point(frame.x, frame.y)
+            divider: win.sidebar !== null && win.sidebar.divider === true
+            outline: !win.maximized
         }
-
         RowLayout {
             id: row
             anchors.fill: parent
@@ -225,11 +226,20 @@ B.ApplicationWindow {
             id: sideLayer
             x: row.x
             y: row.y
-            width: win.reflow ? sideColumn.width : (win.sidebar ? win.sidebar.width + 2 * win.sidebarInset : 0)
+            width: plane.visible && win.reflow ? plane.seamX - x : win.reflow ? sideColumn.width : (win.sidebar ? win.sidebar.width + 2 * win.sidebarInset : 0)
             height: row.height
             clip: true
             visible: win.sidebar !== null && (!win.reflow || width > 0)
             children: win.sidebar ? [win.sidebar] : []
+        }
+        // the divider at the seam, over the glass, opaque and on whole device pixels
+        Rectangle {
+            visible: plane.visible && plane.dividerShown
+            x: plane.dividerX
+            y: plane.dividerInset
+            width: plane.dividerWidth
+            height: frame.height - 2 * plane.dividerInset
+            color: Theme.sidebarDivider
         }
         Toaster { id: toaster }
     }
@@ -249,40 +259,22 @@ B.ApplicationWindow {
     Binding { target: win.sidebar; property: "window"; value: win; when: win.sidebar !== null && win.sidebar.window !== undefined }
     // while the column animates, the sidebar keeps its rows out of the window's corner arcs (its glass stays put)
     Binding { target: win.sidebar; property: "cornerClip"; value: win.reflow && !win.sidebarFloating && win.cornerRadius > 0 && sideColumn.width < win.sidebar.width - 0.5; when: win.sidebar !== null && win.sidebar.cornerClip !== undefined }
-    Binding {
-        target: win.sidebar
-        property: "cornerRadius"
-        value: Math.max(0, win.cornerRadius - 1)
-        when: win.sidebar !== null && win.sidebar.cornerRadius !== undefined
-    }
+    Binding { target: win.sidebar; property: "cornerRadius"; value: Math.max(0, win.cornerRadius - frame.border.width); when: win.sidebar !== null && win.sidebar.cornerRadius !== undefined }
     // reflow: the window moves the sidebar with its column's edge; the sidebar's own slide stays off
     Binding { target: win.sidebar; property: "managed"; value: win.reflow; when: win.sidebar !== null && win.sidebar.managed !== undefined }
-    Binding {
-        target: win.sidebar
-        property: "x"
-        value: sideColumn.width - (win.sidebar ? win.sidebar.width : 0) - win.sidebarInset
-        when: win.reflow && win.sidebar !== null
-    }
+    Binding { target: win.sidebar; property: "x"; value: sideColumn.width - (win.sidebar ? win.sidebar.width : 0) - win.sidebarInset; when: win.reflow && win.sidebar !== null }
     Binding { target: win.sidebar; property: "y"; value: win.sidebarInset; when: win.sidebarFloating }
     Binding { target: win.sidebar; property: "height"; value: sideLayer.height - 2 * win.sidebarInset; when: win.sidebarFloating }
+    Binding { target: win.sidebar; property: "windowDivider"; value: plane.visible; when: win.sidebar !== null && win.sidebar.windowDivider !== undefined }
     Binding { target: win.sidebar; property: "compositorBlur"; value: win.vibrancy; when: win.sidebar !== null && win.sidebar.compositorBlur !== undefined }
     Binding { target: win.sidebar; property: "wallpaper"; value: win.demoWallpaper; when: win.demoDesktop && win.sidebar !== null && win.sidebar.wallpaper !== undefined }
     Binding { target: win.sidebar; property: "wallpaperRect"; value: Qt.rect(0, 0, win.width, win.height); when: win.demoDesktop && win.sidebar !== null }
     Binding { target: win.workbench; property: "x"; value: 0; when: win.workbench !== null }
-    Binding {
-        target: win.workbench
-        property: "cornerRadius"
-        value: Math.max(0, win.cornerRadius - 1)
-        when: win.workbench !== null && win.workbench.cornerRadius !== undefined
-    }
+    Binding { target: win.workbench; property: "cornerRadius"; value: Math.max(0, win.cornerRadius - 1); when: win.workbench !== null && win.workbench.cornerRadius !== undefined }
     Binding { target: win.workbench; property: "visible"; value: benchColumn.width > 0; when: win.workbench !== null }
     Binding { target: win.workbench; property: "width"; value: benchColumn.full; when: win.workbench !== null }
     Binding { target: win.workbench; property: "height"; value: benchColumn.height; when: win.workbench !== null }
-    Connections {
-        target: win.workbench
-        ignoreUnknownSignals: true
-        function onCloseRequested() { win.workbenchOpen = false; }
-    }
+    Connections { target: win.workbench; ignoreUnknownSignals: true; function onCloseRequested() { win.workbenchOpen = false; } }
 
     // ---- edge resize (only when not maximized) ----
     component Edge: MouseArea {

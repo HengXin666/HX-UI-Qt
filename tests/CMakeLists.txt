@@ -143,6 +143,9 @@ set_tests_properties(tst_iconalign_1_7 PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=o
 hxui_add_test(tst_collapsecorners tst_collapsecorners.cpp)
 hxui_link(tst_collapsecorners)
 set_tests_properties(tst_collapsecorners PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HXUI_REDUCED_MOTION=0;QT_SCALE_FACTOR=1.6")
+# the vibrancy seam again at 1.7 (a joint that falls on half a device pixel)
+add_test(NAME tst_collapsecorners_17 COMMAND tst_collapsecorners seamDark seamLight)
+set_tests_properties(tst_collapsecorners_17 PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HXUI_REDUCED_MOTION=0;QT_SCALE_FACTOR=1.7")
 
 # Ripple on every clickable library control (walk of the module's types, exemptions listed), reduced motion,
 # and the growing disc of a press on a wide Button at 1.6
