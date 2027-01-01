@@ -35,6 +35,7 @@ sunrise sunset thermometer umbrella map-pin
 battery battery-low battery-medium battery-full battery-charging plug-zap bluetooth bluetooth-connected bluetooth-off
 keyboard languages headphones mouse gamepad-2 sun-dim arrow-big-up arrow-big-up-dash
 scissors clipboard-paste undo-2 redo-2 text-cursor-input replace list-ordered case-sensitive app-window square-terminal command
+message-square square-pen blocks bot
 """.split()
 # names other libraries (and Studio) use, mapped onto the Lucide name
 ALIASES = {"close": "x", "restore": "copy", "maximize": "square", "minimize": "minus", "more": "ellipsis",
