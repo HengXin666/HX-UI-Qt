@@ -19,6 +19,23 @@ Sidebar vibrancy on KDE Plasma (Wayland) and Liquid Glass:
   fringe, luminance-adaptive tint, specular rim, soft shadow; for floating toolbars, segmented controls, composers.
   Glass adds it (rim, and lensing of the wallpaper tier) with material `liquid`. Gallery page 液态玻璃.
 
+Audio visualisation (real audio instead of fake waves):
+
+- `HxAudioAnalyzer` (C++, src/cpp/audio): Hann-windowed 2048-point FFT every 512 samples (~86 frames/s), N
+  log-spaced bands (8-256, default 64) with a +3 dB/octave tilt, slow AGC, fast attack / `smoothing` release, peak
+  caps with hold + gravity; spectral-flux onsets with an adaptive median + k·MAD threshold for kick (40-120 Hz),
+  snare (180-400 Hz with 2-5 kHz) and hi-hat (6-12 kHz) -> `kick` / `snare` / `hihat` envelopes, `beat` /
+  `beatPulse`, `bpm`; `rms`, `bass` / `mid` / `treble`, a zero-crossing-triggered `waveform`. Inputs: `feedPcm()` /
+  `feedBytes()` (lock-free ring, any thread), `source` (WAV / MP3 / FLAC via bundled dr_libs) or `loadDemo()`
+  followed by `position` or the built-in silent clock (`playing`), optional `attachPlayer(QMediaPlayer)` when built
+  with Qt Multimedia. Publishes at most once per ~16 ms tick, idle when nothing moves or `active: false`.
+- `HxSpectrumItem` (one geometry node, vertex colours; software scene graph paints the same triangles): Bars,
+  Mirror, Center, Radial, Wave, RadialWave.
+- New QML: `SpectrumBars`, `CircularSpectrum` (Bilibili-style ring around a cover that swells on kicks, slow spin,
+  inner waveform ring), `Oscilloscope`, `BeatPulse`. `LevelBars` gains `analyzer` (old API unchanged).
+- Gallery 音频可视化 page (silent playback of a synthesised 120 BPM track, 打开文件…, band count / smoothing /
+  style); the 灵动岛 page's song bars follow the analyzer.
+
 Smooth scrolling:
 
 - `HxSmoothScroll` (C++ attached object, `HxSmoothScroll.duration: Theme.durBase`) on every scrolling view of the

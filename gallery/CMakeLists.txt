@@ -20,6 +20,7 @@ qt_add_qml_module(hxui-gallery
         qml/ViewerPage.qml
         qml/PlayerPage.qml
         qml/IslandPage.qml
+        qml/AudioPage.qml
         qml/NoticesPage.qml
         qml/FilesPage.qml
         qml/ChecksPage.qml

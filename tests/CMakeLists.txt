@@ -144,3 +144,8 @@ hxui_add_test(tst_ripple tst_ripple.cpp)
 hxui_link(tst_ripple)
 target_compile_definitions(tst_ripple PRIVATE HXUI_QML_DIR="${PROJECT_SOURCE_DIR}/src/qml")
 set_tests_properties(tst_ripple PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HXUI_REDUCED_MOTION=0;QT_SCALE_FACTOR=1.6")
+
+# HxAudioAnalyzer on the synthesised track: kick onsets within +-30 ms (precision / recall >= 0.9), bass on the kicks,
+# intro vs drop, BPM, WAV decode, the push path, and the visualisers rendering differently on a kick and after it
+hxui_add_test(tst_audio tst_audio.cpp)
+hxui_link(tst_audio)

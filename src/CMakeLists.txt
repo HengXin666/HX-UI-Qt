@@ -27,6 +27,7 @@ set(HXUI_QML
     qml/CommandPalette.qml qml/Inspector.qml qml/SettingsPage.qml qml/SettingsSection.qml qml/SettingsGroup.qml
     qml/ColorPicker.qml qml/ColorField.qml qml/ThemePresetCard.qml qml/ThemePreview.qml qml/ThemeShare.qml qml/ThemeEditor.qml
     qml/Ripple.qml qml/ThemeTransition.qml qml/Glass.qml qml/ContentPlane.qml qml/LiquidGlass.qml
+    qml/SpectrumBars.qml qml/CircularSpectrum.qml qml/Oscilloscope.qml qml/BeatPulse.qml
     generated/Theme.qml generated/Icons.qml
 )
 set_source_files_properties(generated/Theme.qml generated/Icons.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
@@ -72,6 +73,10 @@ qt_add_qml_module(HxUi
         cpp/notice/notice_handoff.h
         cpp/notice/notice_ledger.h cpp/notice/notice_ledger.cpp
         cpp/notice/notice_host.h cpp/notice/notice_host.cpp cpp/notice/notice_shell.cpp
+        cpp/audio/spectrum_core.h cpp/audio/spectrum_core.cpp
+        cpp/audio/audio_decode.h cpp/audio/audio_decode.cpp
+        cpp/audio/audioanalyzer.h cpp/audio/audioanalyzer.cpp
+        cpp/audio/spectrumitem.h cpp/audio/spectrumitem.cpp
         cpp/theme/oklab.h cpp/theme/oklab.cpp
         cpp/theme/themeengine.h cpp/theme/themeengine.cpp generated/theme_presets.h
         cpp/hxui.cpp
@@ -97,8 +102,22 @@ target_include_directories(HxUi
         ${CMAKE_CURRENT_SOURCE_DIR}/generated
         ${CMAKE_CURRENT_SOURCE_DIR}/cpp/notice
         ${CMAKE_CURRENT_SOURCE_DIR}/cpp/theme
+        ${CMAKE_CURRENT_SOURCE_DIR}/cpp/audio
+        ${PROJECT_SOURCE_DIR}/third_party/dr_libs
 )
 target_link_libraries(HxUi PUBLIC HxUpdateCore Qt6::Core Qt6::Gui Qt6::Network Qt6::Qml Qt6::Quick Qt6::QuickControls2)
+
+# HxAudioAnalyzer.attachPlayer() taps a QMediaPlayer through QAudioBufferOutput when Qt Multimedia is installed
+# (optional; without it the analyzer takes PCM pushed by the app, or decodes WAV / MP3 / FLAC itself)
+option(HXUI_MULTIMEDIA "use Qt6::Multimedia for HxAudioAnalyzer.attachPlayer when found" ON)
+if(HXUI_MULTIMEDIA AND NOT TARGET Qt6::Multimedia)
+    find_package(Qt6 QUIET COMPONENTS Multimedia)
+endif()
+if(HXUI_MULTIMEDIA AND TARGET Qt6::Multimedia)
+    target_link_libraries(HxUi PRIVATE Qt6::Multimedia)
+    target_compile_definitions(HxUi PRIVATE HXUI_HAS_MULTIMEDIA=1)
+    message(STATUS "HxUi: HxAudioAnalyzer.attachPlayer uses Qt Multimedia")
+endif()
 
 # AppWindow asks KWin to blur the desktop behind its translucent sidebar when KF6::WindowSystem is installed
 # (optional; without it HxBackdropBlur.available is false and the sidebar stays an opaque tint)

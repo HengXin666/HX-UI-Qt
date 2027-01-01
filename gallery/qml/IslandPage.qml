@@ -1,5 +1,5 @@
 // 灵动岛: IslandShape states (idle pill, compact with a leading and a trailing element, minimal split bubble,
-// expanded), LevelBars variants, GlyphButton (glyphs and pills), LyricsView and MenuPopup on a wallpaper-like strip. The island
+// expanded), LevelBars variants (two on real demo-track audio), GlyphButton (glyphs and pills), LyricsView and MenuPopup on a wallpaper-like strip. The island
 // is black in both themes, so the strip, not the app theme, is what changes between the dark and light shots.
 import QtQuick
 import QtQuick.Layouts
@@ -20,6 +20,15 @@ Page {
         { separator: true }, { id: 3, label: "状态", children: [{ id: 4, label: "在线", toggle: "radio", checked: true }, { id: 5, label: "离开", toggle: "radio" }] },
         { id: 6, label: "不可用", enabled: false }, { separator: true }, { id: 7, label: "退出", icon: "log-out", shortcut: "Ctrl+Q" }
     ]
+    // the song's level bars follow real audio: the demo track on a silent clock (never outputs sound)
+    HxAudioAnalyzer {
+        id: song
+        bandCount: 32
+        active: page.visible
+        playing: loaded && !win.shooting
+        Component.onCompleted: loadDemo()
+        onLoadedChanged: if (loaded && win.shooting) position = 16020
+    }
     function openMenu() { menu.openAt(stage.width - 260, 20) }
     function closeAll() { menu.close() }
     function showLyrics() { page.scrollTo(lyricsSection) }
@@ -41,7 +50,7 @@ Page {
                 IslandShape {
                     targetWidth: 220; targetHeight: 36
                     Rectangle { x: 8; anchors.verticalCenter: parent.verticalCenter; width: 22; height: 22; radius: 6; color: "#e07ab8" }
-                    LevelBars { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; level: 0.85; seed: 2; bars: 5; maxHeight: 14 }
+                    LevelBars { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; analyzer: song; bars: 5; maxHeight: 14 }
                 }
                 Row {
                     spacing: 6
@@ -87,7 +96,7 @@ Page {
                     LevelBars { level: 0.7; bars: 7; maxHeight: 18 }
                     LevelBars { values: [0.2, 0.5, 0.9, 1, 0.7, 0.4, 0.6, 0.3]; bars: 8; maxHeight: 18; color: "white" }
                     LevelBars { level: 0.9; seed: 5; bars: 5; maxHeight: 14; color: "#e07ab8" }
-                    LevelBars { level: 0.9; bars: 14; barWidth: 2; maxHeight: 20; color: "#5fe07a"; color2: "#f5ae39" }
+                    LevelBars { analyzer: song; bars: 14; barWidth: 2; maxHeight: 20; color: "#5fe07a"; color2: "#f5ae39" }
                     LevelBars { level: 0.9; active: false; bars: 7; maxHeight: 18 }
                 }
             }

@@ -33,6 +33,7 @@ AppWindow {
         { group: 2, title: "看图", icon: "image", file: "viewer", sub: "缩放与切换图片" },
         { group: 2, title: "播放器", icon: "play", file: "player", sub: "音乐与视频" },
         { group: 2, title: "灵动岛", icon: "audio-lines", file: "island", sub: "顶部浮动条" },
+        { group: 2, title: "音频可视化", icon: "headphones", file: "audio", sub: "频谱、节拍与波形" },
         { group: 2, title: "桌面通知", icon: "inbox", file: "notices", sub: "桌面通知窗口", status: "success" },
         { group: 2, title: "文件", icon: "folder-tree", file: "files", sub: "文件管理视图", side: "ItemViewKit", sideIcon: "code" },
         { group: 2, title: "任务", icon: "layers", file: "tasks", sub: "后台任务面板", status: "warning" },
@@ -114,7 +115,7 @@ AppWindow {
         sourceComponent: ({
             layout: layoutPage, split: splitPage, tabs: tabsPage, controls: controls, data: data, feedback: feedback,
             editor: editor, icons: icons, brands: brands, checks: checks, overview: overview, update: update,
-            topology: topology, viewer: viewer, player: player, island: island, notices: notices, files: filesPage,
+            topology: topology, viewer: viewer, player: player, island: island, audio: audioPage, notices: notices, files: filesPage,
             tasks: tasks, preview: preview, desktop: desktop, shell: shell, appearance: appearance,
             palette: palettePage, inspector: inspectorPage, settings: settingsPage, replica: replicaPage, liquid: liquidPage
         })[win.pages[win.page].file]
@@ -135,6 +136,7 @@ AppWindow {
     Component { id: island; IslandPage {} }
     Component { id: notices; NoticesPage {} }
     Component { id: filesPage; FilesPage {} }
+    Component { id: audioPage; AudioPage {} }
     Component { id: checks; ChecksPage {} }
     Component { id: tabsPage; TabsPage {} }
     Component { id: splitPage; SplitPage {} }
