@@ -33,9 +33,8 @@ Page {
             Rectangle {
                 Layout.preferredWidth: 232
                 Layout.fillHeight: true
-                radius: Theme.radiusMd
+                radius: Theme.radiusLg
                 color: Theme.sidebar
-                border.color: Theme.sidebarBorder
                 VerticalTabBar {
                     id: bar
                     anchors.fill: parent

@@ -48,6 +48,7 @@ B.CheckBox {
             width: cb.checkState === Qt.Checked ? 12 : 0
             height: 12
             clip: true
+            visible: width > 0.5 // the software scene graph does not clip Shapes: hide the tick outright
             Behavior on width { enabled: cb.ready; NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
             Icon { name: "check"; size: 12; strokeWidth: 3; color: Theme.brandForeground }
         }

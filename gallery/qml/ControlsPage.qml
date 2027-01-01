@@ -28,9 +28,9 @@ Page {
         Flow {
             Layout.fillWidth: true
             spacing: Theme.space2
-            Button { kind: "primary"; size: "sm"; text: "小号" }
-            Button { kind: "primary"; size: "md"; text: "中号" }
-            Button { kind: "primary"; size: "lg"; text: "大号" }
+            Button { kind: "secondary"; size: "sm"; text: "小号" }
+            Button { kind: "secondary"; size: "md"; text: "中号" }
+            Button { kind: "secondary"; size: "lg"; text: "大号" }
             Button { kind: "secondary"; size: "sm"; iconName: "plus"; text: "添加" }
             Button { kind: "secondary"; iconName: "settings"; tip: "只有图标的按钮" }
         }
