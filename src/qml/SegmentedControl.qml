@@ -29,7 +29,7 @@ FocusScope {
     Rectangle {
         anchors.fill: parent
         radius: Theme.radiusMd
-        color: Theme.muted
+        color: Theme.hover // a barely-there track
         FocusRing { shown: root.activeFocus; radius: Theme.radiusMd + 3 }
     }
     Rectangle {
@@ -40,7 +40,7 @@ FocusScope {
         width: cur ? cur.width : 0
         height: root.h - 6
         radius: Math.max(2, Theme.radiusMd - 3)
-        color: Theme.dark ? Theme.pressed : Theme.background // a slightly lighter block, no border, no shadow
+        color: Theme.pressed // Codex: the selected block is one quiet tonal step, no border, no shadow
         Behavior on x { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
         Behavior on width { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
     }

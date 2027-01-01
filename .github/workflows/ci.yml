@@ -134,6 +134,11 @@ jobs:
           [ -d "$QT_ROOT_DIR/plugins/wayland-shell-integration" ] && export EXTRA_QT_MODULES="waylandcompositor"
           echo "platform plugins: xcb;$EXTRA_PLATFORM_PLUGINS  modules: ${EXTRA_QT_MODULES:-}"
           cp gallery/assets/hx-pxy.png hxui-gallery.png
+          # UI font: Noto Sans CJK SC (regular + bold) inside the AppImage; hxui::init() loads it from
+          # usr/share/fonts/hxui when the machine has no CJK family of its own (PingFang is never bundled)
+          mkdir -p AppDir/usr/share/fonts/hxui
+          cp /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc /usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc \
+            AppDir/usr/share/fonts/hxui/
           ./linuxdeploy-x86_64.AppImage --appdir AppDir \
             --executable build/gallery/hxui-gallery \
             --desktop-file packaging/hxui-gallery.desktop \

@@ -82,9 +82,24 @@ ColumnLayout {
                 }
             }
         }
-        ThemePreview {
-            Layout.fillWidth: true
-            variant: root.variant
+        // Codex: the app's mode and the preview share one inset group
+        InsetGroup {
+            SettingRow {
+                visible: root.showModeSwitch
+                title: qsTr("主题"); text: qsTr("浅色、深色或跟随系统")
+                SegmentedControl {
+                    size: "sm"
+                    model: [{ text: qsTr("浅色"), icon: "sun" }, { text: qsTr("深色"), icon: "moon" }, { text: qsTr("跟随系统"), icon: "monitor" }]
+                    currentIndex: Theme.mode === "light" ? 0 : Theme.mode === "dark" ? 1 : 2
+                    onActivated: i => Theme.mode = ["light", "dark", "system"][i]
+                }
+            }
+            ThemePreview {
+                Layout.fillWidth: true
+                Layout.topMargin: root.showModeSwitch ? 0 : Theme.space4
+                Layout.bottomMargin: Theme.space4
+                variant: root.variant
+            }
         }
         RowLayout {
             Layout.fillWidth: true
@@ -97,14 +112,6 @@ ColumnLayout {
                 onActivated: i => root.variant = i === 0 ? "dark" : "light"
             }
             Item { Layout.fillWidth: true }
-            Text { visible: root.showModeSwitch; text: qsTr("应用显示"); color: Theme.textSecondary; font.pixelSize: Theme.fontSmall }
-            SegmentedControl {
-                visible: root.showModeSwitch
-                size: "sm"
-                model: [qsTr("跟随系统"), qsTr("暗色"), qsTr("亮色")]
-                currentIndex: Theme.mode === "dark" ? 1 : Theme.mode === "light" ? 2 : 0
-                onActivated: i => Theme.mode = ["system", "dark", "light"][i]
-            }
         }
         Text {
             visible: root.error.length > 0

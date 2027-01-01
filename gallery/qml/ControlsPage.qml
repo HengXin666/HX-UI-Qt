@@ -212,17 +212,18 @@ Page {
         spacing: Theme.space4
         Demo {
             name: "SettingRow"
-            note: "设置页的一行: 标题与说明在左, 控件在右; divider 画分隔线"
+            note: "设置页的一行 (高 44): 标题与说明在左, 控件在右; 放进 InsetGroup 自动画内缩分隔线"
             Layout.preferredWidth: 3
             Layout.fillHeight: true
             spacing: Theme.space4
-            SettingRow { iconName: "power"; title: "登录时启动"; text: "写入 ~/.config/autostart, 启动后只在托盘"; ToggleSwitch { checked: true } }
-            SettingRow {
-                iconName: "palette"
-                divider: true
-                title: "主题"
-                text: "跟随系统时随桌面切换"
-                SegmentedControl { size: "sm"; model: ["跟随系统", "深色", "浅色"] }
+            InsetGroup {
+                SettingRow { iconName: "power"; title: "登录时启动"; text: "写入 ~/.config/autostart, 启动后只在托盘"; ToggleSwitch { checked: true } }
+                SettingRow {
+                    iconName: "palette"
+                    title: "主题"
+                    SegmentedControl { size: "sm"; model: ["跟随系统", "深色", "浅色"] }
+                }
+                SettingRow { iconName: "languages"; title: "语言"; TextField { implicitWidth: 140; size: "sm"; text: "简体中文" } }
             }
         }
         Demo {

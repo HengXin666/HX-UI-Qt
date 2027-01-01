@@ -2,6 +2,9 @@
 
 #include "theme_fonts.h"
 
+#include <QCoreApplication>
+#include <QDir>
+#include <QDirIterator>
 #include <QFontDatabase>
 #include <QGlyphRun>
 #include <QGuiApplication>
@@ -46,6 +49,18 @@ QStringList withFallbacks(const QString &first, const QStringList &extra) {
 }
 
 } // namespace
+
+int loadBundled() {
+    if (!qApp || !installedOf(tokens::kCjkFallback).isEmpty()) // a system CJK family (PingFang, Noto, YaHei, ...) wins
+        return 0;
+    const QString dir = QDir(QCoreApplication::applicationDirPath()).absoluteFilePath(QStringLiteral("../share/fonts/hxui"));
+    int added = 0;
+    QDirIterator it(dir, {QStringLiteral("*.ttc"), QStringLiteral("*.otf"), QStringLiteral("*.ttf")}, QDir::Files,
+                    QDirIterator::Subdirectories);
+    while (it.hasNext())
+        added += QFontDatabase::applicationFontFamilies(QFontDatabase::addApplicationFont(it.next())).size();
+    return added;
+}
 
 void registerFallbacks() {
     const QStringList cjk = installedOf(tokens::kCjkFallback);

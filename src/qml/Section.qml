@@ -6,8 +6,8 @@
 //       SettingRow { title: "紧凑模式"; ToggleSwitch {} }
 //       SettingRow { title: "动效"; divider: true; SegmentedControl { ... } }
 //   }
-// Children stack in a ColumnLayout with `spacing` (density-aware). `surface: true` puts the body on a soft fill
-// (Inset) for a group of rows that must read as one block; `divider: true` draws a hairline above the section.
+// Children stack in a ColumnLayout with `spacing` (density-aware). `surface: true` puts the body in a Codex inset
+// group (card fill, hairline border, rows stacked flush: give SettingRows `divider: true` after the first); `divider: true` draws a hairline above the section.
 import QtQuick
 import QtQuick.Layouts
 
@@ -61,13 +61,14 @@ Item {
         }
         Inset {
             Layout.fillWidth: true
-            tone: root.surface ? "subtle" : "none"
+            tone: root.surface ? "grouped" : "none"
             padding: root.surface ? Theme.space4 : 0
-            spacing: root.spacing
+            vpadding: 0
+            spacing: root.surface ? 0 : root.spacing
             ColumnLayout {
                 id: body
                 Layout.fillWidth: true
-                spacing: root.spacing
+                spacing: root.surface ? 0 : root.spacing
             }
         }
     }
