@@ -50,7 +50,7 @@ Page {
                     radius: Theme.radiusMd
                     color: ctx.picked === index ? Theme.selected : "transparent"
                     activeFocusOnTab: true
-                    FocusRing { target: fileRow; shown: fileRow.activeFocus; radius: fileRow.radius }
+                    FocusRing { shown: fileRow.activeFocus; radius: fileRow.radius }
                     Text { anchors.verticalCenter: parent.verticalCenter; x: Theme.space3; text: fileRow.modelData; color: Theme.textPrimary; font.pixelSize: Theme.fontBody }
                     ContextMenuArea {
                         id: rowArea

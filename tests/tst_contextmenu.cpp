@@ -15,7 +15,21 @@ class TestContextMenu : public QObject {
     QQmlEngine engine_;
     QScopedPointer<QObject> win_;
     QQuickWindow *window_ = nullptr;
-    QObject *find(const char *name) const { return win_->findChild<QObject *>(QString::fromLatin1(name)); }
+    // Repeater delegates and popups have no QObject parent chain to the window, so walk the item tree too
+    static QQuickItem *walk(QQuickItem *it, const QString &name) {
+        if (it->objectName() == name)
+            return it;
+        for (QQuickItem *c : it->childItems())
+            if (QQuickItem *f = walk(c, name))
+                return f;
+        return nullptr;
+    }
+    QObject *find(const char *name) const {
+        const QString n = QString::fromLatin1(name);
+        if (QObject *o = win_->findChild<QObject *>(n))
+            return o;
+        return walk(window_->contentItem(), n);
+    }
     static QObject *visibleMenu(QObject *root) { // the text field's built-in Menu (a QQuickMenu, not an item)
         for (QObject *o : root->findChildren<QObject *>())
             if (o->inherits("QQuickMenu") && o->property("opened").toBool())
@@ -47,11 +61,11 @@ private slots:
                             objectName: "row" + index
                             width: 300; height: 30
                             activeFocusOnTab: true
-                            ContextMenuArea { anchors.fill: parent; menu: menu; onOpening: current = parent.index }
+                            ContextMenuArea { anchors.fill: parent; menu: rowMenu; onOpening: current = parent.index }
                         }
                     }
                 }
-                Menu { id: menu; objectName: "menu"
+                Menu { id: rowMenu; objectName: "menu"
                        MenuItem { text: "复制"; shortcut: "Ctrl+C" } MenuItem { text: "删除" } }
                 TextField { objectName: "field"; x: 320; y: 10; width: 200; text: "hello world" }
                 Button { objectName: "button"; x: 320; y: 60; text: "OK" }
