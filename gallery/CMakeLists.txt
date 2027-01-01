@@ -32,6 +32,7 @@ qt_add_qml_module(hxui-gallery
         qml/ShellPage.qml
         qml/AppearancePage.qml
         qml/GalleryInspector.qml
+        qml/GallerySidebar.qml
         qml/PalettePage.qml
         qml/InspectorPage.qml
         qml/SettingsDemoPage.qml

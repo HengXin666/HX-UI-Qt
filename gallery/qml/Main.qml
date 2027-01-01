@@ -44,14 +44,18 @@ AppWindow {
     function indexOf(file) { return pages.findIndex(p => p.file === file); }
 
     property bool floatingSidebar: false
-    width: shooting ? 1268 : 1200
-    height: shooting ? 828 : 780
+    readonly property string galleryPreset: "Vetta"
+    // shots: the frame is 1260 x 786 (Open Vetta's window) inside the 44 px demo-desktop margin
+    width: shooting ? 1260 + 88 : 1200
+    height: shooting ? 786 + 88 : 780
     visible: true
     // shots: an opaque margin, so the software renderer leaves no stale pixels around the frame
     color: shooting ? "#000000" : "transparent"
     title: "HX-UI Qt Gallery"
     titleText: pages[page].title
-    titleSubtitle: pages[page].sub
+    titleSize: Theme.fontSmall
+    titleChip: groups[pages[page].group]
+    titleChipIcon: "folder"
     commandPalette: jump
     // shots: a demo desktop around the window (HXUI_WALLPAPER or the bundled gradient), so the glass sidebar has a
     // wallpaper to sample; live, the Glass samples the real desktop wallpaper (or the compositor blurs)
@@ -61,21 +65,26 @@ AppWindow {
         Theme.mode = startTheme;
         if (!shooting)
             Theme.engine.persistent = true; // the 外观 page's edits survive a restart
+        if (shooting || (!Theme.engine.modified && Theme.engine.presetName === "HX"))
+            Theme.engine.applyPreset(galleryPreset); // the gallery wears Open Vetta's look unless the user chose
     }
 
     titleActions: [
         TitleBarButton {
+            kind: "ghost"; size: Theme.controlHeightSm; iconSize: Theme.sidebarIconSize
             iconName: "search"
             tip: "跳转 (Ctrl+K)"
             onClicked: win.openCommandPalette()
         },
         TitleBarButton {
+            kind: "ghost"; size: Theme.controlHeightSm; iconSize: Theme.sidebarIconSize
             iconName: Theme.dark ? "sun" : "moon"
             tip: Theme.dark ? "亮色" : "暗色"
             // the theme changes as a circular wave from this button (ThemeTransition)
             onClicked: { const p = mapToItem(null, width / 2, height / 2); win.toggleTheme(p.x, p.y); }
         },
         TitleBarButton {
+            kind: "ghost"; size: Theme.controlHeightSm; iconSize: Theme.sidebarIconSize
             iconName: "panel-right"
             active: win.workbenchOpen
             tip: win.workbenchOpen ? "收起检查器" : "打开检查器"
@@ -83,50 +92,7 @@ AppWindow {
         }
     ]
 
-    sidebar: Sidebar {
-        appName: "HX-UI Qt"
-        appVersion: "v" + HxUtil.version
-        appIcon: Demo.icon
-        expandedWidth: Theme.sidebarWidth + 24
-        floating: win.floatingSidebar
-        Repeater {
-            model: win.groups
-            delegate: ColumnLayout {
-                id: group
-                required property int index
-                required property string modelData
-                Layout.fillWidth: true
-                spacing: 1
-                readonly property var entries: win.pages.map((p, i) => Object.assign({ index: i }, p)).filter(p => p.group === group.index)
-                SidebarSection { text: group.modelData; count: group.entries.length; Layout.topMargin: group.index === 0 ? Theme.space1 : Theme.space5 }
-                Repeater {
-                    model: group.entries
-                    delegate: SidebarItem {
-                        required property var modelData
-                        text: modelData.title
-                        iconName: modelData.icon
-                        subtitle: modelData.side || ""
-                        subtitleIcon: modelData.sideIcon || ""
-                        status: modelData.status || ""
-                        selected: win.page === modelData.index
-                        onClicked: win.page = modelData.index
-                    }
-                }
-            }
-        }
-        footerBar: [
-            TitleBarButton { kind: "ghost"; iconName: "settings"; tip: "外观"; onClicked: win.page = win.indexOf("appearance") },
-            Item { Layout.fillWidth: true },
-            SidebarSwitcher {
-                iconName: "palette"
-                model: Theme.engine.presets
-                currentIndex: Theme.engine.presets.indexOf(Theme.engine.presetName)
-                onActivated: i => Theme.engine.applyPreset(Theme.engine.presets[i])
-            },
-            Item { Layout.fillWidth: true },
-            TitleBarButton { kind: "ghost"; iconName: "info"; tip: "关于"; onClicked: about.open() }
-        ]
-    }
+    sidebar: GallerySidebar { gallery: win; floating: win.floatingSidebar }
 
     // one page at a time: a page is created when shown (and its live sampling stops when hidden)
     Loader {
@@ -303,7 +269,7 @@ AppWindow {
         floatingSidebar = false;
         workbenchOpen = false;
         Theme.brandOverride = "transparent";
-        if (Theme.engine.modified || Theme.engine.presetName !== "HX")
-            Theme.engine.applyPreset("HX");
+        if (Theme.engine.modified || Theme.engine.presetName !== galleryPreset)
+            Theme.engine.applyPreset(galleryPreset);
     }
 }
