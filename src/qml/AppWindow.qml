@@ -43,6 +43,9 @@ B.ApplicationWindow {
     readonly property int sidebarInset: sidebarFloating ? sidebar.inset : 0
     readonly property bool vibrancy: Theme.translucentSidebar && backdropBlur
     property alias titleSubtitle: titleBar.subtitle
+    property alias titleSize: titleBar.titleSize // e.g. Theme.fontSmall for a compact 13 px title
+    property alias titleChip: titleBar.chip
+    property alias titleChipIcon: titleBar.chipIcon
     property alias titleCrumbs: titleBar.crumbs
     property alias titleActions: titleBar.actions
     property alias titleLeading: titleBar.leading

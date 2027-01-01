@@ -4,6 +4,8 @@
 //   TitleBar { window: win; text: "华鸟风月 · 幽闭卫星" }
 //   TitleBar { window: win; text: "对话"; subtitle: "一般对话" }      // title + muted subtitle inline
 //   TitleBar { window: win; text: "对话"; TitleBarButton { iconName: "pin" } } // 36 px grey circle actions
+//   TitleBar { window: win; text: "React 小游戏"; titleSize: Theme.fontSmall; chip: "ubuntu"; chipIcon: "server" }
+// chip: a small accent-tinted tag after the title (an icon + short text), e.g. the machine a session runs on.
 // Children become actions before the window buttons. AppWindow includes one already (titleCrumbs, titleActions).
 // The last crumb is the current place (primary ink), earlier ones are weak; no separators or frames.
 import QtQuick
@@ -15,6 +17,9 @@ Item {
     property string text: ""
     property var crumbs: []
     property string subtitle: ""
+    property int titleSize: Theme.fontLarge
+    property string chip: ""
+    property string chipIcon: ""
     property bool showSidebarToggle: false // AppWindow: the sidebar is collapsed, offer to bring it back
     property bool showMinimize: true
     property bool showMaximize: true
@@ -100,11 +105,34 @@ Item {
             Layout.maximumWidth: bar.width / 2
             text: bar.text
             color: Theme.textPrimary
-            font.pixelSize: Theme.fontLarge
+            font.pixelSize: bar.titleSize
             font.weight: Font.DemiBold
             elide: Text.ElideRight
             opacity: text.length ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: Theme.durBase } }
+        }
+        Rectangle {
+            visible: bar.chip !== ""
+            Layout.leftMargin: Theme.space2
+            Layout.alignment: Qt.AlignVCenter
+            implicitHeight: 20
+            implicitWidth: chipRow.implicitWidth + 2 * Theme.space1 + 2
+            radius: Theme.radiusSm
+            color: Theme.accentSoft
+            Row {
+                id: chipRow
+                anchors.centerIn: parent
+                spacing: 4
+                Icon {
+                    visible: bar.chipIcon !== ""
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: bar.chipIcon
+                    size: 13
+                    strokeWidth: 1.6
+                    color: Theme.link
+                }
+                Text { text: bar.chip; color: Theme.link; font.pixelSize: Theme.fontCaption }
+            }
         }
         Text {
             Layout.fillWidth: true
