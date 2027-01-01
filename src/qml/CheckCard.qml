@@ -62,26 +62,22 @@ B.AbstractButton {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Theme.space2
-                Rectangle {
-                    implicitWidth: 28; implicitHeight: 28; radius: 14
-                    color: Qt.rgba(root.toneColor.r, root.toneColor.g, root.toneColor.b, 0.14)
-                    Behavior on color { ColorAnimation { duration: Theme.durBase } }
-                    Icon { anchors.centerIn: parent; name: root.iconName || "circle-dot"; size: 15; color: root.toneColor }
-                }
+                Icon { name: root.iconName || "circle-dot"; size: 16; color: root.tone === "neutral" ? Theme.textSecondary : root.toneColor }
                 Text {
                     Layout.fillWidth: true
                     text: root.title
-                    color: Theme.foreground
+                    color: Theme.textPrimary
                     font.pixelSize: Theme.fontBody
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                 }
                 Spinner { visible: root.busy; size: 14 }
-                Badge {
+                Text { // the verdict in the tone colour, no pill
                     visible: !root.busy && root.statusText.length > 0
                     text: root.statusText
-                    tone: root.tone
-                    dot: true
+                    color: root.tone === "neutral" ? Theme.textSecondary : root.toneColor
+                    font.pixelSize: Theme.fontSmall
+                    font.weight: Font.Medium
                 }
             }
 
