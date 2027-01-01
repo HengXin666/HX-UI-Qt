@@ -67,6 +67,30 @@ private slots:
         QCOMPARE(call(bar_, "speedText", 0.5).toString(), QStringLiteral("0.5x"));
     }
 
+    // 0.25x to 4x, the current one lit; a speed off the list is its own lit 自定义 row, in its place by value
+    void speedEntries() {
+        const auto entries = [this] { return bar_->property("speedEntries").toList(); };
+        const auto texts = [&] {
+            QStringList out;
+            for (const QVariant &e : entries())
+                out << e.toMap().value("text").toString();
+            return out;
+        };
+        QCOMPARE(texts(), (QStringList{"4.0x", "3.0x", "2.0x", "1.5x", "1.25x", "1.0x", "0.75x", "0.5x", "0.25x"}));
+        bar_->setProperty("speed", 1.2);
+        QCOMPARE(texts(), (QStringList{"4.0x", "3.0x", "2.0x", "1.5x", "1.25x", QStringLiteral("自定义 1.2x"), "1.0x",
+                                       "0.75x", "0.5x", "0.25x"}));
+        const QVariantMap custom = entries().at(5).toMap();
+        QCOMPARE(custom.value("value").toDouble(), 1.2);
+        QVERIFY(custom.value("checked").toBool());
+        bar_->setProperty("speed", 5.0);
+        QCOMPARE(texts().first(), QStringLiteral("自定义 5.0x"));
+        bar_->setProperty("speed", 0.1);
+        QCOMPARE(texts().last(), QStringLiteral("自定义 0.1x"));
+        bar_->setProperty("speed", 1.5);
+        QCOMPARE(entries().size(), 9);
+    }
+
     void gapSegments() {
         // chapters at 90 and 690 cut the track into three segments; the one at 0 is no cut
         auto *seek = bar_->property("seekBar").value<QQuickItem *>();

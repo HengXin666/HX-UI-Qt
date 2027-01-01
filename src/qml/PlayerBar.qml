@@ -8,6 +8,8 @@
 // It shows state and asks for changes (same signals as MediaControlBar); bind the properties to the player.
 // Children go before 倍速; settingsContent adds rows under the settings popup's audio track list. popupOpen
 // (with any host popup) belongs in the AutoHideOverlay's hold. Put a bottom MediaScrim behind it.
+// 倍速 lists `speeds` (fastest first) with the current one lit; a speed not in the list (1.2x set by a key) shows as
+// its own lit row, "自定义 1.2x" (customSpeedText), in its place by value.
 import QtQuick
 import QtQuick.Layouts
 
@@ -23,7 +25,8 @@ Item {
     property real maxVolume: 1
     property bool muted: false
     property real speed: 1
-    property var speeds: [2, 1.5, 1.25, 1, 0.75, 0.5]
+    property var speeds: [4, 3, 2, 1.5, 1.25, 1, 0.75, 0.5, 0.25]
+    property string customSpeedText: "自定义 %1"
     property var audioTracks: []
     property var subtitleTracks: []
     property var subtitleOffId: -1
@@ -72,6 +75,15 @@ Item {
     }
     function trackEntries(m) {
         return list(m).map(t => ({ text: (t.title || ("#" + t.id)) + (t.lang ? "  ·  " + t.lang : ""), value: t.id, checked: !!t.selected }));
+    }
+    // the 倍速 rows: speeds, plus the current speed as 自定义 when it is none of them
+    readonly property var speedEntries: {
+        const out = root.speeds.map(s => ({ text: root.speedText(s), value: s }));
+        if (out.some(e => Math.abs(e.value - root.speed) < 0.001))
+            return out;
+        const at = out.findIndex(e => e.value < root.speed);
+        out.splice(at < 0 ? out.length : at, 0, { text: root.customSpeedText.arg(root.speedText(root.speed)), value: root.speed, checked: true });
+        return out;
     }
     readonly property var subtitleEntries: {
         const tracks = trackEntries(subtitleTracks);
@@ -197,7 +209,7 @@ Item {
         id: speedPopup
         trigger: speedButton
         MediaOptionList {
-            model: root.speeds.map(s => ({ text: root.speedText(s), value: s }))
+            model: root.speedEntries
             current: root.speed
             onPicked: v => { root.speedRequested(v); speedPopup.close(); }
         }
