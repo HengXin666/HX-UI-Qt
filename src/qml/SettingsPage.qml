@@ -86,6 +86,7 @@ Item {
             Component.onCompleted: currentIndex = root.currentIndex
             boundsBehavior: Flickable.StopAtBounds
             HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
+            B.ScrollBar.vertical: ScrollBar {}
             activeFocusOnTab: true
             highlightFollowsCurrentItem: true
             highlightMoveDuration: Theme.durBase
