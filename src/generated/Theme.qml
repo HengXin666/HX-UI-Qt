@@ -196,10 +196,27 @@ QtObject {
     readonly property int durSlow: reducedMotion ? 0 : derived.durSlow
     readonly property int durRipple: reducedMotion ? 0 : derived.durRipple
     readonly property int durReveal: reducedMotion ? 0 : derived.durReveal
+    // indicators, thumbs and knobs: quick with a hair of overshoot
+    readonly property var springSnappy: ({ settle: reducedMotion ? 0 : 280, ratio: 0.72, spring: 5.0, damping: 0.42 })
+    // panels and sizes: no overshoot
+    readonly property var springSmooth: ({ settle: reducedMotion ? 0 : 420, ratio: 1.0, spring: 3.2, damping: 0.5 })
+    // liquid material: a menu springing out, a lens landing, a droplet
+    readonly property var springBouncy: ({ settle: reducedMotion ? 0 : 560, ratio: 0.45, spring: 4.0, damping: 0.22 })
+    // slow follows: a trailing blob, a water lens
+    readonly property var springGentle: ({ settle: reducedMotion ? 0 : 720, ratio: 0.85, spring: 2.2, damping: 0.38 })
     // the one fade kept under reduced motion: a large change (theme switch) cross-fades instead of cutting
     readonly property int durCrossFade: 150
     readonly property var easeOut: [0.22, 1, 0.36, 1, 1, 1]
     readonly property var easeInOut: [0.65, 0, 0.35, 1, 1, 1]
     readonly property var easeSpring: [0.34, 1.56, 0.64, 1, 1, 1]
     readonly property var easeOutCubic: [0.33, 1, 0.68, 1, 1, 1]
+
+    // ---- effects: opt-in shader / glass / motion primitives (GlassLens, PrismEdge, MergeGroup, Distortion) ----
+    // Off under solid / frosted (Codex-flat); the liquid material turns them on. Hosts may set each one.
+    property bool liquidFx: material === "liquid" && translucentSidebar
+    // press feedback of Ripple: ink (a soft disc) | distort (a refracting wave whose strength follows the press)
+    property string rippleStyle: liquidFx ? "distort" : "ink"
+    property bool lensFx: liquidFx  // selection thumbs / knobs become magnifying glass lenses
+    property bool prismFx: liquidFx // chromatic (RGB-split) rims on selected thumbs
+    property bool mergeFx: liquidFx // sibling capsules blend (SDF smooth union) while they move
 }

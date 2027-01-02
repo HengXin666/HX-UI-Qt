@@ -36,12 +36,39 @@ void SpringValue::setSettleTime(int ms) {
     emit settleTimeChanged();
 }
 
+void SpringValue::setDampingRatio(qreal r) {
+    r = qBound<qreal>(0.05, r, 1.0);
+    if (r == ratio_)
+        return;
+    ratio_ = r;
+    if (running()) {
+        segStart_ = ticker_.currentTime();
+        from_ = {value_ - target_, velocity_};
+    }
+    emit settleTimeChanged();
+}
+
+void SpringValue::setPreset(const QVariantMap &p) {
+    preset_ = p;
+    if (p.contains(QStringLiteral("ratio")))
+        setDampingRatio(p.value(QStringLiteral("ratio")).toReal());
+    if (p.contains(QStringLiteral("settle")))
+        setSettleTime(p.value(QStringLiteral("settle")).toInt());
+    emit settleTimeChanged();
+}
+
+void SpringValue::snap(qreal v) {
+    target_ = v;
+    land();
+    emit targetChanged();
+}
+
 void SpringValue::tick(int ms) {
     if (settleTime_ <= 0) {
         land();
         return;
     }
-    const spring::State s = spring::advance(from_, spring::omegaFor(settleTime_), (ms - segStart_) / 1000.0);
+    const spring::State s = spring::advance(from_, spring::omegaFor(settleTime_, ratio_), ratio_, (ms - segStart_) / 1000.0);
     if (spring::atRest(s)) {
         land();
         return;
