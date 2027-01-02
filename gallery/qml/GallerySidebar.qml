@@ -88,7 +88,7 @@ Sidebar {
                     required property var modelData
                     level: 1
                     text: modelData.title
-                    iconName: "message-square"
+                    iconName: "message-circle-lines"
                     selected: side.gallery.page === modelData.index
                     onClicked: side.gallery.page = modelData.index
                 }
@@ -96,7 +96,7 @@ Sidebar {
         }
     }
     SidebarSection { text: "最近"; chevron: true; Layout.topMargin: Theme.space3 }
-    SidebarItem { text: "按钮与输入"; iconName: "message-square"; level: 0; onClicked: side.go("controls") }
+    SidebarItem { text: "按钮与输入"; iconName: "message-circle-lines"; level: 0; onClicked: side.go("controls") }
 
     footer: [
         SidebarUserRow {

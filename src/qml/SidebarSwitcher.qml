@@ -45,7 +45,7 @@ B.AbstractButton {
             font.weight: Font.Medium
             elide: Text.ElideRight
         }
-        Icon { name: "chevrons-up-down"; size: 14; strokeWidth: 1.6; color: Theme.glassLabelSecondary }
+        Icon { name: "chevrons-up-down"; size: 14; color: Theme.glassLabelSecondary }
     }
     onClicked: { menuMade = true; menu.open(); }
     Menu {

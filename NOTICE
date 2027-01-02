@@ -12,7 +12,8 @@ src/update/), by the same author.
 --------------------------------------------------------------------------------
 Lucide icons
 --------------------------------------------------------------------------------
-src/generated/Icons.qml holds path data converted from Lucide (lucide-static 1.94.0), https://lucide.dev
+src/generated/Icons.qml holds path data converted from Lucide (lucide-static 1.98.0), https://lucide.dev;
+message-circle-lines is Lucide's message-circle with two of message-circle-text's lines (tools/gen_icons.py COMPOSED)
 ISC License, Copyright (c) Lucide Icons and Contributors. Some icons derive from Feather,
 MIT License, Copyright (c) 2013-present Cole Bemis. Full texts: third_party/lucide/LICENSE.
 

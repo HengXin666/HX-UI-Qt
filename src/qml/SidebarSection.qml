@@ -43,7 +43,6 @@ RowLayout {
         visible: root.chevron
         name: "chevron-down"
         size: 12
-        strokeWidth: 1.6
         color: Theme.glassLabelSecondary
     }
     Item { Layout.fillWidth: true }

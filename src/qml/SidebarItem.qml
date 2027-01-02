@@ -1,10 +1,10 @@
-// SidebarItem: one navigation row (31 px, 33 px pitch in a Sidebar): a 16 px thin Lucide icon or cover image, a
+// SidebarItem: one navigation row (31 px, 33 px pitch in a Sidebar): a 16 px Lucide icon (stroke 2, as the set) or cover image, a
 // 13 px label with an optional muted second line (a tiny icon + text), and on the right a count, a badge, a status
 // dot or a trailing chevron. Selected rows get a soft rounded fill (Theme.glassSelected, radiusSm): no bar, no border.
-// Tree rows: `level: 1` indents by Theme.sidebarIndent (muted icon); a folder row sets `expandable: true` and binds
+// Tree rows: `level: 1` indents by Theme.sidebarIndent (quiet icon); a folder row sets `expandable: true` and binds
 // `expanded`: its icon turns into a chevron while open and a click emits expandRequested() as well as clicked().
 //   SidebarItem { text: "codespace"; iconName: "folder"; expandable: true; expanded: open; onExpandRequested: open = !open }
-//   SidebarItem { visible: open; level: 1; text: "本机硬件配置查询"; iconName: "message-square" }
+//   SidebarItem { visible: open; level: 1; text: "本机硬件配置查询"; iconName: "message-circle-lines" } // a thread / chat row
 //   SidebarItem { text: "全部"; iconName: "layout-grid"; muted: true; trailingIcon: "chevron-down" }
 //   SidebarItem { text: "全部歌曲"; iconName: "library"; count: 167; selected: page === 0; onClicked: page = 0 }
 //   SidebarItem { text: "东方"; image: cover; count: 2 }                          // 30 px cover, taller row
@@ -77,8 +77,9 @@ B.AbstractButton {
             shift: topFor(textCol.y + label.y + label.baselineOffset) - y
             name: nav.expandable && nav.expanded ? "chevron-down" : nav.iconName
             size: Theme.sidebarIconSize
-            strokeWidth: 1.5
-            color: nav.selected || nav.hovered ? Theme.glassLabel : nav.level > 0 || nav.muted ? Theme.glassLabelSecondary : Theme.glassLabel
+            // tree children (thread rows) sit a step quieter, as Open Vetta (measured ~22 % ink at rest, ~50 % selected)
+            color: nav.level > 0 ? (nav.selected || nav.hovered ? Theme.glassLabelSecondary : Theme.glassLabelFaint)
+                 : nav.selected || nav.hovered || !nav.muted ? Theme.glassLabel : Theme.glassLabelSecondary
             Behavior on color { ColorAnimation { duration: Theme.durFast } }
         }
         ColumnLayout {
@@ -105,7 +106,6 @@ B.AbstractButton {
                     visible: nav.subtitleIcon !== ""
                     name: nav.subtitleIcon
                     size: 13
-                    strokeWidth: 1.6
                     color: Theme.glassLabelSecondary
                 }
                 Text {
@@ -121,7 +121,6 @@ B.AbstractButton {
             visible: nav.trailingIcon !== ""
             name: nav.trailingIcon
             size: 12
-            strokeWidth: 1.6
             color: Theme.glassLabelSecondary
         }
         Item { visible: nav.trailingIcon !== ""; Layout.fillWidth: true }
