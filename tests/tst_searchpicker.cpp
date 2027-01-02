@@ -21,8 +21,8 @@ class TestSearchPicker : public QObject {
     static QVariantMap rect(int x, int y, int w, int h) { return {{"x", x}, {"y", y}, {"width", w}, {"height", h}}; }
     QVariantMap place(const QVariantMap &a) {
         QVariant r;
-        QMetaObject::invokeMethod(picker, "place", Q_RETURN_ARG(QVariant, r), Q_ARG(QVariant, a),
-                                  Q_ARG(QVariant, QVariantMap{{"width", 800}, {"height", 600}}));
+        const QVariant bounds = QVariantMap{{"width", 800}, {"height", 600}};
+        QMetaObject::invokeMethod(picker, "place", Q_RETURN_ARG(QVariant, r), Q_ARG(QVariant, a), Q_ARG(QVariant, bounds));
         return r.toMap();
     }
     QQuickItem *list() { return picker->property("listView").value<QQuickItem *>(); }
