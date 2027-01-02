@@ -9,7 +9,7 @@
 //   "wallpaper" otherwise, with a wallpaper (HxWallpaper.path, or a demo image): HxGlassBackdrop paints the part
 //               of the wallpaper under the pane, heavily blurred and saturated (cached, no per-frame work), then
 //               the tint and the rim. Follows window moves (throttled) when wallpaperRect is empty (= the screen).
-//   Theme.material "liquid" adds Liquid Glass over either tier: a LiquidGlass layer that refracts the wallpaper
+//   Theme.material "liquid" (floating panes only) adds Liquid Glass over either tier: a LiquidGlass layer that refracts the wallpaper
 //               backdrop near the rim (wallpaper tier) or draws only its specular rim (blur tier: KWin blurs).
 //   "opaque"    no wallpaper, or Theme.translucentSidebar off (reduced transparency, high contrast): solid
 //               Theme.sidebarSolid with a quiet rim.
@@ -36,7 +36,9 @@ Item {
     readonly property Item backdropItem: backdrop
     readonly property real rl: roundLeft ? radius : 0
     readonly property real rr: roundRight ? radius : 0
-    readonly property bool liquid: Theme.material === "liquid" && tier !== "opaque"
+    // liquid: the glow bands, inner shadow and lensing belong to a floating pane; a full-height column stays flat (the
+    // compositor's real blur shows through; painted bands over it read as a fake gradient and a raised card)
+    readonly property bool liquid: Theme.material === "liquid" && tier !== "opaque" && floating
     readonly property bool flat: tier !== "opaque" && !liquid // frosted vibrancy: tint only
 
     component Shape4: Rectangle {
