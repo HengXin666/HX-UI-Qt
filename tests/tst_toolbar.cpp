@@ -138,8 +138,11 @@ private slots:
         seg->setProperty("currentIndex", 0);
         key(Qt::Key_Left); // at A: the toolbar wraps to the end
         QTRY_COMPARE(focused(), QStringLiteral("b3"));
-        // the item moved to is the Tab stop now: Tab from before lands on it
+        // the item moved to is the Tab stop now: Tab from before passes seg / b1 / b2 and the search field (its
+        // own stop, ahead of b3) to land on it
         tabTo("before");
+        key(Qt::Key_Tab);
+        QTRY_COMPARE(focused(), QStringLiteral("search"));
         key(Qt::Key_Tab);
         QTRY_COMPARE(focused(), QStringLiteral("b3"));
     }
