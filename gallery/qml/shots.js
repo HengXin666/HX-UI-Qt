@@ -68,5 +68,8 @@ var extras = [
     // with a query, and no match
     { on: "search-picker", extra: "searchPickerOpen", file: "search-picker-open", wait: 600 },
     { on: "search-picker", extra: "searchPickerUp", file: "search-picker-up", wait: 800 },
-    { on: "search-picker", extra: "searchPickerEmpty", file: "search-picker-empty", wait: 800 }
+    { on: "search-picker", extra: "searchPickerEmpty", file: "search-picker-empty", wait: 800 },
+    { on: "downloads", extra: "pin", file: "downloads-hover", wait: 400 },
+    { on: "new-download", extra: "sizeSort", file: "new-download-largest-first", wait: 300 },
+    { on: "controls", extra: "timePicker", file: "time-picker", wait: 300 }
 ];

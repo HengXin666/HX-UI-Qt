@@ -7,6 +7,8 @@ import "demo.js" as Demo
 Page {
     id: page
     property string lastDrop: ""
+    function sortBig() { sortMode.currentIndex = 1; }
+    function closeAll() { sortMode.currentIndex = 0; }
 
     title: "新建下载"
     subtitle: "选种子里要下的文件, 拖入链接或文件新建任务. 选择结果是文件序号 (checkedFiles), 交给下载引擎."
@@ -18,9 +20,11 @@ Page {
             Layout.preferredWidth: 3
             Layout.alignment: Qt.AlignTop
             name: "FileTreeSelector"
-            note: "由路径建目录树, 文件夹三态勾选 (部分选中显示 −), 全选 / 全不选 / 反选, 已选数量与大小. Space 勾选当前行, Ctrl+A 全选, Ctrl+I 反选"
+            note: "由路径建目录树, 文件夹三态勾选 (部分选中显示 −), 全选 / 全不选 / 反选, 已选数量与大小. Space 勾选当前行, Ctrl+A 全选, Ctrl+I 反选. 排序: 文件夹在前或最大的在前 (sortBySize)"
+            actions: [ SegmentedControl { id: sortMode; size: "sm"; model: ["文件夹在前", "最大的在前"] } ]
             FileTreeSelector {
                 id: selector
+                sortBySize: sortMode.currentIndex === 1
                 Layout.fillWidth: true
                 Layout.preferredHeight: 420
                 files: Demo.torrentFiles()

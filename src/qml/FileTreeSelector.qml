@@ -6,6 +6,8 @@
 // checked or empty from the files under it, and checking it checks them all. Every file starts checked; set
 // checkedFiles to restore a choice. Keys: the TreeList's arrows, Space toggles the current row, Ctrl+A selects all,
 // Ctrl+I inverts. Trees up to expandLimit files open fully, bigger ones show their first level.
+// `sortBySize: true` lists the largest first at every level (a folder by the total under it, among the files)
+// instead of folders first (FileTreeModel.sortOrder LargestFirst); switching keeps open folders and the current row.
 import QtQuick
 import QtQuick.Layouts
 
@@ -16,6 +18,7 @@ ColumnLayout {
     readonly property alias model: fileModel
     readonly property int selectedCount: fileModel.selectedCount
     readonly property real selectedSize: fileModel.selectedSize
+    property bool sortBySize: false
     property int expandLimit: 200
     property bool toolbar: true
     property int rowHeight: 30
@@ -29,6 +32,7 @@ ColumnLayout {
 
     FileTreeModel {
         id: fileModel
+        sortOrder: root.sortBySize ? FileTreeModel.LargestFirst : FileTreeModel.FoldersFirst
         onFilesChanged: Qt.callLater(root.expandIfSmall)
     }
 

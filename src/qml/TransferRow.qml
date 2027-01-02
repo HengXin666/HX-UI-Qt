@@ -12,6 +12,13 @@
 // segment map in place of the bar. Click asks with its modifiers (clicked), double click / Enter = activated,
 // right click / Menu key = moreRequested(x, y) in row coordinates. Space pauses or resumes. The actions show on
 // hover, focus or selection and fade with Theme.durFast; a progress tick only moves bindings.
+// Saying only what is known: `statusText` / `statusTone` replace the tag's words and colour (e.g. 解析中 or 等待服务器
+// instead of the built-in 连接中 for status connecting), `sizeText` replaces the size line, and `indeterminateBar:
+// false` leaves an empty track instead of the running indeterminate bar while the size is unknown (default true,
+// as before). `extraActions` are the host's own buttons, shown before pause / folder / more with the same fade;
+// `defaultActions: false` drops those three (the Space / Enter / menu keys still emit their signals).
+//   TransferRow { status: "connecting"; statusText: qsTr("解析中"); indeterminateBar: false
+//                 extraActions: [ IconButton { size: 28; iconName: "link"; focusPolicy: Qt.NoFocus; onClicked: copy() } ] }
 import QtQuick
 import QtQuick.Layouts
 
@@ -32,6 +39,12 @@ FocusScope {
     property var levels
     property bool selected: false
     property bool showActions: true
+    property string statusText: "" // replaces the tag's words for this status
+    property string statusTone: "" // replaces the tag's tone (Badge tones: brand, info, success, warning, danger, neutral)
+    property string sizeText: ""   // replaces the "done / total · %" line
+    property bool indeterminateBar: true // false: an empty track, not a running bar, while the size is unknown
+    property bool defaultActions: true   // pause / resume, open folder, more
+    property alias extraActions: extraRow.data
     readonly property bool hovered: hover.hovered
     readonly property real progress: totalBytes > 0 ? Math.min(1, doneBytes / totalBytes) : (status === "done" ? 1 : -1)
     readonly property bool live: status === "downloading" || status === "connecting" || status === "seeding" || status === "queued" || status === "verifying"
@@ -45,12 +58,14 @@ FocusScope {
     signal moreRequested(real x, real y)
 
     readonly property var stateInfo: ({
-        downloading: { text: "下载中", tone: "brand" }, connecting: { text: "连接中", tone: "info" },
-        queued: { text: "排队中", tone: "neutral" }, paused: { text: "已暂停", tone: "warning" },
-        verifying: { text: "校验中", tone: "info" }, seeding: { text: "做种中", tone: "success" },
-        done: { text: "已完成", tone: "success" }, failed: { text: "失败", tone: "danger" }
+        downloading: { text: qsTr("下载中"), tone: "brand" }, connecting: { text: qsTr("连接中"), tone: "info" },
+        queued: { text: qsTr("排队中"), tone: "neutral" }, paused: { text: qsTr("已暂停"), tone: "warning" },
+        verifying: { text: qsTr("校验中"), tone: "info" }, seeding: { text: qsTr("做种中"), tone: "success" },
+        done: { text: qsTr("已完成"), tone: "success" }, failed: { text: qsTr("失败"), tone: "danger" }
     })
-    readonly property var tag: stateInfo[status] || { text: status, tone: "neutral" }
+    readonly property var baseTag: stateInfo[status] || { text: status, tone: "neutral" }
+    readonly property var tag: ({ text: statusText !== "" ? statusText : baseTag.text,
+                                  tone: statusTone !== "" ? statusTone : baseTag.tone })
     readonly property var kindIcon: ({ video: "file-play", audio: "file-music", image: "file-image", archive: "file-archive",
         document: "file-text", code: "file-code", app: "app-window", disc: "disc", torrent: "magnet" })
     readonly property color kindTint: kind === "video" ? Theme.chart4 : kind === "audio" ? Theme.chart2
@@ -126,7 +141,7 @@ FocusScope {
                     font.pixelSize: Theme.fontBody
                     font.weight: Font.Medium
                 }
-                Badge { text: root.tag.text; tone: root.tag.tone; dot: root.status === "downloading" || root.status === "seeding" }
+                Badge { objectName: "statusBadge"; text: root.tag.text; tone: root.tag.tone; dot: root.status === "downloading" || root.status === "seeding" }
             }
             Loader {
                 Layout.fillWidth: true
@@ -141,11 +156,12 @@ FocusScope {
                 }
             }
             ProgressBar {
+                objectName: "progressBar"
                 Layout.fillWidth: true
                 visible: root.segments === undefined && root.levels === undefined
                 thickness: 4
                 value: Math.max(0, root.progress)
-                indeterminate: root.progress < 0 && (root.status === "downloading" || root.status === "connecting")
+                indeterminate: root.indeterminateBar && root.progress < 0 && (root.status === "downloading" || root.status === "connecting")
                 tone: root.status === "paused" ? "warning" : root.status === "failed" ? "danger"
                     : root.status === "done" || root.status === "seeding" ? "success" : "brand"
             }
@@ -153,10 +169,11 @@ FocusScope {
                 Layout.fillWidth: true
                 spacing: Theme.space3
                 Text {
-                    text: root.totalBytes > 0
+                    objectName: "sizeLabel"
+                    text: root.sizeText !== "" ? root.sizeText : root.totalBytes > 0
                         ? (root.status === "done" || root.status === "seeding" ? HxUtil.formatBytes(root.totalBytes)
                            : HxUtil.formatBytes(root.doneBytes) + " / " + HxUtil.formatBytes(root.totalBytes) + " · " + Math.floor(root.progress * 100) + "%")
-                        : HxUtil.formatBytes(root.doneBytes) + " / 未知大小"
+                        : HxUtil.formatBytes(root.doneBytes) + " / " + qsTr("未知大小")
                     color: Theme.mutedForeground
                     font.pixelSize: Theme.fontCaption
                     font.features: { "tnum": 1 }
@@ -191,7 +208,7 @@ FocusScope {
                     }
                     Text {
                         visible: root.status === "downloading"
-                        text: "剩余 " + HxUtil.formatEta(root.eta)
+                        text: qsTr("剩余 %1").arg(HxUtil.formatEta(root.eta))
                         color: Theme.mutedForeground
                         font.pixelSize: Theme.fontCaption
                         font.features: { "tnum": 1 }
@@ -203,6 +220,7 @@ FocusScope {
         Row {
             id: actions
             visible: root.showActions
+            Row { id: extraRow; spacing: 2 }
             spacing: 2
             readonly property bool shown: root.hovered || root.selected || root.activeFocus
             opacity: shown ? 1 : 0
@@ -211,27 +229,29 @@ FocusScope {
             IconButton {
                 objectName: "primaryButton"
                 size: 28
-                visible: root.live || root.resumable || root.status === "done"
+                visible: root.defaultActions && (root.live || root.resumable || root.status === "done")
                 focusPolicy: Qt.NoFocus
                 iconName: root.resumable ? (root.status === "failed" ? "rotate-ccw" : "play") : root.status === "done" ? "external-link" : "pause"
-                tip: root.resumable ? (root.status === "failed" ? "重试" : "继续") : root.status === "done" ? "打开" : "暂停"
+                tip: root.resumable ? (root.status === "failed" ? qsTr("重试") : qsTr("继续")) : root.status === "done" ? qsTr("打开") : qsTr("暂停")
                 onClicked: root.primary()
             }
             IconButton {
                 objectName: "folderButton"
                 size: 28
+                visible: root.defaultActions
                 focusPolicy: Qt.NoFocus
                 iconName: "folder-open"
-                tip: "打开所在文件夹"
+                tip: qsTr("打开所在文件夹")
                 onClicked: root.openFolderRequested()
             }
             IconButton {
                 id: more
                 objectName: "moreButton"
                 size: 28
+                visible: root.defaultActions
                 focusPolicy: Qt.NoFocus
                 iconName: "ellipsis"
-                tip: "更多"
+                tip: qsTr("更多")
                 onClicked: { const p = more.mapToItem(root, 0, more.height); root.moreRequested(p.x, p.y); }
             }
         }

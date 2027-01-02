@@ -47,11 +47,8 @@ void FileTreeModel::setFiles(const QVariantList &files) {
         fileNodes_.append(int(nodes_.size() - 1));
         fileChecked_.append(true);
     }
-    for (Node &n : nodes_) {
-        std::stable_partition(n.children.begin(), n.children.end(), [this](int c) { return nodes_.at(c).file < 0; });
-        for (qsizetype r = 0; r < n.children.size(); ++r) nodes_[n.children.at(r)].row = int(r);
-    }
     recount();
+    arrange();
     endResetModel();
     emit filesChanged();
     emit selectionChanged();
@@ -73,6 +70,35 @@ void FileTreeModel::recount() {
             }
         }
     }
+}
+
+void FileTreeModel::arrange() {
+    for (qsizetype i = 0; i < nodes_.size(); ++i) {
+        QList<int> kids = nodes_.at(i).children;
+        std::sort(kids.begin(), kids.end()); // input order: nodes are made in the order their paths come
+        if (sortOrder_ == LargestFirst)
+            std::stable_sort(kids.begin(), kids.end(), [this](int a, int b) { return nodes_.at(a).size > nodes_.at(b).size; });
+        else
+            std::stable_partition(kids.begin(), kids.end(), [this](int c) { return nodes_.at(c).file < 0; });
+        for (qsizetype r = 0; r < kids.size(); ++r) nodes_[kids.at(r)].row = int(r);
+        nodes_[i].children = kids;
+    }
+}
+
+void FileTreeModel::setSortOrder(SortOrder order) {
+    if (order == sortOrder_) return;
+    sortOrder_ = order;
+    if (nodes_.size() > 1) {
+        emit layoutAboutToBeChanged();
+        const QModelIndexList from = persistentIndexList();
+        arrange();
+        QModelIndexList to;
+        to.reserve(from.size());
+        for (const QModelIndex &i : from) to.append(i.isValid() ? indexOfNode(nodeOf(i)) : QModelIndex());
+        changePersistentIndexList(from, to);
+        emit layoutChanged();
+    }
+    emit sortOrderChanged();
 }
 
 void FileTreeModel::apply(const std::function<bool(int, bool)> &rule) {
