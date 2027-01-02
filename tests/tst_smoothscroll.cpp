@@ -209,8 +209,7 @@ private slots:
         auto *bar = qvariant_cast<QQuickItem *>(v->property("verticalBar"));
         QVERIFY(bar);
         auto *thumb = qvariant_cast<QQuickItem *>(bar->property("contentItem"));
-        QTest::qWait(200);
-        QCOMPARE(thumb->opacity(), 0.0);
+        QTRY_COMPARE(thumb->opacity(), 0.0); // it may fade out from the first layout pass
     }
 };
 
