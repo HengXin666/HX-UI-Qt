@@ -1,0 +1,28 @@
+{
+  "$schema": "hx-ui-qt-platform-delta/1",
+  "about": "Where HX-UI-Qt deliberately differs from HX-UI's tokens (tokens/hx-ui-tokens.json). tools/gen_theme.py takes every radius / duration / type step / spring from the tokens unless a key here overrides it. `token` is the HX-UI value the delta was written against (null: HX-UI has no such key yet); --check fails when the token file no longer says that, so an upstream change is looked at, never silently masked. Remove a key to follow HX-UI.",
+  "delta": {
+    "radius.sm": {"token": 8, "qt": 6, "reason": "Codex desktop (DESIGN.md): menu rows, chips and small controls measure 6 px at 1x; HX-UI's 8 reads soft next to 28-32 px desktop controls"},
+    "radius.md": {"token": 10, "qt": 8, "reason": "Codex: buttons and inputs 8 px"},
+    "radius.lg": {"token": 12, "qt": 10, "reason": "Codex: cards and list groups 10 px"},
+    "radius.xl": {"token": 16, "qt": 12, "reason": "Codex: popovers and the composer 12 px"},
+    "radius.2xl": {"token": 22, "qt": 16, "reason": "Codex: dialogs and the command palette 16 px"},
+    "radius.3xl": {"token": 28, "qt": 20, "reason": "keeps HX-UI's 3xl / 2xl ratio (28 / 22 = x1.27) on the desktop 2xl: 16 x 1.27 = 20"},
+    "motion.duration.fast": {"token": 150, "qt": 120, "reason": "desktop hover / press: Codex and macOS settle hover in ~120 ms; 150 lags under a mouse"},
+    "motion.duration.base": {"token": 250, "qt": 200, "reason": "expand / switch at desktop pointer speed (Codex 200 ms)"},
+    "motion.duration.slow": {"token": 500, "qt": 320, "reason": "panel slide on a desktop window; 500 ms felt sluggish in the gallery review"},
+    "motion.duration.settle": {"token": 400, "qt": 260, "reason": "HX-UI settle is 0.8 x its slow; 0.8 x 320 = 256, rounded to 260"},
+    "motion.duration.ripple": {"token": null, "qt": 420, "reason": "Qt-only: press ripple expansion (Ripple)"},
+    "motion.duration.reveal": {"token": null, "qt": 520, "reason": "Qt-only: theme switch circular reveal (HX-UI palette switch is ~500 ms)"},
+    "motion.duration.reducedScale": {"token": null, "qt": 0.6, "reason": "Qt-only: the motion primitive `reduced` scales every duration by 0.6"},
+    "type.size.body": {"token": "0.9375rem", "qt": 14, "reason": "Codex-measured 14 px UI base; HX-UI's 15 px is a web reading size"},
+    "type.size.large": {"token": null, "qt": 15, "reason": "Qt-only: one step over body (emphasised rows, dialog titles)"},
+    "type.size.pageHeading": {"token": null, "qt": 22, "reason": "Qt-only: Codex 22/600 page titles (Theme.fontHeading)"},
+    "type.size.stat": {"token": null, "qt": 24, "reason": "Qt-only: stat figures on dashboards"},
+    "type.size.desktopDisplay": {"token": null, "qt": 28, "reason": "Qt-only: largest desktop text; HX-UI's display (60 px, marketing) stays Theme.textDisplay"},
+    "motion.spring.snappy": {"token": null, "qt": {"settle": 280, "ratio": 0.72}, "reason": "indicators, thumbs and knobs: quick with a hair of overshoot; reserved until HX-UI ships motion.spring.*"},
+    "motion.spring.smooth": {"token": null, "qt": {"settle": 420, "ratio": 1.0}, "reason": "panels and sizes: no overshoot; reserved until HX-UI ships motion.spring.*"},
+    "motion.spring.bouncy": {"token": null, "qt": {"settle": 560, "ratio": 0.45}, "reason": "liquid material: a menu springing out, a lens landing; reserved until HX-UI ships motion.spring.*"},
+    "motion.spring.gentle": {"token": null, "qt": {"settle": 720, "ratio": 0.85}, "reason": "slow follows: a trailing blob, a water lens; reserved until HX-UI ships motion.spring.*"}
+  }
+}
