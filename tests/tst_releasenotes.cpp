@@ -1,6 +1,10 @@
 // Release notes: rolling versions in order (r9 < r10), the range (from, to] in both directions, bullet lines of
 // GitHub's generated notes and of categorised notes, the merged summary (one entry per PR, kinds in order), and
 // HxReleaseNotes reading a release list from a file URL, caching it, and showing the cache when the fetch fails.
+// Against a mock GitHub: page 1 asked again with If-None-Match (a 304 keeps the cache), and a rate-limited API
+// answered from releases.atom, merged over the cache, with the quota and its reset time in the message.
+#include "mock_github.h"
+#include "update/github.h"
 #include "update/release_feed.h"
 #include "update/release_notes.h"
 #include "update/version.h"
@@ -183,6 +187,75 @@ private slots:
         none.refresh();
         QTRY_COMPARE(none.state(), QStringLiteral("error"));
         QVERIFY(none.releases().isEmpty());
+    }
+
+    void etagAndFeedSpareTheQuota() {
+        MockGitHub gh;
+        qputenv("HXUI_GITHUB_BASE", gh.base());
+        qunsetenv("GITHUB_TOKEN");
+        qunsetenv("GH_TOKEN");
+        QFile::remove(apiGateFile());
+        const QByteArray page1 = "/api/repos/o/Quota/releases?per_page=100&page=1";
+        gh.routes[page1] = {200, {{"ETag", "\"abc\""}, {"Content-Type", "application/json"}}, releasesJson()};
+        auto make = [](hxui::HxReleaseNotes &n) {
+            n.setProperty("owner", QStringLiteral("o"));
+            n.setProperty("repo", QStringLiteral("Quota"));
+            n.setProperty("revisionTag", QStringLiteral("r"));
+            n.setProperty("currentVersion", QStringLiteral("0.1.0-r9"));
+        };
+        hxui::HxReleaseNotes first;
+        make(first);
+        first.refresh();
+        QTRY_COMPARE(first.state(), QStringLiteral("ready"));
+        QCOMPARE(first.versions().size(), 3);
+
+        // unchanged: If-None-Match "abc" -> 304, the cache stays, nothing counted
+        gh.routes[page1] = {304, {{"ETag", "\"abc\""}}, {}};
+        hxui::HxReleaseNotes second;
+        make(second);
+        second.refresh();
+        QTRY_COMPARE(second.state(), QStringLiteral("ready"));
+        QTRY_VERIFY(second.message().isEmpty());
+        QVERIFY2(gh.requests.constLast().toLower().contains("if-none-match: \"abc\""), gh.requests.constLast().constData());
+        QCOMPARE(second.versions().size(), 3);
+
+        // the quota is out: the newest release comes from the feed, the message names the quota and its reset
+        const qint64 reset = QDateTime::currentSecsSinceEpoch() + 900;
+        gh.routes[page1] = {403, {{"X-RateLimit-Remaining", "0"}, {"X-RateLimit-Reset", QByteArray::number(reset)}}, "{}"};
+        gh.routes["/o/Quota/releases.atom"] = {200, {}, "<?xml version=\"1.0\"?><feed xmlns=\"http://www.w3.org/2005/Atom\"><entry>"
+            "<link rel=\"alternate\" href=\"https://github.com/o/Quota/releases/tag/v0.1.0-r13\"/><title>r13</title>"
+            "<updated>2027-01-02T08:00:00Z</updated><content type=\"html\">&lt;h3&gt;修复&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;"
+            "&lt;strong&gt;upgrade&lt;/strong&gt; 不再查 API (&lt;a href=\"https://github.com/o/Quota/pull/61\"&gt;#61&lt;/a&gt;)"
+            "&lt;/li&gt;&lt;/ul&gt;</content></entry></feed>"};
+        hxui::HxReleaseNotes limited;
+        make(limited);
+        limited.refresh();
+        QTRY_COMPARE(limited.state(), QStringLiteral("ready"));
+        QCOMPARE(limited.latest(), QStringLiteral("0.1.0-r13"));
+        QCOMPARE(limited.versions().size(), 4);
+        QVERIFY2(limited.message().contains(QStringLiteral("额度")) && limited.message().contains(QStringLiteral("恢复")),
+                 qPrintable(limited.message()));
+        QVERIFY2(limited.releases().at(0).toMap().value("body").toString().contains(
+                     QStringLiteral("- **upgrade** 不再查 API ([#61](https://github.com/o/Quota/pull/61))")),
+                 qPrintable(limited.releases().at(0).toMap().value("body").toString()));
+        QCOMPARE(apiBlockedUntil(QDateTime::currentSecsSinceEpoch()), reset);
+
+        // while blocked, the API is not asked at all
+        const int apiAsked = gh.count("GET /api/");
+        hxui::HxReleaseNotes blocked;
+        make(blocked);
+        blocked.refresh();
+        QTRY_COMPARE(blocked.state(), QStringLiteral("ready"));
+        QCOMPARE(gh.count("GET /api/"), apiAsked);
+        QCOMPARE(blocked.latest(), QStringLiteral("0.1.0-r13"));
+        QFile::remove(apiGateFile());
+        qunsetenv("HXUI_GITHUB_BASE");
+    }
+
+    void feedHtmlBackToMarkdown() {
+        QCOMPARE(htmlToMarkdown(QStringLiteral("<h2>What's Changed</h2><ul><li>feat(ui): a by <a href=\"https://x/u\">@b</a></li>"
+                                               "<li>fix: <code>c</code> &amp; d</li></ul>")),
+                 QStringLiteral("### What's Changed\n\n- feat(ui): a by [@b](https://x/u)\n- fix: `c` & d"));
     }
 };
 

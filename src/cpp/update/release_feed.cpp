@@ -3,6 +3,9 @@
 #include "github.h"
 #include "version.h"
 
+#include <algorithm>
+
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -35,7 +38,7 @@ QUrl HxReleaseNotes::effectiveUrl(int page) const {
         return QUrl(env);
     if (!releaseUrl_.isEmpty())
         return releaseUrl_;
-    QUrl url(QStringLiteral("https://api.github.com/repos/%1/%2/releases").arg(owner_, repo_));
+    QUrl url(QStringLiteral("%1/repos/%2/%3/releases").arg(githubApiBase(), owner_, repo_));
     QUrlQuery q;
     q.addQueryItem(QStringLiteral("per_page"), QString::number(kPerPage));
     q.addQueryItem(QStringLiteral("page"), QString::number(page));
@@ -71,11 +74,55 @@ void HxReleaseNotes::refresh() {
     state_ = QStringLiteral("loading");
     message_ = tr("正在获取更新日志…");
     emit changed();
+    // the quota is per exit IP and shared by every HX app: while it is out, read the releases feed instead
+    const bool api = effectiveUrl(1).host() == QUrl(githubApiBase()).host() && effectiveUrl(1).scheme().startsWith(QLatin1String("http"));
+    if (const qint64 until = api && githubToken().isEmpty() ? apiBlockedUntil(QDateTime::currentSecsSinceEpoch()) : 0)
+        return fetchFeed(apiBlockedText(until));
     fetch(1);
+}
+
+QString HxReleaseNotes::etagFile() const { return cacheFile() + QStringLiteral(".etag"); }
+
+// github.com/<o>/<r>/releases.atom: the newest 10 releases, no API quota. Merged over the cache, newest first.
+void HxReleaseNotes::fetchFeed(const QString &why) {
+    if (owner_.isEmpty() || repo_.isEmpty())
+        return finish(all_.isEmpty() ? QStringLiteral("error") : QStringLiteral("ready"),
+                      all_.isEmpty() ? tr("获取更新日志失败: ") + why : tr("%1; 显示的是缓存").arg(why));
+    QNetworkRequest req(releasesFeedUrl(owner_, repo_));
+    req.setHeader(QNetworkRequest::UserAgentHeader, repo_.toLower() + QLatin1Char('/') + currentVersion_);
+    req.setRawHeader("Accept", "application/atom+xml");
+    req.setTransferTimeout(30000);
+    reply_ = net_->get(req);
+    connect(reply_, &QNetworkReply::finished, this, [this, why, r = reply_.data()] {
+        r->deleteLater();
+        const QList<Release> feed = r->error() == QNetworkReply::NoError ? parseReleasesFeed(r->readAll(), tagPrefix_, revisionTag_)
+                                                                          : QList<Release>{};
+        if (feed.isEmpty())
+            return finish(all_.isEmpty() ? QStringLiteral("error") : QStringLiteral("ready"),
+                          all_.isEmpty() ? tr("获取更新日志失败: ") + why : tr("%1; 显示的是缓存").arg(why));
+        // the feed's bodies are rebuilt from HTML, the cache's are the original Markdown: keep the cache's
+        QList<Release> merged = all_;
+        for (const Release &f : feed) {
+            const bool known = std::any_of(merged.cbegin(), merged.cend(), [&f](const Release &c) { return c.tag == f.tag; });
+            if (!known)
+                merged << f;
+        }
+        std::stable_sort(merged.begin(), merged.end(), [](const Release &a, const Release &b) {
+            return compareVersions(*parseVersion(a.version), *parseVersion(b.version)) > 0;
+        });
+        all_ = merged;
+        finish(QStringLiteral("ready"), tr("%1; 最近的版本改从 releases.atom 读取").arg(why));
+    });
 }
 
 void HxReleaseNotes::fetch(int page) {
     QNetworkRequest req(effectiveUrl(page));
+    // a 304 to If-None-Match costs no quota: only the first page, the one that changes, carries it
+    if (page == 1 && !all_.isEmpty()) {
+        QFile tag(etagFile());
+        if (tag.open(QIODevice::ReadOnly))
+            req.setRawHeader("If-None-Match", tag.readAll().trimmed());
+    }
     req.setHeader(QNetworkRequest::UserAgentHeader, (repo_.isEmpty() ? QStringLiteral("hxui") : repo_.toLower()) +
                                                         QLatin1Char('/') + currentVersion_);
     req.setRawHeader("Accept", "application/vnd.github+json");
@@ -90,11 +137,20 @@ void HxReleaseNotes::fetch(int page) {
 void HxReleaseNotes::onPage(QNetworkReply *reply, int page) {
     reply->deleteLater();
     const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    if (status == 304) // unchanged since the cached answer
+        return finish(QStringLiteral("ready"), QString());
+    if (const qint64 until = rateLimitedUntil(reply, QDateTime::currentSecsSinceEpoch())) {
+        setApiBlockedUntil(until);
+        qWarning("[update] %s", qPrintable(apiBlockedText(until)));
+        return fetchFeed(apiBlockedText(until));
+    }
     if (reply->error() != QNetworkReply::NoError) {
-        const QString why = isRateLimited(status) ? tr("GitHub 接口达到访问次数上限, 稍后再试") : reply->errorString();
+        const QString why = replyErrorText(reply);
         return finish(all_.isEmpty() ? QStringLiteral("error") : QStringLiteral("ready"),
                       all_.isEmpty() ? tr("获取更新日志失败: ") + why : tr("获取失败 (%1), 显示的是缓存").arg(why));
     }
+    if (page == 1)
+        etag_ = reply->rawHeader("ETag");
     const QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
     const QJsonArray items = doc.isObject() ? QJsonArray{doc.object()} : doc.array();
     for (const QJsonValue &v : items)
@@ -111,6 +167,11 @@ void HxReleaseNotes::onPage(QNetworkReply *reply, int page) {
         out.write(json);
         out.commit();
     }
+    QFile tag(etagFile());
+    if (etag_.isEmpty())
+        tag.remove();
+    else if (tag.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        tag.write(etag_);
     finish(QStringLiteral("ready"), all_.isEmpty() ? tr("还没有发布过版本") : QString());
 }
 
