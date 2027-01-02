@@ -25,8 +25,9 @@ Item {
     property bool showMinimize: true
     property bool showMaximize: true
     property bool showClose: true
-    // moves the title, chip and actions down inside the bar (Open Vetta centres them 30 px down a 52 px bar)
-    property int contentTopMargin: 0
+    // moves the title, chip and actions down inside the bar (Open Vetta centres them 30 px down a 52 px bar);
+    // the bar's height and this offset follow the theme's chrome (Codex: 44 px, centred; Vetta: 52 px, 7 px down)
+    property int contentTopMargin: Theme.titleContentOffset
     default property alias actions: actionRow.data
     property alias leading: leadRow.data
     readonly property bool maximized: window && (window.visibility === Window.Maximized || window.visibility === Window.FullScreen)
@@ -49,13 +50,14 @@ Item {
         onDoubleTapped: bar.toggleMaximized()
     }
 
-    // quiet round ghosts: they sit in the chrome like the actions, brighten on hover (close turns danger)
+    // plain round ghosts: full ink at rest under Codex's chrome, quiet (Theme.windowButtonOpacity) under Vetta's;
+    // a hover fill on hover (close turns danger)
     component WindowButton: IconButton {
         size: Theme.controlHeight
         iconSize: 14
         round: true
         focusPolicy: Qt.NoFocus
-        opacity: hovered ? 1 : 0.55
+        opacity: hovered ? 1 : Theme.windowButtonOpacity
         Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
     }
 

@@ -6,6 +6,9 @@
 // drop (MergeGroup of a fast lead and a slower trailing capsule on Theme springs, which stretch and fuse as it
 // slides); Theme.lensFx puts a GlassLens on the lead that magnifies the label under it; Theme.prismFx rims the lens
 // with a chromatic liquid-metal edge (PrismEdge) whose colours turn as it moves. Off: the flat sliding block.
+// style "plain" is Codex's mode switch (Local / Worktree / Cloud): no track and no block, the hovered option gets a
+// pill, the chosen one is told by its brighter label alone. Theme.segmentStyle is the chrome's pick for such switches:
+//   SegmentedControl { style: Theme.segmentStyle; model: ["本地", "工作树", "云端"] }   // plain under Codex's chrome
 import QtQuick
 import QtQuick.Layouts
 
@@ -14,11 +17,13 @@ FocusScope {
     property var model: []
     property int currentIndex: 0
     property string size: "md" // sm | md
+    property string style: "track" // track | plain (Codex: no track, hover pill, brighter chosen label)
+    readonly property bool plain: style === "plain"
     signal activated(int index)
 
     readonly property int h: size === "sm" ? Theme.controlHeightSm : Theme.controlHeight
     implicitHeight: h
-    implicitWidth: row.implicitWidth + 6
+    implicitWidth: row.implicitWidth + (plain ? 0 : 6)
     activeFocusOnTab: true
     opacity: enabled ? 1 : 0.5
 
@@ -34,9 +39,9 @@ FocusScope {
     LiquidSurface {
         id: track
         anchors.fill: parent
+        visible: !root.plain
         radius: Theme.radiusMd
         color: Theme.hover // a barely-there track
-        FocusRing { shown: root.activeFocus; radius: (track.liquid ? track.liquidRadius : Theme.radiusMd) + 3 }
     }
     readonly property bool fx: Theme.mergeFx || Theme.lensFx || Theme.prismFx
     SpringValue { id: leadX; target: thumb.tx; preset: Theme.springSnappy }
@@ -54,13 +59,14 @@ FocusScope {
     MergeGroup {
         objectName: "segmentedMerge"
         anchors.fill: parent
-        visible: Theme.mergeFx
+        visible: Theme.mergeFx && !root.plain
         smoothness: thumb.height * 0.6
         fill: Theme.pressed
         rimWidth: 0
         shapes: [ { x: leadX.value, y: 3, w: leadW.value, h: thumb.height, r: thumb.height / 2 },
                   { x: trailX.value, y: 3 + thumb.height * 0.12, w: trailW.value, h: thumb.height * 0.76, r: thumb.height * 0.38 } ]
     }
+    FocusRing { shown: root.activeFocus; radius: (root.plain ? root.h / 2 : track.liquid ? track.liquidRadius : Theme.radiusMd) + 3 }
     Rectangle {
         id: thumb
         readonly property Item cur: repeater.count > root.currentIndex ? repeater.itemAt(root.currentIndex) : null
@@ -68,7 +74,7 @@ FocusScope {
         readonly property real tw: cur ? cur.width : 0
         onTxChanged: root._snap()
         onTwChanged: root._snap()
-        visible: !root.fx
+        visible: !root.plain && !root.fx
         x: cur ? row.x + cur.x : 3
         y: 3
         width: cur ? cur.width : 0
@@ -82,9 +88,9 @@ FocusScope {
     Row {
         id: row
         z: 1
-        x: 3
-        y: 3
-        height: root.h - 6
+        x: root.plain ? 0 : 3
+        y: root.plain ? 0 : 3
+        height: root.plain ? root.h : root.h - 6
         Repeater {
             id: repeater
             model: root.model
@@ -97,7 +103,15 @@ FocusScope {
                 readonly property bool current: index === root.currentIndex
                 width: content.implicitWidth + (root.size === "sm" ? 18 : 24)
                 height: row.height
-                Ripple { id: rip; anchors.fill: parent; radius: thumb.radius }
+                Rectangle { // plain: the hover pill
+                    anchors.fill: parent
+                    visible: root.plain
+                    radius: height / 2
+                    color: Theme.pressed
+                    opacity: area.containsMouse ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
+                }
+                Ripple { id: rip; anchors.fill: parent; radius: root.plain ? height / 2 : thumb.radius }
                 RowLayout {
                     id: content
                     anchors.centerIn: parent
@@ -109,7 +123,8 @@ FocusScope {
                         visible: text.length > 0
                         font.pixelSize: root.size === "sm" ? Theme.fontSmall : Theme.fontBody
                         font.weight: seg.current ? Font.Medium : Font.Normal
-                        color: seg.current || area.containsMouse ? Theme.textPrimary : Theme.textSecondary
+                        color: seg.current ? Theme.textPrimary : area.containsMouse ? (root.plain ? Theme.textSecondary : Theme.textPrimary)
+                             : root.plain ? Theme.textFaint : Theme.textSecondary
                         Behavior on color { ColorAnimation { duration: Theme.durFast } }
                     }
                 }
@@ -130,7 +145,7 @@ FocusScope {
         id: segLens
         objectName: "segmentedLens"
         z: gpu ? 2 : 0 // the software stand-in (an opaque bead) sits under the labels
-        visible: Theme.lensFx
+        visible: Theme.lensFx && !root.plain
         source: row
         x: leadX.value; y: 3
         width: leadW.value; height: thumb.height
@@ -140,7 +155,7 @@ FocusScope {
     PrismEdge {
         objectName: "segmentedPrism"
         z: 3
-        visible: Theme.prismFx
+        visible: Theme.prismFx && !root.plain
         x: leadX.value; y: 3
         width: leadW.value; height: thumb.height
         phase: leadX.value / 45 + leadX.velocity / 900

@@ -20,6 +20,7 @@ inline constexpr const char *kThemeTables = R"json({
      "ui": null,
      "mono": null
     },
+    "chrome": "codex",
     "surface": "#181818",
     "ink": "#ffffff",
     "accent": "#339cff",
@@ -43,6 +44,7 @@ inline constexpr const char *kThemeTables = R"json({
      "ui": null,
      "mono": null
     },
+    "chrome": "codex",
     "surface": "#ffffff",
     "ink": "#0d0d0d",
     "accent": "#0285ff",
@@ -68,6 +70,7 @@ inline constexpr const char *kThemeTables = R"json({
      "ui": null,
      "mono": null
     },
+    "chrome": "codex",
     "surface": "#1c1a17",
     "ink": "#ede7dc",
     "accent": "#e08a5c",
@@ -91,6 +94,7 @@ inline constexpr const char *kThemeTables = R"json({
      "ui": null,
      "mono": null
     },
+    "chrome": "codex",
     "surface": "#fbf9f5",
     "ink": "#2a2622",
     "accent": "#b5562b",
@@ -116,6 +120,7 @@ inline constexpr const char *kThemeTables = R"json({
      "ui": null,
      "mono": null
     },
+    "chrome": "codex",
     "surface": "#1b1d20",
     "ink": "#e4e7eb",
     "accent": "#6aaee6",
@@ -139,6 +144,7 @@ inline constexpr const char *kThemeTables = R"json({
      "ui": null,
      "mono": null
     },
+    "chrome": "codex",
     "surface": "#f5f6f8",
     "ink": "#1a1d21",
     "accent": "#2f6fb0",
@@ -164,6 +170,7 @@ inline constexpr const char *kThemeTables = R"json({
      "ui": null,
      "mono": null
     },
+    "chrome": "vetta",
     "surface": "#16171f",
     "ink": "#f4f5fa",
     "accent": "#7c7cff",
@@ -187,6 +194,7 @@ inline constexpr const char *kThemeTables = R"json({
      "ui": null,
      "mono": null
     },
+    "chrome": "vetta",
     "surface": "#fbfbfd",
     "ink": "#16171f",
     "accent": "#5b5bf0",
@@ -212,6 +220,7 @@ inline constexpr const char *kThemeTables = R"json({
      "ui": null,
      "mono": null
     },
+    "chrome": "codex",
     "surface": "#16171f",
     "ink": "#f4f5fa",
     "accent": "#7c7cff",
@@ -235,6 +244,7 @@ inline constexpr const char *kThemeTables = R"json({
      "ui": null,
      "mono": null
     },
+    "chrome": "codex",
     "surface": "#fbfbfd",
     "ink": "#16171f",
     "accent": "#5b5bf0",
@@ -260,6 +270,7 @@ inline constexpr const char *kThemeTables = R"json({
      "ui": null,
      "mono": null
     },
+    "chrome": "codex",
     "surface": "#16171f",
     "ink": "#f4f5fa",
     "accent": "#7c7cff",
@@ -283,6 +294,7 @@ inline constexpr const char *kThemeTables = R"json({
      "ui": null,
      "mono": null
     },
+    "chrome": "codex",
     "surface": "#fbfbfd",
     "ink": "#16171f",
     "accent": "#5b5bf0",
@@ -308,6 +320,7 @@ inline constexpr const char *kThemeTables = R"json({
      "ui": null,
      "mono": null
     },
+    "chrome": "codex",
     "surface": "#0e1117",
     "ink": "#e6edf3",
     "accent": "#4493f8",
@@ -331,6 +344,7 @@ inline constexpr const char *kThemeTables = R"json({
      "ui": null,
      "mono": null
     },
+    "chrome": "codex",
     "surface": "#f6f8fa",
     "ink": "#0e1117",
     "accent": "#0969da",
@@ -356,6 +370,7 @@ inline constexpr const char *kThemeTables = R"json({
      "ui": null,
      "mono": null
     },
+    "chrome": "codex",
     "surface": "#000000",
     "ink": "#ffffff",
     "accent": "#4cc2ff",
@@ -379,6 +394,7 @@ inline constexpr const char *kThemeTables = R"json({
      "ui": null,
      "mono": null
     },
+    "chrome": "codex",
     "surface": "#ffffff",
     "ink": "#000000",
     "accent": "#0050c8",
@@ -459,6 +475,20 @@ inline constexpr const char *kThemeTables = R"json({
   "durRipple": 420,
   "durReveal": 520,
   "reducedScale": 0.6
+ },
+ "chrome": {
+  "codex": {
+   "titleBarHeight": 36,
+   "titleContentOffset": 0,
+   "windowButtonOpacity": 100,
+   "segmentStyle": "plain"
+  },
+  "vetta": {
+   "titleBarHeight": 44,
+   "titleContentOffset": 7,
+   "windowButtonOpacity": 55,
+   "segmentStyle": "track"
+  }
  }
 })json";
 } // namespace hxui::tokens

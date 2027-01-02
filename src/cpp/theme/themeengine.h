@@ -42,6 +42,7 @@ struct ThemeVariant {
     int glassOpacity = -1; // 0-100: how much the glass tint covers the backdrop; -1 (JSON null) = the default
     QString material = QStringLiteral("frosted"); // solid (no see-through glass) | frosted | liquid (Liquid Glass)
     QString fontUi, fontMono; // empty = system
+    QString chrome = QStringLiteral("codex"); // window chrome: codex (44 px bar, plain switches) | vetta (52 px bar)
     QColor success, warning, danger, info;
 
     QJsonObject toJson() const;

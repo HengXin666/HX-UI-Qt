@@ -21,6 +21,7 @@ namespace {
 struct Tables {
     QJsonObject presets, radius, density, motion;
     QStringList order;
+    QJsonObject chrome;
 };
 
 const Tables &tables() {
@@ -31,6 +32,7 @@ const Tables &tables() {
         out.radius = root[QStringLiteral("radius")].toObject();
         out.density = root[QStringLiteral("density")].toObject();
         out.motion = root[QStringLiteral("motion")].toObject();
+        out.chrome = root[QStringLiteral("chrome")].toObject();
         for (const QJsonValue &v : root[QStringLiteral("order")].toArray())
             out.order << v.toString();
         return out;
@@ -41,6 +43,7 @@ const Tables &tables() {
 const QStringList kDensities{QStringLiteral("compact"), QStringLiteral("standard"), QStringLiteral("comfortable")};
 const QStringList kMotions{QStringLiteral("off"), QStringLiteral("reduced"), QStringLiteral("standard")};
 const QStringList kMaterials{QStringLiteral("solid"), QStringLiteral("frosted"), QStringLiteral("liquid")};
+const QStringList kChromes{QStringLiteral("codex"), QStringLiteral("vetta")};
 
 QString hex(const QColor &c) { return c.name(QColor::HexRgb); }
 
@@ -78,6 +81,7 @@ QJsonObject ThemeVariant::toJson() const {
         {QStringLiteral("sidebarTint"), sidebarTint.isValid() ? QJsonValue(hex(sidebarTint)) : QJsonValue(QJsonValue::Null)},
         {QStringLiteral("glassOpacity"), glassOpacity < 0 ? QJsonValue(QJsonValue::Null) : QJsonValue(glassOpacity)},
         {QStringLiteral("material"), material},
+        {QStringLiteral("chrome"), chrome},
         {QStringLiteral("fonts"), QJsonObject{{QStringLiteral("ui"), font(fontUi)}, {QStringLiteral("mono"), font(fontMono)}}},
         {QStringLiteral("semantic"), QJsonObject{{QStringLiteral("success"), hex(success)},
                                                  {QStringLiteral("warning"), hex(warning)},
@@ -123,7 +127,8 @@ bool ThemeVariant::fromJson(const QJsonObject &o, const ThemeVariant &fallback, 
         || !level(QStringLiteral("contrast"), &v.contrast) || !level(QStringLiteral("radius"), &v.radius)
         || !choice(QStringLiteral("density"), kDensities, &v.density)
         || !choice(QStringLiteral("motion"), kMotions, &v.motion)
-        || !choice(QStringLiteral("material"), kMaterials, &v.material))
+        || !choice(QStringLiteral("material"), kMaterials, &v.material)
+        || !choice(QStringLiteral("chrome"), kChromes, &v.chrome))
         return false;
     if (o.contains(QStringLiteral("translucentSidebar"))) {
         if (!o[QStringLiteral("translucentSidebar")].isBool())
@@ -297,6 +302,10 @@ QVariantMap HxThemeEngine::derive(const ThemeVariant &v) {
     p[QStringLiteral("material")] = v.material;
     p[QStringLiteral("fontUi")] = v.fontUi;
     p[QStringLiteral("fontMono")] = v.fontMono;
+    p[QStringLiteral("chrome")] = v.chrome;
+    const QJsonObject chrome = t.chrome[v.chrome].toObject();
+    for (auto it = chrome.begin(); it != chrome.end(); ++it)
+        p[it.key()] = it.value().toVariant();
     return p;
 }
 

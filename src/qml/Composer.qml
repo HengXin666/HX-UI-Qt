@@ -35,7 +35,7 @@ Rectangle {
         anchors.fill: parent
         radius: root.radius
         capsule: false
-        color: Theme.card
+        color: Theme.composerFill // Codex light: white on white, the border alone draws it
         borderColor: field.activeFocus ? Theme.borderStrong : Theme.border
         Behavior on borderColor { ColorAnimation { duration: Theme.durFast } }
     }

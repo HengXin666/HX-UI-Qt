@@ -5,6 +5,7 @@
 // `expanded`: its icon turns into a chevron while open and a click emits expandRequested() as well as clicked().
 //   SidebarItem { text: "codespace"; iconName: "folder"; expandable: true; expanded: open; onExpandRequested: open = !open }
 //   SidebarItem { visible: open; level: 1; text: "本机硬件配置查询"; iconName: "message-circle-lines" } // a thread / chat row
+//   SidebarItem { text: "按钮与输入"; iconName: "message-circle-lines"; thread: true }     // a top-level thread: quiet icon
 //   SidebarItem { text: "全部"; iconName: "layout-grid"; muted: true; trailingIcon: "chevron-down" }
 //   SidebarItem { text: "全部歌曲"; iconName: "library"; count: 167; selected: page === 0; onClicked: page = 0 }
 //   SidebarItem { text: "东方"; image: cover; count: 2 }                          // 30 px cover, taller row
@@ -25,6 +26,9 @@ B.AbstractButton {
     property string badgeTone: "brand"
     property bool selected: false
     property int indent: 0 // extra px on top of level * Theme.sidebarIndent
+    // a thread / chat row: its icon sits a step quieter at any level (tree children are threads by default), as
+    // Codex and Open Vetta dim the bubble / pin of a thread against the nav and folder icons
+    property bool thread: level > 0
     property int level: 0
     property bool muted: false // quiet label and icon (filters, "更多")
     property bool expandable: false
@@ -78,7 +82,7 @@ B.AbstractButton {
             name: nav.expandable && nav.expanded ? "chevron-down" : nav.iconName
             size: Theme.sidebarIconSize
             // tree children (thread rows) sit a step quieter, as Open Vetta (measured ~22 % ink at rest, ~50 % selected)
-            color: nav.level > 0 ? (nav.selected || nav.hovered ? Theme.glassLabelSecondary : Theme.glassLabelFaint)
+            color: nav.thread ? (nav.selected || nav.hovered ? Theme.glassLabelSecondary : Theme.glassLabelFaint)
                  : nav.selected || nav.hovered || !nav.muted ? Theme.glassLabel : Theme.glassLabelSecondary
             Behavior on color { ColorAnimation { duration: Theme.durFast } }
         }

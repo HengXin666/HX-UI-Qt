@@ -108,6 +108,17 @@ private slots:
         QCOMPARE(b.variant(false), HxThemeEngine::preset(QStringLiteral("HX"), false)); // the other variant untouched
         QCOMPARE(b.exportString(QStringLiteral("dark")), s);
 
+        // the chrome primitive travels with the export and is validated
+        QVERIFY(s.contains(QLatin1String("\"chrome\":\"codex\"")));
+        QVERIFY(a.setPrimitive(QStringLiteral("dark"), QStringLiteral("chrome"), QStringLiteral("vetta")));
+        QVERIFY(!a.setPrimitive(QStringLiteral("dark"), QStringLiteral("chrome"), QStringLiteral("aqua")));
+        const QString sv = a.exportString(QStringLiteral("dark"));
+        QVERIFY(sv.contains(QLatin1String("\"chrome\":\"vetta\"")));
+        HxThemeEngine bv;
+        QVERIFY2(bv.importString(sv), qPrintable(bv.lastError()));
+        QCOMPARE(bv.variant(true), a.variant(true));
+        QCOMPARE(HxThemeEngine::preset(QStringLiteral("Vetta"), true).chrome, QStringLiteral("vetta"));
+
         // file: both variants
         QTemporaryDir dir;
         const QString path = dir.filePath(QStringLiteral("t.json"));

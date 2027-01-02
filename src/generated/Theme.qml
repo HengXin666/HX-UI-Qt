@@ -159,7 +159,6 @@ QtObject {
 
     // ---- layout ----
     readonly property int maxContentWidth: 820
-    readonly property int titleBarHeight: 44
     readonly property int sidebarRowHeight: 31
     readonly property int sidebarRowGap: 2
     readonly property int sidebarIconSize: 16
@@ -167,6 +166,20 @@ QtObject {
     readonly property int sidebarRowMargin: 5
     readonly property int sidebarIndent: 24
     readonly property int sidebarFooterHeight: 44
+
+    // ---- window chrome (the chrome primitive: codex | vetta; CHROME in tools/gen_theme.py) ----
+    readonly property string chrome: derived.chrome
+    readonly property int titleBarHeight: derived.titleBarHeight // + space2 = the title bar / sidebar header
+    readonly property int titleContentOffset: derived.titleContentOffset // title + actions pushed down the bar
+    readonly property real windowButtonOpacity: derived.windowButtonOpacity / 100 // window buttons at rest
+    readonly property string segmentStyle: derived.segmentStyle // mode switches: plain (no track) | track
+    // the composer: white on white in Codex light, one step off the page otherwise
+    readonly property color composerFill: derived.chrome === "codex" && !dark ? surface : card
+    // ---- chart effects (ChartEffects): the host may turn each off for every chart ----
+    property bool chartCrosshair: true // snapping crosshair + value pill on hover (axis charts: glides along the curve)
+    property bool chartReveal: true // entry: a light band sweeps across and the marks ink in behind it (once, when shown)
+    property bool chartHoverGlow: true // hover: light wakes in the marks near the pointer, fades on leave
+    property bool chartParticles: true // data change: the marks scatter into particles and regroup as the new data
 
     // ---- type scale in px ----
     readonly property int fontCaption: 12

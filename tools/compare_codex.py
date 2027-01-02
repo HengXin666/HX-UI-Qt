@@ -16,7 +16,17 @@ codex-windows-light.webp; app/modes-dark.webp) and OpenAI's Codex press shot (ma
   sidebar tint           light: a neutral plane, chroma (max - min channel) 0 (Windows #f3f3f3, macOS white); dark:
                          mica shows the wallpaper, chroma 25 (only checked in light, the one Codex keeps neutral)
   sidebar selected row   31 px tall (dark / light)
-  composer               radius ~16, 1 px border (delta 54 dark / 24 light), fill one small step off the page (12)
+  composer               radius ~16, 1 px border (delta 54 dark / 24 light), fill one small step off the page (12);
+                         light: white on white (macOS press shot: fill = page), the border alone draws it
+  title bar height       the toolbar row, 44 px: Windows shot (1x) content pane top to the toolbar's centre 22 px;
+                         macOS press shot 122 px at the ~2.6-3x its traffic lights / type give = 40-46 pt. Ours: twice
+                         the window buttons' glyph centre below the window top (the bar centres them)
+  window buttons ink     plain glyphs at full ink: their glyph contrast at least the toolbar icons' (Windows shot:
+                         646 vs 348 dark, 299 vs 303 light), i.e. ratio >= 0.9 (Vetta's quiet 55 % reads ~0.55)
+  mode switch            Local / Worktree / Cloud (modes-dark / -light, 2x): no track (fill delta 0 beside the chosen
+                         option), the chosen label brighter than the rest by 115 (dark) / 121 (light) of 255
+  thread row icon        a top-level thread's icon (pin / bubble) quieter than the nav icons: contrast ratio 0.65
+                         (dark) / 0.61 (light) in the Windows shot
 Tolerances: ring / band deltas <= 12 (|dR|+|dG|+|dB|), heights +-3 px, radius +-3 px, fill step +-12, chroma <= 8.
 Renders nothing: the window frame is found as the straight edges on the wallpaper, points are relative to it.
 """
@@ -37,10 +47,19 @@ REF = {
     "composer radius": 16,
     "composer border present": 1,
     "composer fill step": 12,
+    "composer fill step (light: white on white)": 0,
+    "title bar height": 44,
+    "window buttons: glyph ink vs title actions": 1.0,
+    "mode switch: track fill delta": 0,
+    "mode switch: chosen label lead": 118,
+    "thread row icon: ink vs nav icons": 0.63,
 }
-TOL = {"sidebar chroma (light only)": 8, "sidebar selected row height": 3, "composer radius": 3, "composer fill step": 12}
+TOL = {"sidebar chroma (light only)": 8, "sidebar selected row height": 3, "composer radius": 3, "composer fill step": 12,
+       "title bar height": 3, "mode switch: chosen label lead": 45, "thread row icon: ink vs nav icons": 0.2}
+MIN = {"window buttons: glyph ink vs title actions": 0.9}
 MAX = {"window buttons: ring fill delta": 12, "title actions: ring fill delta (at rest)": 12,
-       "sidebar: leading band delta": 12, "sidebar: top band delta": 12}
+       "sidebar: leading band delta": 12, "sidebar: top band delta": 12,
+       "composer fill step (light: white on white)": 4, "mode switch: track fill delta": 12}
 
 
 def window_frame(im):
@@ -79,8 +98,13 @@ def measure(path, chrome_only=False, see_through=False):
     w = right_edge(im, ox, oy)
     p = im.load()
     m = {}
-    # title bar row (the gallery's bar centres its actions 30 px down); bar bg between title and actions
-    ty = oy + 30
+    # title bar row: the close glyph's centre (the bar centres its glyphs); bar bg between title and actions
+    bar0 = median_colour(im, (ox + 760, oy + 4, ox + 800, oy + 8))
+    rows = [y for y in range(oy + 6, oy + 56) if max(cdist(p[ox + w - 29 + dx, y], bar0) for dx in range(-7, 8)) > 60]
+    # the close glyph is the first inked run; a short bar leaves content (the side panel's tab row) inside the scan
+    rows = [y for i, y in enumerate(rows) if all(rows[k] - rows[k - 1] == 1 for k in range(1, i + 1))]
+    ty = (rows[0] + rows[-1]) // 2 if rows else oy + 30
+    m["title bar height"] = 2 * (ty - oy) if rows else None
     bar = median_colour(im, (ox + 760, ty - 14, ox + 800, ty - 10))  # between the title and the actions
     m["window buttons: ring fill delta"] = max(ring_delta(im, ox + w - d, ty, bar, 14, 14) for d in (29, 64, 100))
     # the replica's title actions (share, pin, layout; the panel toggle is `active`, a selected fill as Codex's)
@@ -90,6 +114,9 @@ def measure(path, chrome_only=False, see_through=False):
     m["title actions: glyphs shown"] = sum(1 for d in (255, 219, 183)
                                             if max(cdist(p[ox + w - d + dx, ty + dy], bar)
                                                    for dx in range(-6, 7) for dy in range(-6, 7)) > 60)
+    ink = lambda cx: max(cdist(p[cx + dx, ty + dy], bar) for dx in range(-8, 9) for dy in range(-8, 9))
+    m["window buttons: glyph ink vs title actions"] = round(max(ink(ox + w - d) for d in (29, 64, 100))
+                                                           / max(1, max(ink(ox + w - d) for d in (255, 219, 183))), 2)
     if chrome_only:
         return m
     # sidebar flatness: 3 px inside the leading edge vs the middle, on empty rows near the foot; and the top rows
@@ -107,6 +134,13 @@ def measure(path, chrome_only=False, see_through=False):
     sb = median_colour(im, (sx, oy + 470, sx + 2, oy + 480))
     run = [y for y in range(oy + 485, oy + 575) if cdist(p[sx, y], sb) > 8]
     m["sidebar selected row height"] = run[-1] - run[0] + 1 if run else None
+    # a top-level thread row's icon (按钮与输入, the last icon in the nav column above the footer) vs the first nav icon
+    ix, sbg = ox + 21, median_colour(im, (ox + 150, oy + 600, ox + 160, oy + 700))
+    inked = [y for y in range(oy + 50, oy + 720) if max(cdist(p[ix + dx, y], sbg) for dx in range(-8, 9)) > 90]
+    bands = [y for i, y in enumerate(inked) if i == 0 or y - inked[i - 1] > 6]
+    if len(bands) >= 2:
+        icon = lambda y0: max(cdist(p[ix + dx, y0 + dy], sbg) for dx in range(-8, 9) for dy in range(0, 16))
+        m["thread row icon: ink vs nav icons"] = round(icon(bands[-1]) / max(1, icon(bands[0])), 2)
     # composer: edges at a column 300 px into the content, as compare_ref; radius from the top edge's start
     cbg = median_colour(im, (ox + 260, oy + 450, ox + 270, oy + 470))  # the conversation above the composer
     cx = ox + 540
@@ -119,11 +153,33 @@ def measure(path, chrome_only=False, see_through=False):
     cy = (ctop + cbot) // 2
     # left edge: walking left from the column until the page shows again; radius: along the corner's diagonal the
     # arc sits r * (1 - 1 / sqrt 2) = 0.293 r in from the bounding corner
-    cl = next(x for x in range(cx, ox, -1) if cdist(p[x, cy], cbg) <= 4) + 1
+    if cdist(fill, cbg) > 4:
+        cl = next(x for x in range(cx, ox, -1) if cdist(p[x, cy], cbg) <= 4) + 1
+    else:  # white on white: the fill is the page, the border alone marks the edge
+        cl = next(x for x in range(cx, ox, -1) if cdist(p[x, cy], cbg) > 8)
     d = next(d for d in range(0, 20) if cdist(p[cl + d, ctop + d], cbg) > 8)
     m["composer radius"] = round(d / 0.293)
     m["composer border present"] = 1 if cdist(p[cx, ctop], fill) > 8 else 0
     m["composer fill step"] = cdist(fill, cbg)
+    if lum(cbg) > 128:
+        m["composer fill step (light: white on white)"] = cdist(fill, cbg)
+    # the mode switch under the composer (Codex's chrome: plain): its row, 4..32 px below the composer
+    sy0, sy1 = cbot + 4, cbot + 34
+    lab = [x for x in range(cl, cl + 260) if max(cdist(p[x, y], cbg) for y in range(sy0 + 6, sy1 - 6)) > 120]
+    groups = []
+    for x in lab:
+        if groups and x - groups[-1][-1] <= 8:
+            groups[-1].append(x)
+        else:
+            groups.append([x])
+    if len(groups) >= 2:
+        peak = lambda g: max(cdist(p[x, y], cbg) for x in g for y in range(sy0 + 6, sy1 - 6)) / 3
+        m["mode switch: chosen label lead"] = round(peak(groups[0]) - peak(groups[1]))
+        gap = (groups[0][-1] + groups[1][0]) // 2  # between the chosen and the next label, where a track would show
+        m["mode switch: track fill delta"] = cdist(median_colour(im, (gap - 1, sy0 + 2, gap + 2, sy0 + 5)), cbg)
+    else:
+        m["mode switch: chosen label lead"] = None
+        m["mode switch: track fill delta"] = None
     return m
 
 
@@ -139,7 +195,10 @@ def main():
         print(f"  {'metric':42} {'codex':>6} {'ours':>6}  result")
         for k, b in measure(path, chrome, "--see-through" in sys.argv).items():
             a = REF[k]
-            if k in MAX:
+            if k in MIN:
+                ok = b is not None and b >= MIN[k]
+                lim = f">={MIN[k]}"
+            elif k in MAX:
                 ok = b is not None and b <= MAX[k]
                 lim = f"<={MAX[k]}"
             elif k in TOL:
