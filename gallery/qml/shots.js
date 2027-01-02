@@ -26,8 +26,6 @@ var extras = [
     { on: "update", extra: "compare", file: "update-compare", wait: 400 },
     { on: "shell", extra: "workbench", file: "shell-workbench" },
     { on: "shell", extra: "palette", file: "shell-palette", wait: 300 },
-    { on: "new-download", extra: "sizeSort", file: "new-download-largest-first", wait: 300 },
-    { on: "controls", extra: "timePicker", file: "time-picker", wait: 300 },
     { on: "appearance", extra: "preset", file: "appearance-graphite" },
     { on: "appearance", extra: "compact", file: "appearance-compact" },
     { on: "layout", extra: "translucent", file: "layout-translucent" },
@@ -70,5 +68,8 @@ var extras = [
     // with a query, and no match
     { on: "search-picker", extra: "searchPickerOpen", file: "search-picker-open", wait: 600 },
     { on: "search-picker", extra: "searchPickerUp", file: "search-picker-up", wait: 800 },
-    { on: "search-picker", extra: "searchPickerEmpty", file: "search-picker-empty", wait: 800 }
+    { on: "search-picker", extra: "searchPickerEmpty", file: "search-picker-empty", wait: 800 },
+    { on: "downloads", extra: "pin", file: "downloads-hover", wait: 400 },
+    { on: "new-download", extra: "sizeSort", file: "new-download-largest-first", wait: 300 },
+    { on: "controls", extra: "timePicker", file: "time-picker", wait: 300 }
 ];

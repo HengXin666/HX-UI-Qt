@@ -2,6 +2,57 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.28.0
+
+Parts HX-IDM had to build or patch locally, upstreamed (HengXin666/HX-IDM#1, #57). `Sidebar.appIconRound` from the
+same batch already shipped in 0.26.0. All additions are opt-in; existing
+uses look and behave as before unless noted.
+
+- `SegmentMap.highlight` (a segment index, -1 none) boxes that segment at its true byte offsets (begin / total of
+  the width, the scale the cells are stretched to; kept inside the map, overhangs the bar by 3 px), and read-only
+  `hoverIndex` is the segment under the pointer, found from the pointer's byte offset rather than the cell's start.
+  Bars of segments only (`rows: 1`); -1 for pieces. `segmentAt(offset)` is public. For linking a map with a
+  segment table.
+- `SegmentTable`: one row per segment (connection), columns # / 起始 / 已下载 / 长度 / 速度 / 状态 (`segments: [{ begin,
+  end, done, state, speed }]`, end < 0 reads 未知). 状态 is coloured text from `stateNames` in SegmentMap's state
+  colours; `label` / `speedLabel` format bytes and speeds; column widths are properties. `highlight` lights a row,
+  read-only `hoverRow` is the row under the pointer: bind them to a SegmentMap's `hoverIndex` / `highlight` and
+  hovering either side shows the other. Every row is laid out (no inner scroll).
+- `SegmentLegend`: one legend shared by the maps of a view: 已下载 / 正在写入 / 较慢 / 失败 / 未下载 / 部分写入 for
+  segments (较慢 and 失败 only while a segment is in that state, `adaptive: false` for all), 已有 / 部分 / 缺少
+  for pieces (`pieces: true`). `partial` explains the lighter cells where a segment starts or stops inside a cell.
+- Gallery: 下载 has a SegmentTable linked with its SegmentMap and a SegmentLegend; the downloads-hover shot pins
+  segment 4 on both. Tests: tst_downloadviews segmentTable, segmentLegend.
+- `TimePicker`: a time of day (24 h) on an outline Button showing HH:MM; the popup has an hour grid and a row of
+  `minuteChoices` (a current minute not among them is added). Up / Down step by `step` minutes (wrapping at
+  midnight), PageUp / PageDown by an hour, Space / Enter open, Esc closes and gives focus back; `picked(hour,
+  minute)` fires once per change, never for a host write. `set(h, m)` normalises, `stepBy(min)`, `open()`.
+- `WeekdayPicker`: days of the week as chips (0 = 周日 … 6 = 周六, as cron counts), Monday first (`firstDay: 0` for
+  Sunday first), `days` kept in display order, at least `minimum` days on (default 1), `picked(days)` per toggle.
+- Gallery: 按钮与输入 has a 定时下载 row with both; new shot time-picker (popup open). Test: tst_pickers.
+- `TransferRow` says only what the host knows: `statusText` / `statusTone` replace the tag's words and tone (the
+  built-in 连接中 is only a default), `sizeText` replaces the size line, `indeterminateBar: false` leaves an empty
+  track instead of the running bar while the size is unknown (default `true`, as before), `extraActions` holds the
+  host's own buttons (shown before pause / folder / more, same fade), `defaultActions: false` drops the built-in
+  three. Its strings now go through qsTr. Gallery: a 解析链接 row, 复制链接 on every row. Test: transferRowHonest.
+- `FileTreeModel.sortOrder`: `FoldersFirst` (default, as before) or `LargestFirst`: every level by size, largest
+  first, a folder by the total under it and mixed with the files (ties keep the input order), so the biggest file
+  of a torrent is on top. Switching re-sorts in place (layoutChanged with persistent indexes: open folders, the
+  current row and checks stay). `FileTreeSelector.sortBySize` sets it. Gallery: 新建下载 has a 文件夹在前 / 最大的在前
+  switch. Tests: tst_downloadmodels sortLargestFirst, tst_downloadviews fileTreeSelector.
+
+Fixed
+
+- `Icon` under the software scene graph (offscreen screenshots, `QT_QUICK_BACKEND=software`, machines without a GPU)
+  painted even when it lay wholly outside an ancestor's `clip` (hover buttons of rows scrolled out of a list showed
+  through). Cause, in Qt 6.8: a Shape draws through a `QSGRenderNode`; `QSGSoftwareRenderableNode::renderNode` does
+  not skip a render node whose dirty region the clip has emptied and passes that empty region as its clip, and the
+  Shape's software renderer treats an empty clip region as no clip. A node partly inside was clipped correctly. On
+  the software backend the icon is now drawn by a `Canvas` (an image node, clipped normally; repainted only when
+  name, size, colour or stroke change); GPU backends keep the Shape. `softwareFallback` says which is used.
+  Test: tst_icon (a software-backend window: nothing drawn below the clip, the inside icon and the visible half of a
+  straddling one drawn, recolour repaints).
+
 ## 0.27.0
 
 `SearchPicker` (#68): the anchored, searchable floating list hx-pxy built for itself in its rule topology page
