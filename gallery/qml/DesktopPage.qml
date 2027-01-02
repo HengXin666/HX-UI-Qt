@@ -1,5 +1,6 @@
 // 桌面: what an app shows outside its window. The tray speed indicator (C++ renderer, image://hxtray) at real
 // tray sizes on dark and light panels and enlarged, the floating speed bar, and the font fallback check.
+// The speed bar and the font check are built in Staged blocks after the switch has settled.
 import QtQuick
 import QtQuick.Layouts
 import HxUi
@@ -80,59 +81,65 @@ Page {
         }
     }
 
-    Demo {
-        name: "SpeedBar / SpeedBarContent"
-        note: "置顶无边框的悬浮网速窗 (可拖动, 记住位置, 可鼠标穿透, 可调透明度); 这里画它的内容"
-        Flow {
-            Layout.fillWidth: true
-            spacing: Theme.space4
-            SpeedBarContent { up: 1.31e6; down: 8.4e6; upValues: page.ups; downValues: page.downs }
-            SpeedBarContent { up: 2048; down: 61440; upValues: page.ups; downValues: page.downs; showGraph: false }
-            SpeedBarContent { up: 300; down: 2.6e6; tintedText: true; upColor: Theme.warning; downColor: Theme.chart2 }
-            SpeedBarContent { offline: true }
-            Button {
-                kind: "secondary"
-                size: "sm"
-                iconName: "picture-in-picture-2"
-                text: floating.visible ? "关闭悬浮窗" : "打开悬浮窗"
-                onClicked: floating.visible = !floating.visible
+    Staged {
+        stage: 1
+        Demo {
+            name: "SpeedBar / SpeedBarContent"
+            note: "置顶无边框的悬浮网速窗 (可拖动, 记住位置, 可鼠标穿透, 可调透明度); 这里画它的内容"
+            Flow {
+                Layout.fillWidth: true
+                spacing: Theme.space4
+                SpeedBarContent { up: 1.31e6; down: 8.4e6; upValues: page.ups; downValues: page.downs }
+                SpeedBarContent { up: 2048; down: 61440; upValues: page.ups; downValues: page.downs; showGraph: false }
+                SpeedBarContent { up: 300; down: 2.6e6; tintedText: true; upColor: Theme.warning; downColor: Theme.chart2 }
+                SpeedBarContent { offline: true }
+                Button {
+                    kind: "secondary"
+                    size: "sm"
+                    iconName: "picture-in-picture-2"
+                    text: floating.visible ? "关闭悬浮窗" : "打开悬浮窗"
+                    onClicked: floating.visible = !floating.visible
+                }
             }
-        }
-        SpeedBar {
-            id: floating
-            visible: false
-            up: 1.31e6
-            down: 8.4e6
-            upValues: page.ups
-            downValues: page.downs
-            settingsCategory: "gallerySpeedBar"
+            SpeedBar {
+                id: floating
+                visible: false
+                up: 1.31e6
+                down: 8.4e6
+                upValues: page.ups
+                downValues: page.downs
+                settingsCategory: "gallerySpeedBar"
+            }
         }
     }
 
-    Demo {
-        name: "字体回退"
-        note: "hxui::init() 把已装的中日韩, 泰文, 彩色 emoji 与符号字体登记为每个书写系统的回退; 下面每行都不应出现豆腐块"
-        Repeater {
-            model: HxUtil.fontSamples()
-            delegate: RowLayout {
-                required property string modelData
-                Layout.fillWidth: true
-                spacing: Theme.space3
-                Text { text: modelData; color: Theme.foreground; font.pixelSize: Theme.fontLarge; Layout.preferredWidth: 420; elide: Text.ElideRight }
-                Text { text: modelData; color: Theme.mutedForeground; font.pixelSize: Theme.fontBody; font.family: Theme.fontMono; Layout.fillWidth: true; elide: Text.ElideRight }
-                Badge {
-                    readonly property int missing: HxUtil.missingGlyphs(modelData)
-                    text: missing === 0 ? "无缺字" : missing + " 个缺字"
-                    tone: missing === 0 ? "success" : "danger"
+    Staged {
+        stage: 2
+        Demo {
+            name: "字体回退"
+            note: "hxui::init() 把已装的中日韩, 泰文, 彩色 emoji 与符号字体登记为每个书写系统的回退; 下面每行都不应出现豆腐块"
+            Repeater {
+                model: HxUtil.fontSamples()
+                delegate: RowLayout {
+                    required property string modelData
+                    Layout.fillWidth: true
+                    spacing: Theme.space3
+                    Text { text: modelData; color: Theme.foreground; font.pixelSize: Theme.fontLarge; Layout.preferredWidth: 420; elide: Text.ElideRight }
+                    Text { text: modelData; color: Theme.mutedForeground; font.pixelSize: Theme.fontBody; font.family: Theme.fontMono; Layout.fillWidth: true; elide: Text.ElideRight }
+                    Badge {
+                        readonly property int missing: HxUtil.missingGlyphs(modelData)
+                        text: missing === 0 ? "无缺字" : missing + " 个缺字"
+                        tone: missing === 0 ? "success" : "danger"
+                    }
                 }
             }
-        }
-        Text {
-            Layout.fillWidth: true
-            text: "回退: " + HxUtil.sansFamilies.join(" → ")
-            color: Theme.textFaint
-            font.pixelSize: Theme.fontCaption
-            wrapMode: Text.Wrap
+            Text {
+                Layout.fillWidth: true
+                text: "回退: " + HxUtil.sansFamilies.join(" → ")
+                color: Theme.textFaint
+                font.pixelSize: Theme.fontCaption
+                wrapMode: Text.Wrap
+            }
         }
     }
 }

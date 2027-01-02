@@ -2,6 +2,13 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## Unreleased
+
+- Gallery: 数据可视化, 品牌图标 and 桌面 build everything below their first screen in `Staged` blocks after the
+  switch has settled; 交互过渡 makes its two dialogs and its command palette on first open. `--bench-switch` also
+  prints when each switch's worst frame ended and a 7 s no-switch reading (the machine's noise floor). Numbers and
+  the identical-render check: HengXin666/HX-UI-Qt#77.
+
 ## 0.28.0
 
 Parts HX-IDM had to build or patch locally, upstreamed (HengXin666/HX-IDM#1, #57). `Sidebar.appIconRound` from the
