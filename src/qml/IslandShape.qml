@@ -10,7 +10,7 @@
 //       Text { anchors.centerIn: parent; text: "0:08"; color: "white" }
 //   }
 // Design constants (deliberately not Theme tokens: the island is black in both themes, like the hardware it
-// imitates): `fill` #000000. `settleTime` is Theme.durSlow x 0.8 (within 1 % of the target by then), so reduced
+// imitates): `fill` #000000. `settleTime` is Theme.durSlow x 1.25 (400 ms) (within 1 % of the target by then), so reduced
 // motion lands on the end state at once. `curve` [0.2, 0.9, 0.1, 1.05] (ease out, ~5 % overshoot) is kept for a
 // companion NumberAnimation beside the shape. Nothing animates unless a target changes.
 import QtQuick
@@ -25,7 +25,7 @@ Item {
     property bool animated: true
     default property alias content: inner.data
     readonly property var curve: [0.2, 0.9, 0.1, 1.05, 1, 1]
-    readonly property int settleTime: animated ? Theme.durSlow * 0.8 : 0
+    readonly property int settleTime: animated ? Theme.durSlow * 1.25 : 0
     readonly property bool morphing: ws.running || hs.running
     readonly property Item contentItem: inner
 

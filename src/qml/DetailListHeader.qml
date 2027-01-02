@@ -9,9 +9,9 @@ Rectangle {
     required property Item view
     z: 2
     width: view.width
-    height: 30
-    color: Theme.background
-    Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.border }
+    height: Theme.controlHeight - 2
+    color: view.headerColor !== undefined ? view.headerColor : Theme.background
+    Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: Theme.hairline; color: Theme.divider }
     HoverHandler { id: barHover }
     Row {
         anchors.fill: parent
@@ -33,7 +33,7 @@ Rectangle {
                     spacing: 4
                     Text {
                         text: head.modelData.title || ""
-                        color: head.sorted || headArea.containsMouse ? Theme.foreground : Theme.mutedForeground
+                        color: head.sorted || headArea.containsMouse ? Theme.textPrimary : Theme.textSecondary
                         font.pixelSize: Theme.fontSmall
                         font.weight: Font.Medium
                     }
@@ -42,15 +42,19 @@ Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         name: bar.view.ascending ? "arrow-up" : "arrow-down"
                         size: 12
-                        color: Theme.brand
+                        color: Theme.textPrimary
                     }
                 }
+                Ripple { id: headRip; anchors.fill: parent; active: !!head.modelData.sortKey }
                 MouseArea {
                     id: headArea
                     anchors.fill: parent
                     enabled: !!head.modelData.sortKey
                     hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
+                    cursorShape: Theme.clickCursor
+                    onPressed: m => headRip.press(m.x, m.y)
+                    onReleased: headRip.release()
+                    onCanceled: headRip.release()
                     onClicked: bar.view.requestSort(head.modelData.sortKey)
                 }
                 // grip between this fixed column and the one before it
@@ -77,9 +81,9 @@ Rectangle {
                     Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 1
+                        width: Theme.hairline
                         height: parent.height - 12
-                        color: grip.containsMouse || grip.pressed ? Theme.brand : Theme.border
+                        color: grip.containsMouse || grip.pressed ? Theme.focusRing : Theme.border
                         opacity: barHover.hovered || grip.pressed ? 1 : 0 // the grips show while the header is hovered
                         Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
                         Behavior on color { ColorAnimation { duration: Theme.durFast } }

@@ -1,4 +1,6 @@
-// ScrollBar: thin rounded scroll bar that widens on hover and hides when content fits.
+// ScrollBar: thin rounded scroll bar that widens on hover and hides when content fits. It shows while the view
+// moves, including the eased wheel scrolling of HxSmoothScroll (which does not mark the Flickable `moving`), and
+// follows every frame of it; dragging the bar moves the view at once and stops a wheel animation.
 //   Flickable { ScrollBar.vertical: ScrollBar {} }  (inside HxUi files; consumers: `HxUi.ScrollBar {}`)
 import QtQuick
 import QtQuick.Controls.Basic as B
@@ -15,8 +17,12 @@ B.ScrollBar {
         implicitHeight: 4
         radius: width / 2
         color: bar.pressed ? Theme.mutedForeground : Theme.borderStrong
-        opacity: bar.policy === B.ScrollBar.AlwaysOn || bar.active || bar.hovered ? 1 : 0
+        opacity: bar.policy === B.ScrollBar.AlwaysOn || (bar.size < 1 && (bar.active || bar.scrolled || bar.hovered)) ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.durBase } }
     }
     background: Item {}
+    // position changes on every frame of a wheel animation: stay shown until it has been still a moment
+    property bool scrolled: false
+    onPositionChanged: if (size < 1) { scrolled = true; settle.restart(); }
+    Timer { id: settle; interval: Theme.derived.durSlow * 3; onTriggered: bar.scrolled = false }
 }

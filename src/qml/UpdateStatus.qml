@@ -33,7 +33,7 @@ ColumnLayout {
                     visible: root.st === "available" || root.st === "ready"
                     text: root.updater ? root.updater.latest : ""
                     tone: "brand"
-                    iconName: "sparkles"
+                    iconName: "arrow-up"
                 }
                 Spinner { visible: root.st === "checking"; size: 13; running: visible }
             }
@@ -53,7 +53,8 @@ ColumnLayout {
             color: notesArea.containsMouse ? Theme.brand : Theme.mutedForeground
             font.pixelSize: Theme.fontSmall
             font.underline: notesArea.containsMouse
-            MouseArea { id: notesArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Qt.openUrlExternally(root.updater.notesUrl) }
+            Ripple { id: notesRip; anchors.fill: parent; anchors.margins: -3; radius: Theme.radiusSm }
+            MouseArea { id: notesArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onPressed: m => notesRip.press(m.x + 3, m.y + 3); onReleased: notesRip.release(); onCanceled: notesRip.release(); onClicked: Qt.openUrlExternally(root.updater.notesUrl) }
         }
         Button {
             visible: root.action !== null

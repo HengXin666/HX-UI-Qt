@@ -1,4 +1,4 @@
-// LatencyPill: a node's delay as a coloured pill; click to (re)test.
+// LatencyPill: a node's delay as quiet tinted figures (no pill at rest, a hover fill); click to (re)test.
 //   delay: ms; 0 = untested ("—"); < 0 or "timeout" = 超时.  testing: spinner while a test runs.  size: sm | md
 //   tiers: < 200 success, 200-299 lime, 300-499 warning, >= 500 orange, timeout destructive, untested neutral
 //   quiet: untested and timeout become a calm grey outline, for grids where many nodes are dead
@@ -23,7 +23,7 @@ B.AbstractButton {
     readonly property color tone: calm ? (hovered ? Theme.mutedForeground : Theme.textFaint)
         : tier === "fast" ? Theme.success : tier === "fair" ? Theme.latencyFair
         : tier === "medium" ? Theme.warning : tier === "slow" ? Theme.latencySlow
-        : tier === "timeout" ? Theme.destructive : Theme.mutedForeground
+        : tier === "timeout" ? Theme.destructive : Theme.textFaint
     readonly property bool small: size === "sm"
 
     implicitHeight: small ? 18 : 22
@@ -34,16 +34,11 @@ B.AbstractButton {
     Accessible.name: hint.text
 
     background: Rectangle {
+        Ripple { anchors.fill: parent; radius: parent.radius; control: root }
         id: bg
-        radius: height / 2
-        color: root.calm ? (root.pressed ? Theme.pressed : root.hovered ? Theme.hover : "transparent")
-            : root.tier === "untested" ? (root.hovered ? Theme.pressed : Theme.muted)
-            : Qt.rgba(root.tone.r, root.tone.g, root.tone.b, (root.pressed ? 0.26 : root.hovered ? 0.22 : 0.14) + (Theme.dark ? 0.02 : 0))
-        border.width: 1
-        border.color: root.calm ? (root.hovered ? Theme.borderStrong : Theme.border)
-            : root.tier === "untested" ? Theme.border : Qt.rgba(root.tone.r, root.tone.g, root.tone.b, root.hovered ? 0.5 : 0.28)
-        Behavior on color { ColorAnimation { duration: Theme.durBase } }
-        Behavior on border.color { ColorAnimation { duration: Theme.durBase } }
+        radius: Theme.radiusSm
+        color: root.pressed ? Theme.pressed : root.hovered ? Theme.hover : "transparent"
+        Behavior on color { ColorAnimation { duration: Theme.durFast } }
         FocusRing { shown: root.visualFocus; radius: parent.radius + 3 }
     }
 
@@ -58,12 +53,18 @@ B.AbstractButton {
                 size: root.small ? 9 : 11
                 color: root.tone
             }
+            Rectangle { // a small status dot carries the tier; the figures stay readable ink
+                visible: !root.testing && !root.calm && root.tier !== "untested"
+                implicitWidth: 6; implicitHeight: 6; radius: 3
+                color: root.tone
+                Behavior on color { ColorAnimation { duration: Theme.durBase } }
+            }
             Text {
                 text: root.tier === "timeout" ? qsTr("超时") : root.tier === "untested" ? "—" : root.ms + (root.small ? "" : " ms")
-                color: root.tone
+                color: root.calm || root.tier === "untested" ? root.tone : root.tier === "timeout" ? Theme.destructive : Theme.textSecondary
                 opacity: root.testing ? 0.55 : 1
                 font.pixelSize: root.small ? Theme.fontCaption : Theme.fontSmall
-                font.weight: Font.DemiBold
+                font.weight: Font.Medium
                 font.features: { "tnum": 1 }
                 Behavior on color { ColorAnimation { duration: Theme.durBase } }
                 Behavior on opacity { NumberAnimation { duration: Theme.durFast } }

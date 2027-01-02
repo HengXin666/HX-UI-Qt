@@ -5,6 +5,7 @@ import HxUi
 
 Page {
     id: page
+    maxContentWidth: 1120 // a canvas page: wider than the text column
     readonly property string assets: "qrc:/qt/qml/Gallery/assets/"
     readonly property var photos: {
         const titles = ["黄昏.jpg", "晴空.jpg", "夜色.jpg", "晚霞.jpg", "薄荷.jpg", "远山.jpg"];
@@ -22,9 +23,9 @@ Page {
     function showCheck() { checkGrid.checkMode = true; checkGrid.setSelection([0, 2, 3]); scrollTo(checkSection); }
 
     title: "看图"
-    subtitle: "缩放平移容器与缩略图网格: 滚轮在光标处缩放, 拖动平移, 双击在适应和 100% 之间切换; 网格按需解码小图."
+    subtitle: "缩放平移与缩略图网格。"
 
-    Section {
+    Demo {
         name: "ZoomPanView"
         note: "滚轮 / Ctrl+滚轮 / 捏合缩放, 拖动平移, 双击 适应 ⇄ 100% (doubleClickZooms: false 交给宿主), + - 0 1 与方向键; visibleRect 是屏幕上的内容区域; 换图直接贴合, animateContentChange 打开后换图也有缩放动画"
         Rectangle {
@@ -79,7 +80,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         name: "ThumbnailGrid"
         note: "虚拟化网格, 异步加载 + 占位 + 淡入, 可选第二行说明 (showSubtitles); 方向键 / Home / End / PageUp / PageDown, Ctrl / Shift 多选, Enter 打开; 右键菜单, F2 改名 (编辑框在缩略图下), 输入名字跳转"
         ThumbnailGrid {
@@ -109,7 +110,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         id: checkSection
         name: "ThumbnailGrid: 选择模式与行按钮"
         note: "cellActionIcon: 悬停格子时右上角一个圆按钮 (cellActionTriggered), 角标让到它左边; checkMode: 每格一个空圈, 单击勾选, Shift 连选, 双击不打开"

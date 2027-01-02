@@ -17,7 +17,7 @@ Item {
         id: track
         anchors.fill: parent
         radius: height / 2
-        color: Theme.muted
+        color: Theme.accent
         clip: true
         Rectangle {
             visible: !root.indeterminate

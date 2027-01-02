@@ -39,6 +39,7 @@ ColumnLayout {
         Accessible.role: Accessible.Button
         Accessible.name: root.summary
         background: Rectangle {
+            Ripple { anchors.fill: parent; radius: parent.radius; control: header }
             radius: Theme.radiusMd
             color: header.hovered ? Theme.hover : "transparent"
             Behavior on color { ColorAnimation { duration: Theme.durFast } }
@@ -96,6 +97,7 @@ ColumnLayout {
             model: root.model
             interactive: contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
+            HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
             B.ScrollBar.vertical: ScrollBar {}
             displaced: Transition { NumberAnimation { property: "y"; duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
             add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.durFast } }
@@ -134,9 +136,7 @@ ColumnLayout {
                         Layout.alignment: Qt.AlignTop
                         Layout.topMargin: Theme.space2
                         implicitWidth: 28; implicitHeight: 28
-                        radius: Theme.radiusSm
-                        color: Qt.rgba(row.tone.r, row.tone.g, row.tone.b, 0.14)
-                        Behavior on color { ColorAnimation { duration: Theme.durFast } }
+                        color: "transparent"
                         Icon {
                             anchors.centerIn: parent
                             size: 15

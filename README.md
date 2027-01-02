@@ -80,7 +80,7 @@ Requires Qt 6.8 or newer (Quick, QuickControls2, Network; Shapes and Effects shi
 include(FetchContent)
 FetchContent_Declare(HxUiQt
     GIT_REPOSITORY https://github.com/BileCig518/HX-UI-Qt.git
-    GIT_TAG        v0.23.0         # pin a tag; never track a branch
+    GIT_TAG        v0.25.0         # pin a tag; never track a branch
     GIT_SHALLOW    TRUE)
 FetchContent_MakeAvailable(HxUiQt)
 
@@ -138,18 +138,53 @@ types. Import `HxUi` after `QtQuick.Controls`, or import it qualified (`import H
 
 ## Theme
 
+A theme is a few **primitives** per variant (dark / light); `HxThemeEngine` (C++) derives every value components
+read from them at runtime, in OKLab, so the same primitives always give the same palette:
+
+| Primitive | Values | Drives |
+|---|---|---|
+| `surface`, `ink`, `accent` | `#rrggbb` | background, sidebar / card / popover steps, hover / pressed / selected fills, borders, text levels (ink at readable contrast), accent soft / ink, link, focus ring |
+| `contrast` | 0-100 (50) | how far derived fills, borders and text sit from the surface |
+| `radius` | 0-100 (50) | `radiusSm..radius2xl` (6 / 8 / 10 / 12 / 16 at 50, linear) |
+| `density` | compact / standard / comfortable | `space1..space8`, `controlHeight` (28 / 32 / 36), `rowHeight`, `sidebarWidth` |
+| `motion` | off / reduced / standard | `durFast / durBase / durSlow` (120 / 200 / 320; reduced x0.6; off = 0, reducedMotion) |
+| `translucentSidebar` | bool | the sidebar fill is translucent and the window leaves its area unpainted |
+| `fonts.ui`, `fonts.mono` | family or null | `fontSans`, `fontMono` (null = the HX-UI stack / system) |
+| `semantic.success / warning / danger / info` | `#rrggbb` | semantic colours (kept at readable contrast) and their soft fills |
+
+Built-in presets: **HX** (default: neutral greys, #181818 / white, one blue accent), Paper, Graphite, Midnight,
+High Contrast.
+
 ```qml
-Theme.mode = "system"          // system | dark | light
-Theme.skin = "emerald"         // an HX-UI skin: default, indigo, emerald, rose, amber, zinc
-Theme.brandOverride = "#ff88ff" // the app's own brand (Studio pink); "transparent" follows the skin
-Theme.reducedMotion = true     // defaults to HXUI_REDUCED_MOTION or KDE's AnimationDurationFactor = 0
+Theme.mode = "system"                              // system | dark | light
+Theme.engine.applyPreset("Graphite")
+Theme.engine.setPrimitive("dark", "accent", "#10a37f")
+const s = Theme.engine.exportString("dark")        // hxui-theme-v1:{"name":..,"variant":"dark","theme":{...}}
+if (!Theme.engine.importString(s)) console.warn(Theme.engine.lastError)
+Theme.engine.exportFile(path); Theme.engine.importFile(path)   // both variants, JSON
+Theme.engine.persistent = true                     // load from and save to QSettings
+Theme.skin = "emerald"         // an HX-UI skin; "default" = the theme's accent
+Theme.brandOverride = "#ff88ff" // the app's own brand (Studio pink); "transparent" follows skin / accent
+Theme.reducedMotion = true     // defaults to HXUI_REDUCED_MOTION, KDE's AnimationDurationFactor = 0 or motion: off
 ```
 
-Colour tokens keep their HX-UI names in camelCase (`background`, `card`, `mutedForeground`, `border`,
-`destructive`, `chart2`, `sidebar`, ...). `brand`, `brandSoft`, `brandHover` and `brandForeground` (the ink on
-a brand fill: dark on light accents) follow the skin or override. Desktop-only values HX-UI has no token for
-(`hover`, `pressed`, `textFaint`, `shadow`, the spacing steps and the type scale) are derived in
-`tools/gen_theme.py` and marked there.
+Import validates: a malformed colour, an unknown density / motion or a wrong prefix rejects the whole import with a
+message naming the field (nothing changes); missing fields come from the current preset; unknown fields are ignored.
+
+Every existing `Theme` name still works: the HX-UI colour tokens keep their camelCase names (`background`, `card`,
+`mutedForeground`, `border`, `destructive`, `chart2`, `sidebar`, ...) and now map to derived values; `brand`,
+`brandSoft`, `brandHover`, `brandForeground` follow the accent, skin or override. New names: `surface`, `ink`,
+`elevated`, `selected`, `divider`, `textPrimary`, `textSecondary`, `textFaint`, `accentSoft`, `accentInk`, `link`,
+`focusRing`, `controlHeight*`, `rowHeight`, `sidebarWidth`, `maxContentWidth`, `titleBarHeight`, `fontHeading`.
+`tools/gen_theme.py` still generates `Theme.qml` from the HX-UI tokens (TOKEN_MAP) and writes the presets and the
+radius / density / motion tables to `theme_presets.h`.
+
+### Layout primitives
+
+`Section` (a borderless titled region; `surface: true` for a soft block), `Inset` (padding, optional soft fill),
+`Divider` (1 px, low contrast), `Stack` (row / column whose gap is a density step), `SplitPane` (draggable, minimum
+sizes, `collapsed` with a width animation, `settingsKey` remembers it), `Workbench` (AppWindow's right panel).
+`Page` caps its column at `Theme.maxContentWidth` and centres it.
 
 Refresh from HX-UI and regenerate (ctest fails when the committed `src/generated/Theme.qml` is stale):
 
@@ -171,10 +206,12 @@ python3 tools/gen_theme.py
 | Input | `TextField`, `SearchField`, `PathBar`, `CodeEditor` |
 | Display | `Icon`, `BrandIcon` (+ `HxBrands`, C++), `LatencyPill`, `Badge`, `Avatar`, `Tooltip`, `ProgressBar`, `Spinner`, `EmptyState`, `Banner`, `StatusLine` |
 | Overlays | `Toaster`, `Dialog`, `ConfirmDialog`, `Menu`, `MenuItem`, `MenuSeparator` |
+| Panels | `CommandPalette` (+ `HxFuzzy`, C++), `Inspector`, `SettingsPage`, `SettingsSection`, `SettingsGroup`, `ThemeEditor`, `ThemePreview`, `ThemePresetCard`, `ThemeShare`, `ColorField`, `ColorPicker` |
 | Desktop notices | `NoticeHost` (C++: screen choice, corner placement, stacking, island handoff), `NoticeWindow`, `NoticeStack`, `NoticeCard`, `NoticeHandoff` / `ScriptedHandoff` (C++) |
 | Media | `ZoomPanView`, `ThumbnailGrid`, `SeekBar`, `MediaControlBar`, `AutoHideOverlay`, `PlayerBar`, `MediaTopBar`, `MediaScrim`, `MediaOsd`, `MediaPopup`, `MediaOptionList`, `MediaEpisodeGrid`, `MediaTextButton`, `MediaVolumeButton`, `MediaUpNextChip`, `LyricsView` |
 | Update | `HxUpdater`, `HxReleaseNotes` (C++), `UpdateStatus`, `UpdateBanner`, `ReleaseNotesView`, `ReleaseCompareView`, `MarkdownLabel`; `HxUi::UpdateCore`: swap guard, `StateFile`, `migrateSqlite` |
 | Helpers | `Theme`, `Icons` (singletons), `HxUtil`, `ThemeIcons` (C++ singletons), `FocusRing` |
+| Motion | `AnimatedContainer`, `ExpandTransition`, `Genie`, `SafeTriangle`, `SnapGuides`, `SplitGrip`, `MorphPill`, `Keycaps` (gallery 交互过渡; `Theme.popupMotion`) |
 
 Each file starts with a short usage comment. The gallery shows every component in dark and light.
 
@@ -368,6 +405,17 @@ confirm). `--extract` (opt-in per app) also unpacks the build to `.<App>/<ver>/`
 launcher `.<App>/run`, which starts the unpacked copy of whatever the symlink points at, so a start skips the
 squashfs mount (about 200 ms for a Qt app); rollback, the swap record and `--self-test` (run on the unpacked copy)
 work as before. `rollback` and `status` subcommands; the header lists every option.
+
+## 试用 gallery
+
+不用自己编译: 打开仓库 Actions 里最新一次成功的 `ci` 运行, 下载 `hxui-gallery-appimage` 产物 (x86_64 Linux), 解压后
+
+```sh
+chmod +x hxui-gallery-x86_64.AppImage
+./hxui-gallery-x86_64.AppImage                  # --theme light 以亮色启动
+```
+
+Ctrl+K 打开命令面板跳到任意页面; "外观" 页里改的主题会保存下来. 没有 FUSE 的系统加 `--appimage-extract-and-run`.
 
 ## Gallery and screenshots
 

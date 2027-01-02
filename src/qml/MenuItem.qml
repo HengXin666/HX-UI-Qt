@@ -13,19 +13,22 @@ B.MenuItem {
     property string shortcut: ""
     property bool danger: false
 
-    implicitHeight: 32
+    // heading for the open submenu of its Menu (SafeTriangle): the row lets the pointer pass without taking the highlight
+    hoverEnabled: !(menu && menu.safe !== undefined && menu.safe.aiming)
+    implicitHeight: Theme.controlHeight - 2
     implicitWidth: row.implicitWidth + 24
-    leftPadding: 10
-    rightPadding: 10
-    readonly property color ink: !enabled ? Theme.textFaint : danger ? Theme.destructive : Theme.popoverForeground
+    leftPadding: 8
+    rightPadding: 8
+    readonly property color ink: !enabled ? Theme.textFaint : danger ? Theme.destructive : Theme.textPrimary
 
     background: Rectangle {
-        radius: Theme.radiusSm
+        radius: Math.max(3, Theme.radiusMd - 2)
         color: item.highlighted ? (item.danger ? Theme.destructiveSoft : Theme.popoverHover) : "transparent"
+        Ripple { anchors.fill: parent; radius: parent.radius; control: item; color: item.ink }
     }
     contentItem: RowLayout {
         id: row
-        spacing: 9
+        spacing: 8
         Image {
             visible: item.iconSource !== "" && !item.checkable
             source: visible ? item.iconSource : ""
@@ -40,9 +43,11 @@ B.MenuItem {
             name: item.checkable ? (item.checked ? "check" : "") : item.iconName
             visible: (item.iconName !== "" && item.iconSource === "") || item.checkable
             size: 15
-            color: item.checkable && item.checked ? Theme.brand : item.danger ? Theme.destructive : Theme.mutedForeground
+            color: item.checkable && item.checked ? Theme.textPrimary : item.danger ? Theme.destructive : Theme.textSecondary
+            alignText: menuLabel
         }
         Text {
+            id: menuLabel
             Layout.fillWidth: true
             text: item.text
             color: item.ink

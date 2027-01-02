@@ -6,7 +6,7 @@ import QtQuick.Shapes
 Item {
     id: root
     property int size: 16
-    property color color: Theme.brand
+    property color color: Theme.textSecondary
     property bool running: true
     implicitWidth: size
     implicitHeight: size
@@ -17,7 +17,7 @@ Item {
         preferredRendererType: Shape.CurveRenderer
         // track
         ShapePath {
-            strokeColor: Qt.rgba(root.color.r, root.color.g, root.color.b, 0.2)
+            strokeColor: Qt.rgba(root.color.r, root.color.g, root.color.b, 0.16)
             strokeWidth: Math.max(1.5, root.size / 8)
             fillColor: "transparent"
             PathAngleArc {

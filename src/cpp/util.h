@@ -3,6 +3,7 @@
 #pragma once
 
 #include <QColor>
+#include <QFont>
 #include <QList>
 #include <QObject>
 #include <QString>
@@ -21,6 +22,8 @@ class HxUtil : public QObject {
     // family + every installed CJK / script / emoji / symbol fallback (fonts.h); bind to font.families
     Q_PROPERTY(QStringList sansFamilies READ sansFamilies CONSTANT)
     Q_PROPERTY(QStringList monoFamilies READ monoFamilies CONSTANT)
+    // Text.RenderType every text item uses (hxui::init() also makes it the window default): see textRenderType()
+    Q_PROPERTY(int textRenderType READ textRenderType CONSTANT)
 public:
     explicit HxUtil(QObject *parent = nullptr) : QObject(parent) {}
 
@@ -43,6 +46,13 @@ public:
     Q_INVOKABLE static QStringList fontSamples();
     Q_INVOKABLE static int missingGlyphs(const QString &text);
     Q_INVOKABLE static QString fontReport();
+    // Cap height of a font in logical px, unrounded (QFontMetricsF::capHeight): Icon centres on half of it. QML's
+    // FontMetrics has none, and its tightBoundingRect("H") is rounded out to whole pixels (up to 1.2 px too tall)
+    Q_INVOKABLE static qreal capHeight(const QFont &font);
+    // Runs the engine's pending asynchronous incubation for up to msecs now (PageHost calls it once a frame while a
+    // page loads: the window's own controller gives incubation ~1/3 of a frame, which at 144-240 Hz takes a big page
+    // hundreds of ms). No-op without an incubation controller.
+    Q_INVOKABLE void incubateFor(int msecs);
 
     static QString version();
     static QString tokensVersion();
@@ -54,6 +64,10 @@ public:
     static QString sansFamily();
     static QStringList sansFamilies();
     static QStringList monoFamilies();
+    // HXUI_TEXT_RENDER=native|qt|curve wins; else NativeRendering (FreeType glyphs rasterised at the device size,
+    // unhinted) on Linux and Windows, where distance-field text smears at 12-14 px under fractional scaling,
+    // and QtRendering elsewhere. Values are QML Text.RenderType (0 Qt, 1 Native, 2 Curve).
+    static int textRenderType();
 };
 
 } // namespace hxui

@@ -2,6 +2,156 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.25.0 (modern-ui, phase 1)
+
+- `Icon` beside text centres on half the font's unrounded cap height (`HxUtil.capHeight`) instead of FontMetrics'
+  pixel-rounded `tightBoundingRect("H")`, which put icons up to 0.6 px high at 1.6 / 1.7 with Noto Sans / Noto
+  Sans CJK SC (tst_iconalign on CI: worst -0.61 px).
+- `PageHost`: keyed pages with a Codex-like switch (crossfade + 12 px rise, direction from `order`, render-thread
+  animators, Theme.durBase / easeOut, reduced motion instant). New pages incubate asynchronously, `incubateBudget` ms a
+  frame (`HxUtil.incubateFor`), and get two frames at opacity 0 before motion starts; the last `cacheSize` pages stay
+  alive hidden; `transitioning` gates heavy work. The gallery's page area uses it (owner desktop: worst frame per
+  switch median 62 -> 13 ms, switches with a frame > 20 ms 31/32 -> 4/32, new page moving 44 ms after the click;
+  `hxui-gallery --bench-switch N`). A Page inside a PageHost skips its own entry fade.
+- `Staged`: a Loader for a heavy block of a page that builds it after the switch has settled, stage n 2n frames later
+  (asynchronously), so a page shows its first screen at once and fills in below; synchronous (at once) in a PageHost
+  with `asynchronous: false`.
+  Gallery: 图标 builds its wall in blocks of 48, 应用外壳 and 自动更新 stage their lower sections, 命令面板 makes its
+  file palette on first open (CI AppImage, offscreen, 8 switches each,
+  median worst frame: 图标 19.1 -> 12.5 ms, 应用外壳 21.9 -> 19.9, 命令面板 27.6 -> 24.9, 自动更新 33.7 -> 16.6).
+
+Effect primitives (shader / glass / motion), opt-in, on under the liquid material; HX / Frosted / Vetta stay flat:
+
+- Theme spring tokens `springSnappy / springSmooth / springBouncy / springGentle` ({ settle, ratio, spring, damping },
+  settle 0 under reduced motion; tools/gen_theme.py SPRINGS). `SpringValue` gains `dampingRatio` (underdamped,
+  overshoot + ring inside the settle envelope), `preset` and `snap()`. `SpringBehavior` (a Behavior on a Theme spring).
+- Theme switches `liquidFx` (material liquid), `rippleStyle` (ink | distort), `lensFx`, `prismFx`, `mergeFx`.
+- `GlassLens` (shaders/lens.frag: magnify + rim refraction + RGB split of any source rect): SegmentedControl thumb,
+  TabBar `lens: true`, Slider knob, Sidebar's selection (springs from row to row, refracting the rows).
+- `PrismEdge` (shaders/prism.frag: chromatic liquid-metal rim): SegmentedControl, ButtonGroup's current button.
+- `MergeGroup` (shaders/merge.frag: SDF smooth union of up to six capsules): SegmentedControl's liquid thumb (fast
+  lead + slow trailing drop), ToggleSwitch's liquid knob, ButtonGroup. New `ButtonGroup` (pressed widens and squares,
+  neighbours give room, total width kept).
+- `Distortion` (shaders/warp.frag, a layer effect only while active): press waves and a bulge. Ripple `mode`
+  "distort" (Theme.rippleStyle): a light wave on press, a stronger one on release the longer it was held (or the
+  pointer pressure).
+- `WaterSurface` on `HxWaterField` (CPU ping-pong height field, drop() / wake() / beat; stops when calm; GPU:
+  shaders/water.frag refracts a backdrop, software: sheen): Card and LiquidSurface `water: true`, `beat`.
+- `Reactive` (level -> spring -> scale, glow, bulge): Button / IconButton `level`.
+- Menu `liquid` (LiquidGlass surface, springs out of its trigger, `origin`); MenuPopup springs under liquidFx;
+  Slider's elastic track (bent under the held knob, springs back); `HoldButton` (hold to confirm, rising liquid).
+- Gallery page 特效; tests/tst_fx.cpp.
+
+Interaction / transition primitives (gallery 交互过渡):
+
+- AnimatedContainer: any content; its size springs to the content's implicit size (Theme.easeSpring, durBase) and
+  slide(±1) plays a level change. MenuPopup unfolds submenus level by level with it; CommandPalette items take
+  `children` (drill in with Enter, back with Backspace / Esc, a breadcrumb chip) and the panel's height follows.
+- SafeTriangle: a submenu stays open while the pointer heads for it diagonally; built into Menu (so ContextMenuArea),
+  MenuItem ignores hover while aiming.
+- SnapGuides (magnetic edges / centres with accent guides; SplitPane `snapRatios`) and SplitGrip (the divider look:
+  hairline, glowing bar on hover, brand while dragged; SplitPane draws with it, any SplitView takes it as `handle`).
+- ExpandTransition: anchor-origin morph, as a Popup enter / exit or an in-place geometry morph. Dialog and
+  CommandPalette take `motion: "expand"` + `origin`; SearchField's new `expandedWidth` / `filters` / `suggestions`
+  panel grows out of the field; MorphPill is a glass capsule that morphs into a panel (a live chart) and back.
+- Genie: the macOS minimise as a popup enter / exit (ShaderEffect + GridMesh vertex shader, shaders/genie.vert);
+  Dialog / CommandPalette `motion: "genie"`, or Theme.popupMotion for all of them. Software renderer: scale fallback.
+  tools/genie_emu.py renders its frames in numpy.
+- Toaster `stacked: true`: toasts pile behind the newest and spring open into the list under the pointer.
+- Keycaps and CommandPaletteRow split out of CommandPalette. tests/tst_motion.
+
+Data and audio effects (the X list #9-#11) and the last Codex gaps:
+
+- `ChartEffects`: one effect layer every chart carries (LineChart, AreaChart, BarChart, Histogram, ScatterChart,
+  BoxPlot, DonutChart, RadialGauge, RadarChart, Heatmap; a Sparkline takes it by hand): a crosshair whose dot snaps
+  onto the nearest mark and glides along the curve with a value pill, a light sweep that inks the marks in when first
+  shown (shader `chartfx.frag`, GPU only), hover glow near the pointer, and a particle morph (`HxParticleField`,
+  C++) when the data is swapped (a live series ticking never morphs). Each part switches per chart
+  (`effects.particles: false`) and for every chart through Theme (`chartCrosshair`, `chartReveal`, `chartHoverGlow`,
+  `chartParticles`). Nothing runs while idle; reduced motion lands on the end state.
+- Audio: `HarmonicWaves` (layered harmonic waves on bass / mid / treble, `HxWaveLayers`), `ConcentricRings`
+  (activity rings, static or live from the analyzer), `WaveformSeekBar` (the track's waveform as a seek bar,
+  `HxAudioAnalyzer.trackPeaks(n)`), `DecodeText` (monospace decode on change).
+- Theme primitive `chrome` (codex | vetta; CHROME table in tools/gen_theme.py): `titleBarHeight` (Codex 36 + 8 =
+  44 px bar, Vetta 44 + 8 = 52), `titleContentOffset`, `windowButtonOpacity` (Codex: full ink), `segmentStyle`,
+  `composerFill` (Codex light: white on white). Only the Vetta preset uses vetta chrome.
+- SegmentedControl `style: "plain"`: Codex's Local / Worktree / Cloud switch (no track, hover pill, the chosen label
+  brighter); the replica shows one under the composer under Codex's chrome. SidebarItem `thread`: a top-level thread
+  row's icon is as quiet as a tree child's. tools/compare_codex.py measures all of these.
+
+Codex alignment and the thread icon:
+
+- Icon `message-circle-lines` (Lucide message-circle + two text lines, tools/gen_icons.py COMPOSED) replaces the square
+  bubble on thread / chat rows. Chrome icons use Lucide's stroke 2 (the 1.5 / 1.6 overrides in SidebarItem,
+  SidebarSection, SidebarSwitcher, TitleBar, TitleBarButton, WorkbenchTabs are gone; measured against Open Vetta).
+  Tree-child icons are quieter (glassLabelFaint, glassLabelSecondary when selected). tools/audit_icons.py.
+- TitleBar is flat under every material (no LiquidSurface capsules; this also brings back title actions, which the
+  capsule wrapper hid); TabBar / WorkbenchTabs lose their liquid strip; LiquidSurface drops its glow band and inner
+  shadow. TitleBarButton defaults to kind "ghost" (plain icon). HX light sidebar 96 % (Codex's is neutral).
+  tools/compare_codex.py + gallery shots replica-codex / controls-codex.
+
+Sidebar vibrancy on KDE Plasma (Wayland) and Liquid Glass:
+
+- `HxBackdropBlur.available` is no longer CONSTANT: on Wayland KWin's blur manager global binds after a roundtrip,
+  so the first answer (read while QML loads) was false and AppWindow never turned vibrancy on. It is re-read after
+  start and on expose (NOTIFY), and the region is handed to KWindowEffects even before (it installs it later).
+  `HXUI_FORCE_BLUR=1` forces it for compositors that blur translucent windows anyway.
+- `hxui::prepareTranslucency()`: default alpha-8 surface format and `QQuickWindow::setDefaultAlphaBuffer(true)`
+  before the first window (gallery calls it; `HXUI_TRANSLUCENCY=0` skips).
+- Theme primitive `material`: `solid` (no see-through glass) | `frosted` (default) | `liquid`; presets `Frosted`
+  (Vetta colours, ~70 % tint) and `Liquid Glass` (~45 % tint, liquid). Vetta stays faithful (96 %, nearly opaque).
+  ThemeEditor: 侧栏材质 and 玻璃着色 rows. New tokens glassSpecular, glassLensTint, glassLensTintLight.
+- `LiquidGlass` (ShaderEffect, shaders/liquidglass.frag): blur, rim refraction by the rounded-rect SDF, chromatic
+  fringe, luminance-adaptive tint, specular rim, soft shadow; for floating toolbars, segmented controls, composers.
+  Glass adds it (rim, and lensing of the wallpaper tier) with material `liquid`. Gallery page 液态玻璃.
+
+Audio visualisation (real audio instead of fake waves):
+
+- `HxAudioAnalyzer` (C++, src/cpp/audio): Hann-windowed 2048-point FFT every 512 samples (~86 frames/s), N
+  log-spaced bands (8-256, default 64) with a +3 dB/octave tilt, slow AGC, fast attack / `smoothing` release, peak
+  caps with hold + gravity; spectral-flux onsets with an adaptive median + k·MAD threshold for kick (40-120 Hz),
+  snare (180-400 Hz with 2-5 kHz) and hi-hat (6-12 kHz) -> `kick` / `snare` / `hihat` envelopes, `beat` /
+  `beatPulse`, `bpm`; `rms`, `bass` / `mid` / `treble`, a zero-crossing-triggered `waveform`. Inputs: `feedPcm()` /
+  `feedBytes()` (lock-free ring, any thread), `source` (WAV / MP3 / FLAC via bundled dr_libs) or `loadDemo()`
+  followed by `position` or the built-in silent clock (`playing`), optional `attachPlayer(QMediaPlayer)` when built
+  with Qt Multimedia. Publishes at most once per ~16 ms tick, idle when nothing moves or `active: false`.
+- `HxSpectrumItem` (one geometry node, vertex colours; software scene graph paints the same triangles): Bars,
+  Mirror, Center, Radial, Wave, RadialWave.
+- New QML: `SpectrumBars`, `CircularSpectrum` (Bilibili-style ring around a cover that swells on kicks, slow spin,
+  inner waveform ring), `Oscilloscope`, `BeatPulse`. `LevelBars` gains `analyzer` (old API unchanged).
+- Gallery 音频可视化 page (silent playback of a synthesised 120 BPM track, 打开文件…, band count / smoothing /
+  style); the 灵动岛 page's song bars follow the analyzer.
+
+Smooth scrolling:
+
+- `HxSmoothScroll` (C++ attached object, `HxSmoothScroll.duration: Theme.durBase`) on every scrolling view of the
+  library (Page, SettingsPage, Workbench, Sidebar, CodeEditor, CommandPalette, DataTable, DetailList, TreeList,
+  ThumbnailGrid, TaskPanel, NoticeStack, PathBar completions, VerticalTabBar): a wheel notch eases
+  wheelScrollLines × 40 px on a critically damped spring (no overshoot, rapid notches accumulate), touchpad pixel
+  deltas apply 1:1, Shift+wheel scrolls sideways, Ctrl+wheel is left to zoom handlers, a nested view hands the wheel
+  on at its edge, reduced motion jumps. Drag / touch flicks tuned (deceleration 4000, max velocity 7000).
+- `ScrollBar` shows while the view moves by wheel; reused rows / cells (DetailList, ThumbnailGrid, DataTable,
+  TreeList) take their new row's colours at once instead of animating from the previous row's.
+
+Redesign foundation (#56): runtime theme primitives, layout primitives, a quieter app shell, a grouped gallery.
+
+- `HxThemeEngine` (C++ singleton, `Theme.engine`): primitives per variant (surface, ink, accent, contrast, radius,
+  density, motion, translucentSidebar, fonts, semantic colours) -> every Theme value, derived in OKLab; presets HX
+  (default), Paper, Graphite, Midnight, High Contrast; `hxui-theme-v1:` share strings and JSON files with validation;
+  QSettings persistence. `Theme.qml` stays generated and keeps every existing property name.
+- Look: neutral greys (#181818 dark, white light), one blue accent instead of indigo; radii 6 / 8 / 10 / 12 / 16;
+  durations 120 / 200 / 320 ms; spacing and control heights follow density.
+- New: `Section`, `Inset`, `Divider`, `Stack`, `Slider`, `Workbench`. `SplitPane`: `collapsed`, `collapseSide`,
+  `settingsKey`.
+- `AppWindow`: `sidebarMotion` reflow (default, width animation) | overlay (previous behaviour), `workbench` /
+  `workbenchOpen`, `titleCrumbs`, `commandPalette` + Ctrl+K (`commandPaletteRequested`), translucent sidebar.
+  `Sidebar`: quiet header, no border (`divider` opt-in), `managed`. `SidebarItem`: selected = soft fill, no bar.
+  `TitleBar`: `crumbs`. `Page`: centred column capped at `Theme.maxContentWidth`, fade + 8 px rise on creation,
+  20 px titles. `Card`: default variant `soft` (no border); `outline`, `filled`, `ghost` kept, `plain` added.
+- Gallery: 布局 / 组件 / 面板 / 整体 groups, new 布局原语, 应用外壳 and 外观 (live theme editor) pages, inspector
+  workbench, Ctrl+K page switcher.
+- Tests: tst_themeengine; tst_theme follows the engine; tst_sidebar covers reflow and the workbench.
+
 ## 0.24.0
 
 For HX-MiteMite's start time (HX-MiteMite #83): mounting the AppImage's squashfs took about 200 ms of every start.

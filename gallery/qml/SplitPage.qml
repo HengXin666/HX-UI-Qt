@@ -11,7 +11,7 @@ Page {
     property real dual: 0.5
 
     title: "分栏"
-    subtitle: "SplitPane: 拖分隔条调比例, 双击还原, 最小尺寸; Tab 聚焦分隔条后方向键调 (Shift 4 倍), Home / End 到边, Enter 还原"
+    subtitle: "拖动分隔条调整比例，双击还原。"
 
     component Pane: Rectangle {
         property string name
@@ -34,7 +34,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         name: "SplitPane"
         note: "嵌套: 左右分 (文件夹 | 右边), 右边再上下分 (列表 / 预览); 比例绑在页面属性上, onRatioEdited 写回, 绑定不断"
         actions: [ Button { size: "sm"; kind: "ghost"; iconName: "rotate-ccw"; text: "还原"; onClicked: { page.outer = 0.3; page.inner = 0.62; } } ]
@@ -65,7 +65,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         name: "双栏 (live: false)"
         note: "拖动时只画一条引导线, 松手才排一次版, 给重的面板 (十万行列表) 用"
         SplitPane {

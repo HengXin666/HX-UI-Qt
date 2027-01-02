@@ -1,4 +1,5 @@
-// Toaster: action button runs its callback once and dismisses, plain toasts keep working, top / bottom position.
+// Toaster: action button runs its callback once and dismisses, plain toasts keep working, top / bottom position,
+// placements (corners, sides) put the stack against the right edge and side toasts slide in from beyond it.
 #include <HxUi/HxUi.h>
 
 #include <QQmlComponent>
@@ -74,6 +75,72 @@ private slots:
         QVERIFY(column->y() > window_->height() / 2);
         toaster_->setProperty("position", QStringLiteral("top"));
         QCOMPARE(column->y(), 24.0);
+    }
+
+    QQuickItem *firstToast() const {
+        QQuickItem *column = toaster_->childItems().constLast();
+        for (QQuickItem *c : column->childItems())
+            if (c->property("slide").isValid())
+                return c;
+        return nullptr;
+    }
+    void showOne() {
+        QMetaObject::invokeMethod(toaster_, "show", Q_ARG(QVariant, QStringLiteral("x")), Q_ARG(QVariant, QVariant()),
+                                  Q_ARG(QVariant, 60000), Q_ARG(QVariant, QVariant()), Q_ARG(QVariant, QVariant()));
+    }
+
+    void placementGeometry() {
+        QMetaObject::invokeMethod(toaster_, "clear");
+        toaster_->setProperty("position", QStringLiteral("bottom"));
+        QQuickItem *column = toaster_->childItems().constLast();
+        struct Case { const char *placement; int hx; int vy; }; // hx: -1 left, 0 centre, 1 right; vy: -1 top, 0 middle, 1 bottom
+        const Case cases[] = {{"bottom", 0, 1}, {"bottom-right", 1, 1}, {"top-right", 1, -1}, {"top", 0, -1},
+                              {"right", 1, 0}, {"left", -1, 0}, {"top-left", -1, -1}};
+        showOne();
+        QTRY_VERIFY(column->height() > 0);
+        const qreal W = window_->width(), H = window_->height();
+        for (const Case &k : cases) {
+            toaster_->setProperty("placement", QString::fromLatin1(k.placement));
+            const qreal cx = column->x() + column->width() / 2, cy = column->y() + column->height() / 2;
+            if (k.hx > 0) QCOMPARE(column->x() + column->width(), W - 24);
+            if (k.hx < 0) QCOMPARE(column->x(), 24.0);
+            if (k.hx == 0) QCOMPARE(cx, W / 2);
+            if (k.vy < 0) QCOMPARE(column->y(), 24.0);
+            if (k.vy > 0) QCOMPARE(column->y() + column->height(), H - 24);
+            if (k.vy == 0) QCOMPARE(cy, H / 2);
+        }
+        toaster_->setProperty("placement", QString());
+    }
+
+    void sideSlidesInHorizontally() {
+        QObject *theme = engine_.singletonInstance<QObject *>("HxUi", "Theme");
+        theme->setProperty("reducedMotion", false);
+        for (const char *pl : {"right", "left", "bottom"}) {
+            QMetaObject::invokeMethod(toaster_, "clear");
+            toaster_->setProperty("placement", QString::fromLatin1(pl));
+            showOne();
+            QQuickItem *t = nullptr;
+            QTRY_VERIFY((t = firstToast()));
+            QTest::qWait(30);
+            const qreal early = t->property("slide").toReal();
+            const int sign = QByteArray(pl) == "right" ? 1 : QByteArray(pl) == "left" ? -1 : 0;
+            QCOMPARE(early, 0.0); // the target; the Translate eases from beyond the edge
+            QObject *translate = nullptr;
+            for (QObject *o : t->findChildren<QObject *>())
+                if (o->inherits("QQuickTranslate")) translate = o;
+            QVERIFY(translate);
+            const qreal x0 = translate->property("x").toReal();
+            if (sign > 0) QVERIFY2(x0 > 20, qPrintable(QString::number(x0)));
+            if (sign < 0) QVERIFY2(x0 < -20, qPrintable(QString::number(x0)));
+            if (sign == 0) QCOMPARE(x0, 0.0);
+            QTRY_COMPARE(translate->property("x").toReal(), 0.0);
+            // dismissing leaves by the same edge
+            QMetaObject::invokeMethod(t, "dismiss");
+            QCOMPARE(t->property("slide").toReal() * sign >= 0, true);
+            if (sign) QVERIFY(qAbs(t->property("slide").toReal()) > 100);
+        }
+        theme->setProperty("reducedMotion", true);
+        toaster_->setProperty("placement", QString());
     }
 };
 

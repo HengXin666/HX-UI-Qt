@@ -25,7 +25,7 @@ Item {
     Rectangle {
         visible: root.separator
         anchors.verticalCenter: parent.verticalCenter
-        x: 10; width: parent.width - 20; height: 1
+        x: 10; width: parent.width - 20; height: Theme.hairline
         color: Qt.rgba(1, 1, 1, 0.12)
     }
     Rectangle {
@@ -34,6 +34,7 @@ Item {
         radius: 9
         color: Qt.rgba(1, 1, 1, 0.12)
     }
+    Ripple { id: rip; anchors.fill: parent; radius: 9; color: root.ink; active: !root.separator && root.enabled }
     Item {
         id: lead
         visible: !root.separator
@@ -101,5 +102,6 @@ Item {
     TapHandler {
         enabled: !root.separator && root.enabled
         onTapped: root.clicked()
+        onPressedChanged: pressed ? rip.press(point.position.x, point.position.y) : rip.release()
     }
 }

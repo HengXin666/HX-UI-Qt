@@ -1,4 +1,4 @@
-// StatusLine: a status headline: tinted icon chip and a label in the tone's colour (a card's "已开启",
+// StatusLine: a status headline: a small icon in the tone colour and an ink label (a card's "已开启",
 // "运行中", "不可用"). tone: neutral | success | warning | danger | brand | info.
 // Fills its row; a long label elides with the full text in a tooltip.
 //   StatusLine { iconName: "shield"; text: on ? "已开启" : "已关闭"; tone: on ? "success" : "neutral" }
@@ -16,20 +16,13 @@ RowLayout {
     spacing: Theme.space2
     Layout.fillWidth: true
 
-    Rectangle {
-        implicitWidth: 28
-        implicitHeight: 28
-        radius: Theme.radiusSm
-        color: Qt.rgba(root.toneColor.r, root.toneColor.g, root.toneColor.b, Theme.dark ? 0.16 : 0.12)
-        Behavior on color { ColorAnimation { duration: Theme.durFast } }
-        Icon { anchors.centerIn: parent; name: root.iconName; size: 15; color: root.toneColor }
-    }
+    Icon { name: root.iconName; size: 16; color: root.toneColor; Layout.alignment: Qt.AlignVCenter }
     Text {
         id: label
         Layout.fillWidth: true
         Layout.minimumWidth: 0
         text: root.text
-        color: root.tone === "neutral" ? Theme.foreground : root.toneColor
+        color: Theme.textPrimary
         font.pixelSize: Theme.fontLarge
         font.weight: Font.DemiBold
         elide: Text.ElideRight

@@ -11,7 +11,7 @@ Page {
     property int made: 0
 
     title: "竖排标签"
-    subtitle: "VerticalTabBar: 图标 + 标题, 悬停出现 ×, 中键关闭, 拖动排序, 末尾 + 新建; ↑↓ / Ctrl+Tab 切换, Ctrl+↑↓ 移动, Delete 关闭"
+    subtitle: "竖排标签：拖动排序，悬停关闭。"
 
     ListModel {
         id: tabs
@@ -23,7 +23,7 @@ Page {
         ListElement { title: "移动硬盘"; icon: "hard-drive"; path: "/run/media/hx/T7" }
     }
 
-    Section {
+    Demo {
         name: "VerticalTabBar"
         note: "模型驱动: 标签栏只发 activated / closeRequested / moved / newRequested, 由页面改模型"
         RowLayout {
@@ -33,9 +33,8 @@ Page {
             Rectangle {
                 Layout.preferredWidth: 232
                 Layout.fillHeight: true
-                radius: Theme.radiusMd
+                radius: Theme.radiusLg
                 color: Theme.sidebar
-                border.color: Theme.sidebarBorder
                 VerticalTabBar {
                     id: bar
                     anchors.fill: parent
@@ -88,7 +87,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         name: "固定标签"
         note: "closable: false, showNew: false, reorderable: false; 数组模型, switchShortcuts: false (一个窗口只让一个标签栏响应 Ctrl+Tab)"
         VerticalTabBar {

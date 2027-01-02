@@ -122,7 +122,7 @@ Item {
                 color0: root.toneColor(sourceTone, source)
                 color1: root.toneColor(targetTone, target)
                 gradient: root.gradient
-                strength: root.lit === null ? (Theme.dark ? 0.34 : 0.3) : root.lit.links[key] ? 0.72 : 0.07
+                strength: root.lit === null ? (Theme.dark ? 0.26 : 0.22) : root.lit.links[key] ? 0.6 : 0.05
                 flowing: root.running && value > 0 && (root.lit === null || !!root.lit.links[key])
                 onHoveredChanged: {
                     if (hovered) root.hoverLink = key;
@@ -174,16 +174,11 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius: Theme.radiusSm
-                    color: nodeHover.hovered ? Theme.popoverHover : Theme.popover
+                    // quiet card: the tone lives only in the node's mark, no stripe
+                    color: nodeHover.hovered ? Theme.popoverHover : Theme.card
+                    border.width: Theme.hairline
                     border.color: nodeHover.hovered || root.activeNode === cell.key ? Theme.borderStrong : Theme.border
                     Behavior on color { ColorAnimation { duration: Theme.durFast } }
-                    Rectangle {
-                        x: 3; y: 5
-                        width: 3
-                        height: parent.height - 10
-                        radius: 1.5
-                        color: cell.toneColor
-                    }
                     FocusRing { shown: cell.activeFocus; radius: Theme.radiusSm + 3 }
                 }
                 Loader {
@@ -197,7 +192,7 @@ Item {
 
                 HoverHandler {
                     id: nodeHover
-                    cursorShape: Qt.PointingHandCursor
+                    cursorShape: Theme.clickCursor
                     onHoveredChanged: {
                         if (hovered) root.hoverNode = cell.key;
                         else if (root.hoverNode === cell.key) root.hoverNode = "";

@@ -16,14 +16,14 @@ Page {
     Timer { id: wallTimer; interval: 120; onTriggered: page.scrollTo(wall) } // after the page has laid out
 
     title: "品牌图标"
-    subtitle: HxBrands.slugs.length + " 个品牌 (Simple Icons, CC0; AI 品牌来自 lobe-icons, MIT). BrandIcon { name: \"🎥 奈飞 Netflix\" } 按关键词匹配, 没有匹配时画字母块"
+    subtitle: HxBrands.slugs.length + " 个品牌图标，按关键词匹配。"
     actions: [ SearchField { width: 220; size: "sm"; placeholderText: "搜索品牌"; onTextChanged: page.filter = text.toLowerCase() } ]
 
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.space4
 
-        Section {
+        Demo {
             name: "名称匹配"
             note: "代理组名 (带 emoji, 中文别名) → 品牌; 单色跟随文字色, colored 用品牌色"
             Layout.alignment: Qt.AlignTop
@@ -75,7 +75,7 @@ Page {
             Layout.alignment: Qt.AlignTop
             spacing: Theme.space4
 
-            Section {
+            Demo {
                 name: "LatencyPill"
                 note: "< 200 绿 · 200-299 青柠 · 300-499 黄 · ≥ 500 橙 · 超时红 · 未测灰; 点击测速; quiet 让超时变灰"
                 Repeater {
@@ -100,7 +100,6 @@ Page {
                     LatencyPill { size: "sm"; quiet: true; delay: "timeout" }
                     LatencyPill { size: "sm"; quiet: true; delay: -1; testing: true }
                     LatencyPill { size: "sm"; quiet: true; delay: 86 }
-                    Text { text: "quiet: 未测 / 超时 灰色描边, 满屏死节点不刷红"; color: Theme.textFaint; font.pixelSize: Theme.fontCaption }
                 }
                 RowLayout {
                     spacing: Theme.space2
@@ -111,11 +110,10 @@ Page {
                         onClicked: { testing = true; liveTimer.restart(); }
                         Timer { id: liveTimer; interval: 900; onTriggered: { live.testing = false; live.step = (live.step + 1) % 6; } }
                     }
-                    Text { text: "点一下: 测速后换到下一档, 颜色过渡"; color: Theme.textFaint; font.pixelSize: Theme.fontCaption }
                 }
             }
 
-            Section {
+            Demo {
                 name: "长值不遮挡"
                 note: "窄卡片里: 键保持宽度, 值先缩并省略 (悬停看全文), wrap 时换行"
                 Rectangle {
@@ -134,14 +132,14 @@ Page {
                         KeyValueRow { key: "版本"; value: page.longVersion; mono: true; copyable: true }
                         KeyValueRow { key: "版本 (wrap)"; value: page.longVersion; mono: true; wrap: true }
                         KeyValueRow { key: "订阅"; value: "我的机场 · 到期 2027-03-01 · 剩余 238.4 GB / 500 GB" }
-                        StatTile { Layout.fillWidth: true; value: "9876543210987654321098765432.10"; unit: "MB"; caption: "累计下载 · 自 2026-01-01 起的全部连接"; tint: Theme.brand }
+                        StatTile { Layout.fillWidth: true; value: "9876543210987654321098765432.10"; unit: "MB"; caption: "累计下载 · 自 2026-01-01 起的全部连接" }
                     }
                 }
             }
         }
     }
 
-    Section {
+    Demo {
         id: wall
         name: "品牌墙"
         note: "每个品牌: 单色 (Theme.foreground) 和品牌色; 品牌色太接近背景时 (黑色 / 近白) 改用前景色"

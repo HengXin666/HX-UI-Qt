@@ -1,9 +1,12 @@
-// TabBar: a row of tabs with a sliding underline, for switching views inside a card or page (editor
+// TabBar: a row of tabs with a sliding ink underline (Theme easing), for switching views inside a card or page (editor
 // files, detail sections). Lighter than SegmentedControl, and fits many tabs.
 //   TabBar { model: ["Merge", { text: "Script", icon: "code", dot: true }]; currentIndex: 0; onActivated: i => ... }
 // model items: strings or { text, icon, dot, count }; `dot` marks unsaved / attention, `count` a number.
 // Clicking sets currentIndex and emits activated(index). Keyboard: Left / Right.
-// A hairline runs under the whole bar (line: false hides it).
+// A hairline runs under the whole bar (line: false hides it). Flat under every material (Codex: no track).
+// lens: true (opt-in) with Theme.lensFx swaps the underline for a glass lens that springs to the current tab and
+// magnifies its label (GlassLens on Theme.springBouncy): the "lens tabs" of a liquid-glass app.
+//   TabBar { lens: true; model: ["概览", "日志", "设置"] }
 import QtQuick
 import QtQuick.Layouts
 
@@ -12,9 +15,11 @@ FocusScope {
     property var model: []
     property int currentIndex: 0
     property bool line: true
+    property bool lens: false
+    readonly property bool lensOn: lens && Theme.lensFx
     signal activated(int index)
 
-    implicitHeight: 34
+    implicitHeight: Theme.controlHeight + 4
     implicitWidth: row.implicitWidth
     activeFocusOnTab: true
 
@@ -27,7 +32,7 @@ FocusScope {
     Keys.onLeftPressed: select(currentIndex - 1)
     Keys.onRightPressed: select(currentIndex + 1)
 
-    Rectangle { visible: root.line; anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.border }
+    Rectangle { visible: root.line; anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.divider }
     Row {
         id: row
         height: parent.height
@@ -49,19 +54,20 @@ FocusScope {
                     radius: Theme.radiusSm
                     color: area.containsMouse && !tab.current ? Theme.hover : "transparent"
                     Behavior on color { ColorAnimation { duration: Theme.durFast } }
+                    Ripple { id: rip; anchors.fill: parent; radius: parent.radius }
                 }
                 RowLayout {
                     id: content
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: -2
                     spacing: 6
-                    Icon { visible: tab.isObj && !!tab.modelData.icon; name: tab.isObj ? (tab.modelData.icon || "") : ""; size: 14; color: label.color }
+                    Icon { visible: tab.isObj && !!tab.modelData.icon; name: tab.isObj ? (tab.modelData.icon || "") : ""; size: 14; color: label.color; alignText: label }
                     Text {
                         id: label
                         text: tab.isObj ? (tab.modelData.text || "") : tab.modelData
                         font.pixelSize: Theme.fontBody
                         font.weight: tab.current ? Font.Medium : Font.Normal
-                        color: tab.current || area.containsMouse ? Theme.foreground : Theme.mutedForeground
+                        color: tab.current || area.containsMouse ? Theme.textPrimary : Theme.textSecondary
                         Behavior on color { ColorAnimation { duration: Theme.durFast } }
                     }
                     Text {
@@ -81,8 +87,11 @@ FocusScope {
                     id: area
                     anchors.fill: parent
                     hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
+                    cursorShape: Theme.clickCursor
                     onClicked: { root.forceActiveFocus(); root.select(tab.index); }
+                    onPressed: m => rip.press(m.x, m.y)
+                    onReleased: rip.release()
+                    onCanceled: rip.release()
                 }
             }
         }
@@ -94,10 +103,44 @@ FocusScope {
         width: cur ? cur.width - 16 : 0
         height: 2
         radius: 1
+        visible: !root.lensOn
         anchors.bottom: parent.bottom
-        color: Theme.brand
+        color: Theme.textPrimary
         Behavior on x { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
         Behavior on width { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
+    }
+    SpringValue { id: lensX; target: bar.cur ? bar.cur.x : 0; preset: Theme.springBouncy }
+    SpringValue { id: lensW; target: bar.cur ? bar.cur.width : 0; preset: Theme.springBouncy; onRunningChanged: if (!running) root._sliding = false }
+    // the lens springs only for a change of tab; a relayout moves it at once
+    property bool _sliding: false
+    onCurrentIndexChanged: { _sliding = true; Qt.callLater(() => { if (!lensX.running) _sliding = false; }); }
+    Connections {
+        target: bar
+        function onCurChanged() { root._snapLens(); }
+        function onXChanged() { root._snapLens(); }
+        function onWidthChanged() { root._snapLens(); }
+    }
+    function _snapLens() {
+        if (!_sliding && bar.cur) {
+            lensX.snap(bar.cur.x);
+            lensW.snap(bar.cur.width);
+        }
+    }
+    GlassLens {
+        objectName: "tabLens"
+        z: -1 // under the labels: the selected label is drawn by itself at full contrast over the glass
+        visible: root.lensOn && bar.cur !== null
+        source: null // a glass bead (tint + lit rim) on the tab's own hover rect; nothing re-drawn over the text
+        x: lensX.value
+        y: 0
+        width: lensW.value
+        height: bar.cur ? bar.cur.height - 4 : 0 // = the tab's hover / press rect (bottomMargin 4)
+        radius: Theme.radiusSm
+        // squash: the lens flattens a little while it travels fast, and rounds again as it lands
+        scale: 1 + Math.min(0.08, Math.abs(lensX.velocity) / 9000)
+        magnification: 1.15
+        moving: root._sliding
+        tint: Theme.elevated
     }
     FocusRing { shown: root.activeFocus; radius: Theme.radiusSm }
 }

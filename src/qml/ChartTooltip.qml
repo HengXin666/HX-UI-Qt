@@ -9,7 +9,7 @@ PopupSurface {
     property string title
     property var rows: []
     property string total: ""
-    radius: Theme.radiusSm
+    radius: Theme.radiusMd
     implicitWidth: col.implicitWidth + 2 * Theme.space3
     implicitHeight: col.implicitHeight + 2 * Theme.space2
     width: implicitWidth
@@ -21,7 +21,7 @@ PopupSurface {
         spacing: 3
         Text {
             text: root.title
-            color: Theme.mutedForeground
+            color: Theme.textSecondary
             font.pixelSize: Theme.fontCaption
             font.features: { "tnum": 1 }
         }
@@ -50,7 +50,7 @@ PopupSurface {
                     Layout.row: index
                     Layout.column: 1
                     text: modelData.name || ""
-                    color: Theme.popoverForeground
+                    color: Theme.textPrimary
                     font.pixelSize: Theme.fontSmall
                 }
             }
@@ -64,7 +64,7 @@ PopupSurface {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignRight
                     text: modelData.value
-                    color: Theme.popoverForeground
+                    color: Theme.textPrimary
                     font.pixelSize: Theme.fontSmall
                     font.weight: Font.Medium
                     font.features: { "tnum": 1 }
@@ -74,16 +74,16 @@ PopupSurface {
         Rectangle {
             visible: root.total.length > 0
             Layout.fillWidth: true
-            implicitHeight: 1
-            color: Theme.border
+            implicitHeight: Theme.hairline
+            color: Theme.divider
         }
         RowLayout {
             visible: root.total.length > 0
             Layout.fillWidth: true
-            Text { text: "合计"; color: Theme.mutedForeground; font.pixelSize: Theme.fontSmall; Layout.fillWidth: true }
+            Text { text: "合计"; color: Theme.textSecondary; font.pixelSize: Theme.fontSmall; Layout.fillWidth: true }
             Text {
                 text: root.total
-                color: Theme.popoverForeground
+                color: Theme.textPrimary
                 font.pixelSize: Theme.fontSmall
                 font.weight: Font.DemiBold
                 font.features: { "tnum": 1 }

@@ -1,5 +1,5 @@
 // 灵动岛: IslandShape states (idle pill, compact with a leading and a trailing element, minimal split bubble,
-// expanded), LevelBars variants, GlyphButton (glyphs and pills), LyricsView and MenuPopup on a wallpaper-like strip. The island
+// expanded), LevelBars variants (two on real demo-track audio), GlyphButton (glyphs and pills), LyricsView and MenuPopup on a wallpaper-like strip. The island
 // is black in both themes, so the strip, not the app theme, is what changes between the dark and light shots.
 import QtQuick
 import QtQuick.Layouts
@@ -8,38 +8,49 @@ import HxUi
 Page {
     id: page
     title: "灵动岛"
-    subtitle: "黑色形状, 电平条, 字形按钮, 岛内菜单 (两种主题下都是黑的)"
+    subtitle: "黑色形状、电平条与岛内菜单。"
     property bool big: false
     property real songAt: 14.2
     readonly property var lyrics: [{ time: 0.5, text: "示例歌词 (演示用)" }, { time: 8.1, text: "清晨的风吹过安静的街角" },
                                    { time: 13.6, text: "我把昨天折成一只纸飞机" }, { time: 19.8, text: "等它飞过屋顶 飞过云层" },
                                    { time: 25.4, text: "落在你窗前的那一刻" }, { time: 31, text: "" }, { time: 33.2, text: "再唱一遍 那首没写完的歌" }]
-    readonly property color strip: Theme.dark ? "#2b2f3a" : "#d9dde6"
+    readonly property color strip: Theme.dark ? "#262626" : "#e9e9e9" // neutral wallpaper stand-in, no blue cast
     readonly property var menuModel: [
         { id: 1, label: "打开主窗口", icon: "external-link" }, { id: 2, label: "_静音通知", toggle: "checkmark", checked: true },
         { separator: true }, { id: 3, label: "状态", children: [{ id: 4, label: "在线", toggle: "radio", checked: true }, { id: 5, label: "离开", toggle: "radio" }] },
         { id: 6, label: "不可用", enabled: false }, { separator: true }, { id: 7, label: "退出", icon: "log-out", shortcut: "Ctrl+Q" }
     ]
+    // the song's level bars follow real audio: the demo track on a silent clock (never outputs sound)
+    HxAudioAnalyzer {
+        id: song
+        bandCount: 32
+        active: page.visible
+        playing: loaded && !win.shooting
+        Component.onCompleted: loadDemo()
+        onLoadedChanged: if (loaded && win.shooting) position = 16020
+    }
     function openMenu() { menu.openAt(stage.width - 260, 20) }
     function closeAll() { menu.close() }
     function showLyrics() { page.scrollTo(lyricsSection) }
 
-    Section {
+    Demo {
         name: "IslandShape"
         note: "一个连续的黑色形状: 空闲小药丸, 紧凑 (左右各一个元素), 两个活动时分出圆泡, 点一下展开; 尺寸与圆角跟一个临界阻尼弹簧走, 不回弹, 半路连点也从当前速度拐回"
         Rectangle {
             id: stage
             Layout.fillWidth: true
             implicitHeight: 230
-            radius: Theme.radiusLg
+            radius: Theme.radiusXl
             color: page.strip
+            border.width: Theme.hairline
+            border.color: Theme.border
             Row {
                 x: 24; y: 20; spacing: 24
                 IslandShape { targetWidth: 126; targetHeight: 36 }
                 IslandShape {
                     targetWidth: 220; targetHeight: 36
                     Rectangle { x: 8; anchors.verticalCenter: parent.verticalCenter; width: 22; height: 22; radius: 6; color: "#e07ab8" }
-                    LevelBars { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; level: 0.85; seed: 2; bars: 5; maxHeight: 14 }
+                    LevelBars { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; analyzer: song; bars: 5; maxHeight: 14 }
                 }
                 Row {
                     spacing: 6
@@ -71,7 +82,7 @@ Page {
             TapHandler { acceptedButtons: Qt.RightButton; onTapped: e => menu.openAt(e.position.x, e.position.y) }
         }
     }
-    Section {
+    Demo {
         name: "LevelBars"
         note: "电平条: 实时电平, 每条给值, 静止的歌曲形状, 渐变 (通话); 只有输入变化时才动"
         RowLayout {
@@ -85,13 +96,13 @@ Page {
                     LevelBars { level: 0.7; bars: 7; maxHeight: 18 }
                     LevelBars { values: [0.2, 0.5, 0.9, 1, 0.7, 0.4, 0.6, 0.3]; bars: 8; maxHeight: 18; color: "white" }
                     LevelBars { level: 0.9; seed: 5; bars: 5; maxHeight: 14; color: "#e07ab8" }
-                    LevelBars { level: 0.9; bars: 14; barWidth: 2; maxHeight: 20; color: "#5fe07a"; color2: "#f5ae39" }
+                    LevelBars { analyzer: song; bars: 14; barWidth: 2; maxHeight: 20; color: "#5fe07a"; color2: "#f5ae39" }
                     LevelBars { level: 0.9; active: false; bars: 7; maxHeight: 18 }
                 }
             }
         }
     }
-    Section {
+    Demo {
         name: "GlyphButton / MenuPopup"
         note: "字形按钮没有底色, 按下变暗缩小; 带文字时是白色药丸或纯文字. 右键上面的条纹打开岛内菜单"
         Rectangle {
@@ -112,7 +123,7 @@ Page {
             }
         }
     }
-    Section {
+    Demo {
         id: lyricsSection
         name: "LyricsView"
         note: "同步歌词: 唱到的一行亮, 后面暗, 到下一行时上滑; 点一行跳到那里. 下面的滑块是播放位置"

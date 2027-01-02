@@ -1,7 +1,7 @@
 # HX-UI-Qt: the Qt Quick counterpart of HX-UI (@hx/ui). One QML module `HxUi` + C++ helpers.
 # Consumers: add_subdirectory() or FetchContent, then link HxUi::HxUi (see README).
 cmake_minimum_required(VERSION 3.21)
-project(HxUiQt VERSION 0.24.0 LANGUAGES CXX
+project(HxUiQt VERSION 0.25.0 LANGUAGES CXX
     DESCRIPTION "Qt Quick component library sharing HX-UI design tokens")
 
 set(CMAKE_CXX_STANDARD 20)
@@ -12,7 +12,8 @@ option(HXUI_UPDATE_CORE_ONLY "Build only the UI-independent updater core" OFF)
 if(HXUI_UPDATE_CORE_ONLY)
     set(_hxui_qt_components Core Network)
 else()
-    set(_hxui_qt_components Core Gui Network Qml Quick QuickControls2)
+    # ShaderTools: qsb compiles the effect shaders (ThemeTransition) at build time
+    set(_hxui_qt_components Core Gui Network Qml Quick QuickControls2 ShaderTools)
 endif()
 
 # Qt targets a consumer has not found yet: created here, promoted to global below so the consumer sees them

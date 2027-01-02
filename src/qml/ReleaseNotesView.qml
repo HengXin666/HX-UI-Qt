@@ -61,7 +61,7 @@ ColumnLayout {
                 visible: block.index > 0
                 Layout.fillWidth: true
                 Layout.bottomMargin: Theme.space2
-                implicitHeight: 1
+                implicitHeight: Theme.hairline
                 color: Theme.border
             }
             RowLayout {
@@ -73,8 +73,8 @@ ColumnLayout {
                     font.pixelSize: Theme.fontBody + 2
                     font.weight: Font.DemiBold
                 }
-                Badge { visible: block.modelData.current; text: qsTr("当前"); tone: "brand" }
-                Badge { visible: block.modelData.newer; text: qsTr("新"); tone: "success"; iconName: "sparkles" }
+                Badge { visible: block.modelData.current; text: qsTr("当前") }
+                Badge { visible: block.modelData.newer; text: qsTr("新"); tone: "neutral" }
                 Badge { visible: block.modelData.prerelease; text: qsTr("预览"); tone: "warning" }
                 Text {
                     text: block.modelData.date

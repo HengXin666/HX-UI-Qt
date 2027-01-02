@@ -113,14 +113,17 @@ FocusScope {
         boundsBehavior: Flickable.StopAtBounds
         // the mouse drags tabs, so the view itself only scrolls by wheel and scroll bar
         interactive: false
+        // the selected fill slides between rows (no bar on the edge)
+        currentIndex: root.currentIndex
+        highlightFollowsCurrentItem: true
+        highlightMoveDuration: Theme.durBase
+        highlightMoveVelocity: -1
+        highlightResizeDuration: 0
+        highlight: Rectangle { radius: Theme.radiusMd; color: Theme.selected; visible: root.dragFrom < 0 }
+        keyNavigationEnabled: false
         B.ScrollBar.vertical: ScrollBar {}
-        WheelHandler {
-            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-            onWheel: ev => {
-                const d = ev.pixelDelta.y !== 0 ? ev.pixelDelta.y : ev.angleDelta.y / 120 * root.step * 2;
-                list.contentY = Math.max(0, Math.min(list.contentHeight - list.height, list.contentY - d));
-            }
-        }
+        HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
+        HxSmoothScroll.wheelOnly: true
 
         delegate: Item {
             id: tab
@@ -152,23 +155,14 @@ FocusScope {
                 }
             }
 
-            Rectangle {
+            Rectangle { // hover / drag fill; the selected fill is the list's sliding highlight
                 anchors.fill: parent
-                radius: Theme.radiusSm
-                color: tab.current ? Theme.brandSoft : (tab.dragged ? Theme.card : (press.pressed || tab.hot) ? Theme.hover : "transparent")
+                radius: Theme.radiusMd
+                color: tab.dragged ? Theme.elevated : (!tab.current && (press.pressed || tab.hot)) ? Theme.hover : "transparent"
                 border.width: tab.dragged ? 1 : 0
-                border.color: Theme.borderStrong
+                border.color: Theme.border
                 Behavior on color { ColorAnimation { duration: Theme.durFast } }
-                Rectangle {
-                    width: 3
-                    height: tab.current ? parent.height * 0.5 : 0
-                    radius: 2
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    color: Theme.brand
-                    Behavior on height { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
-                }
-                FocusRing { shown: tab.current && root.activeFocus && root.kbd; radius: Theme.radiusSm + 3 }
+                FocusRing { shown: tab.current && root.activeFocus && root.kbd; radius: Theme.radiusMd + 3 }
             }
             Icon {
                 id: icon
@@ -177,7 +171,7 @@ FocusScope {
                 anchors.verticalCenter: parent.verticalCenter
                 name: tab.iconName
                 size: 16
-                color: tab.current ? Theme.brand : (tab.hot ? Theme.foreground : Theme.mutedForeground)
+                color: tab.current || tab.hot ? Theme.textPrimary : Theme.textSecondary
             }
             Text {
                 id: label
@@ -187,7 +181,7 @@ FocusScope {
                 anchors.rightMargin: 4
                 anchors.verticalCenter: parent.verticalCenter
                 text: tab.title
-                color: tab.current ? Theme.brand : (tab.hot ? Theme.foreground : Theme.sidebarForeground)
+                color: tab.current || tab.hot ? Theme.textPrimary : Theme.textSecondary
                 font.pixelSize: Theme.fontBody
                 font.weight: tab.current ? Font.Medium : Font.Normal
                 elide: Text.ElideRight
@@ -212,7 +206,7 @@ FocusScope {
                 onClicked: root.close(tab.index)
             }
 
-            HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+            HoverHandler { id: hover; cursorShape: Theme.clickCursor }
             TapHandler {
                 id: press
                 acceptedButtons: Qt.LeftButton
@@ -226,6 +220,7 @@ FocusScope {
             Tooltip {
                 text: tab.tip !== "" ? tab.tip : tab.title
                 shown: tab.hot && !closeButton.hovered && (label.truncated || tab.tip !== "")
+                side: "right"
             }
             DragHandler {
                 id: drag
@@ -266,19 +261,20 @@ FocusScope {
                 Accessible.name: text
                 onClicked: root.newRequested()
                 background: Rectangle {
-                    radius: Theme.radiusSm
+                    Ripple { anchors.fill: parent; radius: parent.radius; control: add }
+                    radius: Theme.radiusMd
                     color: add.pressed ? Theme.pressed : add.hovered ? Theme.hover : "transparent"
                     Behavior on color { ColorAnimation { duration: Theme.durFast } }
-                    FocusRing { shown: add.visualFocus; radius: Theme.radiusSm + 3 }
+                    FocusRing { shown: add.visualFocus; radius: Theme.radiusMd + 3 }
                 }
                 contentItem: Row {
                     leftPadding: 10
                     spacing: 8
-                    Icon { anchors.verticalCenter: parent.verticalCenter; name: "plus"; size: 16; color: add.hovered ? Theme.foreground : Theme.mutedForeground }
+                    Icon { anchors.verticalCenter: parent.verticalCenter; name: "plus"; size: 16; color: add.hovered ? Theme.textPrimary : Theme.textSecondary }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: add.text
-                        color: add.hovered ? Theme.foreground : Theme.mutedForeground
+                        color: add.hovered ? Theme.textPrimary : Theme.textSecondary
                         font.pixelSize: Theme.fontBody
                     }
                 }

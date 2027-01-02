@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=HX-UI Qt Gallery
+Comment=Every HX-UI Qt component, live, in dark and light
+Exec=hxui-gallery
+Icon=hxui-gallery
+Categories=Development;
+Terminal=false

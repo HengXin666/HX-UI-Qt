@@ -77,7 +77,7 @@ Item {
             Behavior on color { ColorAnimation { duration: Theme.durBase } }
             TapHandler {
                 enabled: root.seekable && line.text !== ""
-                cursorShape: Qt.PointingHandCursor
+                cursorShape: Theme.clickCursor
                 onTapped: root.seekRequested(Number(line.modelData.time))
             }
         }

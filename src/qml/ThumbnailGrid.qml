@@ -57,6 +57,8 @@ GridView {
     readonly property alias kit: kit
     signal activated(int index)
     signal contextRequested(int index, real x, real y)
+    property var contextMenu: null // a Menu opened where contextRequested fires (the rows are selected first)
+    onContextRequested: (i, px, py) => { if (contextMenu) contextMenu.popup(root, px, py); }
     signal renameCommitted(int index, string text)
     signal dropOnIndex(int index, var urls, int action)
     signal cellActionTriggered(int index)
@@ -117,6 +119,7 @@ GridView {
     keyNavigationEnabled: false // handled below, so Shift / Ctrl can shape the selection
     highlightFollowsCurrentItem: false
     boundsBehavior: Flickable.StopAtBounds
+    HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
     currentIndex: -1
     B.ScrollBar.vertical: ScrollBar {}
 

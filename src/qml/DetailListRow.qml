@@ -14,16 +14,22 @@ Item {
     readonly property bool dim: !!model[view.dimRole]
     width: view.width
     height: view.rowHeight
+    // a pooled delegate comes back for another row: its colours / fades land at once instead of animating from the
+    // row it showed before (a scroll would flash old selections and thumbnails)
+    property bool settled: true
+    ListView.onPooled: settled = false
+    ListView.onReused: Qt.callLater(() => line.settled = true)
 
     Rectangle {
         anchors.fill: parent
         anchors.leftMargin: 4
         anchors.rightMargin: 4
-        radius: Theme.radiusSm
-        color: line.dropTarget || line.selected ? Theme.brandSoft : hover.hovered ? Theme.hover : "transparent"
-        border.width: line.dropTarget ? 2 : line.current && line.view.activeFocus ? 1 : 0
-        border.color: line.dropTarget ? Theme.brand : Theme.ring
-        Behavior on color { ColorAnimation { duration: Theme.durFast } }
+        radius: Theme.radiusMd
+        color: line.dropTarget ? Theme.accentSoft : line.selected ? Theme.selected : hover.hovered ? Theme.hover : "transparent"
+        border.width: line.dropTarget ? 1.5 : line.current && line.view.activeFocus ? 1 : 0
+        border.color: Theme.focusRing
+        Behavior on color { enabled: line.settled; ColorAnimation { duration: Theme.durFast } }
+        Ripple { id: rip; anchors.fill: parent; radius: parent.radius }
     }
     Row {
         anchors.fill: parent
@@ -47,7 +53,7 @@ Item {
                 visible: icon.source.toString() === ""
                 name: line.model[line.view.iconNameRole] || "file"
                 size: 16
-                color: Theme.mutedForeground
+                color: Theme.textSecondary
             }
             Text {
                 anchors.left: icon.right
@@ -58,7 +64,7 @@ Item {
                 visible: line.view.renameIndex !== line.index
                 text: line.model[line.view.titleRole] || ""
                 elide: Text.ElideMiddle
-                color: Theme.foreground
+                color: Theme.textPrimary
                 font.pixelSize: Theme.fontBody
             }
         }
@@ -75,7 +81,7 @@ Item {
                 horizontalAlignment: modelData.align === "right" ? Text.AlignRight : Text.AlignLeft
                 text: line.model[modelData.role] !== undefined ? String(line.model[modelData.role]) : ""
                 elide: Text.ElideRight
-                color: Theme.mutedForeground
+                color: Theme.textSecondary
                 font.pixelSize: Theme.fontSmall
                 font.features: { "tnum": 1 }
             }
@@ -87,13 +93,16 @@ Item {
         anchors.fill: parent
         drag.target: line.view.dragData ? dragProxy : null
         onPressed: mouse => {
+            rip.press(mouse.x - 4, mouse.y);
             line.view.forceActiveFocus(Qt.MouseFocusReason);
             if (!line.selected || mouse.modifiers !== Qt.NoModifier)
                 line.view.select(line.index, mouse.modifiers);
             else
                 line.view.currentIndex = line.index;
         }
+        onCanceled: rip.release()
         onReleased: mouse => {
+            rip.release();
             if (!drag.active && line.selected && mouse.modifiers === Qt.NoModifier && line.view.selectionCount > 1)
                 line.view.select(line.index, 0);
             dragProxy.Drag.drop();

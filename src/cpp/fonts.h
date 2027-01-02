@@ -14,6 +14,11 @@ namespace hxui::fonts {
 // falls back to them before Qt's platform guess. hxui::init() calls it.
 void registerFallbacks();
 
+// Loads fonts shipped next to the binary (<app dir>/../share/fonts/hxui, where the AppImage bundles Noto Sans CJK
+// SC) when no UI-stack family is installed, so the UI stack resolves on machines without CJK fonts. Returns how
+// many families were added. hxui::init() calls it before registerFallbacks(). PingFang is never bundled.
+int loadBundled();
+
 // Installed families from a stack, in stack order (case-insensitive match against QFontDatabase).
 QStringList installed(const char *const *stack, size_t n);
 // sans family (first installed of the HX-UI stack, else the application font) + fallbacks

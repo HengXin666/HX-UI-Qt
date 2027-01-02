@@ -23,7 +23,7 @@ Item {
     DragHandler {
         target: null
         grabPermissions: PointerHandler.TakeOverForbidden
-        onActiveChanged: if (active && bar.window) bar.window.startSystemMove()
+        onActiveChanged: if (active && bar.window) (bar.window.hxSystemMove ? bar.window.hxSystemMove() : bar.window.startSystemMove())
     }
     TapHandler {
         acceptedButtons: Qt.LeftButton

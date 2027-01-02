@@ -38,6 +38,7 @@ B.AbstractButton {
     Behavior on opacity { enabled: !Theme.reducedMotion; OpacityAnimator { duration: Theme.durBase; easing.type: Easing.OutCubic } }
 
     background: Rectangle {
+        Ripple { anchors.fill: parent; radius: parent.radius; control: root; color: Theme.mediaInk; strength: 0.18 }
         radius: Theme.radiusMd
         color: Theme.mediaSurface
         border.color: root.hovered ? Qt.rgba(Theme.brand.r, Theme.brand.g, Theme.brand.b, 0.6) : "transparent"
@@ -71,7 +72,7 @@ B.AbstractButton {
                 font.pixelSize: Theme.fontSmall
                 font.features: { "tnum": 1 }
             }
-            Rectangle { width: 1; height: 14; color: Theme.mediaTrack; anchors.verticalCenter: parent.verticalCenter }
+            Rectangle { width: Theme.hairline; height: 14; color: Theme.mediaTrack; anchors.verticalCenter: parent.verticalCenter }
             MediaTextButton {
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.cancelText

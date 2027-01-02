@@ -7,9 +7,9 @@ import "demo.js" as Demo
 
 Page {
     title: "按钮与输入"
-    subtitle: "所有颜色都来自 Theme (HX-UI 令牌); 键盘 Tab 可达, 有焦点环; 悬停与按下有过渡, 减弱动效时直接到终态."
+    subtitle: "按钮、输入与选择。"
 
-    Section {
+    Demo {
         name: "Button"
         note: "primary / secondary / ghost / soft / outline / danger, 三种尺寸, 可带图标与加载态"
         Flow {
@@ -18,18 +18,19 @@ Page {
             Button { kind: "primary"; iconName: "download"; text: "下载并安装" }
             Button { kind: "secondary"; iconName: "refresh-cw"; text: "检查更新" }
             Button { kind: "ghost"; text: "稍后" }
-            Button { kind: "soft"; iconName: "sparkles"; text: "试试新功能" }
+            Button { kind: "soft"; iconName: "link"; text: "复制链接" }
             Button { kind: "outline"; iconName: "external-link"; text: "更新说明" }
             Button { kind: "danger"; iconName: "trash"; text: "删除订阅" }
+            Button { kind: "destructive"; text: "永久删除" }
             Button { kind: "primary"; loading: true; text: "正在连接" }
             Button { kind: "secondary"; enabled: false; text: "已禁用" }
         }
         Flow {
             Layout.fillWidth: true
             spacing: Theme.space2
-            Button { kind: "primary"; size: "sm"; text: "小号" }
-            Button { kind: "primary"; size: "md"; text: "中号" }
-            Button { kind: "primary"; size: "lg"; text: "大号" }
+            Button { kind: "secondary"; size: "sm"; text: "小号" }
+            Button { kind: "secondary"; size: "md"; text: "中号" }
+            Button { kind: "secondary"; size: "lg"; text: "大号" }
             Button { kind: "secondary"; size: "sm"; iconName: "plus"; text: "添加" }
             Button { kind: "secondary"; iconName: "settings"; tip: "只有图标的按钮" }
         }
@@ -38,7 +39,7 @@ Page {
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.space4
-        Section {
+        Demo {
             name: "IconButton"
             note: "工具栏与行内操作; filled 用于播放键, danger 用于关闭"
             Layout.preferredWidth: 1
@@ -54,7 +55,7 @@ Page {
                 IconButton { iconName: "zap"; busy: true; tip: "测速中 (busy)" }
             }
         }
-        Section {
+        Demo {
             name: "ToggleSwitch · SegmentedControl"
             note: "开关与单选分段"
             Layout.preferredWidth: 1
@@ -70,7 +71,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         name: "CheckBox"
         note: "选中, 未选与半选; 表头全选在部分选中时显示横杠, 点它全选; 空格切换, 勾号从左到右画出"
         RowLayout {
@@ -126,7 +127,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         name: "TextField · SearchField"
         note: "输入框带前置图标, 错误态与聚焦光晕; 搜索框带清除按钮, Esc 清空"
         RowLayout {
@@ -138,7 +139,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         name: "PathBar"
         note: "面包屑路径; 点一段前往, 点空白处 (或聚焦后回车) 直接输入, Tab 补全, ↑↓ 选补全, Esc 退出"
         PathBar {
@@ -163,7 +164,7 @@ Page {
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.space4
-        Section {
+        Demo {
             name: "Badge · Tag"
             note: "状态, 数量与类型; Tag 可选中, 可移除"
             Layout.preferredWidth: 1
@@ -172,13 +173,12 @@ Page {
                 Layout.fillWidth: true
                 spacing: 6
                 Badge { text: "中性" }
-                Badge { text: "品牌"; tone: "brand" }
+                Badge { text: "v0.23"; tone: "brand" }
                 Badge { text: "在线"; tone: "success"; dot: true }
                 Badge { text: "即将过期"; tone: "warning" }
                 Badge { text: "失败"; tone: "danger"; iconName: "circle-x" }
                 Badge { text: "UDP"; tone: "info" }
                 Badge { text: "3"; tone: "danger"; solid: true }
-                Badge { text: "NEW"; tone: "brand"; solid: true }
             }
             Flow {
                 Layout.fillWidth: true
@@ -189,7 +189,7 @@ Page {
                 Tag { text: "低延迟 < 100 ms"; removable: true; selected: true }
             }
         }
-        Section {
+        Demo {
             name: "Avatar"
             note: "图片圆形遮罩; 没有图片时取名字首字 (跳过 emoji), 颜色按名字固定"
             Layout.preferredWidth: 1
@@ -210,22 +210,23 @@ Page {
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.space4
-        Section {
+        Demo {
             name: "SettingRow"
-            note: "设置页的一行: 标题与说明在左, 控件在右; divider 画分隔线"
+            note: "设置页的一行 (高 44): 标题与说明在左, 控件在右; 放进 InsetGroup 自动画内缩分隔线"
             Layout.preferredWidth: 3
             Layout.fillHeight: true
             spacing: Theme.space4
-            SettingRow { iconName: "power"; title: "登录时启动"; text: "写入 ~/.config/autostart, 启动后只在托盘"; ToggleSwitch { checked: true } }
-            SettingRow {
-                iconName: "palette"
-                divider: true
-                title: "主题"
-                text: "跟随系统时随桌面切换"
-                SegmentedControl { size: "sm"; model: ["跟随系统", "深色", "浅色"] }
+            InsetGroup {
+                SettingRow { iconName: "power"; title: "登录时启动"; text: "写入 ~/.config/autostart, 启动后只在托盘"; ToggleSwitch { checked: true } }
+                SettingRow {
+                    iconName: "palette"
+                    title: "主题"
+                    SegmentedControl { size: "sm"; model: ["跟随系统", "深色", "浅色"] }
+                }
+                SettingRow { iconName: "languages"; title: "语言"; TextField { implicitWidth: 140; size: "sm"; text: "简体中文" } }
             }
         }
-        Section {
+        Demo {
             name: "StatusLine"
             note: "卡片里的状态标题, 按 tone 着色"
             Layout.preferredWidth: 2

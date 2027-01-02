@@ -23,7 +23,7 @@ Page {
     function closeAll() { ctx.close(); list.renameIndex = -1; }
 
     title: "文件"
-    subtitle: "TreeList 懒展开的树 (←→ 收起展开, ↑↓ 移动); DetailList 带图标和可排序列, 多选与拖出同 ThumbnailGrid; 右键菜单, 原地改名, 输入跳转, 拖入文件夹, 列宽拖拽"
+    subtitle: "文件树与详细列表。"
 
     ListModel {
         id: files
@@ -52,6 +52,7 @@ Page {
                 Layout.fillHeight: true
                 model: demoTree
                 Component.onCompleted: { expandRecursively(-1, 2); reveal(demoTree.index(0, 0, demoTree.index(0, 0))); }
+                contextMenu: treeMenu // right click or Menu key on a folder: made current, then the menu
             }
         }
         Card {
@@ -62,6 +63,7 @@ Page {
             subtitle: files.count + " 项 · 选中 " + list.selectionCount + " · " + page.last
             DetailList {
                 id: list
+                headerColor: Theme.card
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 model: files
@@ -123,5 +125,13 @@ Page {
         }
         // start the rename once the menu has closed and handed the focus back, or the editor would lose it at once
         onClosed: if (renameAfter >= 0) Qt.callLater(() => { list.renameIndex = renameAfter; renameAfter = -1; })
+    }
+    Menu {
+        id: treeMenu
+        MenuItem { text: "在新标签页打开"; iconName: "folder-open"; shortcut: "Ctrl+Enter" }
+        MenuItem { text: "复制路径"; iconName: "copy"; shortcut: "Ctrl+Shift+C" }
+        MenuItem { text: "重命名"; iconName: "pencil"; shortcut: "F2" }
+        MenuSeparator {}
+        MenuItem { text: "删除…"; iconName: "trash-2"; shortcut: "Delete"; danger: true }
     }
 }

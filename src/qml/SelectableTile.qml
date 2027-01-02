@@ -6,6 +6,7 @@
 //       selected: current === title; onClicked: current = title
 //   }
 // lowerIsBetter: false flips the colours (e.g. speed). busy shows a spinner instead of the value.
+// No border at rest: a soft fill, a lighter one on hover; selected = the selected fill and an accent ring.
 import QtQuick
 import QtQuick.Controls.Basic as B
 import QtQuick.Layouts
@@ -29,10 +30,10 @@ B.AbstractButton {
             return Theme.textFaint;
         const good = lowerIsBetter ? value <= thresholds[0] : value >= thresholds[1];
         const ok = lowerIsBetter ? value <= thresholds[1] : value >= thresholds[0];
-        return good ? Theme.success : ok ? Theme.warning : Theme.destructive;
+        return good ? Theme.textSecondary : ok ? Theme.warning : Theme.destructive;
     }
 
-    implicitHeight: 58
+    implicitHeight: 54
     implicitWidth: 200
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
@@ -41,17 +42,16 @@ B.AbstractButton {
 
     background: Rectangle {
         radius: Theme.radiusLg
-        color: tile.selected ? Theme.brandSoft : (tile.hovered ? Qt.tint(Theme.card, Theme.hover) : Theme.card)
-        border.width: 1
-        border.color: tile.selected ? Qt.rgba(Theme.brand.r, Theme.brand.g, Theme.brand.b, 0.55)
-                    : tile.hovered ? Theme.borderStrong : Theme.border
+        color: tile.selected ? Theme.selected : tile.pressed ? Theme.pressed : tile.hovered ? Theme.accent : Theme.muted
+        border.width: tile.selected ? 1.5 : 0
+        border.color: Theme.brand
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
-        Behavior on border.color { ColorAnimation { duration: Theme.durFast } }
+        Ripple { anchors.fill: parent; radius: parent.radius; control: tile; strength: 0.14 }
         FocusRing { shown: tile.visualFocus; radius: Theme.radiusLg + 3 }
     }
     contentItem: RowLayout {
         spacing: 10
-        Icon { visible: tile.iconName !== ""; name: tile.iconName; size: 16; color: tile.selected ? Theme.brand : Theme.mutedForeground }
+        Icon { visible: tile.iconName !== ""; name: tile.iconName; size: 16; color: tile.selected ? Theme.textPrimary : Theme.textSecondary }
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 3
@@ -59,7 +59,7 @@ B.AbstractButton {
                 id: titleText
                 Layout.fillWidth: true
                 text: tile.title
-                color: tile.selected ? Theme.brand : Theme.foreground
+                color: Theme.textPrimary
                 font.pixelSize: Theme.fontBody
                 font.weight: Font.Medium
                 elide: Text.ElideRight

@@ -2,7 +2,7 @@
 """Generate the HxUi Theme singleton from the HX-UI token export (dist/tokens.json, schema hx-ui-tokens/1).
 
 Usage: tools/gen_theme.py [--check] [tokens.json] [out-dir]
-Defaults: tokens/hx-ui-tokens.json -> src/generated/{Theme.qml,theme_fonts.h}.
+Defaults: tokens/hx-ui-tokens.json -> src/generated/{Theme.qml,theme_fonts.h,theme_presets.h}.
 --check   exit 1 when the committed output differs from what the tokens produce (ctest runs this).
 
 Refresh the token copy from HX-UI with:  hxoa cat infra/HX-UI/dist/tokens.json > tokens/hx-ui-tokens.json
@@ -12,8 +12,9 @@ Rules
   CSS #RRGGBBAA is rewritten to Qt's #AARRGGBB.
 - `brand` follows the HX-UI skin (`Theme.skin`, default = the token default) unless the host sets
   `Theme.brandOverride`.
-- A few desktop-only values HX-UI does not have (hover fills, faint text, spacing, type scale) are derived
-  here in DERIVED / SPACING / TYPE and marked as such in the output. Components never hold raw colours.
+- Colours are no longer constants: each token maps (TOKEN_MAP) to a key of the palette HxThemeEngine derives
+  from the active theme's primitives; the built-in presets (PRESETS) and the radius / density / motion tables go
+  to theme_presets.h for the engine. Components never hold raw colours.
 """
 import json
 import re
@@ -22,33 +23,172 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# Desktop-only colours (dark, light, why). Not HX-UI tokens; kept here so they are reviewed in one place.
-DERIVED = {
-    "hover": ("#0dffffff", "#0a000000", "hover fill on rows, buttons and tiles"),
-    "pressed": ("#1affffff", "#14000000", "pressed / selected neutral fill"),
-    "borderStrong": ("#2effffff", "#ffd0d2d6", "focused or emphasised border"),
-    "textFaint": ("#ff6f727a", "#ff9a9da4", "captions, placeholders (between muted-foreground and border)"),
-    "shadow": ("#8c000000", "#290e0f12", "drop shadow under the window and popups"),
-    "scrim": ("#99000000", "#4d0e0f12", "modal dialog backdrop"),
-    "popoverHover": ("#ff1f2125", "#fff3f4f5", "hovered item inside menus and popovers"),
-    "onSolid": ("#fffafafa", "#fffafafa", "ink on solid destructive / success / info fills"),
-    "latencyFair": ("#ffa3d63c", "#ff5f9a0c", "latency 200-299 ms: lime between success and warning"),
-    "latencySlow": ("#fffb8a3c", "#ffe5600f", "latency 500 ms and up: orange between warning and destructive"),
-    # over video the controls stay dark in both themes (video pixels are never themed)
-    "mediaInk": ("#fffafafa", "#fffafafa", "icons and text over video"),
-    "mediaInkMuted": ("#b8ffffff", "#b8ffffff", "secondary text over video (time total, hints)"),
-    "mediaScrim": ("#a6000000", "#a6000000", "strongest stop of the gradient behind controls over video"),
-    "mediaSurface": ("#eb18191c", "#eb18191c", "popups, menus and the OSD over video"),
-    "mediaHover": ("#1fffffff", "#1fffffff", "hover fill inside media popups and on media buttons"),
-    "mediaTrack": ("#40ffffff", "#40ffffff", "seek / volume track at rest over video"),
-    "mediaBuffered": ("#73ffffff", "#73ffffff", "buffered range on a seek bar over video"),
+# ---- theme primitives (hxui-theme-v1) ----
+# Every built-in preset is a set of primitives per variant; src/cpp/theme/themeengine.cpp derives every semantic
+# colour from them at runtime (OKLab). HX is the default: neutral greys, one restrained blue accent; its semantic
+# colours come from the HX-UI tokens. Fields a preset leaves out fall back to HX's.
+BASE_PRIMITIVES = {"contrast": 50, "radius": 50, "density": "standard", "motion": "standard",
+                   "translucentSidebar": True, "sidebarTint": None, "glassOpacity": None, "material": "frosted",
+                   "fonts": {"ui": None, "mono": None}, "chrome": "codex"}
+PRESETS = {
+    # HX follows the Codex desktop default theme (DESIGN.md, 2027-01-01 revision). Codex's light sidebar is a
+    # neutral plane (measured: #f3f3f3 on Windows, white in the macOS press shot, chroma 0), so light keeps only a
+    # trace of the backdrop (96 %); dark keeps the default see-through tint (Codex's dark mica shows the wallpaper).
+    "HX": {"dark": {"surface": "#181818", "ink": "#ffffff", "accent": "#339cff", "contrast": 60},
+           "light": {"surface": "#ffffff", "ink": "#0d0d0d", "accent": "#0285ff", "contrast": 45, "glassOpacity": 96}},
+    "Paper": {"dark": {"surface": "#1c1a17", "ink": "#ede7dc", "accent": "#e08a5c", "contrast": 45},
+              "light": {"surface": "#fbf9f5", "ink": "#2a2622", "accent": "#b5562b", "contrast": 45}},
+    "Graphite": {"dark": {"surface": "#1b1d20", "ink": "#e4e7eb", "accent": "#6aaee6", "radius": 35},
+                 "light": {"surface": "#f5f6f8", "ink": "#1a1d21", "accent": "#2f6fb0", "radius": 35}},
+    # Vetta follows the Open Vetta desktop (measured: content #16171f, sidebar #191a2c, selected ink ~8%)
+    "Vetta": {"dark": {"surface": "#16171f", "ink": "#f4f5fa", "accent": "#7c7cff", "contrast": 50,
+                       "sidebarTint": "#191a2c", "glassOpacity": 96, "chrome": "vetta"},
+              "light": {"surface": "#fbfbfd", "ink": "#16171f", "accent": "#5b5bf0", "contrast": 50,
+                        "sidebarTint": "#f1f2f8", "glassOpacity": 97, "chrome": "vetta"}},
+    # Vetta's colours with a see-through sidebar: ~70 % tint over the compositor's (KWin) or the wallpaper blur
+    "Frosted": {"dark": {"surface": "#16171f", "ink": "#f4f5fa", "accent": "#7c7cff", "contrast": 50,
+                         "sidebarTint": "#191a2c", "glassOpacity": 68},
+                "light": {"surface": "#fbfbfd", "ink": "#16171f", "accent": "#5b5bf0", "contrast": 50,
+                          "sidebarTint": "#f1f2f8", "glassOpacity": 72}},
+    # Apple's Liquid Glass (macOS 26): a thin tint, a bright specular rim, lensing at the edges (LiquidGlass)
+    "Liquid Glass": {"dark": {"surface": "#16171f", "ink": "#f4f5fa", "accent": "#7c7cff", "contrast": 50,
+                              "sidebarTint": "#191a2c", "glassOpacity": 42, "material": "liquid"},
+                     "light": {"surface": "#fbfbfd", "ink": "#16171f", "accent": "#5b5bf0", "contrast": 50,
+                               "sidebarTint": "#f1f2f8", "glassOpacity": 42, "material": "liquid"}},
+    "Midnight": {"dark": {"surface": "#0e1117", "ink": "#e6edf3", "accent": "#4493f8", "contrast": 55},
+                 "light": {"surface": "#f6f8fa", "ink": "#0e1117", "accent": "#0969da", "contrast": 55}},
+    "High Contrast": {"dark": {"surface": "#000000", "ink": "#ffffff", "accent": "#4cc2ff", "contrast": 100},
+                      "light": {"surface": "#ffffff", "ink": "#000000", "accent": "#0050c8", "contrast": 100}},
 }
-# 4 px grid; HX-UI uses Tailwind spacing, these are the steps the desktop components use.
-SPACING = {"space1": 4, "space2": 8, "space3": 12, "space4": 16, "space5": 20, "space6": 24, "space8": 32}
-# Type scale in px (Studio's density: 13 px body, 22 px stat numbers).
-TYPE = {"fontCaption": 11, "fontSmall": 12, "fontBody": 13, "fontLarge": 15, "fontTitle": 18, "fontStat": 22,
-        "fontDisplay": 28}
-# Families tried after the token stack when none of it is installed (Linux desktops).
+# HX-UI colour token -> derived palette key (the engine's output). Every token colour keeps its Theme property.
+TOKEN_MAP = {
+    "background": "background", "foreground": "textPrimary", "card": "card", "card-foreground": "textPrimary",
+    "popover": "elevated", "popover-foreground": "textPrimary", "primary": "primary",
+    "primary-foreground": "primaryInk", "secondary": "muted", "secondary-foreground": "textPrimary",
+    "muted": "muted", "muted-foreground": "textSecondary", "accent": "neutralAccent",
+    "accent-foreground": "textPrimary", "destructive": "danger", "success": "success", "warning": "warning",
+    "info": "info", "border": "border", "input": "input", "ring": "focusRing", "chart-2": "chart2",
+    "chart-3": "chart3", "chart-4": "chart4", "chart-5": "chart5", "sidebar": "sidebar",
+    "sidebar-foreground": "textPrimary", "sidebar-primary": "primary", "sidebar-primary-foreground": "primaryInk",
+    "sidebar-accent": "selected", "sidebar-accent-foreground": "textPrimary", "sidebar-border": "divider",
+    "sidebar-ring": "focusRing",
+}
+# Desktop-only colours derived by the engine (Theme name, palette key, why)
+ENGINE_DERIVED = [
+    ("surface", "background", "the variant's surface primitive (main area)"),
+    ("ink", "textPrimary", "the variant's ink primitive (primary text)"),
+    ("elevated", "elevated", "menus, popovers, dialogs"),
+    ("hover", "hover", "hover fill on rows, buttons and tiles"),
+    ("pressed", "pressed", "pressed neutral fill"),
+    ("selected", "selected", "selected row / nav item: a soft fill, no bar"),
+    ("borderStrong", "borderStrong", "focused or emphasised border"),
+    ("divider", "divider", "1 px separators, lower contrast than border"),
+    ("textPrimary", "textPrimary", "primary text"),
+    ("textSecondary", "textSecondary", "secondary text (muted-foreground)"),
+    ("textFaint", "textFaint", "captions, placeholders"),
+    ("accentSoft", "accentSoft", "soft tint of the accent"),
+    ("accentFill", "accentFill", "solid accent fill: badges, counts (a step deeper than accent on dark)"),
+    ("accentLine", "accentLine", "accent outline of a chosen card or row (a step lighter on dark)"),
+    ("accentInk", "accentInk", "ink on a solid accent fill"),
+    ("link", "link", "link text: the accent at readable contrast"),
+    ("focusRing", "focusRing", "keyboard focus ring"),
+    ("shadow", "shadow", "drop shadow under the window and popups"),
+    ("scrim", "scrim", "modal dialog backdrop"),
+    ("popoverHover", "popoverHover", "hovered item inside menus and popovers"),
+    ("onSolid", "onSolid", "ink on solid destructive / success / info fills"),
+    ("latencyFair", "latencyFair", "latency 200-299 ms: between success and warning"),
+    ("latencySlow", "latencySlow", "latency 500 ms and up: between warning and danger"),
+    ("danger", "danger", "alias of destructive"),
+    ("successSoft", "successSoft", "soft fill of success"),
+    ("warningSoft", "warningSoft", "soft fill of warning"),
+    ("infoSoft", "infoSoft", "soft fill of info"),
+    ("destructiveSoft", "dangerSoft", "soft fill of destructive"),
+    ("sidebarSolid", "sidebarSolid", "the sidebar's fill with no translucency (opaque glass tier)"),
+    ("glassTint", "glassTint", "tint laid over the blurred backdrop of a Glass material"),
+    ("glassRim", "glassRim", "specular rim of a Glass pane, brightest along the top"),
+    ("glassRimSoft", "glassRimSoft", "the rim's base strength around the whole pane"),
+    ("glassHighlight", "glassHighlight", "inner top highlight of a Glass pane (fades downwards)"),
+    ("glassEdge", "glassEdge", "faint dark hairline just outside a Glass pane"),
+    ("glassSpecular", "glassSpecular", "specular highlight of the liquid material: the lit side of the rim"),
+    ("glassGlow", "glassGlow", "liquid material: the soft luminous band along the top / leading edge of the glass"),
+    ("glassInnerShadow", "glassInnerShadow", "liquid material: the soft inner shadow at the glass rim (its thickness)"),
+    ("glassPanel", "glassPanel", "liquid material: the fill over a floating glass panel (palette, toast), for legibility"),
+    ("glassLensTint", "glassLensTint", "LiquidGlass tint over a dark backdrop (adaptive: lightens dark content)"),
+    ("glassLensTintLight", "glassLensTintLight", "LiquidGlass tint over a light backdrop (adaptive: darkens it)"),
+    ("glassShadow", "glassShadow", "soft shadow a floating Glass pane casts on the content plane"),
+    ("glassLabel", "glassLabel", "primary label on glass: vibrant ink"),
+    ("glassLabelSecondary", "glassLabelSecondary", "secondary label / icon on glass"),
+    ("glassLabelFaint", "glassLabelFaint", "captions and counts on glass"),
+    ("glassHover", "glassHover", "hover veil on glass rows"),
+    ("glassSelected", "glassSelected", "selected row on glass: a translucent ink veil"),
+    ("sidebarDivider", "sidebarDivider", "the 1 px line between the sidebar and the content plane"),
+]
+# Over video the controls stay dark in both themes (video pixels are never themed): constants, not derived.
+MEDIA = {
+    "mediaInk": ("#fffafafa", "icons and text over video"),
+    "mediaInkMuted": ("#b8ffffff", "secondary text over video (time total, hints)"),
+    "mediaScrim": ("#a6000000", "strongest stop of the gradient behind controls over video"),
+    "mediaSurface": ("#eb18191c", "popups, menus and the OSD over video"),
+    "mediaHover": ("#1fffffff", "hover fill inside media popups and on media buttons"),
+    "mediaTrack": ("#40ffffff", "seek / volume track at rest over video"),
+    "mediaBuffered": ("#73ffffff", "buffered range on a seek bar over video"),
+}
+# Numbers the engine derives from radius / density / motion (Theme name, palette key)
+ENGINE_NUMBERS = ["radiusSm", "radiusMd", "radiusLg", "radiusXl", "radius2xl", "space1", "space2", "space3",
+                  "space4", "space5", "space6", "space8", "controlHeightSm", "controlHeight", "controlHeightLg",
+                  "rowHeight", "sidebarWidth", "contrast"]
+# Radius steps at radius = 50 (scaled linearly by radius / 50, so 0 is square and 100 doubles them)
+RADIUS = {"radiusSm": 6, "radiusMd": 8, "radiusLg": 10, "radiusXl": 12, "radius2xl": 16}
+# Density: spacing steps (4 px grid), control heights, nav row height and sidebar width
+DENSITY = {
+    "compact": {"space1": 4, "space2": 6, "space3": 10, "space4": 12, "space5": 16, "space6": 20, "space8": 28,
+                "controlHeightSm": 24, "controlHeight": 28, "controlHeightLg": 32, "rowHeight": 28,
+                "sidebarWidth": 224},
+    "standard": {"space1": 4, "space2": 8, "space3": 12, "space4": 16, "space5": 20, "space6": 24, "space8": 32,
+                 "controlHeightSm": 28, "controlHeight": 32, "controlHeightLg": 36, "rowHeight": 32,
+                 "sidebarWidth": 240},
+    "comfortable": {"space1": 6, "space2": 10, "space3": 14, "space4": 18, "space5": 24, "space6": 28,
+                    "space8": 36, "controlHeightSm": 32, "controlHeight": 36, "controlHeightLg": 40,
+                    "rowHeight": 36, "sidebarWidth": 256},
+}
+# Motion: fast (hover, press) / base (expand, switch) / slow (panel slide). reduced scales by 0.6; off is 0.
+# durRipple: press ripple expansion; durReveal: theme switch circular reveal (HX-UI palette switch ~500 ms)
+# spring motion tokens: settle (ms to within 1 %) and damping ratio (1 = no overshoot) for SpringValue, and the
+# matching SpringAnimation spring / damping for SpringBehavior. Under reduced motion settle is 0 (lands at once).
+SPRINGS = {
+    "springSnappy": (280, 0.72, 5.0, 0.42, "indicators, thumbs and knobs: quick with a hair of overshoot"),
+    "springSmooth": (420, 1.0, 3.2, 0.5, "panels and sizes: no overshoot"),
+    "springBouncy": (560, 0.45, 4.0, 0.22, "liquid material: a menu springing out, a lens landing, a droplet"),
+    "springGentle": (720, 0.85, 2.2, 0.38, "slow follows: a trailing blob, a water lens"),
+}
+MOTION = {"durFast": 120, "durBase": 200, "durSlow": 320, "durRipple": 420, "durReveal": 520, "reducedScale": 0.6}
+# Type scale in px (Codex: 14 px UI base, 20/600 section titles, 22/600 page titles).
+TYPE = {"fontCaption": 12, "fontSmall": 13, "fontBody": 14, "fontLarge": 15, "fontTitle": 20, "fontHeading": 22,
+        "fontStat": 24, "fontDisplay": 28}
+# Content column cap (px) for pages in the app shell
+LAYOUT = {"maxContentWidth": 820,
+          # sidebar rows (measured on Open Vetta): 31 px rows + 2 px gap = 33 px pitch, 16 px icon 12 px from the
+          # sidebar's edge, rows 5 px in from each side, child rows indented 24 px
+          "sidebarRowHeight": 31, "sidebarRowGap": 2, "sidebarIconSize": 16, "sidebarRowInset": 12,
+          "sidebarRowMargin": 5, "sidebarIndent": 24, "sidebarFooterHeight": 44}
+# Window chrome per `chrome` primitive (codex | vetta). The title bar is titleBarHeight + space2 tall (= the
+# sidebar's header). codex: 36 + 8 = 44 px, Codex's toolbar row (Windows shot at 1x: content pane top to the
+# toolbar's centre 22 px; macOS press shot 122 px at ~2.6-3x = 40-46 pt), window buttons at full ink, the
+# Local / Worktree / Cloud style mode switch without a track (segmentStyle plain). vetta: Open Vetta's 52 px bar
+# with the title 7 px down (centred 30 px down), quiet window buttons (55 % at rest), the tracked switch.
+CHROME = {"codex": {"titleBarHeight": 36, "titleContentOffset": 0, "windowButtonOpacity": 100, "segmentStyle": "plain"},
+          "vetta": {"titleBarHeight": 44, "titleContentOffset": 7, "windowButtonOpacity": 55, "segmentStyle": "track"}}
+# Chart effects (ChartEffects, every chart in src/qml): host-switchable defaults. Each chart also has its own switch.
+CHART_FX = {"chartCrosshair": ("true", "snapping crosshair + value pill on hover (axis charts: glides along the curve)"),
+            "chartReveal": ("true", "entry: a light band sweeps across and the marks ink in behind it (once, when shown)"),
+            "chartHoverGlow": ("true", "hover: light wakes in the marks near the pointer, fades on leave"),
+            "chartParticles": ("true", "data change: the marks scatter into particles and regroup as the new data")}
+
+# UI / code stacks (DESIGN.md revision): PingFang SC where the system has it (never bundled), then the open Source
+# Han / Noto CJK families (the AppImage bundles Noto Sans CJK SC). These replace the HX-UI web token stacks.
+UI_STACK = ["PingFang SC", "Source Han Sans SC", "Noto Sans CJK SC", "Noto Sans SC"]
+MONO_STACK = ["SF Mono", "JetBrains Mono", "Noto Sans Mono"]
+# Families tried after the UI stack when none of it is installed (Linux desktops).
 FONT_FALLBACK_SANS = ["Inter", "Noto Sans CJK SC", "Noto Sans SC", "Noto Sans", "Cantarell", "DejaVu Sans"]
 FONT_FALLBACK_MONO = ["Noto Sans Mono CJK SC", "Noto Sans Mono", "DejaVu Sans Mono"]
 # Appended (every installed one, in order) after the chosen sans / mono family, so text the Latin family lacks
@@ -93,42 +233,104 @@ def families(stack: str) -> list:
     return out
 
 
+def css_hex(css: str) -> str:
+    """CSS colour -> lowercase #rrggbb (primitives are opaque)."""
+    q = qt_color(css)
+    return "#" + q[-6:]
+
+
+def presets(tokens: dict) -> dict:
+    """Full primitives per preset and variant: BASE, then HX semantics from the tokens, then the preset's own."""
+    sem = {m: {"success": css_hex(tokens["colors"][m]["success"]), "warning": css_hex(tokens["colors"][m]["warning"]),
+               "danger": css_hex(tokens["colors"][m]["destructive"]), "info": css_hex(tokens["colors"][m]["info"])}
+           for m in ("dark", "light")}
+    out = {}
+    for name, variants in PRESETS.items():
+        out[name] = {}
+        for m in ("dark", "light"):
+            prim = json.loads(json.dumps(BASE_PRIMITIVES))
+            prim.update({k: v for k, v in PRESETS["HX"][m].items() if k in ("surface", "ink", "accent")})
+            prim["semantic"] = dict(sem[m])
+            for k, v in variants[m].items():
+                if k == "semantic":
+                    prim["semantic"].update(v)
+                elif k == "fonts":
+                    prim["fonts"].update(v)
+                else:
+                    prim[k] = v
+            out[name][m] = prim
+    return out
+
+
+def render_presets(tokens: dict) -> str:
+    tables = {"presets": presets(tokens), "order": list(PRESETS), "radius": RADIUS, "density": DENSITY,
+              "motion": MOTION, "chrome": CHROME}
+    body = json.dumps(tables, ensure_ascii=False, indent=1)
+    return "\n".join([
+        f"// GENERATED by tools/gen_theme.py from HX-UI tokens v{tokens.get('version', '?')}. Do not edit.",
+        "// Built-in theme presets (hxui-theme-v1 primitives per variant) and the radius / density / motion tables the",
+        "// engine derives numbers from (src/cpp/theme/themeengine.cpp).",
+        "#pragma once",
+        "",
+        "namespace hxui::tokens {",
+        f'inline constexpr const char *kThemeTables = R"json({body})json";',
+        "} // namespace hxui::tokens",
+        "",
+    ])
+
+
 def render_theme(tokens: dict, src_name: str) -> str:
-    dark, light = tokens["colors"]["dark"], tokens["colors"]["light"]
-    skins = {"default": tokens["colors"]}
-    skins.update({k: v for k, v in tokens.get("skins", {}).items()
+    dark = tokens["colors"]["dark"]
+    skins = {k: v for k, v in tokens.get("skins", {}).items()
              if all(v[m].get(x) == tokens["colors"][m].get(x) or x in ("brand", "chart-1", "brand-soft")
-                    for m in ("dark", "light") for x in v[m])})
+                    for m in ("dark", "light") for x in v[m])}
     L = [
         f"// GENERATED by tools/gen_theme.py from HX-UI tokens v{tokens.get('version', '?')} ({src_name}).",
-        "// Do not edit: change the tokens in HX-UI (or DERIVED/SPACING/TYPE in the script) and regenerate.",
+        "// Do not edit: change the tokens in HX-UI (or the tables in the script) and regenerate.",
         "//",
-        "// Theme: the one place components read colours, radii, spacing, type and motion from.",
-        "// Host apps set: mode (system | dark | light), skin (an HX-UI skin), brandOverride (own brand colour,",
-        "// e.g. pink for Studio; transparent = follow the skin) and reducedMotion (defaults to the desktop setting).",
+        "// Theme: the one place components read colours, radii, spacing, type and motion from. Every value is derived",
+        "// at runtime by HxThemeEngine from the active theme's primitives (surface, ink, accent, contrast, radius,",
+        "// density, motion, fonts, semantic colours), so editing a primitive or importing a theme restyles every",
+        "// component at once. Host apps set: mode (system | dark | light), skin (an HX-UI skin; default = the",
+        "// theme's accent), brandOverride (own brand colour; transparent = follow skin / accent) and reducedMotion",
+        "// (defaults to the desktop setting or the theme's motion: off). Theme.engine edits and shares themes.",
         "pragma Singleton",
         "import QtQuick",
         "",
         "QtObject {",
         '    property string mode: "system"',
         '    readonly property bool dark: mode === "dark" || (mode === "system" && Qt.styleHints.colorScheme !== Qt.ColorScheme.Light)',
-        f'    property string skin: "default" // one of: {", ".join(skins)}',
+        f'    property string skin: "default" // default (the theme accent) or one of: {", ".join(skins)}',
         '    property color brandOverride: "transparent"',
-        "    property bool reducedMotion: HxUtil.systemReducedMotion",
+        "    readonly property var engine: HxThemeEngine",
+        "    // the active variant's derived values (HxThemeEngine.darkPalette / lightPalette)",
+        "    readonly property var derived: dark ? HxThemeEngine.darkPalette : HxThemeEngine.lightPalette",
+        '    property bool reducedMotion: HxUtil.systemReducedMotion || derived.motion === "off"',
+        "    // clickable controls show the pointing hand when on (like macOS / Codex \"Use pointer cursors\"); off: the arrow",
+        "    property bool pointerCursors: false",
+        "    readonly property int clickCursor: pointerCursors ? Qt.PointingHandCursor : Qt.ArrowCursor",
+        "    readonly property string presetName: HxThemeEngine.presetName",
+        "    readonly property string motion: derived.motion // off | reduced | standard",
+        "    readonly property string density: derived.density // compact | standard | comfortable",
+        "    readonly property bool translucentSidebar: derived.translucentSidebar",
+        '    readonly property string material: derived.material // solid | frosted | liquid (glass material)',
         "",
-        "    // ---- HX-UI colour tokens ----",
+        "    // ---- HX-UI colour tokens (derived) ----",
     ]
     for key in dark:
-        if key not in light or key in ("brand", "brand-soft", "brand-foreground", "chart-1"):
+        if key in ("brand", "brand-soft", "brand-foreground", "chart-1"):
             continue
-        L.append(f'    readonly property color {camel(key)}: dark ? "{qt_color(dark[key])}" : "{qt_color(light[key])}"')
-    L += ["", "    // ---- brand: skin or host accent ----", "    readonly property var skins: ({"]
-    for i, (name, s) in enumerate(skins.items()):
+        if key not in TOKEN_MAP:
+            raise SystemExit(f"token {key!r} has no entry in TOKEN_MAP")
+        L.append(f"    readonly property color {camel(key)}: derived.{TOKEN_MAP[key]}")
+    L += ["", "    // ---- brand: the theme accent, an HX-UI skin or the host's colour ----",
+          "    readonly property var skins: ({"]
+    for i, (name, sk) in enumerate(skins.items()):
         comma = "," if i < len(skins) - 1 else ""
-        L.append(f'        "{name}": ["{qt_color(s["dark"]["brand"])}", "{qt_color(s["light"]["brand"])}"]{comma}')
+        L.append(f'        "{name}": ["{qt_color(sk["dark"]["brand"])}", "{qt_color(sk["light"]["brand"])}"]{comma}')
     L += [
         "    })",
-        f'    readonly property color skinBrand: (skins[skin] || skins["default"])[dark ? 0 : 1]',
+        "    readonly property color skinBrand: skins[skin] !== undefined ? skins[skin][dark ? 0 : 1] : derived.accent",
         "    readonly property color brand: brandOverride.a > 0 ? brandOverride : skinBrand",
         "    readonly property color brandSoft: Qt.rgba(brand.r, brand.g, brand.b, dark ? 0.16 : 0.12)",
         "    readonly property color brandHover: dark ? Qt.lighter(brand, 1.08) : Qt.darker(brand, 1.08)",
@@ -140,46 +342,80 @@ def render_theme(tokens: dict, src_name: str) -> str:
         "",
         "    // ---- derived for the desktop (not HX-UI tokens) ----",
     ]
-    for key, (d, l, why) in DERIVED.items():
-        L.append(f'    readonly property color {key}: dark ? "{d}" : "{l}" // {why}')
-    L += [
-        "    readonly property color successSoft: Qt.rgba(success.r, success.g, success.b, 0.14)",
-        "    readonly property color warningSoft: Qt.rgba(warning.r, warning.g, warning.b, 0.14)",
-        "    readonly property color infoSoft: Qt.rgba(info.r, info.g, info.b, 0.14)",
-        "    readonly property color destructiveSoft: Qt.rgba(destructive.r, destructive.g, destructive.b, 0.14)",
-        "",
-        "    // ---- radius (HX-UI) ----",
-    ]
-    for key, v in tokens["radius"].items():
-        L.append(f"    readonly property int radius{key[:1].upper() + key[1:]}: {v}")
+    for key, src, why in ENGINE_DERIVED:
+        L.append(f"    readonly property color {key}: derived.{src} // {why}")
+    for key, (v, why) in MEDIA.items():
+        L.append(f'    readonly property color {key}: "{v}" // {why}')
+    L += ["", "    // ---- radius / spacing / control sizes (derived from the radius and density primitives) ----"]
+    for key in ENGINE_NUMBERS:
+        L.append(f"    readonly property int {key}: derived.{key}")
     L.append("    readonly property int radiusFull: 9999")
-    L += ["", "    // ---- spacing (derived, 4 px grid) ----"]
-    L += [f"    readonly property int {k}: {v}" for k, v in SPACING.items()]
-    L += ["", "    // ---- type scale in px (derived) ----"]
+    L += ["", "    // ---- layout ----"]
+    L += [f"    readonly property int {k}: {v}" for k, v in LAYOUT.items()]
+    L += ["", "    // ---- window chrome (the chrome primitive: codex | vetta; CHROME in tools/gen_theme.py) ----",
+          '    readonly property string chrome: derived.chrome',
+          "    readonly property int titleBarHeight: derived.titleBarHeight // + space2 = the title bar / sidebar header",
+          "    readonly property int titleContentOffset: derived.titleContentOffset // title + actions pushed down the bar",
+          "    readonly property real windowButtonOpacity: derived.windowButtonOpacity / 100 // window buttons at rest",
+          '    readonly property string segmentStyle: derived.segmentStyle // mode switches: plain (no track) | track',
+          "    // the composer: white on white in Codex light, one step off the page otherwise",
+          '    readonly property color composerFill: derived.chrome === "codex" && !dark ? surface : card',
+          "    // ---- chart effects (ChartEffects): the host may turn each off for every chart ----"]
+    L += [f"    property bool {k}: {v} // {why}" for k, (v, why) in CHART_FX.items()]
+    L += ["", "    // ---- type scale in px ----"]
     L += [f"    readonly property int {k}: {v}" for k, v in TYPE.items()]
     L += [
-        "    // resolved by hxui::init() from the token stack; empty = application default font",
-        "    property string fontSans: Qt.application.font.family",
-        "    property string fontMono: HxUtil.monoFamily",
+        "    // the theme's fonts.ui / fonts.mono, else what hxui::init() resolved from the token stack",
+        '    property string fontSans: derived.fontUi !== "" ? derived.fontUi : Qt.application.font.family',
+        '    property string fontMono: derived.fontMono !== "" ? derived.fontMono : HxUtil.monoFamily',
+        "    // Text.RenderType the library uses (HxUtil.textRenderType; hxui::init() makes it the window default too)",
+        "    readonly property int textRenderType: HxUtil.textRenderType",
         "",
-        "    // ---- motion (HX-UI); 0 under reduced motion so every Behavior lands on its end state at once ----",
+        "    // ---- crispness: one device pixel in logical units, for dividers and outer borders ----",
+        "    // pixelRatio follows the primary screen; a window on another screen may set it from Screen.devicePixelRatio.",
+        "    property real pixelRatio: Qt.application.screens.length > 0 ? Qt.application.screens[0].devicePixelRatio : 1",
+        "    readonly property real hairline: 1 / Math.max(1, pixelRatio)",
+        "    // snap a logical coordinate to the device pixel grid (x: Theme.snap(...)), so a hairline lands on one row",
+        "    function snap(v) { return Math.round(v * pixelRatio) / pixelRatio }",
+        "",
+        "    // ---- motion (motion primitive); 0 under reduced motion so every Behavior lands on its end state ----",
     ]
-    for key, v in tokens["motion"]["duration"].items():
-        L.append(f"    readonly property int dur{key[:1].upper() + key[1:]}: reducedMotion ? 0 : {v}")
+    for key in ("durFast", "durBase", "durSlow", "durRipple", "durReveal"):
+        L.append(f"    readonly property int {key}: reducedMotion ? 0 : derived.{key}")
+    for key, (settle, ratio, spr, damp, why) in SPRINGS.items():
+        L.append(f"    // {why}")
+        L.append(f"    readonly property var {key}: ({{ settle: reducedMotion ? 0 : {settle}, ratio: {ratio}, "
+                 f"spring: {spr}, damping: {damp} }})")
+    L.append("    // the one fade kept under reduced motion: a large change (theme switch) cross-fades instead of cutting")
+    L.append("    readonly property int durCrossFade: 150")
     for key, v in tokens["motion"]["easing"].items():
         # QML BezierSpline wants the curve's control points followed by its end point (1, 1)
         L.append(f"    readonly property var ease{camel('-' + key)}: [{', '.join(str(x) for x in v)}, 1, 1]")
+    L.append("    readonly property var easeOutCubic: [0.33, 1, 0.68, 1, 1, 1]")
+    L += [
+        "",
+        "    // ---- effects: opt-in shader / glass / motion primitives (GlassLens, PrismEdge, MergeGroup, Distortion) ----",
+        "    // Off under solid / frosted (Codex-flat); the liquid material turns them on. Hosts may set each one.",
+        '    property bool liquidFx: material === "liquid" && translucentSidebar',
+        "    // press feedback of Ripple: ink (a soft disc) | distort (a refracting wave whose strength follows the press)",
+        '    property string rippleStyle: liquidFx ? "distort" : "ink"',
+        "    property bool lensFx: liquidFx  // selection thumbs / knobs become magnifying glass lenses",
+        "    property bool prismFx: liquidFx // chromatic (RGB-split) rims on selected thumbs",
+        "    property bool mergeFx: liquidFx // sibling capsules blend (SDF smooth union) while they move",
+        ]
+    L.append("    // popup enter / exit for Dialog and CommandPalette without their own `motion`: scale | expand | genie")
+    L.append('    property string popupMotion: "scale"')
     L += ["}", ""]
     return "\n".join(L)
 
 
 def render_fonts(tokens: dict) -> str:
-    sans = families(tokens["font"]["sans"]) + FONT_FALLBACK_SANS
-    mono = families(tokens["font"]["mono"]) + FONT_FALLBACK_MONO
+    sans = UI_STACK + FONT_FALLBACK_SANS
+    mono = MONO_STACK + FONT_FALLBACK_MONO
     q = lambda xs: ", ".join(f'"{x}"' for x in dict.fromkeys(xs))
     return "\n".join([
         f"// GENERATED by tools/gen_theme.py from HX-UI tokens v{tokens.get('version', '?')}. Do not edit.",
-        "// Font stacks: the HX-UI token stack first, then common Linux families. hxui::init() picks the first installed",
+        "// Font stacks: PingFang SC / Source Han / Noto CJK first, then common Linux families. hxui::init() picks the first installed",
         "// and appends every installed fallback family (CJK, scripts, emoji, symbols) after it (src/cpp/fonts.cpp).",
         "#pragma once",
         "",
@@ -206,7 +442,8 @@ def main() -> int:
     if tokens.get("$schema") != "hx-ui-tokens/1":
         print(f"unexpected schema {tokens.get('$schema')!r}", file=sys.stderr)
         return 2
-    files = {"Theme.qml": render_theme(tokens, src.name), "theme_fonts.h": render_fonts(tokens)}
+    files = {"Theme.qml": render_theme(tokens, src.name), "theme_fonts.h": render_fonts(tokens),
+             "theme_presets.h": render_presets(tokens)}
     stale = []
     for name, text in files.items():
         path = out / name

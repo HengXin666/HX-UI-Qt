@@ -1,4 +1,5 @@
 // Banner: inline message across a page or card. tone: info | success | warning | error.
+// A quiet neutral fill (no tinted box, no border); only the small leading icon carries the tone.
 //   Banner { tone: "warning"; title: "订阅即将过期"; text: "还剩 3 天"; actionText: "续费"; dismissible: true }
 // Dismissing collapses it with a fade (instant under reduced motion) and emits dismissed().
 import QtQuick
@@ -16,7 +17,7 @@ Rectangle {
     signal dismissed()
 
     readonly property color toneColor: tone === "success" ? Theme.success : tone === "warning" ? Theme.warning
-                                     : tone === "error" ? Theme.destructive : Theme.info
+                                     : tone === "error" ? Theme.destructive : Theme.textSecondary
     readonly property string toneIcon: tone === "success" ? "circle-check" : tone === "warning" ? "triangle-alert"
                                      : tone === "error" ? "circle-x" : "info"
 
@@ -27,8 +28,7 @@ Rectangle {
     opacity: shown ? 1 : 0
     clip: true
     radius: Theme.radiusLg
-    color: Qt.rgba(toneColor.r, toneColor.g, toneColor.b, Theme.dark ? 0.1 : 0.08)
-    border.color: Qt.rgba(toneColor.r, toneColor.g, toneColor.b, 0.32)
+    color: Theme.muted
     Behavior on implicitHeight { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
     Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
 
@@ -40,23 +40,23 @@ Rectangle {
         anchors.margins: Theme.space3
         anchors.leftMargin: Theme.space4
         spacing: Theme.space3
-        Icon { name: root.toneIcon; size: 16; color: root.toneColor; Layout.alignment: Qt.AlignTop; Layout.topMargin: 1 }
+        Icon { name: root.toneIcon; size: 15; color: root.toneColor; Layout.alignment: Qt.AlignTop; Layout.topMargin: 1 }
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 2
             Text {
                 visible: text.length > 0
                 text: root.title
-                color: Theme.foreground
+                color: Theme.textPrimary
                 font.pixelSize: Theme.fontBody
-                font.weight: Font.DemiBold
+                font.weight: Font.Medium
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
             }
             Text {
                 visible: text.length > 0
                 text: root.text
-                color: Theme.mutedForeground
+                color: Theme.textSecondary
                 font.pixelSize: Theme.fontSmall
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap

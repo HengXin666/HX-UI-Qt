@@ -1,9 +1,14 @@
 // Button: text button with optional leading icon.
-//   kind: primary (brand fill) | secondary (neutral fill + border) | ghost (no fill) | soft (brand tint)
-//         | danger (destructive fill) | outline (border only)
-//   size: "sm" 28 px | "md" 32 px | "lg" 36 px;  loading swaps the icon for a spinner (gate clicks yourself)
+//   kind: primary (ink fill, surface text: the one main action) | secondary (quiet neutral fill, no border)
+//         | ghost (no fill until hover) | soft (accent tint) | outline (hairline only)
+//         | danger (danger text on a quiet fill) | destructive (solid danger: only for the confirm of a delete)
+//   size: "sm" | "md" | "lg" (Theme.controlHeightSm / controlHeight / controlHeightLg, density driven)
+//   loading swaps the icon for a spinner (gate clicks yourself)
 //   Button { kind: "primary"; iconName: "download"; text: "下载并安装"; onClicked: ... }
-// Keyboard: Tab focus, Space / Enter activate, focus ring on visual focus.
+// Keyboard: Tab focus, Space / Enter activate, focus ring on visual focus. Pressing scales it to 0.97.
+// level (0-1, default -1 = off): the button swells and glows with it (Reactive: spring-smoothed scale, a glow in
+// Theme.brand and, on GPU, a bulge of its face), e.g. a record button on a microphone or HxAudioAnalyzer level:
+//   Button { kind: "primary"; text: "录音"; level: analyzer.rms * 1.6 }
 import QtQuick
 import QtQuick.Controls.Basic as B
 import QtQuick.Layouts
@@ -14,44 +19,71 @@ B.AbstractButton {
     property string size: "md"
     property string iconName: ""
     property string tip: ""
+    property real level: -1
     property bool loading: false
 
-    readonly property int h: size === "sm" ? 28 : size === "lg" ? 36 : 32
-    readonly property bool solid: kind === "primary" || kind === "danger"
-    readonly property color ink: kind === "primary" ? Theme.brandForeground
-        : kind === "danger" ? Theme.onSolid
-        : kind === "soft" ? Theme.brand
-        : kind === "ghost" && !hovered ? Theme.mutedForeground
-        : Theme.foreground
-    readonly property color fill: kind === "primary" ? (hovered ? Theme.brandHover : Theme.brand)
-        : kind === "danger" ? (hovered ? Qt.darker(Theme.destructive, 1.08) : Theme.destructive)
-        : kind === "soft" ? (hovered ? Qt.rgba(Theme.brand.r, Theme.brand.g, Theme.brand.b, 0.24) : Theme.brandSoft)
-        : kind === "secondary" ? Theme.secondary
+    readonly property int h: size === "sm" ? Theme.controlHeightSm : size === "lg" ? Theme.controlHeightLg : Theme.controlHeight
+    readonly property bool solid: kind === "primary" || kind === "destructive"
+    readonly property color ink: kind === "primary" ? Theme.primaryForeground
+        : kind === "destructive" ? Theme.onSolid
+        : kind === "danger" ? Theme.destructive
+        : kind === "soft" ? Theme.link
+        : kind === "ghost" && !hovered ? Theme.textSecondary
+        : Theme.textPrimary
+    readonly property color fill: kind === "primary" ? Theme.primary
+        : kind === "destructive" ? Theme.destructive
+        : kind === "soft" ? Theme.accentSoft
+        : kind === "secondary" ? Theme.muted
+        : kind === "danger" ? (hovered ? Theme.destructiveSoft : Theme.muted)
         : "transparent"
 
     implicitHeight: h
-    implicitWidth: text.length ? row.implicitWidth + (size === "sm" ? 20 : size === "lg" ? 32 : 26) : h
+    implicitWidth: text.length ? row.implicitWidth + (size === "sm" ? 20 : size === "lg" ? 28 : 24) : h
     focusPolicy: Qt.StrongFocus
     hoverEnabled: true
-    opacity: enabled ? 1 : 0.45
+    opacity: enabled ? 1 : 0.4
     font.pixelSize: size === "sm" ? Theme.fontSmall : Theme.fontBody
     font.weight: Font.Medium
     Accessible.name: text.length ? text : tip
+    scale: (pressed ? 0.97 : 1) * (reactor.item ? reactor.item.scaleFactor : 1)
+    // press spring (HX-UI-KT hxPress): in quickly, out on a spring that settles with a hair of overshoot
+    Behavior on scale {
+        enabled: root.level < 0 // a bound level moves the scale every frame on its own spring
+        NumberAnimation {
+            duration: root.pressed ? Theme.durFast * 0.67 : Theme.durBase
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: root.pressed ? Theme.easeOutCubic : Theme.easeSpring
+        }
+    }
 
     background: Rectangle {
         radius: Theme.radiusMd
         color: root.fill
-        border.width: root.kind === "secondary" || root.kind === "outline" ? 1 : 0
+        border.width: root.kind === "outline" ? 1 : 0
         border.color: root.hovered ? Theme.borderStrong : Theme.border
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
-        // neutral press darkening for every kind
+        // hover / press veil: ink over neutral kinds, a light veil over the solid fills
         Rectangle {
             anchors.fill: parent
             radius: parent.radius
-            color: root.kind === "ghost" || root.kind === "outline" || root.kind === "secondary"
-                   ? (root.pressed ? Theme.pressed : root.hovered ? Theme.hover : "transparent")
-                   : (root.pressed ? Theme.pressed : "transparent")
+            readonly property color veil: root.solid ? Theme.primaryForeground : Theme.textPrimary
+            color: Qt.rgba(veil.r, veil.g, veil.b, root.pressed ? (root.solid ? 0.16 : 0.08) : root.hovered ? (root.solid ? 0.10 : 0.05) : 0)
+            visible: root.kind !== "danger" && root.kind !== "soft" || root.pressed
             Behavior on color { ColorAnimation { duration: Theme.durFast } }
+        }
+        Ripple {
+            anchors.fill: parent
+            radius: parent.radius
+            control: root
+            color: root.solid ? Theme.primaryForeground : root.kind === "danger" ? Theme.destructive : root.ink
+            strength: root.solid ? 0.18 : 0.16
+        }
+        Loader { // audio-reactive swell and glow, only while a level is bound
+            id: reactor
+            anchors.fill: parent
+            z: -1
+            active: root.level >= 0
+            sourceComponent: Reactive { target: root; applyScale: false; level: Math.max(0, root.level); radius: Theme.radiusMd }
         }
         FocusRing { shown: root.visualFocus; radius: Theme.radiusMd + 3 }
     }
@@ -67,10 +99,12 @@ B.AbstractButton {
             Icon {
                 visible: root.iconName !== "" && !root.loading
                 name: root.iconName
-                size: root.size === "sm" ? 14 : 16
+                size: root.size === "sm" ? 14 : 15
                 color: root.ink
+                alignText: btnLabel
             }
             Text {
+                id: btnLabel
                 visible: root.text.length > 0
                 text: root.text
                 font: root.font
@@ -80,4 +114,5 @@ B.AbstractButton {
         }
     }
     Tooltip { text: root.tip; shown: root.hovered && root.tip.length > 0 }
+    HoverHandler { cursorShape: Theme.clickCursor } // the pointing hand when Theme.pointerCursors is on
 }

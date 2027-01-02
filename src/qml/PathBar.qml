@@ -18,8 +18,10 @@ Item {
     property string placeholder: qsTr("输入路径, 回车前往")
     readonly property bool editing: field.visible
     signal activated(string path)
+    property var contextMenu: null // a Menu on a right click on a segment; contextPath is that segment's path
+    property string contextPath: ""
 
-    implicitHeight: 32
+    implicitHeight: Theme.controlHeight
     implicitWidth: 320
     activeFocusOnTab: true
     Keys.onReturnPressed: edit()
@@ -53,9 +55,10 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Theme.radiusMd
-        color: Theme.dark ? Theme.muted : Theme.card
-        border.width: 1
-        border.color: field.activeFocus || root.activeFocus ? Theme.ring : Theme.input
+        color: field.visible ? Theme.background : Theme.muted
+        border.width: Theme.hairline
+        border.color: field.activeFocus || root.activeFocus ? Theme.focusRing : "transparent"
+        Behavior on color { ColorAnimation { duration: Theme.durFast } }
         Behavior on border.color { ColorAnimation { duration: Theme.durFast } }
     }
 
@@ -97,13 +100,15 @@ Item {
                     }
                     B.AbstractButton {
                         id: btn
-                        height: 26
+                        height: Theme.controlHeight - 6
                         anchors.verticalCenter: parent.verticalCenter
                         leftPadding: 6
                         rightPadding: 6
                         focusPolicy: Qt.NoFocus
                         onClicked: if (!crumb.last) root.activated(crumb.modelData)
+                        ContextMenuArea { anchors.fill: parent; menu: root.contextMenu; onOpening: root.contextPath = crumb.modelData }
                         background: Rectangle {
+                            Ripple { anchors.fill: parent; radius: parent.radius; control: btn }
                             radius: Theme.radiusSm
                             color: btn.pressed ? Theme.pressed : btn.hovered ? Theme.hover : "transparent"
                             Behavior on color { ColorAnimation { duration: Theme.durFast } }
@@ -116,8 +121,10 @@ Item {
                                 size: 14
                                 color: Theme.mutedForeground
                                 anchors.verticalCenter: parent.verticalCenter
+                                alignText: segLabel
                             }
                             Text {
+                                id: segLabel
                                 text: crumb.index === 0 && root.rootLabel !== "" ? root.rootLabel
                                       : (root.lastPart(crumb.modelData) || "/")
                                 visible: text !== "/" || crumb.index !== 0 || root.rootIcon === ""
@@ -143,7 +150,7 @@ Item {
         font.pixelSize: Theme.fontBody
         font.family: Theme.fontMono
         color: Theme.foreground
-        selectionColor: Theme.brandSoft
+        selectionColor: Theme.accentSoft
         selectedTextColor: Theme.foreground
         placeholderText: root.placeholder
         placeholderTextColor: Theme.textFaint
@@ -183,6 +190,7 @@ Item {
             model: []
             currentIndex: -1
             boundsBehavior: Flickable.StopAtBounds
+            HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
             delegate: B.ItemDelegate {
                 id: opt
                 required property string modelData
@@ -194,7 +202,7 @@ Item {
                 onClicked: { field.text = modelData + "/"; field.forceActiveFocus(); root.refreshCompletions(); }
                 background: Rectangle {
                     radius: Theme.radiusSm
-                    color: opt.highlighted ? Theme.brandSoft : opt.hovered ? Theme.popoverHover : "transparent"
+                    color: opt.highlighted ? Theme.selected : opt.hovered ? Theme.popoverHover : "transparent"
                 }
                 contentItem: Text {
                     text: opt.modelData

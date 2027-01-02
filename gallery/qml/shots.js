@@ -1,0 +1,67 @@
+// Gallery screenshot extras: a page (`on`, its file key), the state prepareShot() sets up (`extra`), the shot's
+// file suffix and an optional wait in ms. Main.qml's shotList() numbers them after the pages, so a new page never
+// collides with an extra.
+//   import "shots.js" as Shots
+//   Shots.extras.forEach(e => ...)
+.pragma library
+
+var extras = [
+    { on: "feedback", extra: "dialog", file: "dialog" }, { on: "data", extra: "menu", file: "menu" },
+    { on: "feedback", extra: "toasts", file: "toasts", wait: 700 }, { on: "controls", extra: "pink", file: "host-brand" },
+    { on: "overview", extra: "chartHover", file: "chart-hover" }, { on: "brands", extra: "wall", file: "brand-wall" },
+    { on: "topology", extra: "pin", file: "topology-hover" }, { on: "topology", extra: "fold", file: "topology-fold" },
+    { on: "data", extra: "collapsed", file: "sidebar-collapsed" },
+    { on: "player", extra: "tracks", file: "player-tracks", wait: 600 },
+    { on: "island", extra: "menu", file: "island-menu" },
+    { on: "notices", extra: "notices", file: "notices-live", wait: 600 },
+    { on: "player", extra: "barPopup", file: "player-bar-episodes", wait: 600 },
+    { on: "island", extra: "lyrics", file: "island-lyrics", wait: 600 },
+    { on: "checks", extra: "flow", file: "checks-flowing", wait: 400 },
+    { on: "preview", extra: "preview", file: "preview-open", wait: 500 },
+    { on: "files", extra: "menu", file: "files-menu", wait: 300 },
+    { on: "files", extra: "rename", file: "files-rename" },
+    { on: "viewer", extra: "rename", file: "viewer-rename", wait: 400 },
+    { on: "files", extra: "openWith", file: "files-open-with", wait: 500 },
+    { on: "viewer", extra: "check", file: "viewer-check", wait: 400 },
+    { on: "update", extra: "compare", file: "update-compare", wait: 400 },
+    { on: "shell", extra: "workbench", file: "shell-workbench" },
+    { on: "shell", extra: "palette", file: "shell-palette", wait: 300 },
+    { on: "appearance", extra: "preset", file: "appearance-graphite" },
+    { on: "appearance", extra: "compact", file: "appearance-compact" },
+    { on: "layout", extra: "translucent", file: "layout-translucent" },
+    { on: "palette", extra: "paletteQuery", file: "palette-query", wait: 300 },
+    { on: "palette", extra: "paletteFiles", file: "palette-files", wait: 300 },
+    { on: "inspector", extra: "inspectorFold", file: "inspector-fold" },
+    { on: "settings", extra: "search", file: "settings-search" },
+    { on: "settings", extra: "narrow", file: "settings-column", wait: 500 },
+    { on: "appearance", extra: "picker", file: "appearance-picker", wait: 400 },
+    { on: "appearance", extra: "editOther", file: "appearance-edit-other" },
+    { on: "shell", extra: "shellDemos", file: "shell-demos", wait: 300 },
+    { on: "shell", extra: "classic", file: "shell-classic" },
+    { on: "overview", extra: "classic", file: "overview-classic" },
+    { on: "shell", extra: "opaque", file: "shell-opaque" },
+    { on: "shell", extra: "frosted", file: "shell-frosted" },
+    { on: "shell", extra: "liquid", file: "shell-liquid" },
+    { on: "liquid", extra: "lens", file: "liquid-lens" },
+    { on: "liquid", extra: "liquid", file: "liquid-material" },
+    { on: "feedback", extra: "sideToasts", file: "feedback-side-toasts", wait: 900 },
+    { on: "feedback", extra: "ctxMenu", file: "feedback-context-menu", wait: 400 },
+    { on: "charts", extra: "chartHover", file: "charts-hover" },
+    { on: "charts", extra: "scroll1", file: "charts-2" }, { on: "charts", extra: "scroll2", file: "charts-3" },
+    { on: "charts", extra: "scroll3", file: "charts-4" }, { on: "charts", extra: "scroll9", file: "charts-5" },
+    // Frosted vs Liquid on a page with a toolbar (title actions, composer), the segmented controls, the palette and toasts
+    { on: "replica", extra: "frosted", file: "replica-frosted" }, { on: "replica", extra: "liquid", file: "replica-liquid" },
+    { on: "controls", extra: "frosted", file: "controls-frosted" }, { on: "controls", extra: "liquid", file: "controls-liquid" },
+    { on: "shell", extra: "liquidPalette", file: "shell-palette-liquid", wait: 300 },
+    { on: "feedback", extra: "liquidToasts", file: "toasts-liquid", wait: 700 },
+    // the HX preset (Codex's default theme) on the toolbar page and the controls: tools/compare_codex.py measures them
+    { on: "replica", extra: "codex", file: "replica-codex" }, { on: "controls", extra: "codex", file: "controls-codex" },
+    // 特效: effects off (Codex-flat), a held button group / half-full hold button / water drops, and under Liquid Glass
+    { on: "effects", extra: "fxFlat", file: "effects-flat" }, { on: "effects", extra: "fxHold", file: "effects-held" },
+    { on: "effects", extra: "fxLiquid", file: "effects-liquid" },
+    { on: "effects", extra: "scroll1", file: "effects-2" }, { on: "effects", extra: "scroll2", file: "effects-3" },
+    // 交互过渡 with everything open: a submenu level, the search panel, the pill's chart, the toast list
+    { on: "motion", extra: "motionOpen", file: "motion-open", wait: 900 },
+    { on: "motion", extra: "motionOpen1", file: "motion-open-2", wait: 900 },
+    { on: "motion", extra: "motionOpen2", file: "motion-open-3", wait: 900 }
+];

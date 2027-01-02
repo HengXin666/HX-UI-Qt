@@ -1,4 +1,5 @@
-# Build HX-UI-Qt with Qt 6.8, run the Qt Test suite, and render the gallery screenshots under Xvfb.
+# Build HX-UI-Qt with Qt 6.8, run the Qt Test suite, and render the gallery screenshots under Xvfb; package the
+# gallery as an x86_64 AppImage (artifact hxui-gallery-appimage) so anyone can try every component.
 name: ci
 
 on:
@@ -28,6 +29,7 @@ jobs:
         uses: jurplel/install-qt-action@v4
         with:
           version: "6.8.3"
+          modules: qtshadertools qtmultimedia
           cache: true
 
       - name: Configure
@@ -80,3 +82,84 @@ jobs:
           cmake -S tests/consumer-core -B build-consumer -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build build-consumer
           build-consumer/consumer-core
+
+  # hxui-gallery as a self-contained x86_64 AppImage (linuxdeploy + linuxdeploy-plugin-qt). Built on 22.04 so the
+  # AppImage runs on older distributions too. Artifact: hxui-gallery-appimage
+  appimage:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build patchelf file desktop-file-utils libsqlite3-dev libgl1-mesa-dev libegl1-mesa-dev \
+            libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \
+            libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libwayland-cursor0 libwayland-egl1 \
+            xvfb xauth libgl1-mesa-dri fonts-noto-cjk
+
+      - name: Qt 6.8
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.3"
+          modules: qtshadertools qtmultimedia
+          cache: true
+
+      - name: Build the gallery
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DHXUI_BUILD_TESTS=OFF
+          cmake --build build --target hxui-gallery
+
+      - name: linuxdeploy
+        run: |
+          base=https://github.com/linuxdeploy
+          wget -q "$base/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage"
+          wget -q "$base/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage"
+          chmod +x linuxdeploy-x86_64.AppImage linuxdeploy-plugin-qt-x86_64.AppImage
+
+      - name: Package AppImage
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1" # no FUSE on the runner
+          QMAKE: ${{ env.QT_ROOT_DIR }}/bin/qmake
+          # QML imports are scanned from the sources (HxUi and the gallery are compiled into the binary)
+          QML_SOURCES_PATHS: ${{ github.workspace }}/gallery/qml:${{ github.workspace }}/src/qml:${{ github.workspace }}/src/generated
+          OUTPUT: hxui-gallery-x86_64.AppImage
+        run: |
+          export LD_LIBRARY_PATH="$QT_ROOT_DIR/lib:$LD_LIBRARY_PATH"
+          # xcb is deployed by default; add Wayland and offscreen when this Qt ships them
+          extra=""
+          for p in libqwayland-egl.so libqwayland-generic.so libqoffscreen.so; do
+            [ -f "$QT_ROOT_DIR/plugins/platforms/$p" ] && extra="$extra${extra:+;}$p"
+          done
+          export EXTRA_PLATFORM_PLUGINS="$extra"
+          [ -d "$QT_ROOT_DIR/plugins/wayland-shell-integration" ] && export EXTRA_QT_MODULES="waylandcompositor"
+          echo "platform plugins: xcb;$EXTRA_PLATFORM_PLUGINS  modules: ${EXTRA_QT_MODULES:-}"
+          cp gallery/assets/hx-pxy.png hxui-gallery.png
+          # UI font: Noto Sans CJK SC (regular + bold) inside the AppImage; hxui::init() loads it from
+          # usr/share/fonts/hxui when the machine has no CJK family of its own (PingFang is never bundled)
+          mkdir -p AppDir/usr/share/fonts/hxui
+          cp /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc /usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc \
+            AppDir/usr/share/fonts/hxui/
+          ./linuxdeploy-x86_64.AppImage --appdir AppDir \
+            --executable build/gallery/hxui-gallery \
+            --desktop-file packaging/hxui-gallery.desktop \
+            --icon-file hxui-gallery.png \
+            --plugin qt --output appimage
+          ls -l hxui-gallery-x86_64.AppImage
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hxui-gallery-appimage
+          path: hxui-gallery-x86_64.AppImage
+          if-no-files-found: error
+
+      # the packaged app starts and renders a few pages from its own bundled Qt and QML modules
+      - name: Smoke test
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: |
+          chmod +x hxui-gallery-x86_64.AppImage
+          timeout 900 xvfb-run -a -s "-screen 0 1600x1000x24" \
+            ./hxui-gallery-x86_64.AppImage --screenshot-dir appimage-shots --screenshot-all
+          ls appimage-shots | wc -l

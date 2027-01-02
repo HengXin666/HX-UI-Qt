@@ -8,7 +8,7 @@ import "demo.js" as Demo
 Page {
     id: page
     title: "桌面"
-    subtitle: "托盘网速指示, 悬浮网速条, 字体回退"
+    subtitle: "托盘网速、悬浮网速条、字体回退。"
 
     readonly property var samples: [
         { tag: "busy", up: 1.3e6, down: 3.9e7, state: "busy", note: "↑ 1.2 MB/s ↓ 37 MB/s" },
@@ -21,7 +21,7 @@ Page {
     property var ups: Demo.series(7, 60, 6e5, 4e5, 0, 2e6)
     property var downs: Demo.series(11, 60, 5e6, 3e6, 0, 1.2e7)
 
-    Section {
+    Demo {
         name: "TrayIndicator"
         note: "托盘图标: 左列上传 (箭头朝上), 右列下载 (箭头朝下), 点亮的格数是对数刻度的速率档位 (1 KB, 64 KB, 1 MB, 10 MB); 数字放在提示与菜单头"
         Repeater {
@@ -80,7 +80,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         name: "SpeedBar / SpeedBarContent"
         note: "置顶无边框的悬浮网速窗 (可拖动, 记住位置, 可鼠标穿透, 可调透明度); 这里画它的内容"
         Flow {
@@ -109,7 +109,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         name: "字体回退"
         note: "hxui::init() 把已装的中日韩, 泰文, 彩色 emoji 与符号字体登记为每个书写系统的回退; 下面每行都不应出现豆腐块"
         Repeater {

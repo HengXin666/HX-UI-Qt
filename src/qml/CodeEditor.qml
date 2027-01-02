@@ -8,6 +8,7 @@ import QtQuick.Layouts
 
 Rectangle {
     id: root
+    property var contextMenu: null // replaces the built-in 剪切 / 复制 / 粘贴 / 全选 menu
     property alias text: area.text
     property alias readOnly: area.readOnly
     property alias placeholderText: area.placeholderText
@@ -21,8 +22,9 @@ Rectangle {
     implicitWidth: 480
     implicitHeight: 260
     radius: Theme.radiusLg
-    color: Theme.dark ? Theme.background : Theme.muted
-    border.color: area.activeFocus ? Theme.ring : Theme.border
+    color: Theme.card // Codex code block: card fill, a hairline edge; focus turns the edge to the accent
+    border.width: area.activeFocus ? 1 : Theme.hairline
+    border.color: area.activeFocus ? Theme.focusRing : Theme.border
     clip: true
     Behavior on border.color { ColorAnimation { duration: Theme.durFast } }
 
@@ -64,7 +66,7 @@ Rectangle {
                     lineHeightMode: Text.FixedHeight
                     lineHeight: root.lineH
                 }
-                Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.border }
+                Rectangle { anchors.right: parent.right; width: Theme.hairline; height: parent.height; color: Theme.divider }
             }
             Flickable {
                 id: flick
@@ -72,6 +74,7 @@ Rectangle {
                 Layout.fillHeight: true
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
+                HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
                 contentWidth: Math.max(width, area.implicitWidth)
                 contentHeight: Math.max(height, area.implicitHeight)
                 B.ScrollBar.vertical: ScrollBar {}
@@ -105,6 +108,7 @@ Rectangle {
                     topPadding: 8
                     bottomPadding: 8
                     background: null
+                    ContextMenuArea { anchors.fill: parent; textTarget: area; menu: root.contextMenu }
                     Keys.onTabPressed: event => {
                         if (readOnly) { event.accepted = false; return; }
                         insert(cursorPosition, root.tabText);
@@ -115,8 +119,9 @@ Rectangle {
         Rectangle {
             visible: root.errorLine > 0 && root.errorText.length > 0
             Layout.fillWidth: true
-            implicitHeight: errRow.implicitHeight + 12
-            color: Theme.destructiveSoft
+            implicitHeight: errRow.implicitHeight + 14
+            color: "transparent" // quiet footer: a hairline and the tone only in the icon
+            Rectangle { width: parent.width; height: Theme.hairline; color: Theme.divider }
             RowLayout {
                 id: errRow
                 anchors.fill: parent
@@ -127,7 +132,7 @@ Rectangle {
                 Text {
                     Layout.fillWidth: true
                     text: qsTr("第 %1 行: %2").arg(root.errorLine).arg(root.errorText)
-                    color: Theme.destructive
+                    color: Theme.textSecondary
                     font.pixelSize: Theme.fontSmall
                     elide: Text.ElideRight
                 }

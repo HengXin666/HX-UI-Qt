@@ -1,5 +1,6 @@
-// The generated Theme singleton, loaded through the real QML module: token values per mode, skins,
-// host brand override and the ink picked for it, reduced motion zeroing durations, and the icon set.
+// The generated Theme singleton, loaded through the real QML module: every value follows HxThemeEngine's derived
+// palette per mode (and changes when a primitive or preset changes), skins, host brand override and the ink picked
+// for it, reduced motion zeroing durations, and the icon set.
 #include <HxUi/HxUi.h>
 
 #include <QFile>
@@ -33,16 +34,41 @@ private slots:
     }
 
     void tokensPerMode() {
+        QObject *engine = theme_->property("engine").value<QObject *>();
+        QVERIFY(engine);
         for (const QString mode : {QStringLiteral("dark"), QStringLiteral("light")}) {
             theme_->setProperty("mode", mode);
             QCOMPARE(theme_->property("dark").toBool(), mode == QLatin1String("dark"));
-            const QJsonObject c = tokens_[QStringLiteral("colors")].toObject()[mode].toObject();
-            QCOMPARE(color("background"), css(c[QStringLiteral("background")].toString()));
-            QCOMPARE(color("mutedForeground"), css(c[QStringLiteral("muted-foreground")].toString()));
-            QCOMPARE(color("border"), css(c[QStringLiteral("border")].toString()));
-            QCOMPARE(color("brand"), css(c[QStringLiteral("brand")].toString()));
-            QCOMPARE(theme_->property("radiusLg").toInt(), tokens_[QStringLiteral("radius")].toObject()[QStringLiteral("lg")].toInt());
+            const QVariantMap p = engine->property(mode == QLatin1String("dark") ? "darkPalette" : "lightPalette").toMap();
+            QCOMPARE(color("background"), p[QStringLiteral("background")].value<QColor>());
+            QCOMPARE(color("mutedForeground"), p[QStringLiteral("textSecondary")].value<QColor>());
+            QCOMPARE(color("border"), p[QStringLiteral("border")].value<QColor>());
+            QCOMPARE(color("brand"), p[QStringLiteral("accent")].value<QColor>()); // default skin = the theme accent
+            QCOMPARE(theme_->property("radiusLg").toInt(), p[QStringLiteral("radiusLg")].toInt());
+            QCOMPARE(theme_->property("controlHeight").toInt(), 32);
         }
+        // every HX-UI colour token still has its Theme property
+        const QJsonObject dark = tokens_[QStringLiteral("colors")].toObject()[QStringLiteral("dark")].toObject();
+        for (auto it = dark.begin(); it != dark.end(); ++it) {
+            QString name = it.key();
+            for (qsizetype i; (i = name.indexOf(QLatin1Char('-'))) >= 0;)
+                name = name.left(i) + name.mid(i + 1, 1).toUpper() + name.mid(i + 2);
+            QVERIFY2(theme_->property(name.toUtf8().constData()).isValid(), qPrintable(name));
+        }
+    }
+
+    void primitivesRestyle() {
+        QObject *engine = theme_->property("engine").value<QObject *>();
+        theme_->setProperty("mode", QStringLiteral("dark"));
+        QVERIFY(QMetaObject::invokeMethod(engine, "setPrimitive", Q_ARG(QString, QStringLiteral("dark")),
+                                          Q_ARG(QString, QStringLiteral("surface")), Q_ARG(QVariant, QStringLiteral("#202020"))));
+        QCOMPARE(color("background"), QColor(QStringLiteral("#202020")));
+        QVERIFY(QMetaObject::invokeMethod(engine, "setPrimitive", Q_ARG(QString, QStringLiteral("dark")),
+                                          Q_ARG(QString, QStringLiteral("density")), Q_ARG(QVariant, QStringLiteral("comfortable"))));
+        QCOMPARE(theme_->property("controlHeight").toInt(), 36);
+        QVERIFY(QMetaObject::invokeMethod(engine, "applyPreset", Q_ARG(QString, QStringLiteral("HX"))));
+        QCOMPARE(color("background"), QColor(QStringLiteral("#181818")));
+        QCOMPARE(theme_->property("controlHeight").toInt(), 32);
     }
 
     void skinsAndOverride() {
@@ -62,7 +88,7 @@ private slots:
 
     void reducedMotionZeroesDurations() {
         theme_->setProperty("reducedMotion", false);
-        QCOMPARE(theme_->property("durFast").toInt(), 150);
+        QCOMPARE(theme_->property("durFast").toInt(), 120);
         theme_->setProperty("reducedMotion", true);
         QCOMPARE(theme_->property("durFast").toInt(), 0);
         QCOMPARE(theme_->property("durBase").toInt(), 0);
@@ -73,7 +99,8 @@ private slots:
         // a few components instantiate with the theme (catches QML errors the compiler lets through)
         QQmlComponent c(&engine_);
         c.setData("import QtQuick\nimport HxUi\nItem { Button { text: \"x\"; iconName: \"check\" } Icon { name: \"close\" }"
-                  " Avatar { name: \"🎵 miku\" } SelectableTile { title: \"a\"; value: 300 } }",
+                  " Avatar { name: \"🎵 miku\" } SelectableTile { title: \"a\"; value: 300 }"
+                  " Section { title: \"s\"; Divider {} Inset { Text { text: \"i\" } } Stack { gap: 2 } } Workbench { title: \"w\" } }",
                   QUrl(QStringLiteral("inline.qml")));
         QScopedPointer<QObject> o(c.create());
         QVERIFY2(o, qPrintable(c.errorString()));

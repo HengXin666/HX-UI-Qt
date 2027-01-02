@@ -7,6 +7,7 @@ import HxUi
 
 Page {
     id: page
+    maxContentWidth: 1120 // a canvas page: wider than the text column
     readonly property string assets: "qrc:/qt/qml/Gallery/assets/"
     property bool playing: false
     property real position: 754
@@ -33,41 +34,47 @@ Page {
 
     title: "播放器"
     Component.onCompleted: if (win.shooting) { osd.timeout = 60000; osd.show("音量 60%", "volume-2"); }
-    subtitle: "进度条, 控制栏与自动隐藏浮层. 控制栏只显示状态并发出请求, 由播放器更新属性."
+    subtitle: "进度条、控制栏与自动隐藏浮层。"
 
-    Section {
+    Demo {
         name: "SeekBar"
         note: "缓冲区间, 章节标记, 悬停时间与预览插槽, 拖动实时跳转, ← → 步进 (Shift ×6)"
-        SeekBar {
-            Layout.fillWidth: true
-            Layout.topMargin: Theme.space2
-            position: page.position
-            duration: page.duration
-            buffered: [{ start: 0, end: 820 }, { start: 1000, end: 1100 }]
-            chapters: page.chapters
-            onSeekRequested: s => page.position = s
-        }
-        RowLayout {
-            spacing: Theme.space4
-            Text {
-                text: "位置 " + HxUtil.formatDuration(page.position, page.duration) + " / " + HxUtil.formatDuration(page.duration)
-                color: Theme.mutedForeground
-                font.pixelSize: Theme.fontSmall
-                font.family: Theme.fontMono
+        InsetGroup {
+            SeekBar { // the bar itself leads the group, with room for the hover bubble
+                Layout.fillWidth: true
+                Layout.topMargin: Theme.space4
+                Layout.bottomMargin: Theme.space4
+                position: page.position
+                duration: page.duration
+                buffered: [{ start: 0, end: 820 }, { start: 1000, end: 1100 }]
+                chapters: page.chapters
+                onSeekRequested: s => page.position = s
             }
-            Text { text: "当作滑块 (音量):"; color: Theme.mutedForeground; font.pixelSize: Theme.fontSmall }
-            SeekBar {
-                Layout.preferredWidth: 160
-                position: page.volume
-                duration: 1
-                step: 0.05
-                formatTime: v => Math.round(v * 100) + "%"
-                onSeekRequested: v => page.volume = v
+            Divider {}
+            SettingRow {
+                title: "位置"
+                Text {
+                    text: HxUtil.formatDuration(page.position, page.duration) + " / " + HxUtil.formatDuration(page.duration)
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontSmall
+                    font.family: Theme.fontMono
+                }
+            }
+            SettingRow {
+                title: "音量"
+                SeekBar {
+                    Layout.preferredWidth: 180
+                    position: page.volume
+                    duration: 1
+                    step: 0.05
+                    formatTime: v => Math.round(v * 100) + "%"
+                    onSeekRequested: v => page.volume = v
+                }
             }
         }
     }
 
-    Section {
+    Demo {
         name: "MediaControlBar · AutoHideOverlay"
         note: "播放 / 上下集 / 时间 / 音量 / 速度 / 音轨与字幕菜单 / 全屏; 浮层 2.5 秒不动后淡出并隐藏光标, 暂停或菜单打开时保持"
         Rectangle {
@@ -145,7 +152,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         id: barSection
         name: "PlayerBar · MediaTopBar · MediaOsd · MediaUpNextChip"
         note: "Bilibili 风格: 进度条在控制栏上沿 (章节为小缺口, 悬停变粗并显示时间与预览); 倍速 / 字幕 / 设置 / 选集向上弹出紧凑列表; 音量悬停出竖直滑块; 中央小提示; 右下 即将播放. 视频上方的控件在亮色主题下也保持深色"

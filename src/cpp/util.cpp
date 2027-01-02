@@ -5,7 +5,10 @@
 
 #include <QClipboard>
 #include <QFontDatabase>
+#include <QFontMetricsF>
 #include <QGuiApplication>
+#include <QQmlEngine>
+#include <QQmlIncubationController>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTextBoundaryFinder>
@@ -158,8 +161,30 @@ QString HxUtil::monoFamily() {
 QString HxUtil::sansFamily() { return firstInstalled(tokens::kSansStack, std::size(tokens::kSansStack)); }
 QStringList HxUtil::sansFamilies() { return fonts::sansFamilies(); }
 QStringList HxUtil::fontSamples() { return fonts::sampleTexts(); }
+qreal HxUtil::capHeight(const QFont &font) { return QFontMetricsF(font).capHeight(); }
 int HxUtil::missingGlyphs(const QString &text) { return fonts::coverage(text, QGuiApplication::font()).missing; }
 QString HxUtil::fontReport() { return fonts::report(); }
 QStringList HxUtil::monoFamilies() { return fonts::monoFamilies(); }
+
+int HxUtil::textRenderType() {
+    const QByteArray env = qgetenv("HXUI_TEXT_RENDER").trimmed().toLower();
+    if (env == "qt")
+        return 0;
+    if (env == "native")
+        return 1;
+    if (env == "curve")
+        return 2;
+#if defined(Q_OS_LINUX) || defined(Q_OS_WIN)
+    return 1;
+#else
+    return 0;
+#endif
+}
+
+void HxUtil::incubateFor(int msecs) {
+    auto *engine = qmlEngine(this);
+    if (auto *c = engine ? engine->incubationController() : nullptr; c && c->incubatingObjectCount() > 0)
+        c->incubateFor(msecs);
+}
 
 } // namespace hxui

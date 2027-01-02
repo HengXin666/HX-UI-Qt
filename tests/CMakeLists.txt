@@ -32,6 +32,17 @@ if(HXUI_UPDATE_CORE_ONLY)
     return()
 endif()
 
+# charts: HxChartScale ticks / format, HxStats against known values, every chart with empty / one / NaN data, hit-testing
+hxui_add_test(tst_charts tst_charts.cpp)
+hxui_link(tst_charts)
+target_include_directories(tst_charts PRIVATE ${PROJECT_SOURCE_DIR}/src/cpp)
+set_tests_properties(tst_charts PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HXUI_REDUCED_MOTION=1")
+
+# data / audio effects: HxParticleField, ChartEffects on every chart, the audio pieces, the chrome tokens
+hxui_add_test(tst_datafx tst_datafx.cpp)
+hxui_link(tst_datafx)
+target_include_directories(tst_datafx PRIVATE ${PROJECT_SOURCE_DIR}/src/cpp)
+
 # pure helpers: avatar initials, byte formatting, version / checksum / asset name logic, curve tangents
 hxui_add_test(tst_util tst_util.cpp)
 target_link_libraries(tst_util PRIVATE HxUi)
@@ -47,6 +58,10 @@ if(Python3_FOUND)
     add_test(NAME theme_generated_up_to_date
              COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/gen_theme.py --check)
 endif()
+
+# HxThemeEngine: deterministic OKLab derivation, presets, hxui-theme-v1 import / export and validation, persistence
+hxui_add_test(tst_themeengine tst_themeengine.cpp)
+target_link_libraries(tst_themeengine PRIVATE HxUi)
 
 # font fallback lists, tofu counting, QML font.families from Theme
 hxui_add_test(tst_fonts tst_fonts.cpp)
@@ -70,12 +85,18 @@ target_link_libraries(tst_topology PRIVATE HxUi)
 # Sidebar collapse in an AppWindow: one content relayout per toggle, render-thread slide, reduced motion
 hxui_add_test(tst_sidebar tst_sidebar.cpp)
 hxui_link(tst_sidebar)
+hxui_add_test(tst_glass tst_glass.cpp)
+hxui_link(tst_glass)
+# vibrancy: prepareTranslucency's alpha default, opaque content / translucent sidebar, the material primitive
+hxui_add_test(tst_translucency tst_translucency.cpp)
+hxui_link(tst_translucency)
 
 # media and viewer components: ZoomPanView, ThumbnailGrid, SeekBar + MediaControlBar, AutoHideOverlay; Toaster actions;
 # PlayerBar with the Media* pieces; LyricsView; SegmentBar; file manager views (DetailList / ThumbnailGrid / Menu
 # parts) and TaskPanel + PreviewOverlay
+# effects: Ripple (pointer origin, cover radius, keyboard centre, cleanup, reduced motion) and ThemeTransition
 # controls: LatencyPill quiet variant, ToggleSwitch knob placement on the first frame, CheckBox states and keys
-foreach(_t tst_zoompanview tst_thumbnailgrid tst_explorerviews tst_seekbar tst_segmentbar tst_autohideoverlay tst_toaster tst_playerbar tst_lyricsview tst_taskpanel tst_controls)
+foreach(_t tst_zoompanview tst_thumbnailgrid tst_explorerviews tst_seekbar tst_segmentbar tst_autohideoverlay tst_toaster tst_playerbar tst_lyricsview tst_taskpanel tst_controls tst_effects)
     hxui_add_test(${_t} ${_t}.cpp)
     hxui_link(${_t})
 endforeach()
@@ -104,3 +125,63 @@ endforeach()
 # Menu entries with theme icons, image files and urls (ThemeIcons), Lucide fallback; the menu's new Lucide names
 hxui_add_test(tst_menuicons tst_menuicons.cpp)
 hxui_link(tst_menuicons)
+
+# CommandPalette: HxFuzzy scoring and grouped ranking, filtering as you type, keyboard run / move / close
+hxui_add_test(tst_commandpalette tst_commandpalette.cpp)
+hxui_link(tst_commandpalette)
+target_include_directories(tst_commandpalette PRIVATE ${PROJECT_SOURCE_DIR}/src/cpp)
+set_tests_properties(tst_commandpalette PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HXUI_REDUCED_MOTION=1")
+
+# HxSmoothScroll: eased wheel notches that accumulate and clamp, 1:1 touchpad deltas, Shift sideways, nested views
+# handing the wheel on at their edge, code / scroll bar moves winning, reduced motion jumping
+hxui_add_test(tst_smoothscroll tst_smoothscroll.cpp)
+hxui_link(tst_smoothscroll)
+
+# icon centred on the visual centre of its text at fractional scales (1.6 and 1.7), device-pixel drawn sizes
+hxui_add_test(tst_iconalign tst_iconalign.cpp)
+hxui_link(tst_iconalign)
+set_tests_properties(tst_iconalign PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HXUI_REDUCED_MOTION=0;QT_SCALE_FACTOR=1.6")
+add_test(NAME tst_iconalign_1_7 COMMAND tst_iconalign)
+set_tests_properties(tst_iconalign_1_7 PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HXUI_REDUCED_MOTION=0;QT_SCALE_FACTOR=1.7")
+
+# sidebar collapse / expand at 1.6: nothing painted outside the window's rounded corners at any grabbed frame
+hxui_add_test(tst_collapsecorners tst_collapsecorners.cpp)
+hxui_link(tst_collapsecorners)
+set_tests_properties(tst_collapsecorners PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HXUI_REDUCED_MOTION=0;QT_SCALE_FACTOR=1.6")
+# the vibrancy seam again at 1.7 (a joint that falls on half a device pixel)
+add_test(NAME tst_collapsecorners_17 COMMAND tst_collapsecorners seamDark seamLight)
+set_tests_properties(tst_collapsecorners_17 PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HXUI_REDUCED_MOTION=0;QT_SCALE_FACTOR=1.7")
+
+# Ripple on every clickable library control (walk of the module's types, exemptions listed), reduced motion,
+# and the growing disc of a press on a wide Button at 1.6
+hxui_add_test(tst_ripple tst_ripple.cpp)
+hxui_link(tst_ripple)
+target_compile_definitions(tst_ripple PRIVATE HXUI_QML_DIR="${PROJECT_SOURCE_DIR}/src/qml")
+set_tests_properties(tst_ripple PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HXUI_REDUCED_MOTION=0;QT_SCALE_FACTOR=1.6")
+
+# HxAudioAnalyzer on the synthesised track: kick onsets within +-30 ms (precision / recall >= 0.9), bass on the kicks,
+# intro vs drop, BPM, WAV decode, the push path, and the visualisers rendering differently on a kick and after it
+hxui_add_test(tst_audio tst_audio.cpp)
+hxui_link(tst_audio)
+
+# middle-button autoscroll: proportional speed, click / Escape / release stop it, the cursor, items keep the middle button,
+# a second click removes the marker, one session per app
+hxui_add_test(tst_autoscroll tst_autoscroll.cpp)
+hxui_link(tst_autoscroll)
+# ContextMenuArea (right click selects and opens at the pointer, Menu key, text field menu) and cursor shapes
+hxui_add_test(tst_contextmenu tst_contextmenu.cpp)
+hxui_link(tst_contextmenu)
+
+# effect primitives (GlassLens, PrismEdge, MergeGroup, Distortion, Reactive, WaterSurface, springs) and the controls
+# wired to them: flat under HX / Frosted, on under Liquid Glass; spring math; water field; no QML warnings
+hxui_add_test(tst_fx tst_fx.cpp)
+hxui_link(tst_fx)
+target_include_directories(tst_fx PRIVATE ${PROJECT_SOURCE_DIR}/src/cpp)
+
+# interaction / transition primitives: SafeTriangle geometry and a Menu submenu surviving a diagonal, AnimatedContainer
+# end sizes, MenuPopup / CommandPalette levels, ExpandTransition geometry, stacked Toaster, SnapGuides, no warnings
+hxui_add_test(tst_motion tst_motion.cpp)
+hxui_link(tst_motion)
+
+hxui_add_test(tst_pagehost tst_pagehost.cpp)
+hxui_link(tst_pagehost)

@@ -20,7 +20,9 @@ Item {
     readonly property bool hovered: hover.hovered
     signal clicked()
 
-    readonly property real w: Math.max(1, band)
+    // thin links: the ribbon takes `weight` of its slot (value still reads as width), centred in the slot
+    property real weight: 0.45
+    readonly property real w: Math.max(1.5, band * weight)
     readonly property real mid: (x0 + x1) / 2
 
     Behavior on x0 { NumberAnimation { duration: Theme.durBase; easing.type: Easing.OutCubic } }
@@ -63,7 +65,7 @@ Item {
             GradientStop { position: 0; color: root.color0 }
             GradientStop { position: 1; color: root.color1 }
         }
-        HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+        HoverHandler { id: hover; cursorShape: Theme.clickCursor }
         TapHandler { onTapped: root.clicked() }
     }
 

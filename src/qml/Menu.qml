@@ -19,15 +19,23 @@
 // freedesktop icon theme name; when the theme lacks it, icon is used), shortcut (a hint), enabled (default true),
 // separator, children (a submenu, same keys), and checkable / checked / danger as on MenuItem. triggered(id) fires for any entry,
 // submenus included. A new model array rebuilds the items.
+// `liquid` (Theme.liquidFx: the liquid material) makes it a Liquid Glass menu that springs out of its trigger:
+// a LiquidGlass surface with a specular rim, scale 0.5 -> 1 on Theme.springBouncy from `origin` (the corner at the
+// trigger: B.Popup.TopLeft for a menu opened under a button's left edge, TopRight for a right-aligned one).
+//   Menu { id: more; origin: B.Popup.TopRight }   more.popup(btn, btn.width - more.width, btn.height + 4)
+// Submenus keep a safe triangle (SafeTriangle, `safe`): heading diagonally for an open submenu, the rows crossed on
+// the way do not take the highlight, so the submenu stays open.
 import QtQuick
 import QtQuick.Controls.Basic as B
 
 B.Menu {
     id: menu
     property var model: null
+    property bool liquid: Theme.liquidFx
+    property int origin: B.Popup.TopLeft
     signal triggered(var id)
 
-    padding: 5
+    padding: 4
     margins: 8
     // as wide as the widest entry (a long label with its shortcut), 180 to 360 px
     readonly property real widest: {
@@ -41,13 +49,47 @@ B.Menu {
     implicitWidth: Math.min(360, Math.max(180, widest + leftPadding + rightPadding))
 
     delegate: MenuItem {}
+    // the open submenu's surface, for the safe triangle (declared and model submenus alike)
+    function openSubmenu() {
+        for (let i = 0; i < count; ++i) {
+            const m = menuAt(i);
+            if (m && m.visible)
+                return m.background;
+        }
+        return null;
+    }
+    // every pointer move over the menu feeds the triangle; rows (MenuItem) read safe.aiming
+    function trackPointer(p) {
+        safe.target = openSubmenu();
+        safe.track(p);
+    }
+    readonly property SafeTriangle safe: SafeTriangle {}
+    // every pointer move over the popup (rows included: hover reaches a parent's handlers) feeds the triangle. The
+    // handler lives in an unplaced Item and moves onto the popup item: declared straight on the Menu it would have the
+    // Menu (a QObject, not an Item) as its parent, which QQuickPointerHandler::setParentItem casts to an Item (a
+    // segfault on Qt 6.12); an Item placed in contentItem would be taken in as a menu entry.
+    readonly property Item tracker: Item {
+        HoverHandler {
+            parent: menu.contentItem ? menu.contentItem.parent : null
+            onPointChanged: if (hovered) menu.trackPointer(point.scenePosition)
+        }
+    }
+    onClosed: safe.reset()
     background: PopupSurface {
         implicitWidth: 180
         radius: Theme.radiusLg
+        liquid: menu.liquid
     }
-    enter: Transition {
+    // grows from the corner it opened at (the trigger or the pointer): scale 0.96 -> 1 and a fade; liquid: a spring
+    transformOrigin: origin
+    enter: liquid && !Theme.reducedMotion ? springIn : flatIn
+    readonly property Transition flatIn: Transition {
         NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.durFast }
-        NumberAnimation { property: "scale"; from: 0.97; to: 1; duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }
+        NumberAnimation { property: "scale"; from: 0.96; to: 1; duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }
+    }
+    readonly property Transition springIn: Transition {
+        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.durFast }
+        SpringAnimation { property: "scale"; from: 0.5; to: 1; spring: Theme.springBouncy.spring; damping: Theme.springBouncy.damping; epsilon: 0.002 }
     }
     exit: Transition { NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Theme.durFast } }
 

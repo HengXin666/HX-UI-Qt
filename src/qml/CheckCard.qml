@@ -38,26 +38,17 @@ B.AbstractButton {
 
     background: Rectangle {
         radius: Theme.radiusLg
-        color: root.selected ? Theme.brandSoft : root.hovered ? Qt.tint(Theme.card, Theme.hover) : Theme.card
-        border.width: 1
-        border.color: root.selected ? Qt.rgba(Theme.brand.r, Theme.brand.g, Theme.brand.b, 0.55)
-                    : root.tone === "danger" ? Qt.rgba(root.toneColor.r, root.toneColor.g, root.toneColor.b, 0.55)
-                    : root.hovered ? Theme.borderStrong : Theme.border
+        // no border and no tone strip: a soft fill; selected = the selected fill and an accent ring, a failed
+        // check a danger hairline (the status line inside carries the tone)
+        color: root.selected ? Theme.selected : root.hovered ? Theme.accent : Theme.muted
+        border.width: root.selected ? 1.5 : root.tone === "danger" ? 1 : 0
+        border.color: root.selected ? Theme.brand : Qt.rgba(root.toneColor.r, root.toneColor.g, root.toneColor.b, 0.5)
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
         Behavior on border.color { ColorAnimation { duration: Theme.durBase } }
         clip: true
-        // the tone as a strip along the top edge
-        Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            height: 3
-            color: root.toneColor
-            opacity: root.tone === "neutral" ? 0 : 0.9
-            Behavior on color { ColorAnimation { duration: Theme.durBase } }
-        }
+        Ripple { anchors.fill: parent; radius: parent.radius; control: root; strength: 0.14 }
         FocusRing { shown: root.visualFocus; radius: Theme.radiusLg + 3 }
-        HoverHandler { enabled: root.interactive; cursorShape: Qt.PointingHandCursor }
+        HoverHandler { enabled: root.interactive; cursorShape: Theme.clickCursor }
     }
 
     contentItem: Item {
@@ -72,26 +63,22 @@ B.AbstractButton {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Theme.space2
-                Rectangle {
-                    implicitWidth: 28; implicitHeight: 28; radius: 14
-                    color: Qt.rgba(root.toneColor.r, root.toneColor.g, root.toneColor.b, 0.14)
-                    Behavior on color { ColorAnimation { duration: Theme.durBase } }
-                    Icon { anchors.centerIn: parent; name: root.iconName || "circle-dot"; size: 15; color: root.toneColor }
-                }
+                Icon { name: root.iconName || "circle-dot"; size: 16; color: root.tone === "neutral" ? Theme.textSecondary : root.toneColor }
                 Text {
                     Layout.fillWidth: true
                     text: root.title
-                    color: Theme.foreground
+                    color: Theme.textPrimary
                     font.pixelSize: Theme.fontBody
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                 }
                 Spinner { visible: root.busy; size: 14 }
-                Badge {
+                Text { // the verdict in the tone colour, no pill
                     visible: !root.busy && root.statusText.length > 0
                     text: root.statusText
-                    tone: root.tone
-                    dot: true
+                    color: root.tone === "neutral" ? Theme.textSecondary : root.toneColor
+                    font.pixelSize: Theme.fontSmall
+                    font.weight: Font.Medium
                 }
             }
 

@@ -118,7 +118,12 @@ void Sparkline::paint(QPainter *p) {
         }
         QPainterPath line;
         line.moveTo(xs[a], ys[a]);
-        if (smooth_) {
+        if (step_) {
+            for (qsizetype i = a + 1; i < b; ++i) {
+                line.lineTo(xs[i], ys[i - 1]);
+                line.lineTo(xs[i], ys[i]);
+            }
+        } else if (smooth_) {
             const QList<qreal> rx = xs.mid(a, b - a), ry = ys.mid(a, b - a);
             const QList<qreal> m = monotoneTangents(rx, ry);
             for (qsizetype i = 0; i + 1 < rx.size(); ++i) {

@@ -6,9 +6,9 @@ import "demo.js" as Demo
 
 Page {
     title: "编辑与详情"
-    subtitle: "等宽编辑器带行号与错误行高亮; 键值行可复制; 折叠区块保留内容状态."
+    subtitle: "编辑器、键值与折叠区块。"
 
-    Section {
+    Demo {
         name: "TabBar · CodeEditor"
         note: "标签切换文件, 圆点标出未保存; config.yaml 第 10 行缩进错误被标出"
         TabBar {
@@ -27,7 +27,7 @@ Page {
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.space4
-        Section {
+        Demo {
             name: "KeyValueRow"
             note: "详情面板; 复制后图标变勾 1.5 秒"
             Layout.preferredWidth: 1
@@ -39,7 +39,7 @@ Page {
             KeyValueRow { key: "TUN"; value: "已开启 · gvisor"; valueColor: Theme.success }
             KeyValueRow { key: "配置目录"; value: "~/.config/hx-pxy/profiles/HX Cloud.yaml"; mono: true; copyable: true }
         }
-        Section {
+        Demo {
             name: "Collapsible"
             note: "标题行切换展开, 高度过渡"
             Layout.preferredWidth: 1

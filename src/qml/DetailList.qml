@@ -30,6 +30,7 @@ import QtQuick.Controls.Basic as B
 ListView {
     id: root
     property var columns: []
+    property color headerColor: Theme.background // the pinned header's fill: match the surface the list sits on (Theme.card in a Card)
     property string iconRole: "icon"
     property string iconNameRole: "iconName"
     property string titleRole: "title"
@@ -59,6 +60,8 @@ ListView {
     signal activated(int index)
     signal sortRequested(string key, bool ascending)
     signal contextRequested(int index, real x, real y)
+    property var contextMenu: null // a Menu opened where contextRequested fires (the rows are selected first)
+    onContextRequested: (i, px, py) => { if (contextMenu) contextMenu.popup(root, px, py); }
     signal renameCommitted(int index, string text)
     signal dropOnIndex(int index, var urls, int action)
 
@@ -123,6 +126,7 @@ ListView {
     keyNavigationEnabled: false
     highlightFollowsCurrentItem: false
     boundsBehavior: Flickable.StopAtBounds
+    HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
     reuseItems: true
     currentIndex: -1
     cacheBuffer: rowHeight * 10

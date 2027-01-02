@@ -9,9 +9,9 @@ Page {
     property bool running: false
 
     title: "检查与链路"
-    subtitle: "一条请求经过的每一跳与每项检查的结论; 红色是出问题的那一跳."
+    subtitle: "一条请求经过的每一跳。"
 
-    Section {
+    Demo {
         name: "ChainFlow"
         note: "从左到右的跳, 每跳一个状态; danger 跳带红框与顶部标记, 进它的连线变红虚线; flowing 时连线上有流动的点"
         actions: [ Button { size: "sm"; kind: "ghost"; iconName: page.running ? "pause" : "play"; text: page.running ? "停止" : "流动"; onClicked: page.running = !page.running } ]
@@ -42,7 +42,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         name: "CheckCard"
         note: "一项检查: 图标, 标题, 状态, 几条事实 (可单独着色) 与一句说明; busy 时转圈"
         GridLayout {

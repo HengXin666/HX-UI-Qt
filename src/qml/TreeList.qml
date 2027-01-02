@@ -18,6 +18,7 @@ TreeView {
     property int indentWidth: 14
     readonly property var currentIndex: selectionModel.currentIndex
     signal activated(var index)
+    property var contextMenu: null // a Menu for a right click / Menu key on a row; the row is made current first
 
     function reveal(index) {
         if (!index || !index.valid)
@@ -43,6 +44,7 @@ TreeView {
     pointerNavigationEnabled: false
     reuseItems: true
     boundsBehavior: Flickable.StopAtBounds
+    HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
     selectionModel: ItemSelectionModel {}
     rowHeightProvider: () => rowHeight
     columnWidthProvider: () => width
@@ -83,20 +85,28 @@ TreeView {
         readonly property url icon: root.iconSource ? (root.iconSource(treeView.index(row, 0), display, expanded) || "") : ""
         implicitWidth: root.width
         implicitHeight: root.rowHeight
+        property bool settled: true // a reused row takes its new state at once, not animated from the old row's
+        TableView.onPooled: settled = false
+        TableView.onReused: Qt.callLater(() => node.settled = true)
 
         Rectangle {
             anchors.fill: parent
             anchors.leftMargin: 4
             anchors.rightMargin: 4
-            radius: Theme.radiusSm
-            color: node.current ? Theme.brandSoft : hover.hovered ? Theme.hover : "transparent"
-            Behavior on color { ColorAnimation { duration: Theme.durFast } }
+            radius: Theme.radiusMd
+            color: node.current ? Theme.selected : hover.hovered ? Theme.hover : "transparent"
+            Behavior on color { enabled: node.settled; ColorAnimation { duration: Theme.durFast } }
         }
+        Ripple { id: nodeRip; anchors.fill: parent; radius: Theme.radiusMd }
         MouseArea {
             anchors.fill: parent
+            onPressed: m => nodeRip.press(m.x, m.y)
+            onReleased: nodeRip.release()
+            onCanceled: nodeRip.release()
             onClicked: { root.forceActiveFocus(Qt.MouseFocusReason); root.activateRow(node.row); }
             onDoubleClicked: root.toggleExpanded(node.row)
         }
+        ContextMenuArea { anchors.fill: parent; menu: root.contextMenu; keyTarget: node.current ? root : null; onOpening: root.activateRow(node.row) }
         Row {
             x: 8 + node.depth * root.indentWidth
             height: parent.height
@@ -111,7 +121,7 @@ TreeView {
                     size: 14
                     color: Theme.textFaint
                     rotation: node.expanded ? 90 : 0
-                    Behavior on rotation { NumberAnimation { duration: Theme.durFast } }
+                    Behavior on rotation { enabled: node.settled; NumberAnimation { duration: Theme.durFast } }
                 }
                 MouseArea { anchors.fill: parent; enabled: node.hasChildren; onClicked: root.toggleExpanded(node.row) }
             }
@@ -129,14 +139,14 @@ TreeView {
                 anchors.verticalCenter: parent.verticalCenter
                 name: root.iconName !== "" ? root.iconName : (node.expanded ? "folder-open" : "folder")
                 size: 16
-                color: node.current ? Theme.brand : Theme.mutedForeground
+                color: node.current ? Theme.textPrimary : Theme.textSecondary
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 width: root.width - x - 8 - node.depth * root.indentWidth - 40
                 text: node.display
                 elide: Text.ElideRight
-                color: node.current ? Theme.foreground : Theme.mutedForeground
+                color: node.current ? Theme.textPrimary : Theme.textSecondary
                 font.pixelSize: Theme.fontBody
             }
         }

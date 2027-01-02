@@ -10,7 +10,7 @@ Page {
     property real overall: -1
 
     title: "任务"
-    subtitle: "TaskPanel: 复制 / 移动 / 删除这类文件任务. 宿主拥有任务, 面板只显示模型并发出 暂停 / 继续 / 取消 / 撤销 请求; 进度只改角色, 不重建行."
+    subtitle: "复制、移动与删除任务。"
 
     ListModel {
         id: jobs
@@ -60,7 +60,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         name: "TaskPanel"
         note: "角色 title / progress (0..1, -1 未知 = 不定进度) / detail / state (running, paused, done, failed) / canUndo, 可选 iconName; 头部 Space / Enter 折叠成一行汇总"
         actions: [
@@ -68,6 +68,7 @@ Page {
             Text { text: "模拟"; color: Theme.mutedForeground; font.pixelSize: Theme.fontCaption },
             Button { size: "sm"; kind: "ghost"; iconName: "refresh-cw"; text: "重置"; onClicked: page.reset() }
         ]
+        Inset { tone: "grouped"; padding: Theme.space2; Layout.fillWidth: true
         TaskPanel {
             Layout.fillWidth: true
             model: jobs
@@ -78,18 +79,20 @@ Page {
             onCancelRequested: i => { jobs.remove(i); page.recount(); }
             onUndoRequested: i => { win.toast("已撤销: " + jobs.get(i).title, "info"); jobs.remove(i); page.recount(); }
         }
+        }
     }
 
-    Section {
+    Demo {
         name: "TaskPanel · 折叠"
         note: "collapsed: true 只留一行: 汇总文字和总进度 (overallProgress, 宿主给; -1 不显示进度条). 同一个模型, 两个面板一起更新"
+        Inset { tone: "grouped"; padding: Theme.space2; Layout.fillWidth: false; Layout.preferredWidth: 480
         TaskPanel {
             Layout.fillWidth: true
-            Layout.maximumWidth: 460
             model: jobs
             collapsed: true
             summary: page.summary
             overallProgress: page.overall
+        }
         }
     }
 }

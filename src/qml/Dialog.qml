@@ -5,7 +5,10 @@
 //       buttons: [ Button { text: "取消"; onClicked: dlg.close() }, Button { kind: "primary"; text: "添加" } ]
 //   }
 //   dlg.open()
-// Opens with a short scale + fade (none under reduced motion), above any dialog already open. In an AppWindow the backdrop follows the
+// Opens with a short scale + fade (none under reduced motion), above any dialog already open.
+// motion: "scale" | "expand" (grows out of `origin` and folds back into it, ExpandTransition) | "genie" (pours out
+// of and into `origin` like a macOS minimise, Genie); "" follows Theme.popupMotion.
+//   Dialog { motion: "expand"; origin: addButton } In an AppWindow the backdrop follows the
 // window's rounded frame instead of covering its shadow.
 import QtQuick
 import QtQuick.Controls.Basic as B
@@ -16,8 +19,14 @@ B.Popup {
     property string title: ""
     property string text: ""
     property string iconName: ""
-    property color iconColor: Theme.brand
+    property color iconColor: Theme.textSecondary
     property int dialogWidth: 420
+    property string motion: ""           // "" = Theme.popupMotion
+    property Item origin: null           // the trigger it grows from / pours into (expand, genie)
+    readonly property string effectiveMotion: motion !== "" ? motion : Theme.popupMotion
+    readonly property Item surfaceItem: background ? background.parent : null
+    readonly property ExpandTransition morph: ExpandTransition { origin: dlg.origin; surface: dlg.surfaceItem }
+    readonly property Genie genie: Genie { surface: dlg.surfaceItem; target: dlg.origin }
     default property alias content: body.data
     property alias buttons: buttonRow.data
 
@@ -40,8 +49,7 @@ B.Popup {
     }
     anchors.centerIn: parent
     width: Math.min(dialogWidth, (parent ? parent.width : dialogWidth) - 2 * inset - 48)
-    padding: Theme.space6
-    topPadding: Theme.space5
+    padding: Theme.space5
 
     B.Overlay.modal: Item {
         Rectangle {
@@ -52,7 +60,7 @@ B.Popup {
         }
     }
     background: PopupSurface {
-        radius: Theme.radius2xl - 4
+        radius: Theme.radiusXl
         elevation: 2
     }
     contentItem: ColumnLayout {
@@ -60,19 +68,21 @@ B.Popup {
         RowLayout {
             visible: dlg.title.length > 0
             spacing: Theme.space3
-            Rectangle {
+            Icon {
                 visible: dlg.iconName !== ""
-                implicitWidth: 36; implicitHeight: 36; radius: 18
-                color: Qt.rgba(dlg.iconColor.r, dlg.iconColor.g, dlg.iconColor.b, 0.14)
-                Icon { anchors.centerIn: parent; name: dlg.iconName; size: 18; color: dlg.iconColor }
+                name: dlg.iconName
+                size: 18
+                color: dlg.iconColor
+                Layout.alignment: Qt.AlignTop
+                Layout.topMargin: 2
             }
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 4
                 Text {
                     text: dlg.title
-                    color: Theme.popoverForeground
-                    font.pixelSize: Theme.fontLarge + 1
+                    color: Theme.textPrimary
+                    font.pixelSize: Theme.fontLarge
                     font.weight: Font.DemiBold
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
@@ -80,11 +90,11 @@ B.Popup {
                 Text {
                     visible: text.length > 0
                     text: dlg.text
-                    color: Theme.mutedForeground
+                    color: Theme.textSecondary
                     font.pixelSize: Theme.fontBody
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
-                    lineHeight: 1.15
+                    lineHeight: 1.2
                 }
             }
         }
@@ -97,16 +107,18 @@ B.Popup {
         RowLayout {
             visible: buttonRow.children.length > 0
             Layout.fillWidth: true
-            Layout.topMargin: Theme.space1
+            Layout.topMargin: Theme.space2
             Item { Layout.fillWidth: true }
             Row { id: buttonRow; spacing: Theme.space2; layoutDirection: Qt.LeftToRight }
         }
     }
-    enter: Transition {
+    enter: effectiveMotion === "genie" ? genie.enter : effectiveMotion === "expand" ? morph.enter : scaleIn
+    exit: effectiveMotion === "genie" ? genie.exit : effectiveMotion === "expand" ? morph.exit : scaleOut
+    readonly property Transition scaleIn: Transition {
         NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.durFast }
         NumberAnimation { property: "scale"; from: 0.96; to: 1; duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }
     }
-    exit: Transition {
+    readonly property Transition scaleOut: Transition {
         NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Theme.durFast }
         NumberAnimation { property: "scale"; from: 1; to: 0.98; duration: Theme.durFast }
     }

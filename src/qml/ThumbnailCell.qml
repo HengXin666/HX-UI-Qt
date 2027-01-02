@@ -21,6 +21,11 @@ Item {
     readonly property string badge: row[view.badgeRole] !== undefined && row[view.badgeRole] !== null ? String(row[view.badgeRole]) : ""
     width: view.cellWidth
     height: view.cellHeight
+    // a pooled delegate comes back for another row: its colours / fades land at once instead of animating from the
+    // row it showed before (a scroll would flash old selections and thumbnails)
+    property bool settled: true
+    GridView.onPooled: settled = false
+    GridView.onReused: Qt.callLater(() => cell.settled = true)
 
     Rectangle {
         id: frame
@@ -52,12 +57,12 @@ Item {
                                 Math.ceil(frame.height * Screen.devicePixelRatio / 32) * 32)
             opacity: status === Image.Ready ? 1 : 0
             // a 0 ms Animator never lands, so reduced motion skips the Behavior instead
-            Behavior on opacity { enabled: !Theme.reducedMotion; OpacityAnimator { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
+            Behavior on opacity { enabled: cell.settled && !Theme.reducedMotion; OpacityAnimator { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
         }
         Rectangle {
             anchors.fill: parent
             color: cell.selected || cell.dropTarget ? Theme.brandSoft : hover.hovered ? Theme.hover : "transparent"
-            Behavior on color { ColorAnimation { duration: Theme.durFast } }
+            Behavior on color { enabled: cell.settled; ColorAnimation { duration: Theme.durFast } }
         }
         // the badge, the selection tick and the subtitle exist only while shown: a grid makes every visible cell at
         // once when a folder opens, and each unused piece (the tick is a Shape) was most of a cell's cost
@@ -117,7 +122,7 @@ Item {
         x: frame.x
         width: frame.width
         text: cell.row[cell.view.titleRole] || ""
-        color: cell.current || cell.selected ? Theme.foreground : Theme.mutedForeground
+        color: cell.current || cell.selected ? Theme.textPrimary : Theme.textSecondary
         font.pixelSize: Theme.fontSmall
         elide: Text.ElideMiddle
         horizontalAlignment: Text.AlignHCenter
@@ -137,11 +142,14 @@ Item {
         }
     }
     HoverHandler { id: hover }
+    Ripple { id: cellRip; anchors.fill: parent; radius: Theme.radiusMd }
     MouseArea {
         id: area
         anchors.fill: parent
         drag.target: cell.view.dragData ? dragProxy : null
+        onCanceled: cellRip.release()
         onPressed: mouse => {
+            cellRip.press(mouse.x, mouse.y);
             // with dragData a press on an unselected cell selects it, so a drag carries it
             if (cell.view.dragData && !cell.selected && mouse.modifiers === Qt.NoModifier)
                 cell.view.select(cell.index, 0);
@@ -151,6 +159,7 @@ Item {
             cell.view.select(cell.index, cell.view.checkMode ? mouse.modifiers | Qt.ControlModifier : mouse.modifiers);
         }
         onReleased: {
+            cellRip.release();
             dragProxy.Drag.drop();
             dragProxy.x = 0;
             dragProxy.y = 0;

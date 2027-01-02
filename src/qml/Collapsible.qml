@@ -26,7 +26,7 @@ ColumnLayout {
     B.AbstractButton {
         id: header
         Layout.fillWidth: true
-        implicitHeight: Math.max(40, headRow.implicitHeight + 12)
+        implicitHeight: Math.max(Theme.rowHeight, headRow.implicitHeight + 12)
         hoverEnabled: true
         focusPolicy: Qt.StrongFocus
         onClicked: {
@@ -38,6 +38,7 @@ ColumnLayout {
         Accessible.role: Accessible.Button
         Accessible.name: root.title
         background: Rectangle {
+            Ripple { anchors.fill: parent; radius: parent.radius; control: header }
             radius: Theme.radiusMd
             color: header.hovered ? Theme.hover : "transparent"
             Behavior on color { ColorAnimation { duration: Theme.durFast } }
@@ -47,13 +48,13 @@ ColumnLayout {
             id: headRow
             spacing: 10
             Row { id: lead; spacing: 8; visible: children.length > 0 }
-            Icon { visible: root.iconName !== ""; name: root.iconName; size: 16; color: Theme.mutedForeground }
+            Icon { visible: root.iconName !== ""; name: root.iconName; size: 16; color: Theme.textSecondary }
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 1
                 Text {
                     text: root.title
-                    color: Theme.foreground
+                    color: Theme.textPrimary
                     font.pixelSize: Theme.fontBody
                     font.weight: Font.Medium
                     Layout.fillWidth: true
@@ -62,18 +63,18 @@ ColumnLayout {
                 Text {
                     visible: text.length > 0
                     text: root.subtitle
-                    color: Theme.textFaint
-                    font.pixelSize: Theme.fontCaption
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontSmall
                     Layout.fillWidth: true
                     elide: Text.ElideRight
                 }
             }
             Row { id: trail; spacing: 6 }
             Icon {
-                name: "chevron-down"
-                size: 16
-                color: Theme.mutedForeground
-                rotation: root.expanded ? 180 : 0
+                name: "chevron-right"
+                size: 15
+                color: Theme.textFaint
+                rotation: root.expanded ? 90 : 0
                 Behavior on rotation { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
             }
         }
