@@ -25,6 +25,34 @@ Page {
     }
 
     Section {
+        title: "ScrollArea"
+        description: "任意内容的滚动区: 滚轮缓动, 连续快滚会加速, 触控板 1:1, 按下鼠标中键自动滚动 (离起点越远越快), 内容超出时滚动条常显."
+        Inset {
+            Layout.fillWidth: true
+            tone: "sunken"
+            ScrollArea {
+                objectName: "scrollAreaDemo"
+                Layout.fillWidth: true
+                Layout.preferredHeight: 156
+                ColumnLayout {
+                    width: parent.width
+                    spacing: Theme.space2
+                    Repeater {
+                        model: 24
+                        delegate: KeyValueRow {
+                            required property int index
+                            Layout.fillWidth: true
+                            Layout.rightMargin: Theme.space3
+                            key: "第 " + (index + 1) + " 行"
+                            value: index % 3 === 0 ? "中键按下后移动鼠标" : "滚轮快转会加速"
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Section {
         title: "Inset"
         description: "内边距, 可选浅底. 四种色调, 都不带边框."
         RowLayout {
@@ -90,7 +118,6 @@ Page {
         SplitPane {
             id: split
             Layout.fillWidth: true
-            Layout.preferredHeight: 180
             ratio: 0.32
             firstMinimum: 140
             secondMinimum: 220

@@ -1,7 +1,7 @@
 // IconButton: square icon-only button (toolbars, title bar, row actions).
 //   variant (HX-UI names, docs/api-parity.md): ghost (default; hover fill) | default (ink circle, e.g. play)
 //            | destructive-ghost (danger fill on hover, e.g. close)
-//   kind: deprecated alias (0.29, removed in 0.30, warns once): filled -> default, danger -> destructive-ghost
+//   kind: deprecated alias (0.31, removed in 0.32, warns once): filled -> default, danger -> destructive-ghost
 //   active: a selected fill for toggles that are on;  busy: a spinner replaces the icon (gate clicks yourself)
 //   IconButton { iconName: "trash"; tip: "清理"; onClicked: ... }
 // Keyboard: Tab focus, Space activates, focus ring on visual focus. Pressing scales it to 0.94.
@@ -17,7 +17,7 @@ B.AbstractButton {
     property int size: Theme.controlHeight
     property int iconSize: 16
     property string variant: "ghost"
-    property string kind: "" // deprecated alias of variant (0.29), removed in 0.30
+    property string kind: "" // deprecated alias of variant (0.31), removed in 0.32
     property bool active: false
     property bool round: false
     property string tip: ""
@@ -33,7 +33,7 @@ B.AbstractButton {
             if (warned || root.kind === "")
                 return;
             warned = true;
-            console.warn(`IconButton: kind "${root.kind}" is deprecated since 0.29, `
+            console.warn(`IconButton: kind "${root.kind}" is deprecated since 0.31, `
                          + `use variant: "${root.resolvedVariant}"`);
         }
     }

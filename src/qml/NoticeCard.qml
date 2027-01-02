@@ -3,7 +3,7 @@
 //   NoticeCard { title: "需要授权"; text: "pacman -Syu"; tone: "warning"; iconName: "shield"
 //                actions: [{ id: "deny", label: "拒绝", style: "danger" }, { id: "allow", label: "允许", style: "default" }]
 //                onActivated: id => host.resolve(key, id); onClosed: host.hide(key) }
-// tone (HX-UI words): info | success | warning | destructive ("danger" warns once, works until 0.30).
+// tone (HX-UI words): info | success | warning | destructive ("danger" warns once, works until 0.32).
 // style: a Button variant (default, secondary, destructive, ...) or the older primary | danger | plain.
 // Hover reports `hovered` (the host holds a timed notice while the pointer is on it). Arrival fades and slides in by
 // Theme.durBase; reduced motion lands at once. Tab reaches the actions and close, each with its focus ring.
@@ -56,7 +56,7 @@ Item {
                 if (warned || root.resolvedTone === root.tone)
                     return;
                 warned = true;
-                console.warn(`NoticeCard: tone "${root.tone}" is deprecated since 0.29, use tone: "${root.resolvedTone}"`);
+                console.warn(`NoticeCard: tone "${root.tone}" is deprecated since 0.31, use tone: "${root.resolvedTone}"`);
             }
         }
 
