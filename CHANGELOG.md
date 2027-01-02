@@ -19,21 +19,6 @@ before and the gallery screenshots are identical; no HX-UI styling is adopted.
 - In-repo uses, the gallery and tests use the new words. Tests: tst_buttonapi (new words never warn, the alias
   mapping and its one warning).
 
-Button and tone words renamed to HX-UI / HX-UI-KT's names (`docs/api-parity.md`). Rename only: every word draws as
-before and the gallery screenshots are identical; no HX-UI styling is adopted.
-
-- `Button`, `IconButton`, `TitleBarButton`, `HoldButton`: `kind` is renamed `variant`. Renamed words: `primary` ->
-  `default`; Button `danger` -> `destructive-secondary`; IconButton `filled` -> `default`, `danger` ->
-  `destructive-ghost`; TitleBarButton `filled` -> `secondary`; HoldButton `primary` / `danger` -> `default` /
-  `destructive`. Button's default stays `secondary`. `Button.size` takes `default` (same as `md`).
-- Tones: `Badge` `muted | brand | info | success | warning | destructive` (default `muted`), `Banner` and `NoticeCard`
-  `info | success | warning | destructive`. Old words: `neutral` -> `muted`, `danger` / `error` -> `destructive`.
-  `NoticeCard` action `style` also takes a Button variant.
-- Deprecated, removed in 0.30: `kind` and the old tone words still work, with one `console.warn` per instance
-  naming the new word. The word in effect: `resolvedVariant` / `resolvedTone`.
-- In-repo uses, the gallery and tests use the new words. Tests: tst_buttonapi (new words never warn, the alias
-  mapping and its one warning).
-
 - Charts in a row line up: `LineChart` / `BarChart` keep the legend row when the legend is hidden (a single series),
   so a line chart with a legend beside a one-series bar chart share their plot top and baseline (they were 13 px
   apart in ChartEffects). New `legendSpace` (default true); `legendSpace: false` collapses the row as before.
