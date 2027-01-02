@@ -27,6 +27,7 @@ Item {
     property int axis: Qt.Vertical
     property real distance: Theme.space3
     property int duration: Theme.durBase
+    readonly property int dropDelay: duration > 0 && asynchronous ? 2 * duration + 250 : 0
     property int incubateBudget: 6 // ms of page creation per frame while loading (keeps every frame well under 20 ms)
     readonly property Item currentItem: priv.shown ? priv.shown.page : null
     readonly property string currentKey: priv.shown ? priv.shown.key : "" // lags `current` while the new page loads
@@ -98,11 +99,13 @@ Item {
         evict();
         root.switched(slot.key);
     }
-    // keep the shown page plus the last cacheSize others; a page still fading out goes once it is parked
+    // keep the shown page plus the last cacheSize others; a page still fading out goes once it is parked. A dropped
+    // page is destroyed dropDelay ms later, after the switch has landed, so tearing down a big page never costs a
+    // frame of the switch that evicted it
     function evict() {
         const keep = priv.slots.slice(Math.max(0, priv.slots.length - 1 - Math.max(0, root.cacheSize)));
         for (const s of priv.slots)
-            if (keep.indexOf(s) < 0 && s !== priv.shown) { if (s.moving) s.drop = true; else s.destroy(); }
+            if (keep.indexOf(s) < 0 && s !== priv.shown) { if (s.moving) s.drop = true; else s.destroy(root.dropDelay); }
         priv.slots = keep.concat(priv.slots.filter(s => s.drop && keep.indexOf(s) < 0));
     }
 
@@ -152,7 +155,7 @@ Item {
             function settle() { enterAnim.stop(); leaveAnim.stop(); x = 0; y = 0; opacity = 1; visible = true; }
             function park() {
                 enterAnim.stop(); leaveAnim.stop();
-                if (drop) { destroy(); return; }
+                if (drop) { visible = false; destroy(root.dropDelay); return; }
                 if (root.currentItem !== page) { visible = false; x = 0; y = 0; opacity = 1; }
             }
 

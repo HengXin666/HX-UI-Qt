@@ -10,6 +10,12 @@ All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
   alive hidden; `transitioning` gates heavy work. The gallery's page area uses it (owner desktop: worst frame per
   switch median 62 -> 13 ms, switches with a frame > 20 ms 31/32 -> 4/32, new page moving 44 ms after the click;
   `hxui-gallery --bench-switch N`). A Page inside a PageHost skips its own entry fade.
+- `Staged`: a Loader for a heavy block of a page that builds it after the switch has settled, stage n 2n frames later
+  (asynchronously), so a page shows its first screen at once and fills in below; synchronous (at once) in a PageHost
+  with `asynchronous: false`. PageHost destroys an evicted page `dropDelay` ms after the switch instead of during it.
+  Gallery: 图标 builds its wall in blocks of 48, 应用外壳 and 自动更新 stage their lower sections, 命令面板 makes its
+  file palette on first open, 自动更新 makes 版本对比 when its tab is chosen (CI AppImage, offscreen, 8 switches each,
+  median worst frame: 图标 19.1 -> 12.5 ms, 应用外壳 21.9 -> 19.9, 命令面板 27.6 -> 24.9, 自动更新 33.7 -> 16.6).
 
 Effect primitives (shader / glass / motion), opt-in, on under the liquid material; HX / Frosted / Vetta stay flat:
 
