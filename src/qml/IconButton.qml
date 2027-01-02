@@ -3,6 +3,9 @@
 //   active: a selected fill for toggles that are on;  busy: a spinner replaces the icon (gate clicks yourself)
 //   IconButton { iconName: "trash"; tip: "清理"; onClicked: ... }
 // Keyboard: Tab focus, Space activates, focus ring on visual focus. Pressing scales it to 0.94.
+// level (0-1, default -1 = off): the button swells and glows with it (Reactive: spring-smoothed scale, a glow in
+// Theme.brand and, on GPU, a bulge of its face), e.g. a record button on a microphone or HxAudioAnalyzer level:
+//   IconButton { kind: "filled"; iconName: "audio-lines"; level: analyzer.rms * 1.6 }
 import QtQuick
 import QtQuick.Controls.Basic as B
 
@@ -15,6 +18,7 @@ B.AbstractButton {
     property bool active: false
     property bool round: false
     property string tip: ""
+    property real level: -1
     property bool busy: false
     readonly property bool filled: kind === "filled"
 
@@ -24,9 +28,10 @@ B.AbstractButton {
     hoverEnabled: true
     opacity: enabled ? 1 : 0.4
     Accessible.name: tip
-    scale: pressed ? 0.94 : 1
+    scale: (pressed ? 0.94 : 1) * (reactor.item ? reactor.item.scaleFactor : 1)
     // press spring (HX-UI-KT hxPress): in quickly, out on a spring that settles with a hair of overshoot
     Behavior on scale {
+        enabled: root.level < 0 // a bound level moves the scale every frame on its own spring
         NumberAnimation {
             duration: root.pressed ? Theme.durFast * 0.67 : Theme.durBase
             easing.type: Easing.BezierSpline
@@ -52,6 +57,13 @@ B.AbstractButton {
         }
         Ripple { anchors.fill: parent; radius: parent.radius; control: root; strength: root.filled ? 0.18 : 0.16
                  color: root.filled ? Theme.primaryForeground : Theme.textPrimary }
+        Loader { // audio-reactive swell and glow, only while a level is bound
+            id: reactor
+            anchors.fill: parent
+            z: -1
+            active: root.level >= 0
+            sourceComponent: Reactive { target: root; applyScale: false; level: Math.max(0, root.level); radius: root.round || root.filled ? width / 2 : Theme.radiusMd }
+        }
         FocusRing { shown: root.visualFocus; radius: parent.radius + 3 }
     }
     contentItem: Item {

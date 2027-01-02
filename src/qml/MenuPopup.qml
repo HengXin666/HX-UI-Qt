@@ -12,6 +12,7 @@
 // enabled (default true), separator, toggle ("checkmark" | "radio"), checked, shortcut, children (a submenu).
 // Signals: triggered(entry), submenuOpened(entry) (load or refresh its children, e.g. dbusmenu AboutToShow),
 // closed(). Keys: Up / Down, Return, Left or Escape (back, then close), Right (open submenu).
+// Under Theme.liquidFx it springs out of the point it opened at (scale 0.5 -> 1 on Theme.springBouncy).
 // Black and white in both themes, like IslandShape (`fill` #000000, a 10 % white hairline `edge`, white text); the hover tint is 12 % white.
 import QtQuick
 
@@ -64,8 +65,8 @@ Item {
         forceActiveFocus()
         if (!Theme.reducedMotion) {
             opacity = 0
-            scale = 0.96
-            openAnim.restart()
+            scale = Theme.liquidFx ? 0.5 : 0.96
+            ;(Theme.liquidFx ? springOpen : openAnim).restart()
         }
     }
     function close() {
@@ -109,6 +110,13 @@ Item {
         id: openAnim
         OpacityAnimator { target: root; to: 1; duration: Theme.durFast }
         ScaleAnimator { target: root; to: 1; duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }
+    }
+
+    // liquid material: the menu springs out of the point it opened at and settles with a wobble (Theme.springBouncy)
+    ParallelAnimation {
+        id: springOpen
+        OpacityAnimator { target: root; to: 1; duration: Theme.durFast }
+        SpringAnimation { target: root; property: "scale"; to: 1; spring: Theme.springBouncy.spring; damping: Theme.springBouncy.damping; epsilon: 0.002 }
     }
 
     Keys.onUpPressed: move(-1)

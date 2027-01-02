@@ -4,6 +4,9 @@
 // model items: strings or { text, icon, dot, count }; `dot` marks unsaved / attention, `count` a number.
 // Clicking sets currentIndex and emits activated(index). Keyboard: Left / Right.
 // A hairline runs under the whole bar (line: false hides it). Flat under every material (Codex: no track).
+// lens: true (opt-in) with Theme.lensFx swaps the underline for a glass lens that springs to the current tab and
+// magnifies its label (GlassLens on Theme.springBouncy): the "lens tabs" of a liquid-glass app.
+//   TabBar { lens: true; model: ["概览", "日志", "设置"] }
 import QtQuick
 import QtQuick.Layouts
 
@@ -12,6 +15,8 @@ FocusScope {
     property var model: []
     property int currentIndex: 0
     property bool line: true
+    property bool lens: false
+    readonly property bool lensOn: lens && Theme.lensFx
     signal activated(int index)
 
     implicitHeight: Theme.controlHeight + 4
@@ -98,10 +103,42 @@ FocusScope {
         width: cur ? cur.width - 16 : 0
         height: 2
         radius: 1
+        visible: !root.lensOn
         anchors.bottom: parent.bottom
         color: Theme.textPrimary
         Behavior on x { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
         Behavior on width { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
+    }
+    SpringValue { id: lensX; target: bar.cur ? bar.cur.x + 2 : 0; preset: Theme.springBouncy }
+    SpringValue { id: lensW; target: bar.cur ? bar.cur.width - 4 : 0; preset: Theme.springBouncy; onRunningChanged: if (!running) root._sliding = false }
+    // the lens springs only for a change of tab; a relayout moves it at once
+    property bool _sliding: false
+    onCurrentIndexChanged: { _sliding = true; Qt.callLater(() => { if (!lensX.running) _sliding = false; }); }
+    Connections {
+        target: bar
+        function onCurChanged() { root._snapLens(); }
+        function onXChanged() { root._snapLens(); }
+        function onWidthChanged() { root._snapLens(); }
+    }
+    function _snapLens() {
+        if (!_sliding && bar.cur) {
+            lensX.snap(bar.cur.x + 2);
+            lensW.snap(bar.cur.width - 4);
+        }
+    }
+    GlassLens {
+        objectName: "tabLens"
+        z: gpu ? 1 : -1 // the software stand-in (an opaque bead) sits under the labels
+        visible: root.lensOn && bar.cur !== null
+        source: row
+        x: lensX.value
+        y: 2
+        width: lensW.value
+        height: root.height - 8
+        // squash: the lens flattens a little while it travels fast, and rounds again as it lands
+        scale: 1 + Math.min(0.08, Math.abs(lensX.velocity) / 9000)
+        magnification: 1.15
+        tint: Theme.elevated
     }
     FocusRing { shown: root.activeFocus; radius: Theme.radiusSm }
 }

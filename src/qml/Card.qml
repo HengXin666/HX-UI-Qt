@@ -8,6 +8,9 @@
 // Children stack in a ColumnLayout with `spacing`; give them Layout.fillWidth to stretch.
 // fillContent: the body takes the card's whole height (a card stretched by its layout), so a child with
 // Layout.fillHeight (an editor, a list) grows with it. Off by default: content stays at the top.
+// water: true lays a WaterSurface under the content (opt-in): the pointer leaves a wake, `beat` (0-1, e.g.
+// HxAudioAnalyzer.beatPulse) drops raindrops, drop(x, y, strength) adds one; calm water draws nothing.
+//   Card { water: true; beat: analyzer.beatPulse; title: "正在播放" }
 import QtQuick
 import QtQuick.Layouts
 
@@ -23,6 +26,10 @@ Rectangle {
     property alias actions: actionRow.data
     default property alias content: body.data
     readonly property bool hovered: hoverHandler.hovered
+    property bool water: false
+    property real beat: 0
+    readonly property Item waterSurface: waterLoader.item
+    function drop(x, y, strength) { if (waterLoader.item) waterLoader.item.drop(x, y, strength); }
 
     Layout.fillWidth: true
     implicitWidth: 320 // fixed: content that reflows with width (Flow, grids) must not feed back into it
@@ -34,6 +41,12 @@ Rectangle {
     Behavior on border.color { ColorAnimation { duration: Theme.durFast } }
 
     HoverHandler { id: hoverHandler; enabled: card.hoverable }
+    Loader {
+        id: waterLoader
+        anchors.fill: parent
+        active: card.water
+        sourceComponent: WaterSurface { radius: card.radius; beat: card.beat }
+    }
 
     // anchored to the top only: a card stretched by its layout keeps its content at the top
     ColumnLayout {

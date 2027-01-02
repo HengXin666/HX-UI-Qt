@@ -54,7 +54,7 @@ B.AbstractButton {
 
     background: Rectangle {
         radius: Theme.radiusSm
-        color: nav.selected ? Theme.glassSelected : (nav.pressed ? Theme.glassSelected : nav.hovered ? Theme.glassHover : "transparent")
+        color: nav.selected ? (nav.lensed ? "transparent" : Theme.glassSelected) : (nav.pressed ? Theme.glassSelected : nav.hovered ? Theme.glassHover : "transparent")
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
         Ripple { anchors.fill: parent; radius: parent.radius; control: nav }
         FocusRing { shown: nav.visualFocus; anchors.margins: -2; radius: Theme.radiusSm + 2 }
@@ -150,15 +150,30 @@ B.AbstractButton {
     rightPadding: Theme.space2
     topPadding: nav.twoLine ? Theme.space2 : 0
     bottomPadding: nav.twoLine ? Theme.space2 : 0
-    function reveal() {
+    // the Sidebar this row sits in (null outside one); under Theme.lensFx its sliding glass lens draws the selection
+    property Item _bar: null
+    readonly property bool lensed: _bar !== null && _bar.hxLensOn && _bar.hxSelected === nav
+    function findBar() {
         let p = parent;
         while (p && typeof p.hxSidebarReveal !== "function")
             p = p.parent;
-        if (p)
-            p.hxSidebarReveal(nav);
+        return p;
     }
-    onSelectedChanged: if (selected) reveal()
-    Component.onCompleted: if (selected) reveal()
+    function reveal() {
+        if (!_bar)
+            _bar = findBar();
+        if (_bar) {
+            _bar.hxSidebarReveal(nav);
+            _bar.hxSelected = nav;
+        }
+    }
+    onSelectedChanged: {
+        if (selected)
+            reveal();
+        else if (_bar && _bar.hxSelected === nav)
+            _bar.hxSelected = null;
+    }
+    Component.onCompleted: { _bar = findBar(); if (selected) reveal(); }
     TapHandler {
         acceptedButtons: Qt.RightButton
         onTapped: (ev, button) => { nav.menuRequested(ev.position.x, ev.position.y); if (nav.contextMenu) nav.contextMenu.popup(nav, ev.position.x, ev.position.y); }

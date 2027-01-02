@@ -13,6 +13,10 @@
 //   Knob halo (ToggleSwitch, CheckBox): a square around the knob, always from its centre
 //     Ripple { width: 28; height: 28; anchors.centerIn: knob; radius: width / 2; centered: true; control: root }
 //   Sidebar / TitleBar buttons: the same one-liner as an AbstractButton, inside their hover background.
+// mode "distort" (Theme.rippleStyle under the liquid material, or per control) adds a refracting wave (Distortion)
+// over the control: a light wave on press, a stronger one on release the longer it was held (a pressure > 0 from
+// press(x, y, pressure) sets it directly); the ink disc stays, at half strength. "ink" (default): the disc only.
+//   Ripple { control: root; mode: "distort" }            // one control opts in whatever the theme says
 import QtQuick
 
 Item {
@@ -30,6 +34,10 @@ Item {
     property bool centered: false
     // false: no waves (e.g. a disabled or non-clickable row)
     property bool active: true
+    // ink | distort (see above); the distorted item is `distortTarget`: the control, else the ripple's parent
+    property string mode: Theme.rippleStyle
+    property Item distortTarget: control ? control : parent
+    readonly property bool distorting: warp.active
     readonly property int waves: waveLayer.children.length
 
     readonly property bool _pressed: control !== null && control.pressed === true
@@ -43,10 +51,14 @@ Item {
     }
 
     // start a wave at (x, y) in this item's coordinates
-    function press(x, y) {
+    function press(x, y, pressure) {
         if (!active || width <= 0 || height <= 0)
             return;
         release(); // a new press ends the wave of the previous one
+        if (mode === "distort" && distortTarget) {
+            const q = mapToItem(distortTarget, x, y);
+            warp.press(q.x, q.y, pressure || 0);
+        }
         const cx = centered ? width / 2 : Math.max(0, Math.min(width, x));
         const cy = centered ? height / 2 : Math.max(0, Math.min(height, y));
         const far = centered ? Math.min(width, height) / 2
@@ -57,7 +69,8 @@ Item {
         wave.createObject(waveLayer, { center: Qt.point(cx, cy), target: far });
     }
     // fade the held wave out
-    function release() {
+    function release(pressure) {
+        warp.release(pressure || 0);
         const kids = waveLayer.children;
         for (let i = 0; i < kids.length; ++i)
             if (kids[i].held)
@@ -71,6 +84,7 @@ Item {
 
     // not "layer": inside the wave that name is the wave's own Item.layer group, and the wave came out 0 x 0
     Item { id: waveLayer; anchors.fill: parent }
+    Distortion { id: warp; target: root.mode === "distort" ? root.distortTarget : null }
 
     Component {
         id: wave
@@ -102,7 +116,7 @@ Item {
             }
             NumberAnimation {
                 id: fadeIn
-                target: w; property: "alpha"; to: root.strength
+                target: w; property: "alpha"; to: root.mode === "distort" ? root.strength / 2 : root.strength
                 duration: Theme.durFast * 0.6
             }
             NumberAnimation {

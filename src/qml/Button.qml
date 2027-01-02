@@ -6,6 +6,9 @@
 //   loading swaps the icon for a spinner (gate clicks yourself)
 //   Button { kind: "primary"; iconName: "download"; text: "下载并安装"; onClicked: ... }
 // Keyboard: Tab focus, Space / Enter activate, focus ring on visual focus. Pressing scales it to 0.97.
+// level (0-1, default -1 = off): the button swells and glows with it (Reactive: spring-smoothed scale, a glow in
+// Theme.brand and, on GPU, a bulge of its face), e.g. a record button on a microphone or HxAudioAnalyzer level:
+//   Button { kind: "primary"; text: "录音"; level: analyzer.rms * 1.6 }
 import QtQuick
 import QtQuick.Controls.Basic as B
 import QtQuick.Layouts
@@ -16,6 +19,7 @@ B.AbstractButton {
     property string size: "md"
     property string iconName: ""
     property string tip: ""
+    property real level: -1
     property bool loading: false
 
     readonly property int h: size === "sm" ? Theme.controlHeightSm : size === "lg" ? Theme.controlHeightLg : Theme.controlHeight
@@ -41,9 +45,10 @@ B.AbstractButton {
     font.pixelSize: size === "sm" ? Theme.fontSmall : Theme.fontBody
     font.weight: Font.Medium
     Accessible.name: text.length ? text : tip
-    scale: pressed ? 0.97 : 1
+    scale: (pressed ? 0.97 : 1) * (reactor.item ? reactor.item.scaleFactor : 1)
     // press spring (HX-UI-KT hxPress): in quickly, out on a spring that settles with a hair of overshoot
     Behavior on scale {
+        enabled: root.level < 0 // a bound level moves the scale every frame on its own spring
         NumberAnimation {
             duration: root.pressed ? Theme.durFast * 0.67 : Theme.durBase
             easing.type: Easing.BezierSpline
@@ -72,6 +77,13 @@ B.AbstractButton {
             control: root
             color: root.solid ? Theme.primaryForeground : root.kind === "danger" ? Theme.destructive : root.ink
             strength: root.solid ? 0.18 : 0.16
+        }
+        Loader { // audio-reactive swell and glow, only while a level is bound
+            id: reactor
+            anchors.fill: parent
+            z: -1
+            active: root.level >= 0
+            sourceComponent: Reactive { target: root; applyScale: false; level: Math.max(0, root.level); radius: Theme.radiusMd }
         }
         FocusRing { shown: root.visualFocus; radius: Theme.radiusMd + 3 }
     }

@@ -1,6 +1,8 @@
 // ToggleSwitch: on/off switch; accent (Theme.brand) track when on, a white knob that slides. Clicking flips `checked` and emits toggled(checked).
 //   ToggleSwitch { checked: settings.autoCheck; onToggled: settings.autoCheck = checked }
 // Keyboard: Tab focus, Space toggles.
+// Theme.mergeFx (liquid material): a liquid knob: a fast lead drop and a slower trailing one (Theme springs) fused
+// by MergeGroup, so the knob stretches into a droplet as it crosses and pulls itself round as it lands.
 import QtQuick
 import QtQuick.Controls.Basic as B
 
@@ -23,7 +25,20 @@ B.AbstractButton {
         FocusRing { shown: sw.visualFocus; radius: height / 2 + 3 }
     }
     contentItem: Item {
+        SpringValue { id: lead; target: knob.x; preset: Theme.springSnappy }
+        SpringValue { id: trail; target: knob.x; preset: Theme.springGentle }
+        MergeGroup {
+            objectName: "liquidKnob"
+            anchors.fill: parent
+            visible: Theme.mergeFx
+            fill: Theme.onSolid
+            rimWidth: 0
+            smoothness: 9
+            shapes: [ { x: lead.value, y: knob.y, w: knob.width, h: 16, r: 8 },
+                      { x: trail.value + 2, y: knob.y + 2, w: 12, h: 12, r: 6 } ]
+        }
         Rectangle {
+            id: knob
             objectName: "knob"
             // squish: held, the knob stretches 4 px toward its travel (the on knob grows leftwards)
             width: sw.pressed && !Theme.reducedMotion ? 20 : 16
@@ -40,10 +55,10 @@ B.AbstractButton {
                 color: sw.checked ? Theme.brand : Theme.textPrimary
                 strength: 0.16
             }
-            color: Theme.onSolid
-            border.width: Theme.dark || sw.checked ? 0 : 1
+            color: Theme.mergeFx ? "transparent" : Theme.onSolid
+            border.width: Theme.dark || sw.checked || Theme.mergeFx ? 0 : 1
             border.color: Theme.divider
-            Behavior on x { enabled: sw.ready; NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
+            Behavior on x { enabled: sw.ready && !Theme.mergeFx; NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
         }
     }
     leftPadding: 0

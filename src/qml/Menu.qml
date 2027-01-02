@@ -19,12 +19,18 @@
 // freedesktop icon theme name; when the theme lacks it, icon is used), shortcut (a hint), enabled (default true),
 // separator, children (a submenu, same keys), and checkable / checked / danger as on MenuItem. triggered(id) fires for any entry,
 // submenus included. A new model array rebuilds the items.
+// `liquid` (Theme.liquidFx: the liquid material) makes it a Liquid Glass menu that springs out of its trigger:
+// a LiquidGlass surface with a specular rim, scale 0.5 -> 1 on Theme.springBouncy from `origin` (the corner at the
+// trigger: B.Popup.TopLeft for a menu opened under a button's left edge, TopRight for a right-aligned one).
+//   Menu { id: more; origin: B.Popup.TopRight }   more.popup(btn, btn.width - more.width, btn.height + 4)
 import QtQuick
 import QtQuick.Controls.Basic as B
 
 B.Menu {
     id: menu
     property var model: null
+    property bool liquid: Theme.liquidFx
+    property int origin: B.Popup.TopLeft
     signal triggered(var id)
 
     padding: 4
@@ -44,12 +50,18 @@ B.Menu {
     background: PopupSurface {
         implicitWidth: 180
         radius: Theme.radiusLg
+        liquid: menu.liquid
     }
-    // grows from the corner it opened at (the trigger or the pointer): scale 0.96 -> 1 and a fade
-    transformOrigin: B.Popup.TopLeft
-    enter: Transition {
+    // grows from the corner it opened at (the trigger or the pointer): scale 0.96 -> 1 and a fade; liquid: a spring
+    transformOrigin: origin
+    enter: liquid && !Theme.reducedMotion ? springIn : flatIn
+    readonly property Transition flatIn: Transition {
         NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.durFast }
         NumberAnimation { property: "scale"; from: 0.96; to: 1; duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }
+    }
+    readonly property Transition springIn: Transition {
+        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.durFast }
+        SpringAnimation { property: "scale"; from: 0.5; to: 1; spring: Theme.springBouncy.spring; damping: Theme.springBouncy.damping; epsilon: 0.002 }
     }
     exit: Transition { NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Theme.durFast } }
 

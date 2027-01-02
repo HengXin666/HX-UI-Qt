@@ -2,6 +2,10 @@
 //   SegmentedControl { model: ["规则", "全局", "直连"]; currentIndex: 0; onActivated: i => mode = i }
 // model items may be strings or { text, icon } objects. Keyboard: Left / Right move the selection.
 // Theme.material "liquid" turns the track into a LiquidGlass capsule (LiquidSurface); frosted / solid keep it flat.
+// Effects (on under the liquid material, each switchable in Theme): Theme.mergeFx turns the thumb into a liquid
+// drop (MergeGroup of a fast lead and a slower trailing capsule on Theme springs, which stretch and fuse as it
+// slides); Theme.lensFx puts a GlassLens on the lead that magnifies the label under it; Theme.prismFx rims the lens
+// with a chromatic liquid-metal edge (PrismEdge) whose colours turn as it moves. Off: the flat sliding block.
 import QtQuick
 import QtQuick.Layouts
 
@@ -34,9 +38,37 @@ FocusScope {
         color: Theme.hover // a barely-there track
         FocusRing { shown: root.activeFocus; radius: (track.liquid ? track.liquidRadius : Theme.radiusMd) + 3 }
     }
+    readonly property bool fx: Theme.mergeFx || Theme.lensFx || Theme.prismFx
+    SpringValue { id: leadX; target: thumb.tx; preset: Theme.springSnappy }
+    SpringValue { id: leadW; target: thumb.tw; preset: Theme.springSnappy }
+    SpringValue { id: trailX; target: thumb.tx; preset: Theme.springGentle }
+    SpringValue { id: trailW; target: thumb.tw; preset: Theme.springGentle; onRunningChanged: if (!running) root._sliding = false }
+    // the springs run only for a change of selection; a relayout (fonts, width) moves the thumb at once
+    property bool _sliding: false
+    onCurrentIndexChanged: { _sliding = true; Qt.callLater(() => { if (!trailX.running) _sliding = false; }); }
+    function _snap() {
+        if (_sliding)
+            return;
+        leadX.snap(thumb.tx); trailX.snap(thumb.tx); leadW.snap(thumb.tw); trailW.snap(thumb.tw);
+    }
+    MergeGroup {
+        objectName: "segmentedMerge"
+        anchors.fill: parent
+        visible: Theme.mergeFx
+        smoothness: thumb.height * 0.6
+        fill: Theme.pressed
+        rimWidth: 0
+        shapes: [ { x: leadX.value, y: 3, w: leadW.value, h: thumb.height, r: thumb.height / 2 },
+                  { x: trailX.value, y: 3 + thumb.height * 0.12, w: trailW.value, h: thumb.height * 0.76, r: thumb.height * 0.38 } ]
+    }
     Rectangle {
         id: thumb
         readonly property Item cur: repeater.count > root.currentIndex ? repeater.itemAt(root.currentIndex) : null
+        readonly property real tx: cur ? row.x + cur.x : 3
+        readonly property real tw: cur ? cur.width : 0
+        onTxChanged: root._snap()
+        onTwChanged: root._snap()
+        visible: !root.fx
         x: cur ? row.x + cur.x : 3
         y: 3
         width: cur ? cur.width : 0
@@ -49,6 +81,7 @@ FocusScope {
     }
     Row {
         id: row
+        z: 1
         x: 3
         y: 3
         height: root.h - 6
@@ -92,5 +125,24 @@ FocusScope {
                 }
             }
         }
+    }
+    GlassLens {
+        id: segLens
+        objectName: "segmentedLens"
+        z: gpu ? 2 : 0 // the software stand-in (an opaque bead) sits under the labels
+        visible: Theme.lensFx
+        source: row
+        x: leadX.value; y: 3
+        width: leadW.value; height: thumb.height
+        magnification: 1.12
+        tint: Theme.elevated
+    }
+    PrismEdge {
+        objectName: "segmentedPrism"
+        z: 3
+        visible: Theme.prismFx
+        x: leadX.value; y: 3
+        width: leadW.value; height: thumb.height
+        phase: leadX.value / 45 + leadX.velocity / 900
     }
 }

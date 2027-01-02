@@ -7,6 +7,9 @@
 //   LiquidSurface { anchors.fill: parent; radius: 14; color: Theme.card; borderColor: Theme.border; backdrop: list }
 // `capsule` (true) rounds the liquid surface to a pill; `shadow` casts LiquidGlass's soft shadow (floating things);
 // `panel` lays Theme.glassPanel over the glass so text on a floating panel (palette, toast) stays legible.
+// `water: true` (opt-in) puts a WaterSurface on the surface: under the liquid material it bends the glass (blur,
+// tint and all) by the water's slopes; otherwise a sheen over the flat fill. `beat` drops raindrops; drop(x, y, s) adds one.
+//   LiquidSurface { anchors.fill: parent; radius: 18; water: true; beat: analyzer.beatPulse }
 import QtQuick
 import QtQuick.Window
 
@@ -20,6 +23,10 @@ Item {
     property bool shadow: false
     property bool panel: false
     property real refraction: 10
+    property bool water: false
+    property real beat: 0
+    readonly property Item waterSurface: waterLoader.item
+    function drop(x, y, strength) { if (waterLoader.item) waterLoader.item.drop(x, y, strength); }
     readonly property bool liquid: Theme.material === "liquid" && Theme.translucentSidebar
     readonly property real liquidRadius: capsule ? Math.min(width, height) / 2 : radius
     // the window's content plane, unless the surface sits inside it (a capture of its own ancestor would loop)
@@ -41,6 +48,7 @@ Item {
         border.color: root.borderColor
     }
     LiquidGlass {
+        id: lens
         anchors.fill: parent
         visible: root.liquid
         radius: root.liquidRadius
@@ -55,5 +63,15 @@ Item {
         visible: root.liquid && root.panel
         radius: root.liquidRadius
         color: Theme.glassPanel
+    }
+    Loader {
+        id: waterLoader
+        anchors.fill: parent
+        active: root.water
+        sourceComponent: WaterSurface {
+            radius: root.liquid ? root.liquidRadius : root.radius
+            beat: root.beat
+            backdrop: root.liquid ? lens : null // the water bends the glass itself (its blur and tint included)
+        }
     }
 }
