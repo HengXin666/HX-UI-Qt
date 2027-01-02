@@ -15,6 +15,7 @@ Page {
 
     function closeAll() { window.workbenchOpen = false; }
     function showDemos() { scrollTo(items); }
+    // below the first screen: built in stages after the switch (Staged)
     HxBackdropBlur { id: probe }
 
     Section {
@@ -61,101 +62,108 @@ Page {
         }
     }
 
-    Section {
+    Staged {
         id: items
-        title: "侧栏条目"
-        description: "15px 条目, 行高宽松; 选中是一块很浅的圆角底, 没有边框和色条. 分组标题带数量, 条目可以两行, 右侧状态点."
-        RowLayout {
-            spacing: Theme.space5
+        stage: 1
+        Section {
+            title: "侧栏条目"
+            description: "15px 条目, 行高宽松; 选中是一块很浅的圆角底, 没有边框和色条. 分组标题带数量, 条目可以两行, 右侧状态点."
+            RowLayout {
+                spacing: Theme.space5
+                Inset {
+                    tone: "sunken"
+                    Layout.preferredWidth: 280
+                    Layout.alignment: Qt.AlignTop
+                    padding: Theme.space2
+                    spacing: 2
+                    SidebarSection { text: "需要你"; count: 1; Layout.topMargin: Theme.space1 }
+                    SidebarItem { text: "回答澄清问题"; subtitle: "无项目"; subtitleIcon: "inbox"; status: "warning"; selected: true }
+                    SidebarSection { text: "进行中"; count: 1 }
+                    SidebarItem { text: "30 轮工具调用测试"; subtitle: "无项目"; subtitleIcon: "inbox"; status: "busy" }
+                    SidebarSection { text: "未读"; count: 1 }
+                    SidebarItem { text: "桌面上有什么"; subtitle: "hx-proxy"; subtitleIcon: "folder"; status: "success" }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.topMargin: Theme.space3
+                        TitleBarButton { kind: "ghost"; iconName: "settings"; tip: "设置" }
+                        Item { Layout.fillWidth: true }
+                        SidebarSwitcher { model: ["vetta", "hx-proxy", "studio"] ; onActivated: i => currentIndex = i }
+                        Item { Layout.fillWidth: true }
+                        TitleBarButton { kind: "ghost"; iconName: "filter"; tip: "筛选" }
+                    }
+                }
+                Inset {
+                    tone: "sunken"
+                    Layout.preferredWidth: 280
+                    Layout.alignment: Qt.AlignTop
+                    padding: Theme.space2
+                    spacing: 2
+                    SidebarItem { text: "新会话"; iconName: "pencil" }
+                    SidebarItem { text: "能力"; iconName: "layout-grid"; selected: true }
+                    SidebarItem { text: "设计"; iconName: "palette" }
+                    SidebarSection { text: "曲库"; count: 2 }
+                    SidebarItem { text: "全部歌曲"; iconName: "library"; count: 167 }
+                    SidebarItem { text: "最近播放"; iconName: "clock"; count: 24 }
+                    SidebarSection { text: "分组" }
+                    SidebarItem { text: "HXLoLi Studio"; image: Demo.studioIcon; count: 12 }
+                    SidebarItem { text: "HX Proxy"; image: Demo.icon; badge: "新" }
+                }
+            }
+        }
+    }
+    Staged {
+        stage: 2
+        Section {
+            title: "工作台标签"
+            description: "Workbench.tabs: 小图标 + 标题 + 关闭, 当前标签一块浅底; 末尾可加 +. 左右方向键切换, Delete 关闭."
             Inset {
-                tone: "sunken"
-                Layout.preferredWidth: 280
-                Layout.alignment: Qt.AlignTop
+                tone: "subtle"
                 padding: Theme.space2
-                spacing: 2
-                SidebarSection { text: "需要你"; count: 1; Layout.topMargin: Theme.space1 }
-                SidebarItem { text: "回答澄清问题"; subtitle: "无项目"; subtitleIcon: "inbox"; status: "warning"; selected: true }
-                SidebarSection { text: "进行中"; count: 1 }
-                SidebarItem { text: "30 轮工具调用测试"; subtitle: "无项目"; subtitleIcon: "inbox"; status: "busy" }
-                SidebarSection { text: "未读"; count: 1 }
-                SidebarItem { text: "桌面上有什么"; subtitle: "hx-proxy"; subtitleIcon: "folder"; status: "success" }
-                RowLayout {
+                WorkbenchTabs {
                     Layout.fillWidth: true
-                    Layout.topMargin: Theme.space3
-                    TitleBarButton { kind: "ghost"; iconName: "settings"; tip: "设置" }
-                    Item { Layout.fillWidth: true }
-                    SidebarSwitcher { model: ["vetta", "hx-proxy", "studio"] ; onActivated: i => currentIndex = i }
-                    Item { Layout.fillWidth: true }
-                    TitleBarButton { kind: "ghost"; iconName: "filter"; tip: "筛选" }
+                    tabs: page.wbTabs
+                    currentIndex: page.wbTab
+                    addable: true
+                    onActivated: i => page.wbTab = i
+                    onCloseRequested: i => {
+                        page.wbTabs = page.wbTabs.filter((t, k) => k !== i);
+                        page.wbTab = Math.min(page.wbTab, page.wbTabs.length - 1);
+                    }
+                    onAddRequested: page.wbTabs = page.wbTabs.concat([{ title: "新标签", icon: "file" }])
+                }
+            }
+        }
+    }
+    Staged {
+        stage: 3
+        Section {
+            title: "标题栏"
+            description: "标题加一行弱色副标题; 右侧动作是 36px 的灰色圆按钮 (TitleBarButton). 窗口按钮是安静的圆形幽灵按钮."
+            Inset {
+                tone: "subtle"
+                padding: 0
+                TitleBar {
+                    Layout.fillWidth: true
+                    window: page.window
+                    text: "对话"
+                    subtitle: "一般对话"
+                    showMinimize: false; showMaximize: false; showClose: false
+                    TitleBarButton { iconName: "pin"; tip: "固定" }
+                    TitleBarButton { iconName: "panel-right"; tip: "工作台" }
                 }
             }
             Inset {
-                tone: "sunken"
-                Layout.preferredWidth: 280
-                Layout.alignment: Qt.AlignTop
-                padding: Theme.space2
-                spacing: 2
-                SidebarItem { text: "新会话"; iconName: "pencil" }
-                SidebarItem { text: "能力"; iconName: "layout-grid"; selected: true }
-                SidebarItem { text: "设计"; iconName: "palette" }
-                SidebarSection { text: "曲库"; count: 2 }
-                SidebarItem { text: "全部歌曲"; iconName: "library"; count: 167 }
-                SidebarItem { text: "最近播放"; iconName: "clock"; count: 24 }
-                SidebarSection { text: "分组" }
-                SidebarItem { text: "HXLoLi Studio"; image: Demo.studioIcon; count: 12 }
-                SidebarItem { text: "HX Proxy"; image: Demo.icon; badge: "新" }
-            }
-        }
-    }
-
-    Section {
-        title: "工作台标签"
-        description: "Workbench.tabs: 小图标 + 标题 + 关闭, 当前标签一块浅底; 末尾可加 +. 左右方向键切换, Delete 关闭."
-        Inset {
-            tone: "subtle"
-            padding: Theme.space2
-            WorkbenchTabs {
-                Layout.fillWidth: true
-                tabs: page.wbTabs
-                currentIndex: page.wbTab
-                addable: true
-                onActivated: i => page.wbTab = i
-                onCloseRequested: i => {
-                    page.wbTabs = page.wbTabs.filter((t, k) => k !== i);
-                    page.wbTab = Math.min(page.wbTab, page.wbTabs.length - 1);
+                tone: "subtle"
+                padding: 0
+                TitleBar {
+                    Layout.fillWidth: true
+                    window: page.window
+                    crumbs: ["面板", "文件", "Pictures"]
+                    showMinimize: false; showMaximize: false; showClose: false
+                    IconButton { iconName: "search"; size: Theme.controlHeightSm }
+                    IconButton { iconName: "ellipsis"; size: Theme.controlHeightSm }
                 }
-                onAddRequested: page.wbTabs = page.wbTabs.concat([{ title: "新标签", icon: "file" }])
             }
         }
     }
-    Section {
-        title: "标题栏"
-        description: "标题加一行弱色副标题; 右侧动作是 36px 的灰色圆按钮 (TitleBarButton). 窗口按钮是安静的圆形幽灵按钮."
-        Inset {
-            tone: "subtle"
-            padding: 0
-            TitleBar {
-                Layout.fillWidth: true
-                window: page.window
-                text: "对话"
-                subtitle: "一般对话"
-                showMinimize: false; showMaximize: false; showClose: false
-                TitleBarButton { iconName: "pin"; tip: "固定" }
-                TitleBarButton { iconName: "panel-right"; tip: "工作台" }
-            }
-        }
-        Inset {
-            tone: "subtle"
-            padding: 0
-            TitleBar {
-                Layout.fillWidth: true
-                window: page.window
-                crumbs: ["面板", "文件", "Pictures"]
-                showMinimize: false; showMaximize: false; showClose: false
-                IconButton { iconName: "search"; size: Theme.controlHeightSm }
-                IconButton { iconName: "ellipsis"; size: Theme.controlHeightSm }
-            }
-        }
-    }
-
 }

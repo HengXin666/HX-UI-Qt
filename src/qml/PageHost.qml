@@ -134,6 +134,7 @@ Item {
         Item {
             id: slot
             readonly property bool pageHostSlot: true
+            readonly property Item host: root // Staged reads asynchronous / settled
             property string key
             property Item page: null
             property bool drop: false

@@ -2,7 +2,8 @@
 // goes true, then settles with the old page hidden), recently shown pages are reused from the cache and the oldest is
 // destroyed past cacheSize, a burst of clicks lands on the last one, reduced motion swaps without ever transitioning,
 // asynchronous: false sets currentItem in the same call (screenshots), and a Page inside the host skips its own
-// entry animation. No QML warnings.
+// entry animation; a Staged block on a page builds after the switch has settled, at once when synchronous. No QML
+// warnings.
 #include <HxUi/HxUi.h>
 
 #include <QPointer>
@@ -36,7 +37,9 @@ class TestPageHost : public QObject {
                   "  PageHost { id: host; anchors.fill: parent; order: ['a', 'b', 'c', 'd']\n"
                   "    pages: ({ a: pa, b: pb, c: pc, d: pd })\n" + hostProps + "\n  }\n"
                   "  Component { id: pa; Rectangle { objectName: 'a'; color: 'red' } }\n"
-                  "  Component { id: pb; Page { objectName: 'b'; title: 'B'; Repeater { model: 200; Text { text: 'row ' + index } } } }\n"
+                  "  Component { id: pb; Page { objectName: 'b'; title: 'B'; property alias late: late\n"
+                  "    Repeater { model: 200; Text { text: 'row ' + index } }\n"
+                  "    Staged { id: late; stage: 2; Text { text: 'late' } } } }\n"
                   "  Component { id: pc; Rectangle { objectName: 'c'; color: 'blue' } }\n"
                   "  Component { id: pd; Rectangle { objectName: 'd'; color: 'green' } }\n}",
                   QUrl());
@@ -82,6 +85,9 @@ private slots:
         QCOMPARE(eval(w.data(), "host.currentItem.parent.opacity").toDouble(), 1.0);
         QCOMPARE(eval(w.data(), "host.currentItem.parent.y").toDouble(), 0.0);
         QCOMPARE(h->property("cachedCount").toInt(), 2);
+        // the Staged block was held back while the page loaded and moved, then built
+        QTRY_VERIFY(eval(w.data(), "host.currentItem.late.ready").toBool());
+        QCOMPARE(eval(w.data(), "host.currentItem.late.item.text").toString(), QStringLiteral("late"));
         QVERIFY2(g_warnings.isEmpty(), qPrintable(g_warnings.join('\n')));
     }
 
@@ -143,6 +149,7 @@ private slots:
         QCOMPARE(shown(w.data()), QStringLiteral("a"));
         h->setProperty("current", QStringLiteral("b"));
         QCOMPARE(shown(w.data()), QStringLiteral("b")); // same call: the shooter reads currentItem right away
+        QVERIFY(eval(w.data(), "host.currentItem.late.ready").toBool()); // Staged builds at once, synchronously
         QCOMPARE(h->property("cachedCount").toInt(), 1);
         reduced(false);
         QVERIFY2(g_warnings.isEmpty(), qPrintable(g_warnings.join('\n')));
