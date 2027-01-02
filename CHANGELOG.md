@@ -2,7 +2,81 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
-## 0.28.0
+## 0.29.0
+
+HX-UI 2.33.0 tokens and components (#70). 0.27.0 and 0.28.0 were never tagged; their changes ship in this release
+and are folded in below as they were.
+
+### HX-UI 2.33.0 tokens (#71)
+
+HX-UI tokens 2.8.0 → 2.33.0 (#70). `tokens/hx-ui-tokens.json` is HX-UI 2.33.0's `dist/tokens.json`; the colours of
+the default theme and the six accent skins did not change, so existing apps look the same. Everything below is new
+and opt-in.
+
+- Seed skin (HX-UI 2.32 / 2.33 `data-skin="seed"`): `Theme.skin: "seed"` derives every colour from 14 seeds per mode;
+  `Theme.seeds` takes `{dark: {...}, light: {...}}` (or one set for both), each either the three inputs
+  `{bg, fg, accent}` or any of the 14 seeds by HX-UI's names; `Theme.seedContrast` 0..1 as `--hx-contrast`.
+  `src/cpp/theme/seedtheme.cpp` is a line-for-line port of HX-UI `src/hooks/seed-theme.ts` (formula hx-ui-seed/2),
+  exposed as `HxThemeEngine.seedTokens / seedsFrom3 / seedPalette`; the chart series use HX-UI 2.33's fixed
+  categorical palette (a near-grey accent gives way to its indigo, `Theme.chart1`).
+- Type scale: `Theme.textDisplay / textTitle / textHeading / textBody / textSmall / textMicro` (HX-UI 2.30, px) with
+  `trackingDisplay / trackingTitle` (em; `Theme.tracking(em, px)` for `font.letterSpacing`).
+- Base UI size: `Theme.fontSize` (HX-UI 2.32 `--hx-font-size`): 0 keeps today's sizes; set, `fontCaption` …
+  `fontDisplay` all move by the same difference.
+- `Theme.radius3xl` (28), `Theme.durSettle` (400, 0 under reduced motion), `Theme.blurGlass` (18),
+  `Theme.shadowSoft / shadowFloat` (layer lists per theme).
+- Window material (HX-UI 2.32 `data-material`): `Theme.shellMaterial` flat / paper / glass / relief / solid gives
+  `Theme.shell` (sheet gap, radii, blurs, alphas, shadows of that level, `Theme.shadowLayers()`); `Card` takes its
+  radius from it while set. Unset (default) nothing changes.
+- New colour tokens read as Theme colours: `canvas`, `codeBg`, `spectrum1` … `spectrum7`.
+- Gallery: new page HX-UI 令牌 (seed skin with its default and a near-grey accent, chart palette, materials, base
+  size, type scale, radii, blur, shadows); shots tokens-seed, tokens-seed-grey. Tests: tst_theme checks every seed
+  token against tokens.json's `seed.derived` (both modes), the seed skin on Theme, the type scale, base size,
+  material, radius 3xl, settle, blur and shadows.
+
+### HX-UI 2.33.0 components
+
+- Material skins quiet and multica (#73): `Theme.skin: "quiet" | "multica"` lays `tokens.json` `skins.<name>` over the
+  theme's palette (accent, link and charts stay the theme's; shadows from `shadow.skins`). What tokens cannot carry is
+  `SKIN_MATERIAL` in tools/gen_theme.py (capsule controls, card / popup / dialog radii, inner highlight, wells, segment
+  thumb, switch knob, multica's surface edge / hover / tooltip), read through `Theme.controlPill`,
+  `Theme.skinValue(key, fallback)` and `Theme.skinShadow(key)` by Button, TextField, ToggleSwitch, SegmentedControl,
+  Badge, Card, PopupSurface, Dialog, Menu, MenuItem, SearchPicker and Tooltip. New `ShadowLayers` draws HX-UI
+  box-shadow layers. The default skin is unchanged. Gallery: 皮肤 page, shots skins-quiet / skins-multica. Test:
+  tst_theme materialSkins.
+- `FileIcon` / `FileIcons` (#74): VS Code file icon themes as in HX-UI 2.28 (fileNames, then fileExtensions longest
+  first, then languageIds; folderNames(Expanded); the `light` section on a light theme; semantic kinds).
+  `FileIcons.theme` loads any icon theme JSON from disk; the default is the bundled Material Icon Theme 5.41.0 (MIT,
+  1199 SVGs in third_party/material-icon-theme/, `qrc:/hxui/file-icons/material/`, see NOTICE). Rendered through Qt's
+  svg image plugin (no new link dependency). Gallery: 文件图标 page. Test: tst_fileicons.
+- Window material in `AppWindow` (#75): with `Theme.shellMaterial` set, the sidebar sits on the shell floor
+  (`Theme.canvas`) and the title bar, content and workbench float in a new `ShellSheet` with the material's gap,
+  radius, edge, top highlight and shadow (`ShellSheet.Rim` trims the content corners). `AppWindow.sheetGap: 0` gives
+  HX-UI's flat look. Card takes `--hx-elevation-card`, PopupSurface `--hx-elevation-float`. Edge grips moved to
+  `ResizeEdges`. Unset, the layout is unchanged. Not yet: paper's noise, glass's translucent sheet and popup blur over
+  a wallpaper, clipping content to the sheet radius. Gallery: 皮肤 page 窗口材质 row, shots
+  shell-material-{flat,relief,solid,quiet}. Test: tst_sidebar shellMaterialSheet.
+- `Toolbar` (+ `ToolbarButton`, `ToolbarSeparator`, `ToolbarSpacer`, #72, HX-UI 2.32 toolbar.tsx): one Tab stop for
+  the bar; Left / Right (Up / Down vertical), Home / End, wrapping, across buttons and segmented controls, nested rows
+  included; a search field keeps its own Tab stop and arrows; variants default / outline / muted (`fill` =
+  `--hx-toolbar-bg`). `SegmentedControl` now passes Left at the first / Right at the last option on to its parent.
+- `PageHeader` (#72, HX-UI 2.31 page-header.tsx): title (heading level 1-3), subtitle, `leading`, actions that never
+  shrink, narrow mode under 640 px (`subtitleNarrow: "hide"`), `sticky` with a 72 % fill over a `Theme.blurGlass`
+  blur of the `backdrop`.
+- `OptionSelect` (+ `OptionSelectRow`, #72, HX-UI 2.31 option-select.tsx): an options array whose values keep their
+  type (`""` is an option, `null` is none, `1` ≠ `"1"`), groups in first-seen order, disabled options, type-ahead
+  (`textValue`), sizes sm / md / lg, icon, placeholder, opens upward without room below. Not ported: `ToolbarLink`,
+  `position: "item-aligned"`, form `required`.
+- Gallery: 工具条与页头 page, shot toolbar-option-select. Test: tst_toolbar.
+- `Metric` (#76, HX-UI 2.32 metric.tsx / metric-model.ts): label (+ icon), mono value + unit + sparkline, delta with
+  arrow, hint; `variant` card | plain, `size` sm | default | lg, `tone`, `trend` + `invert` + `deltaTone`,
+  `sparkColor` (`--hx-metric-spark`); `sparkPath` gives the same strings as HX-UI's checks. `MetricGroup`: auto-fill
+  equal columns of at least `minColumnWidth` (160), gap `Theme.space3`, a row shares its height.
+- `Timeline` (#76, HX-UI 2.32 timeline.tsx): items { title, text, time, who, tone, iconName, live }, `density`,
+  `timePosition` end | start, `toneLabels`, `dotColor` / `railColor`; the live ring pulses (off under reduced
+  motion). Icon arrow-down-right. Gallery: 指标与时间线 page, shot metric-timeline-alt. Test: tst_metric.
+
+### HX-IDM upstream (#58, was 0.28.0)
 
 Parts HX-IDM had to build or patch locally, upstreamed (HengXin666/HX-IDM#1, #57). `Sidebar.appIconRound` from the
 same batch already shipped in 0.26.0. All additions are opt-in; existing
@@ -53,7 +127,7 @@ Fixed
   Test: tst_icon (a software-backend window: nothing drawn below the clip, the inside icon and the visible half of a
   straddling one drawn, recolour repaints).
 
-## 0.27.0
+### SearchPicker (#69, was 0.27.0)
 
 `SearchPicker` (#68): the anchored, searchable floating list hx-pxy built for itself in its rule topology page
 (TargetPicker: Popup + PopupSurface + SearchField + LatencyPill), made generic so apps pin it instead of copying it.
