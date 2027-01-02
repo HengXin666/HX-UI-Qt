@@ -71,5 +71,8 @@ var extras = [
     { on: "search-picker", extra: "searchPickerEmpty", file: "search-picker-empty", wait: 800 },
     { on: "downloads", extra: "pin", file: "downloads-hover", wait: 400 },
     { on: "new-download", extra: "sizeSort", file: "new-download-largest-first", wait: 300 },
-    { on: "controls", extra: "timePicker", file: "time-picker", wait: 300 }
+    { on: "controls", extra: "timePicker", file: "time-picker", wait: 300 },
+    // HX-UI 2.33 tokens: the seed skin with its default seeds and with a near-grey accent (chart palette)
+    { on: "tokens", extra: "seed0", file: "tokens-seed" },
+    { on: "tokens", extra: "seed1", file: "tokens-seed-grey" }
 ];

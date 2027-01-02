@@ -102,6 +102,14 @@ public:
     // WCAG contrast of two colours (the editor shows it next to the accent)
     Q_INVOKABLE static double contrastRatio(const QColor &a, const QColor &b);
 
+    // HX-UI seed skin (Theme.skin "seed"). `seeds` is {dark: {...}, light: {...}} or one set for both; each set is the
+    // three inputs {bg, fg, accent} or any of the 14 seeds (missing ones from HX-UI's defaults); empty = the defaults.
+    // contrast 0..1 (-1 = HX-UI's default 0.5). seedTokens: the HX-UI colour tokens by name (as tokens.json);
+    // seedPalette: `base` (a palette of this engine) with its colours replaced by the seed derivation.
+    Q_INVOKABLE static QVariantMap seedTokens(bool dark, const QVariantMap &seeds, double contrast = -1);
+    Q_INVOKABLE static QVariantMap seedsFrom3(const QString &bg, const QString &fg, const QString &accent, double contrast = -1);
+    Q_INVOKABLE static QVariantMap seedPalette(const QVariantMap &base, bool dark, const QVariantMap &seeds, double contrast = -1);
+
     // Pure derivation (deterministic): every palette key Theme.qml reads
     static QVariantMap derive(const ThemeVariant &v);
     // A built-in preset's primitives (HX when the name is unknown)

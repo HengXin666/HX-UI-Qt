@@ -11,6 +11,7 @@ qt_add_qml_module(hxui-gallery
         qml/ChartsPage.qml
         qml/ChartFxDemo.qml
         qml/ControlsPage.qml
+        qml/TokensPage.qml
         qml/DataPage.qml
         qml/FeedbackPage.qml
         qml/EditorPage.qml
