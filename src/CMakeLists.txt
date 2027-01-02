@@ -6,7 +6,7 @@ set(HXUI_QML
     qml/Histogram.qml qml/ScatterChart.qml qml/Heatmap.qml qml/RadialGauge.qml qml/RadarChart.qml qml/BoxPlot.qml
     qml/ChatMessage.qml qml/DisclosureRow.qml qml/InlineRuns.qml qml/TreeGuideList.qml
     qml/Composer.qml qml/TerminalPanel.qml qml/StatusDots.qml qml/GroupLabel.qml qml/ServiceCard.qml qml/Avatar.qml qml/Badge.qml qml/Banner.qml qml/Button.qml
-    qml/Card.qml qml/ShadowLayers.qml qml/ChartTooltip.qml qml/CodeEditor.qml qml/Collapsible.qml qml/ContextMenuArea.qml qml/ConfirmDialog.qml qml/DataTable.qml qml/DetailList.qml
+    qml/Card.qml qml/ShadowLayers.qml qml/ShellSheet.qml qml/ResizeEdges.qml qml/ChartTooltip.qml qml/CodeEditor.qml qml/Collapsible.qml qml/ContextMenuArea.qml qml/ConfirmDialog.qml qml/DataTable.qml qml/DetailList.qml
     qml/Dialog.qml qml/EmptyState.qml qml/FocusRing.qml qml/Icon.qml qml/IconButton.qml
     qml/KeyValueRow.qml qml/Menu.qml qml/MenuItem.qml qml/MenuSeparator.qml qml/Page.qml qml/PathBar.qml
     qml/PopupSurface.qml qml/ProgressBar.qml qml/ScrollBar.qml qml/SearchField.qml qml/SegmentBar.qml qml/SegmentedControl.qml
