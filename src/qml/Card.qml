@@ -41,13 +41,15 @@ Rectangle {
     color: variant === "filled" ? Theme.muted : variant === "ghost" || variant === "plain" ? "transparent" : Theme.card
     border.width: variant === "outline" || variant === "ghost" || skinned || (hoverable && variant !== "plain") ? Theme.hairline : 0
     border.color: hoverable && hovered ? Theme.borderStrong : skinned ? Theme.skinValue("cardEdge", Theme.border)
-                  : hoverable && variant === "soft" ? "transparent" : Theme.border
+                  : hoverable && variant === "soft" ? "transparent" : Theme.shellMaterial === "solid" ? Theme.borderStrong : Theme.border
     Behavior on border.color { ColorAnimation { duration: Theme.durFast } }
 
     ShadowLayers {
         anchors.fill: parent
         radius: card.radius
-        layers: card.skinned ? Theme.skinShadow("cardShadow") : []
+        // the skin's card shadow, else the window material's --hx-elevation-card (HX-UI material.css:141-146)
+        layers: card.skinned ? Theme.skinShadow("cardShadow")
+              : Theme.shellMaterial !== "" && card.color.a > 0 ? Theme.shadowLayers(Theme.shell.elevationCard) : []
     }
     Rectangle { // quiet: the inner top highlight (HX-UI --quiet-edge: inset 0 1px 0)
         visible: card.skinned && color.a > 0

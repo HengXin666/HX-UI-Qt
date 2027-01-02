@@ -17,6 +17,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # fails in seconds, before Qt: token copy vs tokens/hx-ui.lock.json, platform-delta drift, stale Theme.qml
+      - name: Tokens locked and generated
+        run: python3 tools/gen_theme.py --check && python3 tests/tst_token_lock.py
+
       - name: System packages
         run: |
           sudo apt-get update

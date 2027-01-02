@@ -61,3 +61,15 @@ dr_libs
 third_party/dr_libs/dr_wav.h, dr_mp3.h and dr_flac.h (HxAudioAnalyzer's WAV / MP3 / FLAC decoding) come from
 dr_libs by David Reid (https://github.com/mackron/dr_libs), dual-licensed public domain (Unlicense) or MIT No
 Attribution; the licence text is at the end of each header. dr_mp3 is based on minimp3 (CC0).
+
+--------------------------------------------------------------------------------
+Material Icon Theme
+--------------------------------------------------------------------------------
+third_party/material-icon-theme/material-icons.json and third_party/material-icon-theme/icons/*.svg (FileIcon's
+default theme, compiled into the HxUi resources) come from Material Icon Theme (material-icon-theme 5.41.0,
+https://github.com/material-extensions/vscode-material-icon-theme), MIT License, Copyright (c) 2025 Material
+Extensions. Full text: third_party/material-icon-theme/LICENSE. Only the icons the theme JSON references are kept,
+unmodified apart from the XML declaration, comments and whitespace between tags (tools/gen_file_icons.py); the
+highContrast section is left out. Brand marks among the icons are trademarks of their owners.
+The resolution rules in src/cpp/fileicons.cpp are a port of HX-UI (@hx/ui) src/components/ui/file-icon-theme.ts,
+Apache License 2.0.
