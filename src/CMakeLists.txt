@@ -38,6 +38,8 @@ set(HXUI_QML
     qml/TimePicker.qml qml/WeekdayPicker.qml
     generated/Theme.qml generated/Icons.qml
 )
+# FileIcon (VS Code file icon themes, HX-UI 2.28)
+list(APPEND HXUI_QML qml/FileIcon.qml)
 # data / audio effects (ChartEffects on every chart; the X list's audio pieces)
 list(APPEND HXUI_QML qml/ChartEffects.qml qml/HarmonicWaves.qml qml/ConcentricRings.qml qml/WaveformSeekBar.qml qml/DecodeText.qml)
 set_source_files_properties(generated/Theme.qml generated/Icons.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
@@ -66,6 +68,7 @@ qt_add_qml_module(HxUi
         cpp/fonts.h cpp/fonts.cpp
         cpp/roundedimage.h cpp/roundedimage.cpp
         cpp/themeicons.h cpp/themeicons.cpp
+        cpp/fileicons.h cpp/fileicons.cpp
         cpp/desktop/trayindicator.h cpp/desktop/trayindicator.cpp
         cpp/backdropblur.h cpp/backdropblur.cpp
         cpp/wallpaper.h cpp/wallpaper.cpp
@@ -101,6 +104,17 @@ qt_add_qml_module(HxUi
     IMPORTS QtQuick QtQuick.Controls.Basic QtQuick.Layouts QtQuick.Shapes QtQuick.Effects QtQuick.Window QtCore
     NO_PLUGIN_OPTIONAL
     OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/qml/HxUi
+)
+
+# FileIcon's default theme: Material Icon Theme (MIT, third_party/material-icon-theme, tools/gen_file_icons.py),
+# at qrc:/hxui/file-icons/material/{material-icons.json,icons/<id>.svg}
+file(GLOB _hxui_file_icons RELATIVE ${PROJECT_SOURCE_DIR}/third_party/material-icon-theme
+     ${PROJECT_SOURCE_DIR}/third_party/material-icon-theme/icons/*.svg)
+list(TRANSFORM _hxui_file_icons PREPEND ${PROJECT_SOURCE_DIR}/third_party/material-icon-theme/)
+qt_add_resources(HxUi "hxui_file_icons"
+    PREFIX "/hxui/file-icons/material"
+    BASE ${PROJECT_SOURCE_DIR}/third_party/material-icon-theme
+    FILES ${PROJECT_SOURCE_DIR}/third_party/material-icon-theme/material-icons.json ${_hxui_file_icons}
 )
 
 # effect shaders (ThemeTransition under RHI), at qrc:/qt/qml/HxUi/shaders/<name>.frag.qsb

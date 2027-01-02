@@ -24,6 +24,7 @@ AppWindow {
         { group: 1, title: "编辑与详情", icon: "code", file: "editor", sub: "代码与详情" },
         { group: 1, title: "图标", icon: "star", file: "icons", sub: "Lucide 线性图标" },
         { group: 1, title: "品牌图标", icon: "tag", file: "brands", sub: "品牌与程序图标" },
+        { group: 1, title: "文件图标", icon: "file-code", file: "file-icons", sub: "VS Code 图标主题" },
         { group: 1, title: "检查与链路", icon: "shield-check", file: "checks", sub: "检查项与链路" },
         { group: 1, title: "数据可视化", icon: "chart-column", file: "charts", sub: "统计图与数值计算" },
         { group: 1, title: "交互过渡", icon: "sparkles", file: "motion", sub: "弹簧、安全三角、吸附、展开与神灯" },
@@ -133,7 +134,7 @@ AppWindow {
             topology: topology, viewer: viewer, player: player, island: island, audio: audioPage, notices: notices, files: filesPage,
             tasks: tasks, preview: preview, desktop: desktop, shell: shell, appearance: appearance,
             palette: palettePage, inspector: inspectorPage, settings: settingsPage, replica: replicaPage, liquid: liquidPage, charts: chartsPage, effects: effectsPage, motion: motionPage,
-            downloads: downloadsPage, "new-download": newDownloadPage, "search-picker": searchPickerPage, tokens: tokensPage, skins: skinsPage
+            downloads: downloadsPage, "new-download": newDownloadPage, "search-picker": searchPickerPage, tokens: tokensPage, skins: skinsPage, "file-icons": fileIconsPage
         })
     }
     // live pages sample only while shown and settled (not during a switch, not while cached)
@@ -141,6 +142,7 @@ AppWindow {
     Component { id: layoutPage; LayoutPage {} }
     Component { id: tokensPage; TokensPage {} }
     Component { id: skinsPage; SkinsPage {} }
+    Component { id: fileIconsPage; FileIconsPage {} }
     Component { id: chartsPage; ChartsPage { live: win.liveOn("charts") } }
     Component { id: overview; OverviewPage { live: win.liveOn("overview") } }
     Component { id: controls; ControlsPage {} }

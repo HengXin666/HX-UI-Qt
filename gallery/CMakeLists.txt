@@ -13,6 +13,7 @@ qt_add_qml_module(hxui-gallery
         qml/ControlsPage.qml
         qml/TokensPage.qml
         qml/SkinsPage.qml
+        qml/FileIconsPage.qml
         qml/DataPage.qml
         qml/FeedbackPage.qml
         qml/EditorPage.qml
