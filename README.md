@@ -206,7 +206,7 @@ python3 tools/gen_theme.py
 | Topology | `TopologyGraph` (+ `TopologyLayout`, C++), `TopologyNode`, `TopologyLink` |
 | Actions | `Button`, `IconButton`, `ToggleSwitch`, `CheckBox`, `SegmentedControl`, `TabBar`, `Tag` |
 | Input | `TextField`, `SearchField`, `PathBar`, `CodeEditor`, `TimePicker`, `WeekdayPicker` |
-| Display | `Icon`, `BrandIcon` (+ `HxBrands`, C++), `LatencyPill`, `Badge`, `Avatar`, `Tooltip`, `ProgressBar`, `Spinner`, `EmptyState`, `Banner`, `StatusLine` |
+| Display | `Icon`, `FileIcon` (+ `FileIcons`, C++), `BrandIcon` (+ `HxBrands`, C++), `LatencyPill`, `Badge`, `Avatar`, `Tooltip`, `ProgressBar`, `Spinner`, `EmptyState`, `Banner`, `StatusLine` |
 | Overlays | `Toaster`, `Dialog`, `ConfirmDialog`, `Menu`, `MenuItem`, `MenuSeparator`, `SearchPicker` (anchored search list: server-side search, sections, load more) |
 | Panels | `CommandPalette` (+ `HxFuzzy`, C++), `Inspector`, `SettingsPage`, `SettingsSection`, `SettingsGroup`, `ThemeEditor`, `ThemePreview`, `ThemePresetCard`, `ThemeShare`, `ColorField`, `ColorPicker` |
 | Desktop notices | `NoticeHost` (C++: screen choice, corner placement, stacking, island handoff), `NoticeWindow`, `NoticeStack`, `NoticeCard`, `NoticeHandoff` / `ScriptedHandoff` (C++) |
@@ -229,6 +229,13 @@ Icons that are not Lucide strokes (a program's own icon in a menu) come from `Th
 freedesktop icon theme name becomes `image://hxui-theme/<name>` (rendered with `QIcon` on the GUI thread, "" when
 the theme lacks it), an absolute path a `file://` url, any url stays as it is. `Menu` entries take it as
 `themeIcon: "firefox"` (with `icon` as the Lucide fallback) or an image in `icon`.
+
+`FileIcon { name: "package.json" }` (`folder`, `open`, `kind`, `size`) draws a file or folder icon from a VS Code
+file icon theme, resolved as VS Code does (file names, then the longest extension, then the language id, then the
+default; light variants on a light page; `kind` such as `readme` or `src` lands on the theme's own icon), a port of
+HX-UI 2.28's FileIcon. The bundled default is [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme)
+5.41.0 (MIT, the 1199 icons its theme JSON references, `tools/gen_file_icons.py`); `FileIcons.theme` takes the path
+of any other theme's JSON (an installed VS Code extension's `*-icon-theme.json`). SVGs need Qt's svg image plugin.
 
 `BrandIcon { name: "🎥 奈飞 Netflix"; size: 20 }` draws a product mark found from a free-form proxy group, rule
 or site name (keywords with Chinese aliases, longest match wins; `brand: "telegram"` names one directly; a

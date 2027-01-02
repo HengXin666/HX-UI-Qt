@@ -130,6 +130,10 @@ endforeach()
 hxui_add_test(tst_menuicons tst_menuicons.cpp)
 hxui_link(tst_menuicons)
 
+# FileIcon: VS Code file icon theme resolution (HX-UI file-icon-theme.ts), the bundled Material Icon Theme, a theme on disk
+hxui_add_test(tst_fileicons tst_fileicons.cpp)
+hxui_link(tst_fileicons)
+
 # CommandPalette: HxFuzzy scoring and grouped ranking, filtering as you type, keyboard run / move / close
 hxui_add_test(tst_commandpalette tst_commandpalette.cpp)
 hxui_link(tst_commandpalette)
