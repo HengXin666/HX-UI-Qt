@@ -103,10 +103,15 @@ hxui_link(tst_translucency)
 # effects: Ripple (pointer origin, cover radius, keyboard centre, cleanup, reduced motion) and ThemeTransition
 # controls: LatencyPill quiet variant, ToggleSwitch knob placement on the first frame, CheckBox states and keys
 # SearchPicker: placement beside its anchor, debounced search, keys over 10 000 rows, load more, empty / loading
-foreach(_t tst_zoompanview tst_thumbnailgrid tst_explorerviews tst_seekbar tst_segmentbar tst_autohideoverlay tst_toaster tst_playerbar tst_lyricsview tst_taskpanel tst_controls tst_effects tst_searchpicker)
+# toolbar: Toolbar's one Tab stop and arrows, PageHeader narrow mode, OptionSelect values, groups, keys, placement
+foreach(_t tst_zoompanview tst_thumbnailgrid tst_explorerviews tst_seekbar tst_segmentbar tst_autohideoverlay tst_toaster tst_playerbar tst_lyricsview tst_taskpanel tst_controls tst_effects tst_searchpicker tst_toolbar)
     hxui_add_test(${_t} ${_t}.cpp)
     hxui_link(${_t})
 endforeach()
+
+# Metric / MetricGroup / Timeline (HX-UI 2.32): sparkPath and trendTone as HX-UI, columns, rails, live ring
+hxui_add_test(tst_metric tst_metric.cpp)
+hxui_link(tst_metric)
 
 # NoticeHost: placement math (screens, scales, panels on every edge, removal, stacking), the ledger (handoff states,
 # once-only resolution, keyboard, expiry), and the host + NoticeWindow on a two-screen offscreen desktop
@@ -132,6 +137,10 @@ endforeach()
 # Menu entries with theme icons, image files and urls (ThemeIcons), Lucide fallback; the menu's new Lucide names
 hxui_add_test(tst_menuicons tst_menuicons.cpp)
 hxui_link(tst_menuicons)
+
+# FileIcon: VS Code file icon theme resolution (HX-UI file-icon-theme.ts), the bundled Material Icon Theme, a theme on disk
+hxui_add_test(tst_fileicons tst_fileicons.cpp)
+hxui_link(tst_fileicons)
 
 # CommandPalette: HxFuzzy scoring and grouped ranking, filtering as you type, keyboard run / move / close
 hxui_add_test(tst_commandpalette tst_commandpalette.cpp)

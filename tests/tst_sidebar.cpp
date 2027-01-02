@@ -126,6 +126,51 @@ private slots:
         QVERIFY(!win->property("workbenchOpen").toBool());
         QTRY_COMPARE(content->width(), expanded);
     }
+
+    void shellMaterialSheet() {
+        // Theme.shellMaterial set: the content floats in a sheet with the material's gap (left gap 0 beside the
+        // sidebar, HX-UI material.css inset sidebar), the window floor is the canvas; unset: the layout is back
+        QQmlComponent c(&engine_);
+        c.setData(R"(
+            import QtQuick
+            import HxUi
+            AppWindow {
+                width: 900; height: 600; shadow: false; visible: true; showTitleBar: false
+                sidebar: Sidebar { objectName: "side3"; SidebarItem { text: "a" } }
+                Item { objectName: "content3"; anchors.fill: parent }
+            })",
+                  QUrl());
+        QScopedPointer<QObject> win(c.create());
+        QVERIFY2(win, qPrintable(c.errorString()));
+        QVERIFY(QTest::qWaitForWindowExposed(qobject_cast<QWindow *>(win.get())));
+        auto *side = win->findChild<QQuickItem *>(QStringLiteral("side3"));
+        auto *content = win->findChild<QQuickItem *>(QStringLiteral("content3"));
+        QVERIFY(side && content);
+        QObject *theme = engine_.singletonInstance<QObject *>("HxUi", "Theme");
+        auto rectIn = [&](QQuickItem *it) { return it->mapRectToScene(QRectF(0, 0, it->width(), it->height())); };
+        const QRectF before = rectIn(content);
+        QCOMPARE(win->property("sheeted").toBool(), false);
+        QCOMPARE(win->property("sheetGap").toReal(), 0.0);
+
+        theme->setProperty("shellMaterial", QStringLiteral("relief"));
+        QCOMPARE(win->property("sheeted").toBool(), true);
+        const qreal gap = theme->property("shell").toMap().value(QStringLiteral("sheetGap")).toReal();
+        QCOMPARE(win->property("sheetGap").toReal(), gap);
+        QTRY_COMPARE(rectIn(content).top(), before.top() + gap);
+        QCOMPARE(rectIn(content).left(), before.left()); // beside the sidebar: no left gap
+        QCOMPARE(rectIn(content).right(), before.right() - gap);
+        QCOMPARE(rectIn(content).bottom(), before.bottom() - gap);
+        QCOMPARE(side->property("divider").toBool(), false);
+
+        win->setProperty("sheetGap", 0); // HX-UI 平面: the content on the floor itself
+        QTRY_COMPARE(rectIn(content), before);
+        win->setProperty("sheetGap", gap);
+
+        theme->setProperty("shellMaterial", QString());
+        // no material: the layout is back to the plain one whatever sheetGap holds (a C++ setProperty keeps the
+        // default binding, so sheetGap itself follows `sheeted` back to 0 here; a host's QML value would stay)
+        QTRY_COMPARE(rectIn(content), before);
+    }
 };
 
 QTEST_MAIN(TestSidebar)

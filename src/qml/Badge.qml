@@ -24,8 +24,13 @@ Rectangle {
 
     implicitHeight: 18
     implicitWidth: Math.max(implicitHeight, row.implicitWidth + 10)
-    radius: Math.min(height / 2, Math.max(3, Theme.radiusSm - 2))
-    color: solid ? toneColor : (tone === "neutral" ? Theme.muted : Qt.rgba(toneColor.r, toneColor.g, toneColor.b, Theme.dark ? 0.14 : 0.1))
+    // quiet skin (HX-UI quiet.css:14-16, 78-83): a capsule; a neutral tinted badge is a 4 % ink wash with a hairline
+    readonly property bool quietNeutral: Theme.controlPill && !solid && tone === "neutral"
+    radius: Theme.controlPill ? height / 2 : Math.min(height / 2, Math.max(3, Theme.radiusSm - 2))
+    color: solid ? toneColor : quietNeutral ? Qt.rgba(Theme.textPrimary.r, Theme.textPrimary.g, Theme.textPrimary.b, 0.04)
+        : (tone === "neutral" ? Theme.muted : Qt.rgba(toneColor.r, toneColor.g, toneColor.b, Theme.dark ? 0.14 : 0.1))
+    border.width: quietNeutral ? Theme.hairline : 0
+    border.color: Theme.border
 
     RowLayout {
         id: row

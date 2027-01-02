@@ -13,6 +13,7 @@ Item {
     id: root
     property real seam: 0               // the sidebar column's right edge, in this item's coordinates
     property real radius: 0
+    property color fill: Theme.background // AppWindow under a window material: the shell floor (Theme.canvas)
     property bool divider: true         // a divider sits at the seam (the plane starts under it)
     property bool outline: true         // the window's hairline around the plane
     property point origin: Qt.point(0, 0) // this item's position in the window, for device-pixel snapping
@@ -43,9 +44,9 @@ Item {
             width: root.width
             height: root.height
             radius: root.radius
-            color: Theme.background
+            color: root.fill
             border.width: root.outline ? 1 : 0
-            border.color: Qt.tint(Theme.background, Theme.border) // opaque: no see-through hairline
+            border.color: Qt.tint(root.fill, Theme.border) // opaque: no see-through hairline
         }
     }
 }

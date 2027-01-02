@@ -12,6 +12,8 @@ qt_add_qml_module(hxui-gallery
         qml/ChartFxDemo.qml
         qml/ControlsPage.qml
         qml/TokensPage.qml
+        qml/SkinsPage.qml
+        qml/FileIconsPage.qml
         qml/DataPage.qml
         qml/FeedbackPage.qml
         qml/EditorPage.qml
@@ -44,6 +46,8 @@ qt_add_qml_module(hxui-gallery
         qml/ReplicaPorts.qml
         qml/PalettePage.qml
         qml/SearchPickerPage.qml
+        qml/ToolbarPage.qml
+        qml/MetricTimelinePage.qml
         qml/InspectorPage.qml
         qml/SettingsDemoPage.qml
         qml/DownloadsPage.qml

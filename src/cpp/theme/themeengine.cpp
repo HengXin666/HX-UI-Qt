@@ -5,6 +5,7 @@
 #include "theme_presets.h"
 
 #include <QFile>
+#include <QHash>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QRegularExpression>
@@ -24,6 +25,7 @@ struct Tables {
     QStringList order;
     QJsonObject chrome;
     QJsonObject seed; // HX-UI tokens.json `seed`: input, defaults, contrast, chart
+    QJsonObject skins; // HX-UI material skins (quiet, multica): colour tokens per variant, CSS #rrggbb[aa]
     seed::ChartParams chart;
 };
 
@@ -37,6 +39,7 @@ const Tables &tables() {
         out.motion = root[QStringLiteral("motion")].toObject();
         out.chrome = root[QStringLiteral("chrome")].toObject();
         out.seed = root[QStringLiteral("seed")].toObject();
+        out.skins = root[QStringLiteral("skins")].toObject();
         const QJsonObject chart = out.seed[QStringLiteral("chart")].toObject();
         for (const QJsonValue &v : chart[QStringLiteral("palette")].toArray()) {
             const QJsonObject o = v.toObject();
@@ -653,11 +656,13 @@ QVariantMap HxThemeEngine::seedsFrom3(const QString &bg, const QString &fg, cons
     return out;
 }
 
-QVariantMap HxThemeEngine::seedPalette(const QVariantMap &base, bool dark, const QVariantMap &seeds, double contrast) {
+namespace {
+
+// HX-UI colour tokens (CSS #rrggbb[aa] by token name) laid over a palette of this engine: the one mapping the seed
+// skin and the material skins share. keepAccent: the theme's accent, link and charts stay (the material skins are
+// orthogonal to the accent, HX-UI src/hooks/theme-script.ts:8; the seed skin derives its own).
+QVariantMap tokenPalette(const QVariantMap &base, const QHash<QString, QString> &t, bool keepAccent) {
     using namespace oklab;
-    const double k = seedContrastOr(contrast);
-    const seed::Seeds s = seedsFor(dark, seeds, k);
-    const seed::Tokens t = seed::deriveTokens(s, k, tables().chart);
     auto c = [&](const char *token) { return cssColor(t.value(QLatin1String(token))); };
     QVariantMap p = base; // numbers, glass and chrome stay the theme's
     const QColor sheet = c("background"), ink = c("foreground"), popover = c("popover");
@@ -679,13 +684,17 @@ QVariantMap HxThemeEngine::seedPalette(const QVariantMap &base, bool dark, const
     p[QStringLiteral("textFaint")] = c("hx-text-faint");
     p[QStringLiteral("primary")] = c("primary");
     p[QStringLiteral("primaryInk")] = c("primary-foreground");
-    const QColor accent = c("brand");
-    p[QStringLiteral("accent")] = accent;
-    p[QStringLiteral("link")] = c("info");
-    p[QStringLiteral("accentSoft")] = c("brand-soft");
-    p[QStringLiteral("accentFill")] = accent;
-    p[QStringLiteral("accentLine")] = accent;
-    p[QStringLiteral("accentInk")] = c("brand-foreground");
+    if (!keepAccent) {
+        const QColor accent = c("brand");
+        p[QStringLiteral("accent")] = accent;
+        p[QStringLiteral("link")] = c("info");
+        p[QStringLiteral("accentSoft")] = c("brand-soft");
+        p[QStringLiteral("accentFill")] = accent;
+        p[QStringLiteral("accentLine")] = accent;
+        p[QStringLiteral("accentInk")] = c("brand-foreground");
+        for (int i = 1; i <= 5; ++i)
+            p[QStringLiteral("chart%1").arg(i)] = cssColor(t.value(QStringLiteral("chart-%1").arg(i)));
+    }
     p[QStringLiteral("focusRing")] = c("ring");
     for (const char *key : {"success", "warning", "info"})
         p[QLatin1String(key)] = c(key);
@@ -696,15 +705,50 @@ QVariantMap HxThemeEngine::seedPalette(const QVariantMap &base, bool dark, const
     p[QStringLiteral("dangerSoft")] = withAlpha(c("destructive"), 0.14);
     p[QStringLiteral("latencyFair")] = mix(c("success"), c("warning"), 0.5);
     p[QStringLiteral("latencySlow")] = mix(c("warning"), c("destructive"), 0.5);
-    for (int i = 1; i <= 5; ++i)
-        p[QStringLiteral("chart%1").arg(i)] = cssColor(t.value(QStringLiteral("chart-%1").arg(i)));
     const QColor sidebar = c("sidebar");
     p[QStringLiteral("sidebar")] = base.value(QStringLiteral("translucentSidebar")).toBool() ? withAlpha(sidebar, 0.8) : sidebar;
     p[QStringLiteral("sidebarSolid")] = sidebar;
     p[QStringLiteral("canvas")] = c("canvas");
     p[QStringLiteral("codeBg")] = c("code-bg");
     p[QStringLiteral("sidebarDivider")] = cssColor(seed::over(t.value(QStringLiteral("hx-border-subtle")), t.value(QStringLiteral("canvas"))));
+    if (t.contains(QStringLiteral("hx-overlay-bg")))
+        p[QStringLiteral("scrim")] = c("hx-overlay-bg");
     return p;
+}
+
+} // namespace
+
+QVariantMap HxThemeEngine::seedPalette(const QVariantMap &base, bool dark, const QVariantMap &seeds, double contrast) {
+    const double k = seedContrastOr(contrast);
+    const seed::Tokens t = seed::deriveTokens(seedsFor(dark, seeds, k), k, tables().chart);
+    QHash<QString, QString> h;
+    for (auto it = t.begin(); it != t.end(); ++it)
+        h.insert(it.key(), it.value());
+    QVariantMap p = tokenPalette(base, h, false);
+    p[QStringLiteral("scrim")] = base.value(QStringLiteral("scrim")); // the seed skin keeps the theme's scrim
+    return p;
+}
+
+QStringList HxThemeEngine::materialSkins() {
+    return tables().skins.keys();
+}
+
+QVariantMap HxThemeEngine::skinTokens(bool dark, const QString &skin) {
+    QVariantMap out;
+    const QJsonObject o = tables().skins[skin].toObject()[variantName(dark)].toObject();
+    for (auto it = o.begin(); it != o.end(); ++it)
+        out[it.key()] = it.value().toString();
+    return out;
+}
+
+QVariantMap HxThemeEngine::skinPalette(const QVariantMap &base, bool dark, const QString &skin) {
+    const QJsonObject o = tables().skins[skin].toObject()[variantName(dark)].toObject();
+    if (o.isEmpty())
+        return base; // not a material skin: the theme's palette unchanged
+    QHash<QString, QString> h;
+    for (auto it = o.begin(); it != o.end(); ++it)
+        h.insert(it.key(), it.value().toString());
+    return tokenPalette(base, h, true);
 }
 
 } // namespace hxui

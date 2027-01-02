@@ -163,6 +163,65 @@ private slots:
         theme_->setProperty("seeds", QVariantMap{});
     }
 
+    void materialSkins() {
+        // HX-UI 2.33 quiet / multica: neutrals, ink, borders and semantic colours from tokens.json skins.<name>, the
+        // theme's accent kept; component material through skinValue / controlPill; default skin changes nothing
+        const QJsonObject skins = tokens_[QStringLiteral("skins")].toObject();
+        QCOMPARE(theme_->property("materialSkins").toStringList(), (QStringList{QStringLiteral("quiet"), QStringLiteral("multica")}));
+        QQmlComponent c(&engine_);
+        c.setData("import QtQuick\nimport HxUi\nItem { property alias card: card; property alias button: button;"
+                  " property alias sw: sw; property alias field: field\n"
+                  " Card { id: card } Button { id: button; text: \"x\" } ToggleSwitch { id: sw } TextField { id: field } }",
+                  QUrl(QStringLiteral("skins.qml")));
+        QScopedPointer<QObject> o(c.create());
+        QVERIFY2(o, qPrintable(c.errorString()));
+        QObject *card = o->property("card").value<QObject *>();
+        QObject *button = o->property("button").value<QObject *>();
+        QObject *sw = o->property("sw").value<QObject *>();
+        QObject *field = o->property("field").value<QObject *>();
+        const int cardRadius = card->property("radius").toInt();
+        QCOMPARE(sw->property("implicitWidth").toInt(), 36);
+        QCOMPARE(theme_->property("controlPill").toBool(), false);
+        for (const QString mode : {QStringLiteral("dark"), QStringLiteral("light")}) {
+            theme_->setProperty("mode", mode);
+            const QColor accent = color("brand"), before = color("background");
+            for (const QString skin : {QStringLiteral("quiet"), QStringLiteral("multica")}) {
+                theme_->setProperty("skin", skin);
+                const QJsonObject t = skins[skin].toObject()[mode].toObject();
+                auto tok = [&](const char *k) { return css(t[QLatin1String(k)].toString()); };
+                QCOMPARE(color("background"), tok("background"));
+                QCOMPARE(color("foreground"), tok("foreground"));
+                QCOMPARE(color("card"), tok("card"));
+                QCOMPARE(color("popover"), tok("popover"));
+                QCOMPARE(color("mutedForeground"), tok("muted-foreground"));
+                QCOMPARE(color("border"), tok("border"));
+                QCOMPARE(color("input"), tok("input"));
+                QCOMPARE(color("primary"), tok("primary"));
+                QCOMPARE(color("canvas"), tok("canvas"));
+                QCOMPARE(color("destructive"), tok("destructive"));
+                QCOMPARE(color("success"), tok("success"));
+                QCOMPARE(color("hover"), tok("hx-hover"));
+                QCOMPARE(color("brand"), accent); // orthogonal to the accent
+                const bool quiet = skin == QLatin1String("quiet");
+                QCOMPARE(theme_->property("controlPill").toBool(), quiet);
+                QCOMPARE(card->property("radius").toInt(), quiet ? 24 : cardRadius);
+                QCOMPARE(card->property("border").value<QObject *>()->property("width").toDouble() > 0, true);
+                QCOMPARE(sw->property("implicitWidth").toInt(), quiet ? 44 : 36);
+                QObject *bg = button->property("background").value<QObject *>();
+                QCOMPARE(bg->property("radius").toDouble(), quiet ? button->property("height").toDouble() / 2
+                                                                    : theme_->property("radiusMd").toDouble());
+                QCOMPARE(field->property("placeholderTextColor").value<QColor>(),
+                         tok(quiet ? "quiet-faint" : "multica-faint"));
+                QVERIFY(!theme_->property("shadowSoft").toList().isEmpty()); // the skin's own (tokens shadow.skins)
+            }
+            theme_->setProperty("skin", QStringLiteral("default"));
+            QCOMPARE(color("background"), before);
+            QCOMPARE(card->property("radius").toInt(), cardRadius);
+            QCOMPARE(sw->property("implicitWidth").toInt(), 36);
+            QCOMPARE(card->property("border").value<QObject *>()->property("width").toDouble(), 0.0);
+        }
+    }
+
     void hxUi233Tokens() {
         // unset: the desktop values stay as they were
         QCOMPARE(theme_->property("fontSize").toInt(), 0);

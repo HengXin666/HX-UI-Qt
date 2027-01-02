@@ -77,7 +77,7 @@ B.Menu {
     onClosed: safe.reset()
     background: PopupSurface {
         implicitWidth: 180
-        radius: Theme.radiusLg
+        radius: Theme.skinValue("popupRadius", Theme.radiusLg)
         liquid: menu.liquid
     }
     // grows from the corner it opened at (the trigger or the pointer): scale 0.96 -> 1 and a fade; liquid: a spring

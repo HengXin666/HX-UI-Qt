@@ -6,6 +6,9 @@
 //   elevation: 0 flat | 1 menu, tooltip, toast | 2 dialog
 // liquid: true lets Theme.material "liquid" turn it into a LiquidGlass pane refracting the window's content plane
 // (LiquidSurface, with LiquidGlass's own shadow); frosted / solid keep the elevated fill.
+// Material skins (Theme.skin quiet / multica) bring their popup edge and shadow (HX-UI quiet.css:51-54,
+// multica.css:20-24), drawn as ShadowLayers instead of the layer effect; so does a window material
+// (Theme.shellMaterial: HX-UI --hx-elevation-float, material.css:148-151; solid: no shadow, the strong edge).
 import QtQuick
 import QtQuick.Effects
 
@@ -18,8 +21,13 @@ Rectangle {
     radius: Theme.radiusLg
     color: liquidOn ? "transparent" : Theme.elevated
     border.width: liquidOn ? 0 : Theme.hairline
-    border.color: Theme.dark ? Theme.borderStrong : Theme.border
-    layer.enabled: elevation > 0 && !software && !liquidOn
+    border.color: Theme.shellMaterial === "solid" ? Theme.borderStrong : Theme.skinValue("popupEdge", Theme.dark ? Theme.borderStrong : Theme.border)
+    // null: the layer effect's shadow; a list: these HX-UI layers (the skin's, else the window material's)
+    readonly property var skinShadow: elevation > 0 && !liquidOn
+        ? (Theme.skinShadow("popupShadow").length > 0 ? Theme.skinShadow("popupShadow")
+           : Theme.shellMaterial !== "" ? Theme.shadowLayers(Theme.shell.elevationFloat) : null) : null
+    layer.enabled: elevation > 0 && !software && !liquidOn && skinShadow === null
+    ShadowLayers { anchors.fill: parent; radius: root.radius; layers: root.skinShadow || [] }
     layer.effect: MultiEffect {
         shadowEnabled: true
         shadowColor: Theme.shadow
@@ -30,7 +38,7 @@ Rectangle {
         autoPaddingEnabled: true
     }
     Repeater { // software fallback for the blurred shadow
-        model: root.software && root.elevation > 0 && !root.liquidOn ? (root.elevation > 1 ? 6 : 3) : 0
+        model: root.software && root.elevation > 0 && !root.liquidOn && root.skinShadow === null ? (root.elevation > 1 ? 6 : 3) : 0
         Rectangle {
             required property int index
             readonly property real spread: 1 + index * (root.elevation > 1 ? 3 : 2)

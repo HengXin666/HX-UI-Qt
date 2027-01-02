@@ -60,7 +60,8 @@ B.Popup {
         }
     }
     background: PopupSurface {
-        radius: Theme.radiusXl
+        radius: Theme.skinValue("dialogRadius", Theme.radiusXl) // material skins: HX-UI quiet.css:56, multica.css:34
+        color: Theme.skinValue("dialogFill", Theme.elevated)
         elevation: 2
     }
     contentItem: ColumnLayout {

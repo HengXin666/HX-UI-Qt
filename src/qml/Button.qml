@@ -30,7 +30,16 @@ B.AbstractButton {
         : kind === "soft" ? Theme.link
         : kind === "ghost" && !hovered ? Theme.textSecondary
         : Theme.textPrimary
-    readonly property color fill: kind === "primary" ? Theme.primary
+    // material skins (Theme.skin quiet / multica, HX-UI quiet.css:13-42, multica.css:39-55): quiet makes capsules
+    // with a 2-3 % vertical sheen (flipped while pressed) and edged secondary / outline; multica edges outline with
+    // the surface line on the card fill and hovers outline / ghost with a flat grey. Other skins: unchanged.
+    readonly property color skinHover: Theme.skinValue("hover", "transparent")
+    readonly property bool flatHover: skinHover.a > 0 && (kind === "outline" || kind === "ghost")
+    readonly property color sheen: kind === "primary" ? Theme.skinValue("sheen", "transparent")
+        : kind === "secondary" || kind === "outline" ? Theme.skinValue("tint", "transparent") : "transparent"
+    readonly property real corner: Theme.controlPill ? height / 2 : Theme.radiusMd
+    readonly property color fill: flatHover ? (hovered ? skinHover : kind === "outline" ? Theme.card : "transparent")
+        : kind === "primary" ? Theme.primary
         : kind === "destructive" ? Theme.destructive
         : kind === "soft" ? Theme.accentSoft
         : kind === "secondary" ? Theme.muted
@@ -57,18 +66,27 @@ B.AbstractButton {
     }
 
     background: Rectangle {
-        radius: Theme.radiusMd
+        radius: root.corner
         color: root.fill
-        border.width: root.kind === "outline" ? 1 : 0
-        border.color: root.hovered ? Theme.borderStrong : Theme.border
+        border.width: root.kind === "outline" || (Theme.controlPill && root.kind === "secondary") ? 1 : 0
+        border.color: root.flatHover ? Theme.skinValue("cardEdge", Theme.border) : root.hovered ? Theme.borderStrong : Theme.border
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
+        Rectangle { // quiet sheen: the top colour fading down; pressed, it comes from the bottom
+            anchors.fill: parent
+            radius: parent.radius
+            visible: root.sheen.a > 0
+            gradient: Gradient {
+                GradientStop { position: root.pressed ? 1 : 0; color: root.sheen }
+                GradientStop { position: root.pressed ? 0 : 1; color: Qt.rgba(root.sheen.r, root.sheen.g, root.sheen.b, 0) }
+            }
+        }
         // hover / press veil: ink over neutral kinds, a light veil over the solid fills
         Rectangle {
             anchors.fill: parent
             radius: parent.radius
             readonly property color veil: root.solid ? Theme.primaryForeground : Theme.textPrimary
             color: Qt.rgba(veil.r, veil.g, veil.b, root.pressed ? (root.solid ? 0.16 : 0.08) : root.hovered ? (root.solid ? 0.10 : 0.05) : 0)
-            visible: root.kind !== "danger" && root.kind !== "soft" || root.pressed
+            visible: (root.kind !== "danger" && root.kind !== "soft" && !root.flatHover) || root.pressed
             Behavior on color { ColorAnimation { duration: Theme.durFast } }
         }
         Ripple {
@@ -83,9 +101,9 @@ B.AbstractButton {
             anchors.fill: parent
             z: -1
             active: root.level >= 0
-            sourceComponent: Reactive { target: root; applyScale: false; level: Math.max(0, root.level); radius: Theme.radiusMd }
+            sourceComponent: Reactive { target: root; applyScale: false; level: Math.max(0, root.level); radius: root.corner }
         }
-        FocusRing { shown: root.visualFocus; radius: Theme.radiusMd + 3 }
+        FocusRing { shown: root.visualFocus; radius: root.corner + 3 }
     }
 
     contentItem: Item {
