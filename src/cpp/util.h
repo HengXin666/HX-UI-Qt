@@ -45,6 +45,10 @@ public:
     Q_INVOKABLE static QStringList fontSamples();
     Q_INVOKABLE static int missingGlyphs(const QString &text);
     Q_INVOKABLE static QString fontReport();
+    // Runs the engine's pending asynchronous incubation for up to msecs now (PageHost calls it once a frame while a
+    // page loads: the window's own controller gives incubation ~1/3 of a frame, which at 144-240 Hz takes a big page
+    // hundreds of ms). No-op without an incubation controller.
+    Q_INVOKABLE void incubateFor(int msecs);
 
     static QString version();
     static QString tokensVersion();

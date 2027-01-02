@@ -32,7 +32,7 @@ set(HXUI_QML
     qml/SpectrumBars.qml qml/CircularSpectrum.qml qml/Oscilloscope.qml qml/BeatPulse.qml
     qml/SpringBehavior.qml qml/GlassLens.qml qml/PrismEdge.qml qml/MergeGroup.qml qml/Distortion.qml qml/Reactive.qml
     qml/WaterSurface.qml qml/ButtonGroup.qml qml/HoldButton.qml
-    qml/AnimatedContainer.qml qml/SafeTriangle.qml qml/SnapGuides.qml qml/SplitGrip.qml qml/ExpandTransition.qml
+    qml/AnimatedContainer.qml qml/PageHost.qml qml/SafeTriangle.qml qml/SnapGuides.qml qml/SplitGrip.qml qml/ExpandTransition.qml
     qml/Genie.qml qml/MorphPill.qml qml/Keycaps.qml qml/CommandPaletteRow.qml
     generated/Theme.qml generated/Icons.qml
 )

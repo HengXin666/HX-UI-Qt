@@ -7,7 +7,7 @@
 // Body children stack in a ColumnLayout (fill width). The column is capped at maxContentWidth
 // (Theme.maxContentWidth, ~820 px) and centred, so a wide window never stretches text into one long line; set
 // it to 0 for full-width pages (tables, canvases). A page fades in and rises 8 px when it is created (a page
-// switch); reduced motion shows it at once.
+// switch); reduced motion shows it at once; inside a PageHost the host animates the switch instead.
 // scrollTo(item) brings a body item into view.
 // scrollable: false pins the page to the window height instead: the body fills what is left under the
 // header, so a table or log view inside it can take Layout.fillHeight and scroll by itself.
@@ -53,7 +53,7 @@ Flickable {
     // that software layer can lose the transparent areas of a tall page (they read black): paint the background in it
     Rectangle { parent: page; z: -1; anchors.fill: parent; color: Theme.background; visible: page.layer.enabled }
 
-    Component.onCompleted: if (Theme.durBase > 0) enter.start()
+    Component.onCompleted: if (Theme.durBase > 0 && !(parent && parent.pageHostSlot === true)) enter.start()
     NumberAnimation {
         id: enter
         target: page

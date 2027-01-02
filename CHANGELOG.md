@@ -4,6 +4,13 @@ All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
 ## Unreleased (modern-ui, phase 1)
 
+- `PageHost`: keyed pages with a Codex-like switch (crossfade + 12 px rise, direction from `order`, render-thread
+  animators, Theme.durBase / easeOut, reduced motion instant). New pages incubate asynchronously, `incubateBudget` ms a
+  frame (`HxUtil.incubateFor`), and get two frames at opacity 0 before motion starts; the last `cacheSize` pages stay
+  alive hidden; `transitioning` gates heavy work. The gallery's page area uses it (owner desktop: worst frame per
+  switch median 62 -> 13 ms, switches with a frame > 20 ms 31/32 -> 4/32, new page moving 44 ms after the click;
+  `hxui-gallery --bench-switch N`). A Page inside a PageHost skips its own entry fade.
+
 Effect primitives (shader / glass / motion), opt-in, on under the liquid material; HX / Frosted / Vetta stay flat:
 
 - Theme spring tokens `springSnappy / springSmooth / springBouncy / springGentle` ({ settle, ratio, spring, damping },

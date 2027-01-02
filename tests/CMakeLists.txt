@@ -182,3 +182,6 @@ target_include_directories(tst_fx PRIVATE ${PROJECT_SOURCE_DIR}/src/cpp)
 # end sizes, MenuPopup / CommandPalette levels, ExpandTransition geometry, stacked Toaster, SnapGuides, no warnings
 hxui_add_test(tst_motion tst_motion.cpp)
 hxui_link(tst_motion)
+
+hxui_add_test(tst_pagehost tst_pagehost.cpp)
+hxui_link(tst_pagehost)

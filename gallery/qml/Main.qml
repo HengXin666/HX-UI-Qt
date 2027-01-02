@@ -112,21 +112,29 @@ AppWindow {
 
     sidebar: GallerySidebar { gallery: win; floating: win.floatingSidebar }
 
-    // one page at a time: a page is created when shown (and its live sampling stops when hidden)
-    Loader {
-        id: pageLoader
+    // the page area: PageHost crossfades between pages, incubates a new page off the click and keeps the last few
+    // alive (hidden pages stop sampling); shots create synchronously and keep nothing, so every shot starts fresh
+    PageHost {
+        id: pageHost
+        objectName: "pageHost" // --bench-switch reads currentKey
         anchors.fill: parent
-        sourceComponent: ({
+        current: win.pages[win.page].file
+        order: win.pages.map(p => p.file)
+        asynchronous: !win.shooting
+        cacheSize: win.shooting ? 0 : 4
+        pages: ({
             layout: layoutPage, split: splitPage, tabs: tabsPage, controls: controls, data: data, feedback: feedback,
             editor: editor, icons: icons, brands: brands, checks: checks, overview: overview, update: update,
             topology: topology, viewer: viewer, player: player, island: island, audio: audioPage, notices: notices, files: filesPage,
             tasks: tasks, preview: preview, desktop: desktop, shell: shell, appearance: appearance,
             palette: palettePage, inspector: inspectorPage, settings: settingsPage, replica: replicaPage, liquid: liquidPage, charts: chartsPage, effects: effectsPage, motion: motionPage
-        })[win.pages[win.page].file]
+        })
     }
+    // live pages sample only while shown and settled (not during a switch, not while cached)
+    function liveOn(file) { return !win.shooting && win.visible && pageHost.currentKey === file && !pageHost.transitioning; }
     Component { id: layoutPage; LayoutPage {} }
-    Component { id: chartsPage; ChartsPage { live: !win.shooting && win.visible } }
-    Component { id: overview; OverviewPage { live: !win.shooting && win.visible } }
+    Component { id: chartsPage; ChartsPage { live: win.liveOn("charts") } }
+    Component { id: overview; OverviewPage { live: win.liveOn("overview") } }
     Component { id: controls; ControlsPage {} }
     Component { id: data; DataPage {} }
     Component { id: feedback; FeedbackPage {} }
@@ -135,7 +143,7 @@ AppWindow {
     Component { id: icons; IconsPage {} }
     Component { id: desktop; DesktopPage {} }
     Component { id: brands; BrandsPage {} }
-    Component { id: topology; TopologyPage { live: !win.shooting && win.visible } }
+    Component { id: topology; TopologyPage { live: win.liveOn("topology") } }
     Component { id: viewer; ViewerPage {} }
     Component { id: player; PlayerPage {} }
     Component { id: island; IslandPage {} }
@@ -213,7 +221,7 @@ AppWindow {
     function prepareShot(shot) {
         Theme.mode = shot.theme;
         page = shot.page;
-        const it = pageLoader.item;
+        const it = pageHost.currentItem;
         if (shot.extra === "dialog") it.openConfirm();
         else if (shot.extra === "menu") it.openMenu();
         else if (shot.extra === "toasts") it.burst();
@@ -263,7 +271,7 @@ AppWindow {
         else if ((shot.extra || "").startsWith("motionOpen")) it.showAll(Number(shot.extra.slice(10) || 0));
     }
     function finishShot(shot) {
-        if (pageLoader.item && pageLoader.item.closeAll) pageLoader.item.closeAll();
+        if (pageHost.currentItem && pageHost.currentItem.closeAll) pageHost.currentItem.closeAll();
         clearToasts();
         toastPlacement = "";
         jump.close();

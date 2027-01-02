@@ -6,6 +6,8 @@
 #include <QClipboard>
 #include <QFontDatabase>
 #include <QGuiApplication>
+#include <QQmlEngine>
+#include <QQmlIncubationController>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTextBoundaryFinder>
@@ -175,6 +177,12 @@ int HxUtil::textRenderType() {
 #else
     return 0;
 #endif
+}
+
+void HxUtil::incubateFor(int msecs) {
+    auto *engine = qmlEngine(this);
+    if (auto *c = engine ? engine->incubationController() : nullptr; c && c->incubatingObjectCount() > 0)
+        c->incubateFor(msecs);
 }
 
 } // namespace hxui
