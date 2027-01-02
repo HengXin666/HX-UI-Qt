@@ -74,17 +74,23 @@ B.Popup {
                  y: Math.round(clamp(down ? a.y + a.height + gap : a.y - gap - h, margin, bounds.height - h - margin)),
                  height: Math.round(h), upward: !down };
     }
-    // Opens beside `anchor` with an empty search line (searchChanged("") when it held text).
+    // Opens beside `anchor` with an empty search line (searchChanged("") when it held text). The placement is
+    // taken again once open and when the window resizes, so an anchor whose layout had not settled still lines up.
+    property Item anchorItem: null
     function openAt(anchor) {
-        if (parent && anchor) {
-            const p = anchor.mapToItem(parent, 0, 0);
-            const r = place({ x: p.x, y: p.y, width: anchor.width, height: anchor.height }, { width: parent.width, height: parent.height });
-            x = r.x; y = r.y; height = r.height; upward = r.upward;
-        }
+        anchorItem = anchor;
+        reposition();
         clearQuery();
         list.currentIndex = -1;
         list.positionViewAtBeginning();
         open();
+    }
+    function reposition() {
+        if (!parent || !anchorItem)
+            return;
+        const p = anchorItem.mapToItem(parent, 0, 0);
+        const r = place({ x: p.x, y: p.y, width: anchorItem.width, height: anchorItem.height }, { width: parent.width, height: parent.height });
+        x = r.x; y = r.y; height = r.height; upward = r.upward;
     }
     property bool _quiet: false
     function clearQuery() {
@@ -126,7 +132,7 @@ B.Popup {
         list.positionViewAtIndex(list.currentIndex, ListView.Contain);
     }
     function checkMore() {
-        if (visible && hasMore && !loading && list.count > 0 && list.atYEnd)
+        if (visible && hasMore && !loading && list.count > 0 && list.height > 0 && list.atYEnd)
             loadMore();
     }
 
@@ -144,8 +150,14 @@ B.Popup {
         NumberAnimation { property: "scale"; from: 0.97; to: 1; duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }
     }
     exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.durFast } }
-    onOpened: field.forceActiveFocus()
+    onOpened: { reposition(); field.forceActiveFocus(); }
+    Connections {
+        target: root.visible ? root.parent : null
+        function onWidthChanged() { root.reposition(); }
+        function onHeightChanged() { root.reposition(); }
+    }
     onHasMoreChanged: Qt.callLater(checkMore)
+    onOpenedChanged: if (opened) Qt.callLater(checkMore)
     onLoadingChanged: Qt.callLater(checkMore)
 
     Timer {

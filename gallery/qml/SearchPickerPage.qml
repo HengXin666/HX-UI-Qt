@@ -63,7 +63,7 @@ Page {
     // screenshot states (Main.qml prepareShot): "open" below the chip, "up" from the bottom chip with a query, "empty"
     function openSearchPicker(how) {
         if (how === "up") {
-            picker.edge = Qt.AlignLeft;
+            picker.edge = Qt.AlignRight;
             picker.openAt(bottomChip);
             picker.setQuery("日本 00");
         } else {
@@ -116,7 +116,7 @@ Page {
             kind: "ghost"
             iconName: "search"
             text: "从底部打开"
-            onClicked: { picker.edge = Qt.AlignLeft; picker.openAt(bottomChip); }
+            onClicked: { picker.edge = Qt.AlignRight; picker.openAt(bottomChip); }
         }
     }
 
