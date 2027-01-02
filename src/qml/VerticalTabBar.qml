@@ -220,6 +220,7 @@ FocusScope {
             Tooltip {
                 text: tab.tip !== "" ? tab.tip : tab.title
                 shown: tab.hot && !closeButton.hovered && (label.truncated || tab.tip !== "")
+                side: "right"
             }
             DragHandler {
                 id: drag

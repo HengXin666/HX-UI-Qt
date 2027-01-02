@@ -17,6 +17,7 @@
 #include <QQmlContext>
 #include <QQuickWindow>
 #include <QStandardItemModel>
+#include <QTimer>
 
 int main(int argc, char *argv[]) {
     QGuiApplication app(argc, argv);
@@ -79,6 +80,14 @@ int main(int argc, char *argv[]) {
         auto *shooter = new Shooter(window, cli.value(dirOpt), &app);
         QObject::connect(shooter, &Shooter::finished, &app, [](int failures) { QCoreApplication::exit(failures ? 2 : 0); });
         shooter->start();
+    }
+    // dev only, for checking motion on a real desktop: HXUI_GALLERY_PAGES="3,12,5" with HXUI_GALLERY_STEP_MS=1500
+    // switches the gallery to each page in turn (as a sidebar click would), then stays on the last one
+    const QStringList devPages = qEnvironmentVariable("HXUI_GALLERY_PAGES").split(u',', Qt::SkipEmptyParts);
+    const int stepMs = qEnvironmentVariableIntValue("HXUI_GALLERY_STEP_MS");
+    for (int i = 0; i < devPages.size(); ++i) {
+        const int n = devPages.at(i).trimmed().toInt();
+        QTimer::singleShot((i + 1) * (stepMs > 0 ? stepMs : 1500), window, [window, n] { window->setProperty("page", n); });
     }
     return app.exec();
 }

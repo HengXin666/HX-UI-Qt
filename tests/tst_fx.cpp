@@ -203,13 +203,33 @@ private slots:
                 QVERIFY2(it, part.child);
                 QVERIFY2(it->isVisible() == liquid, qPrintable(QStringLiteral("%1 under %2").arg(part.child, p)));
             }
-            QCOMPARE(item("navA")->property("lensed").toBool(), liquid); // the sidebar lens draws the selection
+            // at rest the selected row draws its own fill (exact rect, crisp labels); no lens over it
+            QVERIFY(!item("navA")->property("lensed").toBool());
+            QVERIFY(!inside("sidebar", "sidebarLens")->isVisible());
         }
-        // the sidebar lens moves with the selection
-        item("navA")->setProperty("selected", false);
-        item("navB")->setProperty("selected", true);
-        QVERIFY(item("navB")->property("lensed").toBool());
-        QVERIFY(!item("navA")->property("lensed").toBool());
+        // Liquid Glass: a new selection flies from the old row to the new one as the lens, then the row takes over
+        QQuickItem *lens = inside("sidebar", "sidebarLens");
+        QQuickItem *a = item("navA"), *b = item("navB");
+        const qreal aY = a->mapToItem(lens->parentItem(), QPointF(0, 0)).y();
+        const QPointF bAt = b->mapToItem(lens->parentItem(), QPointF(0, 0));
+        a->setProperty("selected", false);
+        b->setProperty("selected", true);
+        QVERIFY(b->property("lensed").toBool()); // in flight: the new row's own fill waits for the lens
+        QVERIFY(!a->property("lensed").toBool());
+        QVERIFY(lens->isVisible());
+        QCOMPARE(lens->y(), aY); // it leaves from the old row
+        QTRY_VERIFY_WITH_TIMEOUT(!b->property("lensed").toBool(), 3000); // landed: the row's fill again
+        QCOMPARE(lens->x(), bAt.x()); // on exactly the new row's rect
+        QCOMPARE(lens->y(), bAt.y());
+        QCOMPARE(lens->width(), b->width());
+        QCOMPARE(lens->height(), b->height());
+        QTRY_VERIFY_WITH_TIMEOUT(!lens->isVisible(), 2000); // and gone at rest
+        // without Theme.lensFx the rows switch their fills, no lens at all
+        preset("HX");
+        b->setProperty("selected", false);
+        a->setProperty("selected", true);
+        QVERIFY(!a->property("lensed").toBool());
+        QVERIFY(!lens->isVisible());
         preset("HX");
     }
 

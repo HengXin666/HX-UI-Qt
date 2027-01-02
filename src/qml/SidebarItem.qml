@@ -59,7 +59,7 @@ B.AbstractButton {
     background: Rectangle {
         radius: Theme.radiusSm
         color: nav.selected ? (nav.lensed ? "transparent" : Theme.glassSelected) : (nav.pressed ? Theme.glassSelected : nav.hovered ? Theme.glassHover : "transparent")
-        Behavior on color { ColorAnimation { duration: Theme.durFast } }
+        Behavior on color { enabled: !nav.selected || !nav._bar || !nav._bar.hxLensOn; ColorAnimation { duration: Theme.durFast } }
         Ripple { anchors.fill: parent; radius: parent.radius; control: nav }
         FocusRing { shown: nav.visualFocus; anchors.margins: -2; radius: Theme.radiusSm + 2 }
     }
@@ -154,9 +154,9 @@ B.AbstractButton {
     rightPadding: Theme.space2
     topPadding: nav.twoLine ? Theme.space2 : 0
     bottomPadding: nav.twoLine ? Theme.space2 : 0
-    // the Sidebar this row sits in (null outside one); under Theme.lensFx its sliding glass lens draws the selection
+    // the Sidebar this row sits in (null outside one); under Theme.lensFx its glass lens draws the selection in flight
     property Item _bar: null
-    readonly property bool lensed: _bar !== null && _bar.hxLensOn && _bar.hxSelected === nav
+    readonly property bool lensed: _bar !== null && _bar.hxLensSliding && _bar.hxSelected === nav
     function findBar() {
         let p = parent;
         while (p && typeof p.hxSidebarReveal !== "function")
@@ -182,6 +182,6 @@ B.AbstractButton {
         acceptedButtons: Qt.RightButton
         onTapped: (ev, button) => { nav.menuRequested(ev.position.x, ev.position.y); if (nav.contextMenu) nav.contextMenu.popup(nav, ev.position.x, ev.position.y); }
     }
-    Tooltip { text: nav.text; shown: nav.hovered && label.truncated }
+    Tooltip { text: nav.text; shown: nav.hovered && label.truncated; side: "right" }
     HoverHandler { cursorShape: Theme.clickCursor } // the pointing hand when Theme.pointerCursors is on
 }

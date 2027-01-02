@@ -1,5 +1,6 @@
 // Tooltip: delayed hover hint drawn in the window overlay (never clipped by a card or list).
 //   Tooltip { text: "关于"; shown: area.containsMouse }
+//   Tooltip { text: path; shown: row.hovered; side: "right" }   // beside a row of a vertical list, never over its neighbours
 // Buttons in this library take a `tip` string and show this themselves. Fades and rises 2 px in.
 import QtQuick
 import QtQuick.Controls.Basic as B
@@ -7,6 +8,7 @@ import QtQuick.Controls.Basic as B
 B.ToolTip {
     id: tip
     property bool shown: false
+    property string side: "top" // "top": centred above the parent (Qt's place); "right": beside it, centred vertically
     visible: shown && text.length > 0
     delay: 500
     timeout: -1
@@ -17,6 +19,8 @@ B.ToolTip {
     rightPadding: 8
     margins: 6
     font.pixelSize: Theme.fontSmall
+    x: side === "right" && parent ? parent.width + Theme.space2 : (parent ? (parent.width - implicitWidth) / 2 : 0)
+    y: side === "right" && parent ? Math.round((parent.height - implicitHeight) / 2) : -implicitHeight - 3
 
     contentItem: Text {
         text: tip.text

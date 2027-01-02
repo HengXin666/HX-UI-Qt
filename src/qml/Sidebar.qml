@@ -21,8 +21,8 @@
 // SidebarUserRow (avatar, name, chip, bell) for an account footer. While an AppWindow animates a full-height
 // sidebar (cornerClip), the glass stays put at the window's rounded edge and the sliding rows and divider are
 // kept out of the window's corner arcs, so no straight edge is ever drawn over the rounded corner.
-// Theme.lensFx (liquid material): the selection is one glass lens (GlassLens) that springs from row to row
-// (Theme.springBouncy) and refracts the rows under it as it slides, instead of each row's own fill.
+// Theme.lensFx (liquid material): a new selection flies from the old row to the new one as a glass lens (GlassLens,
+// Theme.springBouncy) that bends the rows under it; at rest the selected row draws its own fill (exact, crisp).
 import QtQuick
 import QtQuick.Controls.Basic as B
 import QtQuick.Layouts
@@ -61,6 +61,32 @@ Rectangle {
     // the selected SidebarItem (set by the rows) and whether the sliding glass lens draws the selection
     property Item hxSelected: null
     readonly property bool hxLensOn: Theme.lensFx
+    property bool hxLensSliding: false // the lens is flying between rows (the new row's own fill waits)
+    property Item hxLastSel: null
+    function hxRowRect(r) { const o = r.mapToItem(list, 0, 0); return Qt.rect(Math.round(o.x), Math.round(o.y), r.width, r.height); }
+    onHxSelectedChanged: {
+        const from = hxLastSel, to = hxSelected;
+        if (to === null)
+            return; // between the old row's deselect and the new row's select
+        hxLastSel = to;
+        if (!hxLensOn || from === null || from === to || !from.visible || Theme.durBase === 0)
+            return;
+        const a = hxRowRect(from);
+        lensX.snap(a.x); lensY.snap(a.y); lensW.snap(a.width); lensH.snap(a.height);
+        hxLensSliding = true;
+        Qt.callLater(() => { // after the layout settled (a group may just have opened)
+            if (hxSelected !== to)
+                return;
+            const b = hxRowRect(to);
+            lensX.target = b.x; lensY.target = b.y; lensW.target = b.width; lensH.target = b.height;
+            if (!lensY.running)
+                hxLensSliding = false; // same row height and place: nothing to fly
+        });
+    }
+    SpringValue { id: lensY; preset: Theme.springBouncy; onRunningChanged: if (!running) root.hxLensSliding = false }
+    SpringValue { id: lensX; preset: Theme.springBouncy }
+    SpringValue { id: lensW; preset: Theme.springBouncy }
+    SpringValue { id: lensH; preset: Theme.springBouncy }
 
     implicitWidth: expandedWidth
     width: expandedWidth
@@ -213,6 +239,26 @@ Rectangle {
                     width: flick.width - 2 * Theme.sidebarRowMargin
                     spacing: Theme.sidebarRowGap
                 }
+                // the selection lens: only in flight from the old row to the new one, in list coordinates (it scrolls
+                // with the rows); at rest the selected row draws its own fill, so it is always exactly on the row
+                GlassLens {
+                    id: sideLens
+                    objectName: "sidebarLens"
+                    z: gpu ? 1 : -1 // the software stand-in (a tinted fill) slides under the labels
+                    visible: root.hxLensSliding || opacity > 0
+                    opacity: root.hxLensSliding ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
+                    source: visible ? list : null
+                    x: list.x + lensX.value
+                    y: list.y + lensY.value
+                    width: lensW.value
+                    height: lensH.value
+                    radius: Theme.radiusSm
+                    magnification: 1
+                    dispersion: 0 // no colour split over the labels: text under the lens stays one crisp copy
+                    refraction: 4
+                    tint: Theme.glassSelected
+                }
             }
             ColumnLayout {
                 id: foot
@@ -233,51 +279,6 @@ Rectangle {
                 Layout.leftMargin: Theme.space3
                 Layout.rightMargin: Theme.space3
                 spacing: Theme.space2
-            }
-        }
-        // the sliding selection lens, clipped to the list's viewport; it samples the list (a sibling, not a parent)
-        Item {
-            id: lensClip
-            z: sideLens.gpu ? 1 : -1 // the software stand-in (a tinted fill) sits under the rows
-            readonly property point at: { void (root.height + flick.height + body.y); return flick.mapToItem(body, 0, 0); }
-            x: at.x; y: at.y
-            width: flick.width; height: flick.height
-            clip: true
-            visible: root.hxLensOn && root.hxSelected !== null && root.hxSelected.visible
-            readonly property real selY: {
-                const s = root.hxSelected;
-                void (flick.contentY + list.implicitHeight + list.height + (s ? s.y + s.height + (s.parent ? s.parent.y : 0) : 0));
-                return root.hxSelected ? root.hxSelected.mapToItem(flick, 0, 0).y : 0; }
-            SpringValue { id: lensY; target: lensClip.selY; preset: Theme.springBouncy; onRunningChanged: if (!running) lensClip.sliding = false }
-            SpringValue { id: selH; target: root.hxSelected ? root.hxSelected.height : 0; preset: Theme.springBouncy }
-            // the lens springs from row to row on a new selection; scrolling and relayouts move it at once
-            property bool sliding: false
-            property Item lastSel: null
-            onSelYChanged: {
-                if (root.hxSelected === null)
-                    return; // between a row's deselect and the next one's select: keep the last place
-                if (lastSel !== null && root.hxSelected !== lastSel) {
-                    sliding = true;
-                    Qt.callLater(() => { if (!lensY.running) sliding = false; }); // reduced motion: it landed
-                }
-                lastSel = root.hxSelected;
-                if (!sliding) {
-                    lensY.snap(selY);
-                    selH.snap(root.hxSelected ? root.hxSelected.height : 0);
-                }
-            }
-            GlassLens {
-                id: sideLens
-                objectName: "sidebarLens"
-                source: lensClip.visible ? flick : null
-                x: Theme.sidebarRowMargin
-                y: lensY.value
-                width: flick.width - 2 * Theme.sidebarRowMargin
-                height: selH.value
-                radius: Theme.radiusSm + 2
-                magnification: 1 // 1:1 at rest (no ghost of the row); the rim bends what it passes
-                refraction: 5
-                tint: Theme.glassSelected
             }
         }
     }

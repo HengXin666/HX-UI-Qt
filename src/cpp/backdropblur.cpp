@@ -1,6 +1,7 @@
 #include "backdropblur.h"
 
 #include <QEvent>
+#include <QLoggingCategory>
 #include <QPainterPath>
 #include <QTimer>
 
@@ -10,10 +11,14 @@
 
 static bool queryAvailable();
 
+// QT_LOGGING_RULES="hxui.blur.debug=true": what the compositor answered and which region went out
+Q_LOGGING_CATEGORY(lcBlur, "hxui.blur", QtWarningMsg)
+
 HxBackdropBlur::HxBackdropBlur(QObject *parent) : QObject(parent) {
     if (!compiledIn())
         return;
     cached_ = queryAvailable();
+    qCDebug(lcBlur) << "blur behind available at start:" << cached_;
     // the Wayland blur manager global arrives after a roundtrip: ask again once the event loop runs
     for (int ms : {0, 300, 1500})
         QTimer::singleShot(ms, this, &HxBackdropBlur::recheck);
@@ -51,6 +56,7 @@ void HxBackdropBlur::recheck() {
     if (now == cached_)
         return;
     cached_ = now;
+    qCDebug(lcBlur) << "blur behind available:" << now;
     emit availableChanged();
     schedule();
 }
@@ -146,6 +152,7 @@ void HxBackdropBlur::apply() {
     const bool on = active_ && !reg.isEmpty();
     if (!on && !applied_)
         return;
+    qCDebug(lcBlur) << "enableBlurBehind" << on << reg.boundingRect() << reg.rectCount() << "rects, available" << cached_;
     KWindowEffects::enableBlurBehind(window_, on, reg);
     applied_ = on ? window_ : nullptr;
 #endif
