@@ -37,6 +37,7 @@ keyboard languages headphones mouse gamepad-2 sun-dim arrow-big-up arrow-big-up-
 scissors clipboard-paste undo-2 redo-2 text-cursor-input replace list-ordered case-sensitive app-window square-terminal command
 message-square square-pen blocks bot
 circle-plus hourglass columns-2 shield-x chart-column
+file-archive file-play file-code file-image magnet disc file-down arrow-down-to-line
 """.split()
 # names other libraries (and Studio) use, mapped onto the Lucide name
 ALIASES = {"close": "x", "restore": "copy", "maximize": "square", "minimize": "minus", "more": "ellipsis",

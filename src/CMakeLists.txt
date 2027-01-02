@@ -34,6 +34,7 @@ set(HXUI_QML
     qml/WaterSurface.qml qml/ButtonGroup.qml qml/HoldButton.qml
     qml/AnimatedContainer.qml qml/PageHost.qml qml/Staged.qml qml/SafeTriangle.qml qml/SnapGuides.qml qml/SplitGrip.qml qml/ExpandTransition.qml
     qml/Genie.qml qml/MorphPill.qml qml/Keycaps.qml qml/CommandPaletteRow.qml
+    qml/SegmentMap.qml qml/SpeedGraph.qml qml/TransferRow.qml qml/FileTreeSelector.qml qml/DropZone.qml
     generated/Theme.qml generated/Icons.qml
 )
 # data / audio effects (ChartEffects on every chart; the X list's audio pieces)
@@ -58,7 +59,7 @@ qt_add_qml_module(HxUi
     VERSION 1.0
     QML_FILES ${HXUI_QML}
     SOURCES
-        cpp/util.h cpp/util.cpp
+        cpp/util.h cpp/util.cpp cpp/util_transfer.cpp
         cpp/modelscan.h cpp/modelscan.cpp
         cpp/brands.h cpp/brands.cpp generated/brands_data.h
         cpp/fonts.h cpp/fonts.cpp
@@ -72,6 +73,8 @@ qt_add_qml_module(HxUi
         cpp/particlefield.h cpp/particlefield.cpp cpp/wavelayers.h cpp/wavelayers.cpp
         cpp/chartscale.h cpp/chartscale.cpp
         cpp/stats.h cpp/stats.cpp
+        cpp/segmentcells.h cpp/segmentcells.cpp
+        cpp/filetreemodel.h cpp/filetreemodel.cpp
         cpp/spring.h cpp/spring.cpp
         cpp/waterfield.h cpp/waterfield.cpp
         cpp/effects.h cpp/effects.cpp

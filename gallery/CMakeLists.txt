@@ -44,6 +44,8 @@ qt_add_qml_module(hxui-gallery
         qml/PalettePage.qml
         qml/InspectorPage.qml
         qml/SettingsDemoPage.qml
+        qml/DownloadsPage.qml
+        qml/NewDownloadPage.qml
         qml/demo.js
         qml/shots.js
     RESOURCES

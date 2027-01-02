@@ -41,6 +41,8 @@ AppWindow {
         { group: 2, title: "文件", icon: "folder-tree", file: "files", sub: "文件管理视图", side: "ItemViewKit", sideIcon: "code" },
         { group: 2, title: "任务", icon: "layers", file: "tasks", sub: "后台任务面板", status: "warning" },
         { group: 2, title: "预览", icon: "eye", file: "preview", sub: "文件快速预览" },
+        { group: 2, title: "下载", icon: "download", file: "downloads", sub: "任务行、分片图与速度曲线" },
+        { group: 2, title: "新建下载", icon: "file-down", file: "new-download", sub: "文件树勾选与拖放" },
         { group: 2, title: "桌面", icon: "monitor", file: "desktop", sub: "托盘与桌面集成" },
         { group: 3, title: "应用外壳", icon: "app-window", file: "shell", sub: "窗口、侧栏、标题栏", side: "AppWindow · Sidebar", sideIcon: "app-window" },
         { group: 3, title: "外观", icon: "palette", file: "appearance", sub: "主题原语与预设", side: "ThemeEditor", sideIcon: "code" },
@@ -127,7 +129,8 @@ AppWindow {
             editor: editor, icons: icons, brands: brands, checks: checks, overview: overview, update: update,
             topology: topology, viewer: viewer, player: player, island: island, audio: audioPage, notices: notices, files: filesPage,
             tasks: tasks, preview: preview, desktop: desktop, shell: shell, appearance: appearance,
-            palette: palettePage, inspector: inspectorPage, settings: settingsPage, replica: replicaPage, liquid: liquidPage, charts: chartsPage, effects: effectsPage, motion: motionPage
+            palette: palettePage, inspector: inspectorPage, settings: settingsPage, replica: replicaPage, liquid: liquidPage, charts: chartsPage, effects: effectsPage, motion: motionPage,
+            downloads: downloadsPage, "new-download": newDownloadPage
         })
     }
     // live pages sample only while shown and settled (not during a switch, not while cached)
@@ -164,6 +167,8 @@ AppWindow {
     Component { id: liquidPage; LiquidGlassPage {} }
     Component { id: effectsPage; EffectsPage {} }
     Component { id: motionPage; MotionPage {} }
+    Component { id: downloadsPage; DownloadsPage {} }
+    Component { id: newDownloadPage; NewDownloadPage {} }
 
     ThemeTransition { id: themeFx }
     // x / y: where the wave starts, in window coordinates; none = the window centre (shortcut, command palette)
