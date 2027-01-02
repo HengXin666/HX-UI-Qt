@@ -73,9 +73,19 @@ Item {
         modelText: "Gemini 3.8 Flash"
         busy: true
     }
+    // Codex's Local / Worktree / Cloud switch under the composer: plain (no track) under Codex's chrome; Open Vetta has
+    // none, so the Vetta preset keeps its layout
+    SegmentedControl {
+        id: modes
+        visible: Theme.chrome === "codex"
+        x: 25; y: 541
+        size: "sm"
+        style: Theme.segmentStyle
+        model: ["本地", "工作树", "云端"]
+    }
 
     TerminalPanel {
-        x: 8; y: 553
+        x: 8; y: modes.visible ? 577 : 553
         width: 671; height: page.height - y - 7
         title: "codespace"; icon: "command"
         actions: [ { icon: "circle-plus", tip: "新终端" }, { icon: "columns-2", tip: "分屏" },

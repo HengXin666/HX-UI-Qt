@@ -62,7 +62,7 @@ AppWindow {
     title: "HX-UI Qt Gallery"
     titleText: pages[page].windowTitle || pages[page].title
     titleSize: Theme.fontSmall
-    titleTopMargin: 7 // Open Vetta: title and actions centred 30 px down the 52 px bar
+    titleTopMargin: Theme.titleContentOffset // Vetta: centred 30 px down the 52 px bar; Codex: centred in 44
     titleChip: pages[page].chip || groups[pages[page].group]
     titleChipIcon: pages[page].chipIcon || "folder"
     readonly property bool replica: pages[page].file === "replica"

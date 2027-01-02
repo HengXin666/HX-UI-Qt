@@ -9,6 +9,7 @@ qt_add_qml_module(hxui-gallery
         qml/Main.qml
         qml/OverviewPage.qml
         qml/ChartsPage.qml
+        qml/ChartFxDemo.qml
         qml/ControlsPage.qml
         qml/DataPage.qml
         qml/FeedbackPage.qml

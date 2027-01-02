@@ -1,5 +1,5 @@
 // 数据可视化: every chart component in a card with realistic data (system metrics, download speeds, player stats),
-// plus the HxStats numbers for one sample. The CPU / GPU line updates once a second while the page is shown.
+// plus the HxStats numbers for one sample; ChartFxDemo shows the effect layer every chart carries (ChartEffects). The CPU / GPU line updates once a second while the page is shown.
 import QtQuick
 import QtQuick.Layouts
 import HxUi
@@ -53,8 +53,8 @@ Page {
             page.mem = walk(page.mem, 2, 40, 90);
         }
     }
-    function pinHover() { lineChart.hoverIndex = 44; barChart.hoverIndex = 3; donut.hoverIndex = 1; }
-    function closeAll() { lineChart.hoverIndex = -1; barChart.hoverIndex = -1; donut.hoverIndex = -1; }
+    function pinHover() { lineChart.hoverIndex = 44; barChart.hoverIndex = 3; donut.hoverIndex = 1; fxDemo.pin(); }
+    function closeAll() { lineChart.hoverIndex = -1; barChart.hoverIndex = -1; donut.hoverIndex = -1; fxDemo.unpin(); }
 
     component ChartCard: Card {
         Layout.fillWidth: true
@@ -77,6 +77,7 @@ Page {
             unit: "%"; yMin: 0; yMax: 100; capacity: 60; chartHeight: 180
         }
     }
+    ChartFxDemo { id: fxDemo }
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.space4

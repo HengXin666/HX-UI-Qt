@@ -44,6 +44,25 @@ Interaction / transition primitives (gallery 交互过渡):
 - Toaster `stacked: true`: toasts pile behind the newest and spring open into the list under the pointer.
 - Keycaps and CommandPaletteRow split out of CommandPalette. tests/tst_motion.
 
+Data and audio effects (the X list #9-#11) and the last Codex gaps:
+
+- `ChartEffects`: one effect layer every chart carries (LineChart, AreaChart, BarChart, Histogram, ScatterChart,
+  BoxPlot, DonutChart, RadialGauge, RadarChart, Heatmap; a Sparkline takes it by hand): a crosshair whose dot snaps
+  onto the nearest mark and glides along the curve with a value pill, a light sweep that inks the marks in when first
+  shown (shader `chartfx.frag`, GPU only), hover glow near the pointer, and a particle morph (`HxParticleField`,
+  C++) when the data is swapped (a live series ticking never morphs). Each part switches per chart
+  (`effects.particles: false`) and for every chart through Theme (`chartCrosshair`, `chartReveal`, `chartHoverGlow`,
+  `chartParticles`). Nothing runs while idle; reduced motion lands on the end state.
+- Audio: `HarmonicWaves` (layered harmonic waves on bass / mid / treble, `HxWaveLayers`), `ConcentricRings`
+  (activity rings, static or live from the analyzer), `WaveformSeekBar` (the track's waveform as a seek bar,
+  `HxAudioAnalyzer.trackPeaks(n)`), `DecodeText` (monospace decode on change).
+- Theme primitive `chrome` (codex | vetta; CHROME table in tools/gen_theme.py): `titleBarHeight` (Codex 36 + 8 =
+  44 px bar, Vetta 44 + 8 = 52), `titleContentOffset`, `windowButtonOpacity` (Codex: full ink), `segmentStyle`,
+  `composerFill` (Codex light: white on white). Only the Vetta preset uses vetta chrome.
+- SegmentedControl `style: "plain"`: Codex's Local / Worktree / Cloud switch (no track, hover pill, the chosen label
+  brighter); the replica shows one under the composer under Codex's chrome. SidebarItem `thread`: a top-level thread
+  row's icon is as quiet as a tree child's. tools/compare_codex.py measures all of these.
+
 Codex alignment and the thread icon:
 
 - Icon `message-circle-lines` (Lucide message-circle + two text lines, tools/gen_icons.py COMPOSED) replaces the square

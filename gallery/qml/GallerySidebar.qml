@@ -96,7 +96,7 @@ Sidebar {
         }
     }
     SidebarSection { text: "最近"; chevron: true; Layout.topMargin: Theme.space3 }
-    SidebarItem { text: "按钮与输入"; iconName: "message-circle-lines"; level: 0; onClicked: side.go("controls") }
+    SidebarItem { text: "按钮与输入"; iconName: "message-circle-lines"; thread: true; onClicked: side.go("controls") }
 
     footer: [
         SidebarUserRow {

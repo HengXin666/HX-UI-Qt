@@ -1,6 +1,7 @@
 // 音频可视化: HxAudioAnalyzer on the synthesised 120 BPM demo track (or a local file), played on a SILENT clock:
 // nothing is ever sent to an audio device. CircularSpectrum (the Bilibili ring), SpectrumBars (bars / mirror /
-// center), Oscilloscope, BeatPulse, LevelBars with real bands, and the kick / snare / hi-hat envelopes and BPM.
+// center), Oscilloscope, BeatPulse, LevelBars with real bands, and the kick / snare / hi-hat envelopes and BPM;
+// the X list's audio pieces: HarmonicWaves, ConcentricRings, WaveformSeekBar, DecodeText.
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Dialogs
@@ -62,6 +63,49 @@ Page {
                         style: page.styles[page.styleIndex]
                     }
                     Oscilloscope { Layout.fillWidth: true; implicitHeight: 56; analyzer: an }
+                }
+            }
+        }
+    }
+
+    Demo {
+        name: "HarmonicWaves · ConcentricRings · WaveformSeekBar"
+        note: "X 动效: 多频谐波声波 (低 / 中 / 高三层), 同心活动圆环 (实时频段, 或静态进度), 音频波形进度条, 等宽字符解码"
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 236
+            radius: Theme.radiusXl
+            color: Theme.card
+            border.width: Theme.hairline
+            border.color: Theme.border
+            RowLayout {
+                anchors.fill: parent
+                anchors.margins: Theme.space4
+                spacing: Theme.space5
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    spacing: Theme.space3
+                    HarmonicWaves { Layout.fillWidth: true; Layout.fillHeight: true; analyzer: an }
+                    WaveformSeekBar {
+                        Layout.fillWidth: true
+                        implicitHeight: 36
+                        analyzer: an
+                        position: an.position / 1000
+                        duration: an.duration / 1000
+                        onSeekRequested: s => an.position = s * 1000
+                    }
+                    RowLayout {
+                        DecodeText { value: HxUtil.formatDuration(an.position / 1000, an.duration / 1000); color: Theme.textSecondary; font.pixelSize: Theme.fontSmall }
+                        Item { Layout.fillWidth: true }
+                        DecodeText { value: an.bpm > 0 ? Math.round(an.bpm) + " BPM" : "— BPM"; color: Theme.textSecondary; font.pixelSize: Theme.fontSmall }
+                    }
+                }
+                ConcentricRings { Layout.preferredWidth: 150; Layout.preferredHeight: 150; analyzer: an }
+                ColumnLayout {
+                    spacing: Theme.space2
+                    ConcentricRings { Layout.preferredWidth: 120; Layout.preferredHeight: 120; values: [0.82, 0.56, 0.34]; labels: ["活动", "锻炼", "站立"]; text: "82%"; caption: "活动" }
+                    Text { Layout.alignment: Qt.AlignHCenter; text: "活动 / 锻炼 / 站立"; color: Theme.textFaint; font.pixelSize: Theme.fontCaption }
                 }
             }
         }
