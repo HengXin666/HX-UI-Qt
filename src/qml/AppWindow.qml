@@ -15,9 +15,9 @@
 // (the content resizes once, the sidebar slides over it on render-thread animators; for heavy content).
 // Vibrancy: Theme.translucentSidebar with backdropBlur leaves the sidebar's part of the window unpainted under its
 // translucent fill and asks the compositor (KWin, through KF6 KWindowEffects when HxUi was built with it) to blur
-// the desktop behind exactly that rounded region, following collapse and resize. backdropBlur defaults to on when
-// that blur is available (HxBackdropBlur.available); set it true yourself when another compositor blurs translucent
-// windows anyway. Without it the window stays opaque and the sidebar reads as a soft tint of the main area.
+// the desktop behind that rounded region, following collapse and resize. backdropBlur (default on): on = blurred
+// translucent (compositor blur when HxBackdropBlur.available, HXUI_FORCE_BLUR=1 for one that blurs anyway; else the
+// Glass samples the wallpaper), off = opaque tint. The window is never left unpainted without a real blur.
 // How see-through the sidebar is comes from the theme (glassOpacity, material): Vetta is faithful and ~96 % opaque,
 // the Frosted and Liquid Glass presets let the blur show. Call hxui::prepareTranslucency() in main() too. The joint
 // between the glass and the content (VibrancyPlane + divider) is opaque and snapped to device pixels.
@@ -38,12 +38,12 @@ B.ApplicationWindow {
     property var commandPalette: null
     property string sidebarMotion: "reflow"
     property string titleText: ""
-    property bool backdropBlur: blur.available
+    property bool backdropBlur: true
     property string demoWallpaper: ""
     readonly property bool demoDesktop: demoWallpaper !== "" && !maximized
     readonly property bool sidebarFloating: sidebar !== null && sidebar.floating === true
     readonly property int sidebarInset: sidebarFloating ? sidebar.inset : 0
-    readonly property bool vibrancy: Theme.translucentSidebar && backdropBlur
+    readonly property bool vibrancy: Theme.translucentSidebar && backdropBlur && blur.available
     property alias titleSubtitle: titleBar.subtitle
     property alias titleSize: titleBar.titleSize // e.g. Theme.fontSmall for a compact 13 px title
     property alias titleChip: titleBar.chip
@@ -63,7 +63,6 @@ B.ApplicationWindow {
     // the content plane, which LiquidSurface controls floating over it (toasts, command palette) refract
     readonly property Item liquidBackdrop: body
     signal commandPaletteRequested()
-
     readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen
     readonly property int frameMargin: maximized || !shadow ? 0 : demoDesktop ? 44 : 14
     readonly property int cornerRadius: maximized ? 0 : Theme.radius2xl
@@ -271,6 +270,7 @@ B.ApplicationWindow {
     Binding { target: win.sidebar; property: "interacting"; value: blur.interacting; when: win.sidebar !== null && win.sidebar.interacting !== undefined }
     function hxSystemMove() { blur.interacting = true; startSystemMove(); } // title-bar drag (HxBackdropBlur.interacting)
     Binding { target: win.sidebar; property: "wallpaper"; value: win.demoWallpaper; when: win.demoDesktop && win.sidebar !== null && win.sidebar.wallpaper !== undefined }
+    Binding { target: win.sidebar; property: "wallpaper"; value: ""; /* blur off: the opaque tint */ when: !win.backdropBlur && !win.demoDesktop && win.sidebar !== null && win.sidebar.wallpaper !== undefined }
     Binding { target: win.sidebar; property: "wallpaperRect"; value: Qt.rect(0, 0, win.width, win.height); when: win.demoDesktop && win.sidebar !== null }
     Binding { target: win.workbench; property: "x"; value: 0; when: win.workbench !== null }
     Binding { target: win.workbench; property: "cornerRadius"; value: Math.max(0, win.cornerRadius - 1); when: win.workbench !== null && win.workbench.cornerRadius !== undefined }
