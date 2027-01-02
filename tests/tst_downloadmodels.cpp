@@ -129,6 +129,55 @@ private slots:
         QCOMPARE(m.checkedFiles(), (QList<int>{0, 1, 2, 3, 4})); // all checked to start
     }
 
+    void sortLargestFirst() {
+        FileTreeModel m;
+        QAbstractItemModelTester tester(&m, QAbstractItemModelTester::FailureReportingMode::QtTest);
+        m.setFiles({QVariantMap{{"path", "Show/S1/e01.mkv"}, {"size", 100}},
+                    QVariantMap{{"path", "Show/S1/e02.mkv"}, {"size", 200}},
+                    QVariantMap{{"path", "Show/readme.txt"}, {"size", 120}},
+                    QVariantMap{{"path", "Show/Extras/op.mkv"}, {"size", 50}},
+                    QVariantMap{{"path", "big.iso"}, {"size", 500}},
+                    QVariantMap{{"path", "same.txt"}, {"size", 50}}});
+        auto names = [&m](const QModelIndex &parent) {
+            QStringList out;
+            for (int r = 0; r < m.rowCount(parent); ++r) out << m.index(r, 0, parent).data().toString();
+            return out;
+        };
+        QCOMPARE(m.sortOrder(), FileTreeModel::FoldersFirst);
+        QCOMPARE(names({}), (QStringList{"Show", "big.iso", "same.txt"}));
+        QPersistentModelIndex e02(find(m, QStringLiteral("Show/S1/e02.mkv")));
+        QPersistentModelIndex show(m.index(0, 0));
+        QSignalSpy layout(&m, &QAbstractItemModel::layoutChanged);
+        QSignalSpy reset(&m, &QAbstractItemModel::modelReset);
+        QSignalSpy changed(&m, &FileTreeModel::sortOrderChanged);
+        m.setSortOrder(FileTreeModel::LargestFirst);
+        QCOMPARE(changed.size(), 1);
+        QCOMPARE(layout.size(), 1);
+        QCOMPARE(reset.size(), 0); // re-sorted in place
+        // every level by size, folders by their total and mixed with files
+        QCOMPARE(names({}), (QStringList{"big.iso", "Show", "same.txt"}));
+        QCOMPARE(names(show), (QStringList{"S1", "readme.txt", "Extras"}));
+        QCOMPARE(names(m.index(0, 0, show)), (QStringList{"e02.mkv", "e01.mkv"}));
+        // persistent indexes follow their rows
+        QCOMPARE(show.row(), 1);
+        QCOMPARE(e02.data().toString(), QStringLiteral("e02.mkv"));
+        QCOMPARE(e02.row(), 0);
+        QCOMPARE(QModelIndex(e02), m.indexOfFile(1));
+        // checks and file indices are untouched
+        QCOMPARE(m.checkedFiles(), (QList<int>{0, 1, 2, 3, 4, 5}));
+        QCOMPARE(m.index(0, 0).data(FileTreeModel::FileIndexRole).toInt(), 4);
+        m.setSortOrder(FileTreeModel::LargestFirst);
+        QCOMPARE(changed.size(), 1); // same order: nothing
+        m.setSortOrder(FileTreeModel::FoldersFirst);
+        QCOMPARE(names({}), (QStringList{"Show", "big.iso", "same.txt"}));
+        QCOMPARE(names(show), (QStringList{"S1", "Extras", "readme.txt"}));
+        QCOMPARE(e02.row(), 1);
+        // new files keep the order
+        m.setSortOrder(FileTreeModel::LargestFirst);
+        m.setFiles({QStringLiteral("a"), QVariantMap{{"path", "b"}, {"size", 9}}});
+        QCOMPARE(names({}), (QStringList{"b", "a"}));
+    }
+
     void triState() {
         FileTreeModel m;
         QAbstractItemModelTester tester(&m, QAbstractItemModelTester::FailureReportingMode::QtTest);

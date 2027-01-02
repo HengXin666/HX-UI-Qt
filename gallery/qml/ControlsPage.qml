@@ -1,11 +1,16 @@
 // 按钮与输入: Button, IconButton, ToggleSwitch, CheckBox, SegmentedControl, TextField, SearchField, Badge, Tag, Avatar,
-// SettingRow, StatusLine, PathBar.
+// SettingRow, StatusLine, PathBar, TimePicker, WeekdayPicker.
 import QtQuick
 import QtQuick.Layouts
 import HxUi
 import "demo.js" as Demo
 
 Page {
+    id: page
+    property var days: [1, 2, 3, 4, 5]
+    function openTime() { startTime.open(); }
+    function closeAll() { startTime.close(); }
+
     title: "按钮与输入"
     subtitle: "按钮、输入与选择。"
 
@@ -36,6 +41,22 @@ Page {
         }
     }
 
+    Demo {
+        name: "TimePicker · WeekdayPicker"
+        note: "时刻: 点开选小时与分钟, ↑ / ↓ 按 step 分钟, PageUp / PageDown 按小时; 星期: 周一在前, 至少留一天 (0 = 周日, 同 cron)"
+        SettingRow {
+            iconName: "clock"
+            title: "定时下载"
+            text: page.days.length === 7 ? "每天" : page.days.length === 5 && page.days.indexOf(0) < 0 && page.days.indexOf(6) < 0 ? "工作日" : "每周 " + page.days.length + " 天"
+            RowLayout {
+                spacing: Theme.space2
+                TimePicker { id: startTime; hour: 2; minute: 0 }
+                Text { text: "–"; color: Theme.mutedForeground; font.pixelSize: Theme.fontBody }
+                TimePicker { hour: 7; minute: 30; step: 30 }
+            }
+        }
+        WeekdayPicker { days: page.days; onPicked: d => page.days = d }
+    }
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.space4
