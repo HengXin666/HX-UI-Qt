@@ -1,6 +1,6 @@
 // Badge: small quiet label for a status, count or type: a soft fill, no border, a small radius.
 //   tone (HX-UI words, docs/api-parity.md): muted | brand | info | success | warning | destructive
-//        old words warn once and still work until 0.30: neutral -> muted, danger -> destructive
+//        old words warn once and still work until 0.32: neutral -> muted, danger -> destructive
 //   solid: filled instead of tinted
 //   dot: a leading status dot;  iconName: a leading Lucide icon
 //   Badge { text: "UDP"; tone: "info" }   Badge { text: "3"; tone: "destructive"; solid: true }
@@ -34,7 +34,7 @@ Rectangle {
             if (warned || root.resolvedTone === root.tone)
                 return;
             warned = true;
-            console.warn(`Badge: tone "${root.tone}" is deprecated since 0.29, use tone: "${root.resolvedTone}"`);
+            console.warn(`Badge: tone "${root.tone}" is deprecated since 0.31, use tone: "${root.resolvedTone}"`);
         }
     }
     onToneChanged: legacy.check()

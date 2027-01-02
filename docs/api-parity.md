@@ -10,8 +10,8 @@ Compared against HX-UI `ce935fb` (2.33.0, `src/components/ui/button.tsx`, `badge
 
 ## Deprecation window
 
-The old words still work in 0.29 and print one `console.warn` per instance, naming the new word. They are removed
-in 0.30. This is a rename only: an old word resolves to the new one and draws the same pixels, and the gallery
+The old words still work in 0.31 and print one `console.warn` per instance, naming the new word. They are removed
+in 0.32. This is a rename only: an old word resolves to the new one and draws the same pixels, and the gallery
 screenshots are identical to main.
 The word in effect is readable as `resolvedVariant` (buttons) or `resolvedTone` (Badge, Banner, NoticeCard).
 
@@ -19,7 +19,7 @@ The word in effect is readable as `resolvedVariant` (buttons) or `resolvedTone` 
 
 Names only. Each Qt word keeps HX-UI-Qt's own look (as drawn before the rename); no HX-UI styling is adopted.
 
-| HX-UI `variant` | HX-UI-KT `HxButtonVariant` | HX-UI-Qt `Button.variant` | Qt before 0.29 (`kind`) | Look in Qt (unchanged) |
+| HX-UI `variant` | HX-UI-KT `HxButtonVariant` | HX-UI-Qt `Button.variant` | Qt before 0.31 (`kind`) | Look in Qt (unchanged) |
 |---|---|---|---|---|
 | `default` | `Default` | `default` | `primary` | ink fill, surface text; the one main action |
 | `secondary` | `Secondary` | `secondary` (**Qt default**) | `secondary` | quiet neutral fill, no border |

@@ -14,6 +14,21 @@ before and the gallery screenshots are identical; no HX-UI styling is adopted.
 - Tones: `Badge` `muted | brand | info | success | warning | destructive` (default `muted`), `Banner` and `NoticeCard`
   `info | success | warning | destructive`. Old words: `neutral` -> `muted`, `danger` / `error` -> `destructive`.
   `NoticeCard` action `style` also takes a Button variant.
+- Deprecated (since 0.31), removed in 0.32: `kind` and the old tone words still work, with one `console.warn` per instance
+  naming the new word. The word in effect: `resolvedVariant` / `resolvedTone`.
+- In-repo uses, the gallery and tests use the new words. Tests: tst_buttonapi (new words never warn, the alias
+  mapping and its one warning).
+
+Button and tone words renamed to HX-UI / HX-UI-KT's names (`docs/api-parity.md`). Rename only: every word draws as
+before and the gallery screenshots are identical; no HX-UI styling is adopted.
+
+- `Button`, `IconButton`, `TitleBarButton`, `HoldButton`: `kind` is renamed `variant`. Renamed words: `primary` ->
+  `default`; Button `danger` -> `destructive-secondary`; IconButton `filled` -> `default`, `danger` ->
+  `destructive-ghost`; TitleBarButton `filled` -> `secondary`; HoldButton `primary` / `danger` -> `default` /
+  `destructive`. Button's default stays `secondary`. `Button.size` takes `default` (same as `md`).
+- Tones: `Badge` `muted | brand | info | success | warning | destructive` (default `muted`), `Banner` and `NoticeCard`
+  `info | success | warning | destructive`. Old words: `neutral` -> `muted`, `danger` / `error` -> `destructive`.
+  `NoticeCard` action `style` also takes a Button variant.
 - Deprecated, removed in 0.30: `kind` and the old tone words still work, with one `console.warn` per instance
   naming the new word. The word in effect: `resolvedVariant` / `resolvedTone`.
 - In-repo uses, the gallery and tests use the new words. Tests: tst_buttonapi (new words never warn, the alias
@@ -27,6 +42,23 @@ before and the gallery screenshots are identical; no HX-UI styling is adopted.
   outset it by is no longer tinted under the 0 axis.
 - `TopologyLink`'s flowing dots run only while the link is visible and reduced motion is off (they ran on a page
   PageHost had cached and hidden when the link was used outside TopologyGraph); under reduced motion no dots.
+
+## 0.30.0
+
+Scrolling, for HX-MiteMite (its pages scrolled slowly, took no middle button, and showed no bar). Existing uses
+keep their behaviour except the two defaults noted.
+
+- `ScrollArea`: a Flickable for any content (children go into a body as wide as the area) with `HxSmoothScroll`,
+  middle-button autoscroll and vertical / horizontal `ScrollBar`s in one item; `horizontal` also scrolls sideways,
+  `autoHideBars` brings back bars that show only while scrolling. Gallery: 布局原语 has a ScrollArea demo. Test:
+  tst_smoothscroll scrollArea*.
+- `HxSmoothScroll.acceleration` (default on): a notch within 90 ms of the last one in the same direction moves
+  farther, 0.5 notch more per notch of the streak, up to 4 notches; high-resolution wheels count in fractions of a
+  notch, a pause or a turn ends the streak, the touchpad stays 1:1. Default change: fast spins go farther than
+  before. Tests: fastNotchesAccelerate, slowNotchesStayOneNotch.
+- `ScrollBar` stays shown (quieter, 0.6 opacity) while the content overflows, and brightens while the view moves
+  or the bar is hovered. Default change: bars used to hide at rest; `autoHide: true` keeps that.
+- `SettingsPage`'s section list has a scroll bar.
 
 ## 0.29.0
 

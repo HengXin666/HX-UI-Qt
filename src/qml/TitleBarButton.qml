@@ -2,8 +2,8 @@
 // icons as Codex's toolbar (variant "ghost", the default: no fill until hovered); "secondary" is a grey circle.
 //   titleActions: [ TitleBarButton { iconName: "pin"; tip: "固定"; onClicked: ... } ]
 //   footerBar: [ TitleBarButton { iconName: "settings"; tip: "设置" } ]
-// variant (HX-UI names): "ghost" (default) | "secondary" (Theme.muted circle). kind: deprecated alias (0.29, removed
-// in 0.30, warns once; "filled" -> "secondary"). active: a toggle that is on (selected fill, primary ink).
+// variant (HX-UI names): "ghost" (default) | "secondary" (Theme.muted circle). kind: deprecated alias (0.31, removed
+// in 0.32, warns once; "filled" -> "secondary"). active: a toggle that is on (selected fill, primary ink).
 // badge: a small count on the top-right ("" = none). Keyboard: Tab focus, Space activates, focus ring.
 import QtQuick
 import QtQuick.Controls.Basic as B
@@ -12,7 +12,7 @@ B.AbstractButton {
     id: root
     property string iconName
     property string variant: "ghost"
-    property string kind: "" // deprecated alias of variant (0.29), removed in 0.30
+    property string kind: "" // deprecated alias of variant (0.31), removed in 0.32
     readonly property string resolvedVariant: kind === "" ? variant : kind === "filled" ? "secondary" : kind
     QtObject {
         id: legacy
@@ -21,7 +21,7 @@ B.AbstractButton {
             if (warned || root.kind === "")
                 return;
             warned = true;
-            console.warn(`TitleBarButton: kind "${root.kind}" is deprecated since 0.29, `
+            console.warn(`TitleBarButton: kind "${root.kind}" is deprecated since 0.31, `
                          + `use variant: "${root.resolvedVariant}"`);
         }
     }
