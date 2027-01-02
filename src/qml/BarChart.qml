@@ -6,6 +6,8 @@
 //       series: [{ name: "下载", values: [12, 30, 18] }, { name: "上传", values: [4, 9, 6], color: Theme.chart3 }]
 //       stacked: false; horizontal: false; unit: "bytes"
 //   }
+// legendSpace (default true): a hidden legend (one series) keeps its row, so charts side by side share their plot top
+// and baseline; false collapses it.
 // A missing or NaN value draws no bar and reads "—". Negative values grow down (vertical) / left (horizontal).
 // hoverIndex is the hovered category (-1 none); indexAt(x, y) maps a plot-local point to a category.
 // effects (ChartEffects): crosshair snapping to the nearest bar's end with a value pill, light sweep, hover glow,
@@ -23,6 +25,8 @@ ColumnLayout {
     property var label: v => HxChartScale.format(v, root.unit)
     property int chartHeight: 180
     property bool legend: series.length > 1
+    // a hidden legend still keeps its row, so charts side by side share their plot top and baseline
+    property bool legendSpace: true
     property real barRadius: Theme.radiusSm
     // fraction of each category band left empty between groups
     property real gap: 0.3
@@ -81,8 +85,12 @@ ColumnLayout {
     onActiveFocusChanged: if (!activeFocus && !mouse.containsMouse) hoverIndex = -1
 
     ChartLegend {
-        visible: root.legend && root.series.length > 0
+        readonly property bool shown: root.legend && root.series.length > 0
+        visible: shown || root.legendSpace
+        opacity: shown ? 1 : 0
+        enabled: shown
         Layout.fillWidth: true
+        Layout.minimumHeight: rowHeight
         items: root.series.map((s, i) => ({ name: s.name, color: root.colorOf(i) }))
     }
     ChartFrame {

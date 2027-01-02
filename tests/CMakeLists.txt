@@ -32,7 +32,8 @@ if(HXUI_UPDATE_CORE_ONLY)
     return()
 endif()
 
-# charts: HxChartScale ticks / format, HxStats against known values, every chart with empty / one / NaN data, hit-testing
+# charts: HxChartScale ticks / format, HxStats against known values, every chart with empty / one / NaN data, hit-testing,
+# a line + bar chart in one row sharing plot top / baseline (pixels), the Sparkline fill stopping at its baseline
 hxui_add_test(tst_charts tst_charts.cpp)
 hxui_link(tst_charts)
 target_include_directories(tst_charts PRIVATE ${PROJECT_SOURCE_DIR}/src/cpp)

@@ -2,6 +2,21 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## Unreleased
+
+- Charts in a row line up: `LineChart` / `BarChart` keep the legend row when the legend is hidden (a single series),
+  so a line chart with a legend beside a one-series bar chart share their plot top and baseline (they were 13 px
+  apart in ChartEffects). New `legendSpace` (default true); `legendSpace: false` collapses the row as before.
+  `ChartLegend.rowHeight` is one line of entries.
+- `Sparkline`'s area fill closes on its baseline (minValue) instead of the item's bottom, so the padding the charts
+  outset it by is no longer tinted under the 0 axis.
+- `TopologyLink`'s flowing dots run only while the link is visible and reduced motion is off (they ran on a page
+  PageHost had cached and hidden when the link was used outside TopologyGraph); under reduced motion no dots.
+- Gallery: the screenshots wear the library default, HX (Codex's theme); Open Vetta's look is the `vetta` shot extra
+  (replica-vetta, controls-vetta, overview-vetta, charts-vetta), which replaces replica-codex / controls-codex.
+  compare_codex.py takes the replica page shot, compare_ref.py replica-vetta. The live gallery no longer switches an
+  untouched theme to Vetta.
+
 ## 0.28.0
 
 Parts HX-IDM had to build or patch locally, upstreamed (HengXin666/HX-IDM#1, #57). `Sidebar.appIconRound` from the

@@ -2,8 +2,8 @@
 """Measure gallery shots against numbers read off the Codex desktop app and print ref vs ours with pass / fail.
 
 Usage: tools/compare_codex.py [--chrome | --see-through] SHOT.png [SHOT.png ...]
-  SHOT: a gallery shot of the 复刻 (toolbar) page, dark or light, e.g. dark-86-replica-codex.png (the HX preset, Codex's
-  default theme) or dark-80-replica-frosted.png: the default presets must pass every check (Codex is flat: no
+  SHOT: a gallery shot of the 复刻 (toolbar) page, dark or light, e.g. dark-34-replica.png (the page shots wear the HX
+  preset, Codex's default theme) or dark-80-replica-frosted.png: the default presets must pass every check (Codex is flat: no
   chrome around the title bar's buttons, no glow line on the sidebar). --chrome checks only the title bar, for the
   opt-in Liquid Glass preset (dark-81-replica-liquid.png): its material may be liquid, its title bar stays Codex's.
   --see-through skips the light sidebar's chroma, for the Frosted preset, whose point is a see-through sidebar.

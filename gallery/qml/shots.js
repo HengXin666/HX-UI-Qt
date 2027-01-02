@@ -54,8 +54,10 @@ var extras = [
     { on: "controls", extra: "frosted", file: "controls-frosted" }, { on: "controls", extra: "liquid", file: "controls-liquid" },
     { on: "shell", extra: "liquidPalette", file: "shell-palette-liquid", wait: 300 },
     { on: "feedback", extra: "liquidToasts", file: "toasts-liquid", wait: 700 },
-    // the HX preset (Codex's default theme) on the toolbar page and the controls: tools/compare_codex.py measures them
-    { on: "replica", extra: "codex", file: "replica-codex" }, { on: "controls", extra: "codex", file: "controls-codex" },
+    // the Vetta preset (Open Vetta's look) on the replica, the controls, the overview and the charts: tools/compare_ref.py
+    // measures replica-vetta against the Open Vetta reference (the page shots wear HX, measured by compare_codex.py)
+    { on: "replica", extra: "vetta", file: "replica-vetta" }, { on: "controls", extra: "vetta", file: "controls-vetta" },
+    { on: "overview", extra: "vetta", file: "overview-vetta" }, { on: "charts", extra: "vetta", file: "charts-vetta" },
     // 特效: effects off (Codex-flat), a held button group / half-full hold button / water drops, and under Liquid Glass
     { on: "effects", extra: "fxFlat", file: "effects-flat" }, { on: "effects", extra: "fxHold", file: "effects-held" },
     { on: "effects", extra: "fxLiquid", file: "effects-liquid" },

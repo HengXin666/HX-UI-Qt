@@ -7,6 +7,8 @@
 //       curve: "smooth"                        // smooth | linear | step
 //       area: true; unit: "%"                  // unit → HxChartScale.format (or set label: v => ...)
 //   }
+// legendSpace (default true): a hidden legend (one series) keeps its row, so a LineChart and a BarChart side by side
+// share their plot top and baseline; false collapses it.
 // Values of different lengths are aligned at their newest sample; NaN / null is a gap. yMin / yMax pin the scale
 // (NaN = from the data: 0 when every value is >= 0, else a nice lower bound). hoverIndex pins the tooltip.
 // effects (ChartEffects): the crosshair glides along the nearest line with a value pill, a light sweep inks the
@@ -28,6 +30,8 @@ ColumnLayout {
     property int capacity: 0
     property int chartHeight: 160
     property bool legend: series.length > 1
+    // a hidden legend still keeps its row, so charts side by side share their plot top and baseline
+    property bool legendSpace: true
     property bool axes: true
     property int hoverIndex: -1
     property var hidden: []
@@ -85,10 +89,14 @@ ColumnLayout {
     onActiveFocusChanged: if (!activeFocus && !mouse.containsMouse) hoverIndex = -1
 
     ChartLegend {
-        visible: root.legend && root.series.length > 0
+        readonly property bool shown: root.legend && root.series.length > 0
+        visible: shown || root.legendSpace
+        opacity: shown ? 1 : 0
+        enabled: shown
         Layout.fillWidth: true
+        Layout.minimumHeight: rowHeight
         shape: "line"
-        interactive: true
+        interactive: shown
         hidden: root.hidden
         items: root.series.map((s, i) => ({ name: s.name, color: root.colorOf(i) }))
         onToggled: i => root.hidden = root.hidden.indexOf(i) >= 0 ? root.hidden.filter(h => h !== i) : root.hidden.concat([i])

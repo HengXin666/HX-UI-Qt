@@ -56,7 +56,7 @@ AppWindow {
     function indexOf(file) { return pages.findIndex(p => p.file === file); }
 
     property bool floatingSidebar: false
-    readonly property string galleryPreset: "Vetta"
+    readonly property string galleryPreset: "HX" // shots wear the library default (Codex); Vetta is a shots.js extra
     // shots: the frame is 1260 x 786 (Open Vetta's window) inside the 44 px demo-desktop margin
     width: shooting ? 1260 + 88 : 1200
     height: shooting ? 786 + 88 : 780
@@ -79,8 +79,8 @@ AppWindow {
         Theme.mode = startTheme;
         if (!shooting)
             Theme.engine.persistent = true; // the 外观 page's edits survive a restart
-        if (shooting || (!Theme.engine.modified && Theme.engine.presetName === "HX"))
-            Theme.engine.applyPreset(galleryPreset); // the gallery wears Open Vetta's look unless the user chose
+        if (shooting)
+            Theme.engine.applyPreset(galleryPreset); // live, the 外观 page's saved choice stands
     }
 
     // the Vetta 复刻 page wears Open Vetta's own title actions (share, pin, layout, panel) instead of the gallery's
@@ -275,7 +275,7 @@ AppWindow {
         else if (shot.extra === "translucent") Theme.engine.setPrimitive(shot.theme, "translucentSidebar", true);
         else if (shot.extra === "frosted") Theme.engine.applyPreset("Frosted");
         else if (shot.extra === "liquid") Theme.engine.applyPreset("Liquid Glass");
-        else if (shot.extra === "codex") Theme.engine.applyPreset("HX");
+        else if (shot.extra === "vetta") Theme.engine.applyPreset("Vetta");
         else if (shot.extra === "liquidPalette") { Theme.engine.applyPreset("Liquid Glass"); jump.open(); }
         else if (shot.extra === "liquidToasts") { Theme.engine.applyPreset("Liquid Glass"); it.burst(); }
         else if (shot.extra === "lens") it.placeLens();
