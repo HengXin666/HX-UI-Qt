@@ -20,17 +20,28 @@ B.TextField {
     verticalAlignment: TextInput.AlignVCenter
     font.pixelSize: Theme.fontBody
     color: Theme.textPrimary
-    placeholderTextColor: Theme.textFaint
+    placeholderTextColor: Theme.skinValue("placeholder", Theme.textFaint)
     selectionColor: Theme.accentSoft
     selectedTextColor: Theme.textPrimary
     selectByMouse: true
     opacity: enabled ? 1 : 0.5
 
+    // quiet skin (HX-UI quiet.css:60-76): a capsule well, sunk by a line along its top; focus lifts the edge to
+    // ink 22 % with an ink 6 % halo. Other skins: unchanged.
+    readonly property color well: Theme.skinValue("well", "transparent")
     background: Rectangle {
-        radius: Theme.radiusMd
-        color: field.hovered && !field.activeFocus ? Theme.hover : "transparent"
+        radius: Theme.controlPill ? height / 2 : Theme.radiusMd
+        color: field.well.a > 0 ? field.well : field.hovered && !field.activeFocus ? Theme.hover : "transparent"
         border.width: 1
-        border.color: field.error ? Theme.destructive : field.activeFocus ? Theme.focusRing : Theme.input
+        border.color: field.error ? Theme.destructive
+            : field.activeFocus ? (field.well.a > 0 ? Qt.rgba(Theme.textPrimary.r, Theme.textPrimary.g, Theme.textPrimary.b, 0.22) : Theme.focusRing)
+            : Theme.input
+        Rectangle { // the well's inner top shadow
+            visible: field.well.a > 0
+            x: parent.radius; y: 1; height: 1
+            width: Math.max(0, parent.width - 2 * parent.radius)
+            color: Theme.skinValue("wellLine", "transparent")
+        }
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
         Behavior on border.color { ColorAnimation { duration: Theme.durFast } }
         Rectangle { // soft focus halo
@@ -39,7 +50,8 @@ B.TextField {
             radius: parent.radius + 3
             color: "transparent"
             border.width: 3
-            border.color: field.error ? Theme.destructiveSoft : Theme.accentSoft
+            border.color: field.error ? Theme.destructiveSoft
+                : field.well.a > 0 ? Qt.rgba(Theme.textPrimary.r, Theme.textPrimary.g, Theme.textPrimary.b, 0.06) : Theme.accentSoft
             opacity: field.activeFocus ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
         }

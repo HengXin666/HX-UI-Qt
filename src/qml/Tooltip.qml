@@ -25,10 +25,15 @@ B.ToolTip {
     contentItem: Text {
         text: tip.text
         font: tip.font
-        color: Theme.textPrimary
+        color: Theme.skinValue("tooltipInk", Theme.textPrimary) // multica: HX-UI theme.css:336-337
         wrapMode: Text.Wrap
     }
-    background: PopupSurface { radius: Math.max(4, Theme.radiusMd - 2); elevation: 1 }
+    background: PopupSurface {
+        radius: Math.max(4, Theme.radiusMd - 2)
+        elevation: 1
+        color: Theme.skinValue("tooltip", Theme.elevated)
+        border.width: Theme.skinValue("tooltip", null) !== null ? 0 : Theme.hairline
+    }
     enter: Transition {
         NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.durFast }
         NumberAnimation { property: "scale"; from: 0.96; to: 1; duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }
