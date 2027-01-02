@@ -47,6 +47,18 @@ Item {
         onActivated: root.openAt(Math.min(24, root.width / 2), Math.min(root.height, Theme.controlHeight), true)
     }
 
+    // Qt 6.9+ gives TextField / TextArea a default context menu (QContextMenuEvent, on press); it would open beside
+    // ours. An item over the input that connects ContextMenu.requested accepts the event before the input sees it.
+    // ContextMenu does not exist under Qt 6.8, where the snippet fails to compile and nothing is needed.
+    Component.onCompleted: {
+        if (!textTarget)
+            return;
+        try {
+            Qt.createQmlObject("import QtQuick; import QtQuick.Controls; Item { anchors.fill: parent; ContextMenu.onRequested: {} }",
+                               root, "ContextMenuArea.qt69");
+        } catch (e) {}
+    }
+
     Component {
         id: textMenu
         Menu {

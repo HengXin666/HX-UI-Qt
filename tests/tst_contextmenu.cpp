@@ -108,6 +108,10 @@ private slots:
         QObject *m = nullptr;
         QTRY_VERIFY((m = visibleMenu(find("field"))));
         QCOMPARE(m->property("count").toInt(), 6); // 剪切 复制 粘贴 删除 | 全选
+        int open = 0; // only ours: Qt 6.9+'s own TextField menu (撤销 重做 ... 9 entries) must stay shut
+        for (QObject *o : find("field")->findChildren<QObject *>())
+            open += o->inherits("QQuickMenu") && o->property("opened").toBool();
+        QCOMPARE(open, 1);
         QMetaObject::invokeMethod(m, "close");
         QTRY_VERIFY(!m->property("visible").toBool());
     }
