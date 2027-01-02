@@ -72,7 +72,17 @@ TOKEN_MAP = {
     "sidebar-foreground": "textPrimary", "sidebar-primary": "primary", "sidebar-primary-foreground": "primaryInk",
     "sidebar-accent": "selected", "sidebar-accent-foreground": "textPrimary", "sidebar-border": "divider",
     "sidebar-ring": "focusRing",
+    # HX-UI 2.32 shell tokens: the window floor and code blocks (the engine's canvas / codeBg keys)
+    "canvas": "canvas", "code-bg": "codeBg",
 }
+# HX-UI 2.32 shell tokens the desktop Theme already has under its own name (no second property):
+# hx-hover -> hover, hx-selected -> selected, hx-border-subtle -> divider, hx-border-strong -> borderStrong,
+# hx-text-faint -> textFaint, hx-overlay-bg -> scrim. The seed skin fills those keys from the same tokens.
+TOKEN_ALIASES = {"hx-hover": "hover", "hx-selected": "selected", "hx-border-subtle": "divider",
+                 "hx-border-strong": "borderStrong", "hx-text-faint": "textFaint", "hx-overlay-bg": "scrim"}
+# Tokens that are the same in every theme and mode (HX-UI --spectrum-1..7, the rainbow of Spectrum / voice effects):
+# constants, not derived.
+TOKEN_CONSTANTS = tuple(f"spectrum-{i}" for i in range(1, 8))
 # Desktop-only colours derived by the engine (Theme name, palette key, why)
 ENGINE_DERIVED = [
     ("surface", "background", "the variant's surface primitive (main area)"),
@@ -136,9 +146,10 @@ MEDIA = {
 # Numbers the engine derives from radius / density / motion (Theme name, palette key)
 ENGINE_NUMBERS = ["radiusSm", "radiusMd", "radiusLg", "radiusXl", "radius2xl", "space1", "space2", "space3",
                   "space4", "space5", "space6", "space8", "controlHeightSm", "controlHeight", "controlHeightLg",
-                  "rowHeight", "sidebarWidth", "contrast"]
+                  "rowHeight", "sidebarWidth", "contrast", "radius3xl"]
 # Radius steps at radius = 50 (scaled linearly by radius / 50, so 0 is square and 100 doubles them)
-RADIUS = {"radiusSm": 6, "radiusMd": 8, "radiusLg": 10, "radiusXl": 12, "radius2xl": 16}
+# radius3xl: HX-UI 2.30 --radius-3xl (2xl + 6 px there, 22 -> 28 = x1.27); here 16 x 1.27 = 20
+RADIUS = {"radiusSm": 6, "radiusMd": 8, "radiusLg": 10, "radiusXl": 12, "radius2xl": 16, "radius3xl": 20}
 # Density: spacing steps (4 px grid), control heights, nav row height and sidebar width
 DENSITY = {
     "compact": {"space1": 4, "space2": 6, "space3": 10, "space4": 12, "space5": 16, "space6": 20, "space8": 28,
@@ -161,7 +172,9 @@ SPRINGS = {
     "springBouncy": (560, 0.45, 4.0, 0.22, "liquid material: a menu springing out, a lens landing, a droplet"),
     "springGentle": (720, 0.85, 2.2, 0.38, "slow follows: a trailing blob, a water lens"),
 }
-MOTION = {"durFast": 120, "durBase": 200, "durSlow": 320, "durRipple": 420, "durReveal": 520, "reducedScale": 0.6}
+# durSettle: HX-UI tokens.json motion.duration.settle (400 ms, 0.8 x its slow 500) at the desktop's scale: 0.8 x 320 = 256 -> 260
+MOTION = {"durFast": 120, "durBase": 200, "durSlow": 320, "durRipple": 420, "durReveal": 520, "durSettle": 260,
+          "reducedScale": 0.6}
 # Type scale in px (Codex: 14 px UI base, 20/600 section titles, 22/600 page titles).
 TYPE = {"fontCaption": 12, "fontSmall": 13, "fontBody": 14, "fontLarge": 15, "fontTitle": 20, "fontHeading": 22,
         "fontStat": 24, "fontDisplay": 28}
@@ -239,6 +252,95 @@ def css_hex(css: str) -> str:
     return "#" + q[-6:]
 
 
+def _split_top(text: str) -> list:
+    """Split a CSS list on commas outside parentheses."""
+    out, depth, cur = [], 0, ""
+    for ch in text:
+        depth += ch == "("
+        depth -= ch == ")"
+        if ch == "," and depth == 0:
+            out.append(cur.strip())
+            cur = ""
+        else:
+            cur += ch
+    if cur.strip():
+        out.append(cur.strip())
+    return out
+
+
+def _oklch_hex(L: float, C: float, H: float, a: float) -> str:
+    """OKLCH -> Qt #aarrggbb (HX-UI shadows are oklch(L C H / a); same matrices as seed-theme.ts)."""
+    import math
+    A, B = C * math.cos(math.radians(H)), C * math.sin(math.radians(H))
+    l, m, s_ = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3, (L - 0.1055613458 * A - 0.0638541728 * B) ** 3, \
+        (L - 0.0894841775 * A - 1.291485548 * B) ** 3
+    lin = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s_,
+           -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s_,
+           -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s_]
+    g = [12.92 * x if x <= 0.0031308 else 1.055 * x ** (1 / 2.4) - 0.055 for x in lin]
+    h2 = lambda x: f"{round(min(1.0, max(0.0, x)) * 255):02x}"
+    return "#" + h2(a) + "".join(h2(x) for x in g)
+
+
+def css_shadow(text: str):
+    """CSS box-shadow -> [{x, y, blur, spread, color}] (outer layers; `none` / a fully clear layer drop out),
+    or the name of the HX-UI shadow it refers to (var(--shadow-float) -> "float")."""
+    ref = re.fullmatch(r"var\(--shadow-(\w+)\)", text.strip())
+    if ref:
+        return ref.group(1)
+    layers = []
+    for part in _split_top(text):
+        if part.startswith("inset"):
+            continue
+        m = re.search(r"(oklch|rgb)\(([^)]*)\)|#([0-9a-fA-F]{3,8})\b", part)
+        color = "#00000000"
+        if m and m.group(1):
+            nums, _, alpha = m.group(2).partition("/")
+            v = [float(x) for x in nums.split()]
+            a = float(alpha) if alpha.strip() else 1.0
+            color = _oklch_hex(v[0], v[1], v[2], a) if m.group(1) == "oklch" else \
+                "#" + f"{round(a * 255):02x}" + "".join(f"{int(x):02x}" for x in v)
+        elif m:
+            h = m.group(3)
+            color = qt_color("#" + ("".join(c * 2 for c in h) if len(h) == 4 else h))
+        lens = [float(x.replace("px", "")) for x in re.findall(r"-?[\d.]+(?:px)?(?=\s|$)", part[: m.start()] if m else part)]
+        lens += [0.0] * (4 - len(lens))
+        if color[1:3] == "00":
+            continue
+        layers.append({"x": lens[0], "y": lens[1], "blur": lens[2], "spread": lens[3], "color": color})
+    return layers
+
+
+def css_px(v: str) -> float:
+    v = v.strip()
+    if v.endswith("rem"):
+        return float(v[:-3]) * 16
+    if v.endswith("px"):
+        return float(v[:-2])
+    if v.endswith("%"):
+        return float(v[:-1]) / 100
+    return float(v)
+
+
+def shell_materials(tokens: dict) -> dict:
+    """tokens.json material.levels -> numbers per level (px, 0..1 alphas), shadows as css_shadow layers."""
+    out = {}
+    for name, lv in tokens.get("material", {}).get("levels", {}).items():
+        out[name] = {"radius": css_px(lv["radius"]), "sheetGap": css_px(lv["hx-sheet-gap"]),
+                     "sheetRadius": css_px(lv["hx-sheet-radius"]), "sheetAlpha": css_px(lv["hx-sheet-alpha"]),
+                     "sidebarAlpha": css_px(lv["hx-sidebar-alpha"]), "shellAlpha": css_px(lv["hx-shell-alpha"]),
+                     "hairline": css_px(lv["hx-hairline"]), "blurSidebar": css_px(lv["hx-blur-sidebar"]),
+                     "blurSurface": css_px(lv["hx-blur-surface"]), "blurOverlay": css_px(lv["hx-blur-overlay"]),
+                     "noise": css_px(lv["hx-noise"]), "sheetShadow": css_shadow(lv["hx-sheet-shadow"]),
+                     "elevationCard": css_shadow(lv["hx-elevation-card"]),
+                     "elevationFloat": css_shadow(lv["hx-elevation-float"])}
+    return out
+
+
+def js(v) -> str:
+    return json.dumps(v, ensure_ascii=False, separators=(", ", ": "))
+
+
 def presets(tokens: dict) -> dict:
     """Full primitives per preset and variant: BASE, then HX semantics from the tokens, then the preset's own."""
     sem = {m: {"success": css_hex(tokens["colors"][m]["success"]), "warning": css_hex(tokens["colors"][m]["warning"]),
@@ -264,7 +366,7 @@ def presets(tokens: dict) -> dict:
 
 def render_presets(tokens: dict) -> str:
     tables = {"presets": presets(tokens), "order": list(PRESETS), "radius": RADIUS, "density": DENSITY,
-              "motion": MOTION, "chrome": CHROME}
+              "motion": MOTION, "chrome": CHROME, "seed": tokens.get("seed", {})}
     body = json.dumps(tables, ensure_ascii=False, indent=1)
     return "\n".join([
         f"// GENERATED by tools/gen_theme.py from HX-UI tokens v{tokens.get('version', '?')}. Do not edit.",
@@ -300,11 +402,18 @@ def render_theme(tokens: dict, src_name: str) -> str:
         "QtObject {",
         '    property string mode: "system"',
         '    readonly property bool dark: mode === "dark" || (mode === "system" && Qt.styleHints.colorScheme !== Qt.ColorScheme.Light)',
-        f'    property string skin: "default" // default (the theme accent) or one of: {", ".join(skins)}',
+        f'    property string skin: "default" // default (the theme accent), seed, or one of: {", ".join(skins)}',
         '    property color brandOverride: "transparent"',
+        "    // skin \"seed\" (HX-UI 2.32 seed skin): every colour from 14 seeds per mode; seeds is {dark: {..}, light: {..}}",
+        "    // (or one set for both), each the three inputs {bg, fg, accent} or any of the 14 seeds (HX-UI names:",
+        "    // canvas sidebar sheet card border text textMuted accent accentText link success warning danger codeBg);",
+        "    // empty = HX-UI's default seeds. seedContrast 0..1 as HX-UI --hx-contrast. Other skins ignore both.",
+        "    property var seeds: ({})",
+        "    property real seedContrast: 0.5",
         "    readonly property var engine: HxThemeEngine",
-        "    // the active variant's derived values (HxThemeEngine.darkPalette / lightPalette)",
-        "    readonly property var derived: dark ? HxThemeEngine.darkPalette : HxThemeEngine.lightPalette",
+        "    // the active variant's derived values (HxThemeEngine.darkPalette / lightPalette; seed skin: seedPalette)",
+        "    readonly property var basePalette: dark ? HxThemeEngine.darkPalette : HxThemeEngine.lightPalette",
+        '    readonly property var derived: skin === "seed" ? HxThemeEngine.seedPalette(basePalette, dark, seeds, seedContrast) : basePalette',
         '    property bool reducedMotion: HxUtil.systemReducedMotion || derived.motion === "off"',
         "    // clickable controls show the pointing hand when on (like macOS / Codex \"Use pointer cursors\"); off: the arrow",
         "    property bool pointerCursors: false",
@@ -321,7 +430,7 @@ def render_theme(tokens: dict, src_name: str) -> str:
         "    // ---- HX-UI colour tokens (derived) ----",
     ]
     for key in dark:
-        if key in ("brand", "brand-soft", "brand-foreground", "chart-1"):
+        if key in ("brand", "brand-soft", "brand-foreground", "chart-1") or key in TOKEN_ALIASES or key in TOKEN_CONSTANTS:
             continue
         if key not in TOKEN_MAP:
             raise SystemExit(f"token {key!r} has no entry in TOKEN_MAP")
@@ -340,7 +449,8 @@ def render_theme(tokens: dict, src_name: str) -> str:
         "    // ink on a solid brand fill: dark ink on light accents (pink, amber), white otherwise",
         "    readonly property color brandForeground: (0.2126 * brand.r + 0.7152 * brand.g + 0.0722 * brand.b) > 0.62"
         ' ? "#ff111114" : "#fffafafa"',
-        "    readonly property color chart1: brand",
+        "    // the seed skin's chart-1 is its own (a near-grey accent gives way to the palette's indigo, HX-UI 2.33)",
+        '    readonly property color chart1: skin === "seed" && brandOverride.a === 0 ? derived.chart1 : brand',
         "    readonly property var chartPalette: [chart1, chart2, chart3, chart4, chart5]",
         "",
         "    // ---- derived for the desktop (not HX-UI tokens) ----",
@@ -349,6 +459,10 @@ def render_theme(tokens: dict, src_name: str) -> str:
         L.append(f"    readonly property color {key}: derived.{src} // {why}")
     for key, (v, why) in MEDIA.items():
         L.append(f'    readonly property color {key}: "{v}" // {why}')
+    L.append("    // HX-UI --spectrum-1..7: the rainbow of the Spectrum / voice effects, the same in every theme")
+    for key in TOKEN_CONSTANTS:
+        L.append(f'    readonly property color {camel(key)}: "{qt_color(dark[key])}"')
+    L.append(f"    readonly property var spectrumPalette: [{', '.join(camel(k) for k in TOKEN_CONSTANTS)}]")
     L += ["", "    // ---- radius / spacing / control sizes (derived from the radius and density primitives) ----"]
     for key in ENGINE_NUMBERS:
         L.append(f"    readonly property int {key}: derived.{key}")
@@ -363,10 +477,44 @@ def render_theme(tokens: dict, src_name: str) -> str:
           '    readonly property string segmentStyle: derived.segmentStyle // mode switches: plain (no track) | track',
           "    // the composer: white on white in Codex light, one step off the page otherwise",
           '    readonly property color composerFill: derived.chrome === "codex" && !dark ? surface : card',
-          "    // ---- chart effects (ChartEffects): the host may turn each off for every chart ----"]
+          ]
+    if "blur" in tokens:
+        L += ["", "    // ---- HX-UI 2.30 glass blur (px) ----"]
+        L += [f"    readonly property int {camel('blur-' + k)}: {v}" for k, v in tokens["blur"].items()]
+    if "shadow" in tokens:
+        sh = tokens["shadow"]
+        L += ["", "    // ---- HX-UI shadows, one {x, y, blur, spread, color} per layer (colours #aarrggbb) ----"]
+        for k in sh["light"]:
+            L.append(f"    readonly property var {camel('shadow-' + k)}: dark ? {js(css_shadow(sh['dark'][k]))}"
+                     f" : {js(css_shadow(sh['light'][k]))}")
+    if "material" in tokens:
+        mats = shell_materials(tokens)
+        L += ["", "    // ---- HX-UI 2.32 window material (data-material): numbers per level, px and 0..1 alphas ----",
+              "    // \"\" = not set: components keep their own values. flat | paper | glass | relief | solid: a host that sets",
+              "    // it gets HX-UI's sheet gap / radii / blur / shadows for that level in `shell`; Card takes its radius",
+              "    // (HX-UI rounded-xl = the material's radius + 4 px).",
+              '    property string shellMaterial: ""',
+              f"    readonly property var shellMaterials: ({js(mats)})",
+              f'    readonly property var shell: shellMaterials[shellMaterial !== "" ? shellMaterial : "{tokens["material"].get("default", "flat")}"]',
+              "    // a shadow token of `shell` (a layer list, or the name of shadowSoft / shadowFloat) as layers",
+              '    function shadowLayers(v) { return typeof v === "string" ? (v === "float" ? shadowFloat : shadowSoft) : v }']
+    L += ["", "    // ---- chart effects (ChartEffects): the host may turn each off for every chart ----"]
     L += [f"    property bool {k}: {v} // {why}" for k, (v, why) in CHART_FX.items()]
-    L += ["", "    // ---- type scale in px ----"]
-    L += [f"    readonly property int {k}: {v}" for k, v in TYPE.items()]
+    L += ["", "    // ---- type scale in px ----",
+          "    // base UI size (HX-UI 2.32 --hx-font-size, its text-sm): 0 = the default fontBody; set, every step of the",
+          "    // desktop scale moves by the same difference (as HX-UI's text-xs .. text-xl follow text-sm)",
+          "    property int fontSize: 0",
+          f"    readonly property int fontShift: fontSize > 0 ? fontSize - {TYPE['fontBody']} : 0"]
+    L += [f"    readonly property int {k}: {v} + fontShift" for k, v in TYPE.items()]
+    ty = tokens.get("type", {})
+    if ty:
+        L.append("    // HX-UI 2.30 type scale for landing / marketing surfaces (px, from rem x 16; not moved by fontSize)")
+        for k, v in ty["size"].items():
+            L.append(f"    readonly property int {camel('text-' + k)}: {round(css_px(v))}")
+        L.append("    // letter spacing in em (font.letterSpacing wants px: Theme.tracking(Theme.trackingDisplay, size))")
+        for k, v in ty["tracking"].items():
+            L.append(f"    readonly property real {camel('tracking-' + k)}: {float(v.replace('em', ''))}")
+        L.append("    function tracking(em, pixelSize) { return em * pixelSize }")
     L += [
         "    // the theme's fonts.ui / fonts.mono, else what hxui::init() resolved from the token stack",
         '    property string fontSans: derived.fontUi !== "" ? derived.fontUi : Qt.application.font.family',
@@ -383,7 +531,7 @@ def render_theme(tokens: dict, src_name: str) -> str:
         "",
         "    // ---- motion (motion primitive); 0 under reduced motion (and while restyling) so every Behavior lands on its end state ----",
     ]
-    for key in ("durFast", "durBase", "durSlow", "durRipple", "durReveal"):
+    for key in ("durFast", "durBase", "durSlow", "durRipple", "durReveal", "durSettle"):
         L.append(f"    readonly property int {key}: reducedMotion || restyling ? 0 : derived.{key}")
     for key, (settle, ratio, spr, damp, why) in SPRINGS.items():
         L.append(f"    // {why}")

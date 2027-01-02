@@ -34,7 +34,7 @@ Rectangle {
     Layout.fillWidth: true
     implicitWidth: 320 // fixed: content that reflows with width (Flow, grids) must not feed back into it
     implicitHeight: col.implicitHeight + 2 * padding
-    radius: Theme.radiusLg
+    radius: Theme.shellMaterial !== "" ? Theme.shell.radius + 4 : Theme.radiusLg // HX-UI rounded-xl under a window material
     color: variant === "filled" ? Theme.muted : variant === "ghost" || variant === "plain" ? "transparent" : Theme.card
     border.width: variant === "outline" || variant === "ghost" || (hoverable && variant !== "plain") ? Theme.hairline : 0
     border.color: hoverable && hovered ? Theme.borderStrong : hoverable && variant === "soft" ? "transparent" : Theme.border

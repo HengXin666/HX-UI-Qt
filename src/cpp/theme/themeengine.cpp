@@ -1,6 +1,7 @@
 #include "themeengine.h"
 
 #include "oklab.h"
+#include "seedtheme.h"
 #include "theme_presets.h"
 
 #include <QFile>
@@ -22,6 +23,8 @@ struct Tables {
     QJsonObject presets, radius, density, motion;
     QStringList order;
     QJsonObject chrome;
+    QJsonObject seed; // HX-UI tokens.json `seed`: input, defaults, contrast, chart
+    seed::ChartParams chart;
 };
 
 const Tables &tables() {
@@ -33,6 +36,16 @@ const Tables &tables() {
         out.density = root[QStringLiteral("density")].toObject();
         out.motion = root[QStringLiteral("motion")].toObject();
         out.chrome = root[QStringLiteral("chrome")].toObject();
+        out.seed = root[QStringLiteral("seed")].toObject();
+        const QJsonObject chart = out.seed[QStringLiteral("chart")].toObject();
+        for (const QJsonValue &v : chart[QStringLiteral("palette")].toArray()) {
+            const QJsonObject o = v.toObject();
+            out.chart.palette.push_back({o[QStringLiteral("h")].toDouble(), o[QStringLiteral("c")].toDouble(),
+                                         o[QStringLiteral("dark")].toDouble(), o[QStringLiteral("light")].toDouble()});
+        }
+        out.chart.chromaMin = chart[QStringLiteral("chromaMin")].toDouble(0.04);
+        out.chart.hueGap = chart[QStringLiteral("hueGap")].toDouble(30);
+        out.chart.lift = chart[QStringLiteral("lift")].toDouble(0.34);
         for (const QJsonValue &v : root[QStringLiteral("order")].toArray())
             out.order << v.toString();
         return out;
@@ -198,6 +211,7 @@ QVariantMap HxThemeEngine::derive(const ThemeVariant &v) {
     p[QStringLiteral("sidebar")] = v.translucentSidebar ? withAlpha(sidebar, 0.8) : sidebar;
     // glass (the sidebar material): tint over a blurred, saturated backdrop; rim, top highlight, edge, vibrant labels
     p[QStringLiteral("sidebarSolid")] = sidebar;
+    p[QStringLiteral("canvas")] = sidebar; // HX-UI --canvas: the window floor behind the sheets (= the sidebar's fill)
     const QColor whiteA(255, 255, 255), blackA(0, 0, 0);
     const double glassA = v.glassOpacity >= 0 ? v.glassOpacity / 100.0 : D ? 0.72 : 0.8;
     const QColor glassBase = tinted ? sidebar : D ? mix(sidebar, blackA, 0.25) : mix(sidebar, whiteA, 0.6);
@@ -229,6 +243,7 @@ QVariantMap HxThemeEngine::derive(const ThemeVariant &v) {
     // liquid floating panels (command palette, toasts): the glass keeps them readable over busy content
     p[QStringLiteral("glassPanel")] = withAlpha(elevated, D ? 0.78 : 0.8);
     p[QStringLiteral("muted")] = step(D ? 0.06 : 0.045);
+    p[QStringLiteral("codeBg")] = p[QStringLiteral("muted")]; // HX-UI --code-bg (= --muted outside the seed skin)
     p[QStringLiteral("neutralAccent")] = step(D ? 0.09 : 0.07);
     p[QStringLiteral("hover")] = inkA(D ? 0.06 : 0.045);
     p[QStringLiteral("pressed")] = inkA(D ? 0.10 : 0.08);
@@ -293,7 +308,7 @@ QVariantMap HxThemeEngine::derive(const ThemeVariant &v) {
     const double scale = v.motion == QLatin1String("off") ? 0.0
                          : v.motion == QLatin1String("reduced") ? t.motion[QStringLiteral("reducedScale")].toDouble()
                                                                : 1.0;
-    for (const char *key : {"durFast", "durBase", "durSlow", "durRipple", "durReveal"})
+    for (const char *key : {"durFast", "durBase", "durSlow", "durRipple", "durReveal", "durSettle"})
         p[QLatin1String(key)] = int(std::lround(t.motion[QLatin1String(key)].toDouble() * scale));
     p[QStringLiteral("contrast")] = v.contrast;
     p[QStringLiteral("density")] = v.density;
@@ -576,6 +591,120 @@ void HxThemeEngine::save() const {
     s->setValue(QStringLiteral("name"), name_);
     s->setValue(QStringLiteral("dark"), QJsonDocument(dark_.toJson()).toJson(QJsonDocument::Compact));
     s->setValue(QStringLiteral("light"), QJsonDocument(light_.toJson()).toJson(QJsonDocument::Compact));
+}
+
+
+// ---- HX-UI seed skin (seedtheme.cpp, a port of HX-UI src/hooks/seed-theme.ts) ----
+
+namespace {
+
+seed::Seeds seedDefaults(bool dark) {
+    seed::Seeds s;
+    const QJsonObject d = tables().seed[QStringLiteral("defaults")].toObject()[variantName(dark)].toObject();
+    for (const QString &k : seed::keys())
+        s[k] = d[k].toString();
+    return s;
+}
+
+double seedContrastOr(double contrast) {
+    return std::isfinite(contrast) && contrast >= 0 ? contrast : tables().seed[QStringLiteral("contrast")].toDouble(0.5);
+}
+
+// {bg, fg, accent} expands through seedsFrom3; a partial set of the 14 seeds fills up from the defaults
+seed::Seeds seedsFor(bool dark, const QVariantMap &in, double contrast) {
+    const QVariantMap m = in.contains(variantName(dark)) ? in[variantName(dark)].toMap() : in;
+    if (m.contains(QStringLiteral("bg")) && m.contains(QStringLiteral("fg")) && m.contains(QStringLiteral("accent")))
+        return seed::seedsFrom3(m[QStringLiteral("bg")].toString(), m[QStringLiteral("fg")].toString(),
+                                m[QStringLiteral("accent")].toString(), contrast, variantName(dark));
+    seed::Seeds s = seedDefaults(dark);
+    for (const QString &k : seed::keys()) {
+        const QString v = seed::normalize(m.value(k).toString());
+        if (!v.isEmpty())
+            s[k] = v;
+    }
+    return s;
+}
+
+// #rrggbbaa (CSS) -> QColor
+QColor cssColor(const QString &hex) {
+    const QString h = seed::normalize(hex);
+    QColor c(h.left(7));
+    if (h.size() == 9)
+        c.setAlpha(h.mid(7, 2).toInt(nullptr, 16));
+    return c;
+}
+
+} // namespace
+
+QVariantMap HxThemeEngine::seedTokens(bool dark, const QVariantMap &seeds, double contrast) {
+    const double k = seedContrastOr(contrast);
+    const seed::Tokens t = seed::deriveTokens(seedsFor(dark, seeds, k), k, tables().chart);
+    QVariantMap out;
+    for (auto it = t.begin(); it != t.end(); ++it)
+        out[it.key()] = it.value();
+    return out;
+}
+
+QVariantMap HxThemeEngine::seedsFrom3(const QString &bg, const QString &fg, const QString &accent, double contrast) {
+    const seed::Seeds s = seed::seedsFrom3(bg, fg, accent, seedContrastOr(contrast));
+    QVariantMap out;
+    for (auto it = s.begin(); it != s.end(); ++it)
+        out[it.key()] = it.value();
+    return out;
+}
+
+QVariantMap HxThemeEngine::seedPalette(const QVariantMap &base, bool dark, const QVariantMap &seeds, double contrast) {
+    using namespace oklab;
+    const double k = seedContrastOr(contrast);
+    const seed::Seeds s = seedsFor(dark, seeds, k);
+    const seed::Tokens t = seed::deriveTokens(s, k, tables().chart);
+    auto c = [&](const char *token) { return cssColor(t.value(QLatin1String(token))); };
+    QVariantMap p = base; // numbers, glass and chrome stay the theme's
+    const QColor sheet = c("background"), ink = c("foreground"), popover = c("popover");
+    p[QStringLiteral("background")] = sheet;
+    p[QStringLiteral("card")] = c("card");
+    p[QStringLiteral("elevated")] = popover;
+    p[QStringLiteral("muted")] = c("muted");
+    p[QStringLiteral("neutralAccent")] = c("secondary");
+    p[QStringLiteral("hover")] = c("hx-hover");
+    p[QStringLiteral("pressed")] = c("hx-selected");
+    p[QStringLiteral("selected")] = c("hx-selected");
+    p[QStringLiteral("popoverHover")] = cssColor(seed::over(t.value(QStringLiteral("hx-hover")), t.value(QStringLiteral("popover"))));
+    p[QStringLiteral("border")] = c("border");
+    p[QStringLiteral("borderStrong")] = c("hx-border-strong");
+    p[QStringLiteral("divider")] = c("hx-border-subtle");
+    p[QStringLiteral("input")] = c("input");
+    p[QStringLiteral("textPrimary")] = ink;
+    p[QStringLiteral("textSecondary")] = c("muted-foreground");
+    p[QStringLiteral("textFaint")] = c("hx-text-faint");
+    p[QStringLiteral("primary")] = c("primary");
+    p[QStringLiteral("primaryInk")] = c("primary-foreground");
+    const QColor accent = c("brand");
+    p[QStringLiteral("accent")] = accent;
+    p[QStringLiteral("link")] = c("info");
+    p[QStringLiteral("accentSoft")] = c("brand-soft");
+    p[QStringLiteral("accentFill")] = accent;
+    p[QStringLiteral("accentLine")] = accent;
+    p[QStringLiteral("accentInk")] = c("brand-foreground");
+    p[QStringLiteral("focusRing")] = c("ring");
+    for (const char *key : {"success", "warning", "info"})
+        p[QLatin1String(key)] = c(key);
+    p[QStringLiteral("danger")] = c("destructive");
+    p[QStringLiteral("successSoft")] = withAlpha(c("success"), 0.14);
+    p[QStringLiteral("warningSoft")] = withAlpha(c("warning"), 0.14);
+    p[QStringLiteral("infoSoft")] = withAlpha(c("info"), 0.14);
+    p[QStringLiteral("dangerSoft")] = withAlpha(c("destructive"), 0.14);
+    p[QStringLiteral("latencyFair")] = mix(c("success"), c("warning"), 0.5);
+    p[QStringLiteral("latencySlow")] = mix(c("warning"), c("destructive"), 0.5);
+    for (int i = 1; i <= 5; ++i)
+        p[QStringLiteral("chart%1").arg(i)] = cssColor(t.value(QStringLiteral("chart-%1").arg(i)));
+    const QColor sidebar = c("sidebar");
+    p[QStringLiteral("sidebar")] = base.value(QStringLiteral("translucentSidebar")).toBool() ? withAlpha(sidebar, 0.8) : sidebar;
+    p[QStringLiteral("sidebarSolid")] = sidebar;
+    p[QStringLiteral("canvas")] = c("canvas");
+    p[QStringLiteral("codeBg")] = c("code-bg");
+    p[QStringLiteral("sidebarDivider")] = cssColor(seed::over(t.value(QStringLiteral("hx-border-subtle")), t.value(QStringLiteral("canvas"))));
+    return p;
 }
 
 } // namespace hxui

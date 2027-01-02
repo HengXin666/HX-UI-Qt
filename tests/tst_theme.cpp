@@ -1,6 +1,7 @@
 // The generated Theme singleton, loaded through the real QML module: every value follows HxThemeEngine's derived
 // palette per mode (and changes when a primitive or preset changes), skins, host brand override and the ink picked
-// for it, reduced motion zeroing durations, and the icon set.
+// for it, reduced motion zeroing durations, and the icon set. HX-UI 2.30-2.33 tokens: the seed skin against
+// tokens.json's `seed` section, the type scale / base size, window material, radius 3xl, settle, blur and shadows.
 #include <HxUi/HxUi.h>
 
 #include <QFile>
@@ -8,6 +9,7 @@
 #include <QJsonObject>
 #include <QQmlComponent>
 #include <QQmlEngine>
+#include <QSet>
 #include <QTest>
 
 class TestTheme : public QObject {
@@ -47,12 +49,19 @@ private slots:
             QCOMPARE(theme_->property("radiusLg").toInt(), p[QStringLiteral("radiusLg")].toInt());
             QCOMPARE(theme_->property("controlHeight").toInt(), 32);
         }
-        // every HX-UI colour token still has its Theme property
+        // every HX-UI colour token still has its Theme property (the 2.32 shell tokens under the desktop's names)
+        const QMap<QString, QString> aliases{{QStringLiteral("hxHover"), QStringLiteral("hover")},
+                                             {QStringLiteral("hxSelected"), QStringLiteral("selected")},
+                                             {QStringLiteral("hxBorderSubtle"), QStringLiteral("divider")},
+                                             {QStringLiteral("hxBorderStrong"), QStringLiteral("borderStrong")},
+                                             {QStringLiteral("hxTextFaint"), QStringLiteral("textFaint")},
+                                             {QStringLiteral("hxOverlayBg"), QStringLiteral("scrim")}};
         const QJsonObject dark = tokens_[QStringLiteral("colors")].toObject()[QStringLiteral("dark")].toObject();
         for (auto it = dark.begin(); it != dark.end(); ++it) {
             QString name = it.key();
             for (qsizetype i; (i = name.indexOf(QLatin1Char('-'))) >= 0;)
                 name = name.left(i) + name.mid(i + 1, 1).toUpper() + name.mid(i + 2);
+            name = aliases.value(name, name);
             QVERIFY2(theme_->property(name.toUtf8().constData()).isValid(), qPrintable(name));
         }
     }
@@ -84,6 +93,112 @@ private slots:
         QCOMPARE(color("chart1"), QColor(QStringLiteral("#ff88ff")));
         theme_->setProperty("brandOverride", QColor(Qt::transparent));
         theme_->setProperty("skin", QStringLiteral("default"));
+    }
+
+    void seedPortMatchesHxUi() {
+        // seedtheme.cpp is a port of HX-UI seed-theme.ts: the default seeds and every derived token equal tokens.json
+        QObject *engine = theme_->property("engine").value<QObject *>();
+        const QJsonObject seed = tokens_[QStringLiteral("seed")].toObject();
+        QCOMPARE(seed[QStringLiteral("formula")].toString(), QStringLiteral("hx-ui-seed/2"));
+        for (const QString mode : {QStringLiteral("dark"), QStringLiteral("light")}) {
+            const QJsonObject in = seed[QStringLiteral("input")].toObject()[mode].toObject();
+            QVariantMap seeds;
+            QVERIFY(QMetaObject::invokeMethod(engine, "seedsFrom3", Q_RETURN_ARG(QVariantMap, seeds),
+                                              Q_ARG(QString, in[QStringLiteral("bg")].toString()),
+                                              Q_ARG(QString, in[QStringLiteral("fg")].toString()),
+                                              Q_ARG(QString, in[QStringLiteral("accent")].toString()), Q_ARG(double, -1)));
+            const QJsonObject defaults = seed[QStringLiteral("defaults")].toObject()[mode].toObject();
+            QCOMPARE(seeds.size(), defaults.size());
+            for (auto it = defaults.begin(); it != defaults.end(); ++it)
+                QCOMPARE(seeds.value(it.key()).toString(), it.value().toString());
+            QVariantMap derived;
+            QVERIFY(QMetaObject::invokeMethod(engine, "seedTokens", Q_RETURN_ARG(QVariantMap, derived),
+                                              Q_ARG(bool, mode == QLatin1String("dark")), Q_ARG(QVariantMap, QVariantMap{}),
+                                              Q_ARG(double, -1)));
+            const QJsonObject want = seed[QStringLiteral("derived")].toObject()[mode].toObject();
+            for (auto it = want.begin(); it != want.end(); ++it)
+                QCOMPARE(derived.value(it.key()).toString(), it.value().toString());
+        }
+    }
+
+    void seedSkin() {
+        const QJsonObject derived = tokens_[QStringLiteral("seed")].toObject()[QStringLiteral("derived")].toObject();
+        QObject *engine = theme_->property("engine").value<QObject *>();
+        for (const QString mode : {QStringLiteral("dark"), QStringLiteral("light")}) {
+            theme_->setProperty("mode", mode);
+            const QColor before = color("background");
+            theme_->setProperty("skin", QStringLiteral("seed"));
+            const QJsonObject t = derived[mode].toObject();
+            auto tok = [&](const char *k) { return css(t[QLatin1String(k)].toString()); };
+            QCOMPARE(color("background"), tok("background"));
+            QCOMPARE(color("card"), tok("card"));
+            QCOMPARE(color("mutedForeground"), tok("muted-foreground"));
+            QCOMPARE(color("border"), tok("border"));
+            QCOMPARE(color("hover"), tok("hx-hover"));
+            QCOMPARE(color("canvas"), tok("canvas"));
+            QCOMPARE(color("codeBg"), tok("code-bg"));
+            QCOMPARE(color("brand"), tok("brand"));
+            for (int i = 1; i <= 5; ++i)
+                QCOMPARE(color(qPrintable(QStringLiteral("chart%1").arg(i))), css(t[QStringLiteral("chart-%1").arg(i)].toString()));
+            theme_->setProperty("skin", QStringLiteral("default"));
+            QCOMPARE(color("background"), before);
+        }
+        // three colours with a near-grey accent (HX-AIOA's default dark): five distinct series, chart-1 not the grey
+        theme_->setProperty("mode", QStringLiteral("dark"));
+        theme_->setProperty("seeds", QVariantMap{{QStringLiteral("bg"), QStringLiteral("#18181b")},
+                                                 {QStringLiteral("fg"), QStringLiteral("#fafafa")},
+                                                 {QStringLiteral("accent"), QStringLiteral("#e4e4e7")}});
+        theme_->setProperty("skin", QStringLiteral("seed"));
+        QSet<QRgb> series;
+        for (int i = 1; i <= 5; ++i)
+            series.insert(color(qPrintable(QStringLiteral("chart%1").arg(i))).rgb());
+        QCOMPARE(series.size(), 5);
+        QVERIFY(color("chart1") != css(QStringLiteral("#e4e4e7")));
+        QVERIFY(color("brand") == css(QStringLiteral("#e4e4e7")));
+        double ratio = 0;
+        QMetaObject::invokeMethod(engine, "contrastRatio", Q_RETURN_ARG(double, ratio), Q_ARG(QColor, color("chart2")),
+                                  Q_ARG(QColor, color("background")));
+        QVERIFY2(ratio >= 3, qPrintable(QString::number(ratio)));
+        theme_->setProperty("skin", QStringLiteral("default"));
+        theme_->setProperty("seeds", QVariantMap{});
+    }
+
+    void hxUi233Tokens() {
+        // unset: the desktop values stay as they were
+        QCOMPARE(theme_->property("fontSize").toInt(), 0);
+        QCOMPARE(theme_->property("fontBody").toInt(), 14);
+        QCOMPARE(theme_->property("fontCaption").toInt(), 12);
+        QCOMPARE(theme_->property("shellMaterial").toString(), QString());
+        // base size moves every step of the desktop scale by the same difference (HX-UI --hx-font-size)
+        theme_->setProperty("fontSize", 15);
+        QCOMPARE(theme_->property("fontBody").toInt(), 15);
+        QCOMPARE(theme_->property("fontCaption").toInt(), 13);
+        QCOMPARE(theme_->property("fontTitle").toInt(), 21);
+        QCOMPARE(theme_->property("textBody").toInt(), 15); // the 2.30 scale does not move
+        theme_->setProperty("fontSize", 0);
+        QCOMPARE(theme_->property("fontBody").toInt(), 14);
+        // 2.30 type scale, tracking, glass blur; radius 3xl on the radius primitive; settle
+        QCOMPARE(theme_->property("textDisplay").toInt(), 60);
+        QCOMPARE(theme_->property("textTitle").toInt(), 34);
+        QCOMPARE(theme_->property("textMicro").toInt(), 12);
+        QCOMPARE(theme_->property("trackingDisplay").toDouble(), -0.04);
+        QCOMPARE(theme_->property("blurGlass").toInt(), 18);
+        QCOMPARE(theme_->property("radius3xl").toInt(), 20);
+        QCOMPARE(theme_->property("durSettle").toInt(), 260);
+        QCOMPARE(theme_->property("shadowFloat").toList().size(), 2);
+        // window material: numbers per level from tokens.json material.levels
+        theme_->setProperty("shellMaterial", QStringLiteral("glass"));
+        const QVariantMap shell = theme_->property("shell").toMap();
+        QCOMPARE(shell.value(QStringLiteral("sheetRadius")).toDouble(), 14.0);
+        QCOMPARE(shell.value(QStringLiteral("blurSidebar")).toDouble(), 18.0);
+        QCOMPARE(shell.value(QStringLiteral("radius")).toDouble(), 10.0);
+        QQmlComponent c(&engine_);
+        c.setData("import QtQuick\nimport HxUi\nCard {}", QUrl(QStringLiteral("card.qml")));
+        QScopedPointer<QObject> card(c.create());
+        QVERIFY2(card, qPrintable(c.errorString()));
+        QCOMPARE(card->property("radius").toDouble(), 14.0); // HX-UI rounded-xl: 10 + 4
+        theme_->setProperty("shellMaterial", QString());
+        QCOMPARE(card->property("radius").toInt(), theme_->property("radiusLg").toInt());
     }
 
     void reducedMotionZeroesDurations() {

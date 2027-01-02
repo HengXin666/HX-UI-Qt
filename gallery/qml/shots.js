@@ -68,5 +68,8 @@ var extras = [
     // with a query, and no match
     { on: "search-picker", extra: "searchPickerOpen", file: "search-picker-open", wait: 600 },
     { on: "search-picker", extra: "searchPickerUp", file: "search-picker-up", wait: 800 },
-    { on: "search-picker", extra: "searchPickerEmpty", file: "search-picker-empty", wait: 800 }
+    { on: "search-picker", extra: "searchPickerEmpty", file: "search-picker-empty", wait: 800 },
+    // HX-UI 2.33 tokens: the seed skin with its default seeds and with a near-grey accent (chart palette)
+    { on: "tokens", extra: "seed0", file: "tokens-seed" },
+    { on: "tokens", extra: "seed1", file: "tokens-seed-grey" }
 ];

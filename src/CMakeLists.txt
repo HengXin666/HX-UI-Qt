@@ -92,7 +92,7 @@ qt_add_qml_module(HxUi
         cpp/audio/audio_decode.h cpp/audio/audio_decode.cpp
         cpp/audio/audioanalyzer.h cpp/audio/audioanalyzer.cpp
         cpp/audio/spectrumitem.h cpp/audio/spectrumitem.cpp
-        cpp/theme/oklab.h cpp/theme/oklab.cpp
+        cpp/theme/oklab.h cpp/theme/oklab.cpp cpp/theme/seedtheme.h cpp/theme/seedtheme.cpp
         cpp/theme/themeengine.h cpp/theme/themeengine.cpp generated/theme_presets.h
         cpp/hxui.cpp
         generated/theme_fonts.h

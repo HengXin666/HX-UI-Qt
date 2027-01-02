@@ -47,6 +47,7 @@ AppWindow {
         { group: 2, title: "桌面", icon: "monitor", file: "desktop", sub: "托盘与桌面集成" },
         { group: 3, title: "应用外壳", icon: "app-window", file: "shell", sub: "窗口、侧栏、标题栏", side: "AppWindow · Sidebar", sideIcon: "app-window" },
         { group: 3, title: "外观", icon: "palette", file: "appearance", sub: "主题原语与预设", side: "ThemeEditor", sideIcon: "code" },
+        { group: 3, title: "HX-UI 令牌", icon: "layers", file: "tokens", sub: "seed 皮肤、材质、字号阶" },
         { group: 3, title: "Vetta 复刻", icon: "message-circle-lines", file: "replica", sub: "Open Vetta 对话窗口 1:1",
           windowTitle: "React鹈鹕骑车小游戏开发", chip: "ubuntu", chipIcon: "server" },
         { group: 3, title: "液态玻璃", icon: "sparkles", file: "liquid", sub: "Liquid Glass 材质", side: "LiquidGlass", sideIcon: "code" },
@@ -131,12 +132,13 @@ AppWindow {
             topology: topology, viewer: viewer, player: player, island: island, audio: audioPage, notices: notices, files: filesPage,
             tasks: tasks, preview: preview, desktop: desktop, shell: shell, appearance: appearance,
             palette: palettePage, inspector: inspectorPage, settings: settingsPage, replica: replicaPage, liquid: liquidPage, charts: chartsPage, effects: effectsPage, motion: motionPage,
-            downloads: downloadsPage, "new-download": newDownloadPage, "search-picker": searchPickerPage
+            downloads: downloadsPage, "new-download": newDownloadPage, "search-picker": searchPickerPage, tokens: tokensPage
         })
     }
     // live pages sample only while shown and settled (not during a switch, not while cached)
     function liveOn(file) { return !win.shooting && win.visible && pageHost.currentKey === file && !pageHost.transitioning; }
     Component { id: layoutPage; LayoutPage {} }
+    Component { id: tokensPage; TokensPage {} }
     Component { id: chartsPage; ChartsPage { live: win.liveOn("charts") } }
     Component { id: overview; OverviewPage { live: win.liveOn("overview") } }
     Component { id: controls; ControlsPage {} }
@@ -278,6 +280,7 @@ AppWindow {
         else if (shot.extra === "fxFlat") it.showFlat();
         else if (shot.extra === "fxHold") it.holdHalf();
         else if (shot.extra === "fxLiquid") { Theme.engine.applyPreset("Liquid Glass"); it.holdHalf(); }
+        else if ((shot.extra || "").startsWith("seed")) it.showSeed(Number(shot.extra.slice(4) || 0));
         else if ((shot.extra || "").startsWith("motionOpen")) it.showAll(Number(shot.extra.slice(10) || 0));
     }
     function finishShot(shot) {
