@@ -109,8 +109,8 @@ FocusScope {
         Behavior on x { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
         Behavior on width { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
     }
-    SpringValue { id: lensX; target: bar.cur ? bar.cur.x + 2 : 0; preset: Theme.springBouncy }
-    SpringValue { id: lensW; target: bar.cur ? bar.cur.width - 4 : 0; preset: Theme.springBouncy; onRunningChanged: if (!running) root._sliding = false }
+    SpringValue { id: lensX; target: bar.cur ? bar.cur.x : 0; preset: Theme.springBouncy }
+    SpringValue { id: lensW; target: bar.cur ? bar.cur.width : 0; preset: Theme.springBouncy; onRunningChanged: if (!running) root._sliding = false }
     // the lens springs only for a change of tab; a relayout moves it at once
     property bool _sliding: false
     onCurrentIndexChanged: { _sliding = true; Qt.callLater(() => { if (!lensX.running) _sliding = false; }); }
@@ -122,23 +122,24 @@ FocusScope {
     }
     function _snapLens() {
         if (!_sliding && bar.cur) {
-            lensX.snap(bar.cur.x + 2);
-            lensW.snap(bar.cur.width - 4);
+            lensX.snap(bar.cur.x);
+            lensW.snap(bar.cur.width);
         }
     }
     GlassLens {
         objectName: "tabLens"
-        z: gpu ? 1 : -1 // the software stand-in (an opaque bead) sits under the labels
+        z: -1 // under the labels: the selected label is drawn by itself at full contrast over the glass
         visible: root.lensOn && bar.cur !== null
-        source: row
+        source: null // a glass bead (tint + lit rim) on the tab's own hover rect; nothing re-drawn over the text
         x: lensX.value
-        y: 2
+        y: 0
         width: lensW.value
-        height: root.height - 8
+        height: bar.cur ? bar.cur.height - 4 : 0 // = the tab's hover / press rect (bottomMargin 4)
+        radius: Theme.radiusSm
         // squash: the lens flattens a little while it travels fast, and rounds again as it lands
         scale: 1 + Math.min(0.08, Math.abs(lensX.velocity) / 9000)
         magnification: 1.15
-        moving: root._sliding // 1:1 and no colour split at rest: the current label stays crisp
+        moving: root._sliding
         tint: Theme.elevated
     }
     FocusRing { shown: root.activeFocus; radius: Theme.radiusSm }

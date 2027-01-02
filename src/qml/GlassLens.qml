@@ -4,7 +4,7 @@
 // row of labels a tab / segment lens slides over, the track under a slider knob, a sidebar's list). The captured
 // rect follows the lens as it moves. Without a GPU scene graph (software renderer) or a source, a plain tinted
 // capsule with a hairline rim stands in, so a control keeps its selection. Nothing animates by itself.
-// `moving`: magnification and dispersion apply only while it is true (a control binds its slide); at rest the lens
+// `moving`: magnification, rim refraction and dispersion apply only while it is true (a control binds its slide); at rest the lens
 // shows what is under it 1:1 at device resolution, so a label under a resting lens is one crisp copy.
 //   GlassLens { source: labelsRow; x: spring.value; width: 80; height: 28; magnification: 1.2 }
 //   GlassLens { source: track; width: 28; height: 28; radius: 14; magnification: 1.6; dispersion: 2 }
@@ -54,7 +54,7 @@ Item {
         property size boxSize: Qt.size(width, height)
         property real radius: root.radius
         property real magnification: root.moving ? root.magnification : 1
-        property real refraction: root.refraction
+        property real refraction: root.moving ? root.refraction : 0
         property real bezel: root.bezel
         property real dispersion: root.moving ? root.dispersion : 0
         property real specular: root.specular

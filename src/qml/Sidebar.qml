@@ -45,6 +45,7 @@ Rectangle {
     property bool floating: false
     property int inset: Theme.space2 + 2
     property bool compositorBlur: false // set by AppWindow: the compositor blurs the desktop behind us
+    property bool interacting: false // set by AppWindow during a system move / resize: the glass goes opaque
     property string wallpaper: HxWallpaper.path // set by AppWindow when it shows a demo desktop
     property rect wallpaperRect: Qt.rect(0, 0, 0, 0)
     readonly property alias material: glass
@@ -153,6 +154,7 @@ Rectangle {
         floating: root.floating
         rim: root.floating
         compositorBlur: root.compositorBlur
+        interacting: root.interacting
         wallpaper: root.wallpaper
         wallpaperRect: root.wallpaperRect
     }
@@ -244,11 +246,11 @@ Rectangle {
                 GlassLens {
                     id: sideLens
                     objectName: "sidebarLens"
-                    z: gpu ? 1 : -1 // the software stand-in (a tinted fill) slides under the labels
+                    z: -1 // under the rows: labels are never re-drawn through the glass (no doubled text)
                     visible: root.hxLensSliding || opacity > 0
                     opacity: root.hxLensSliding ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
-                    source: visible ? list : null
+                    source: null // a glass bead (tint + lit rim) in flight; the rows draw themselves above it
                     x: list.x + lensX.value
                     y: list.y + lensY.value
                     width: lensW.value

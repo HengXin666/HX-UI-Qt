@@ -144,13 +144,14 @@ FocusScope {
     GlassLens {
         id: segLens
         objectName: "segmentedLens"
-        z: gpu ? 2 : 0 // the software stand-in (an opaque bead) sits under the labels
+        z: 0 // under the labels (Row z 1): the current label is drawn by itself, full contrast, never through glass
         visible: Theme.lensFx && !root.plain
-        source: row
+        source: null // a glass bead (tint + lit rim) in the thumb's exact rect, nothing re-drawn over the text
         x: leadX.value; y: 3
         width: leadW.value; height: thumb.height
+        radius: thumb.radius
         magnification: 1.12
-        moving: root._sliding // 1:1 and no colour split at rest: the current label stays crisp
+        moving: root._sliding
         tint: Theme.elevated
     }
     PrismEdge {

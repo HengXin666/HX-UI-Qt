@@ -1,6 +1,7 @@
 #include "backdropblur.h"
 
 #include <QEvent>
+#include <QGuiApplication>
 #include <QLoggingCategory>
 #include <QPainterPath>
 #include <QTimer>
@@ -18,10 +19,17 @@ HxBackdropBlur::HxBackdropBlur(QObject *parent) : QObject(parent) {
     if (!compiledIn())
         return;
     cached_ = queryAvailable();
+    // KDE Plasma: KWin's blur manager is bound a roundtrip later; start as available so the window does not show the
+    // wallpaper fallback for a few frames and then pop to the compositor blur. The last check below decides.
+    const QString qpa = QGuiApplication::platformName();
+    if (!cached_ && (qpa.startsWith(QLatin1String("wayland")) || qpa == QLatin1String("xcb"))
+        && qEnvironmentVariable("XDG_CURRENT_DESKTOP").contains(QLatin1String("KDE"), Qt::CaseInsensitive))
+        cached_ = optimistic_ = true;
     qCDebug(lcBlur) << "blur behind available at start:" << cached_;
     // the Wayland blur manager global arrives after a roundtrip: ask again once the event loop runs
-    for (int ms : {0, 300, 1500})
+    for (int ms : {0, 300})
         QTimer::singleShot(ms, this, &HxBackdropBlur::recheck);
+    QTimer::singleShot(1500, this, [this] { optimistic_ = false; recheck(); });
 }
 
 HxBackdropBlur::~HxBackdropBlur() {
@@ -53,15 +61,36 @@ bool HxBackdropBlur::available() const { return cached_; }
 
 void HxBackdropBlur::recheck() {
     const bool now = queryAvailable();
-    if (now == cached_)
+    if (now == cached_ || (!now && optimistic_)) // optimistic start: only the last check may turn it off
         return;
+    optimistic_ = false;
     cached_ = now;
     qCDebug(lcBlur) << "blur behind available:" << now;
     emit availableChanged();
     schedule();
 }
 
+void HxBackdropBlur::setInteracting(bool on) {
+    if (interacting_ == on)
+        return;
+    interacting_ = on;
+    emit interactingChanged();
+}
+
 bool HxBackdropBlur::eventFilter(QObject *watched, QEvent *event) {
+    if (interacting_ && watched == window_) {
+        switch (event->type()) { // the compositor handed the pointer back: the move / resize is over
+        case QEvent::Enter:
+        case QEvent::MouseMove:
+        case QEvent::MouseButtonPress:
+        case QEvent::MouseButtonRelease:
+        case QEvent::KeyPress:
+            setInteracting(false);
+            break;
+        default:
+            break;
+        }
+    }
     if (watched == window_ && (event->type() == QEvent::Expose || event->type() == QEvent::Show)) {
         recheck();
         if (active_)
@@ -76,7 +105,7 @@ void HxBackdropBlur::setWindow(QWindow *w) {
     if (window_)
         window_->removeEventFilter(this);
     window_ = w;
-    if (window_ && compiledIn())
+    if (window_)
         window_->installEventFilter(this);
     emit changed();
     schedule();

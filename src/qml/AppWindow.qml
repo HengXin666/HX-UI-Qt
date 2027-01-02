@@ -1,6 +1,6 @@
 // AppWindow: frameless application window: rounded frame with a soft shadow when not maximized, a Sidebar on
 // the left (full height), a minimal TitleBar over the content, an optional Workbench on the right that slides in,
-// edge resizing through startSystemResize, a built-in Toaster and a Ctrl+K hook for a command palette.
+// edge resizing through startSystemResize, a built-in Toaster and a Ctrl+K hook for a command palette. closeHides: close hides.
 //   AppWindow {
 //       width: 1160; height: 740
 //       titleCrumbs: ["组件", "按钮"]                 // or titleText: "..."
@@ -24,8 +24,7 @@
 // Sidebar.floating: the sidebar is an inset rounded glass pane over the opaque content plane (macOS 26); with
 // vibrancy only the pane is left unpainted for the compositor. Without compositor blur the sidebar's Glass samples
 // the desktop wallpaper (HxWallpaper). demoWallpaper: an image painted as the desktop around a non-maximized window
-// (labelled as a demo; screenshots), which the Glass then samples instead of the real wallpaper.
-// When a Sidebar with headerButtons collapses, the title bar shows an expand button. closeHides: close hides.
+// (labelled as a demo; screenshots), which the Glass samples instead. A collapsed Sidebar: expand button in the title bar.
 import QtQuick
 import QtQuick.Controls.Basic as B
 import QtQuick.Effects
@@ -269,6 +268,8 @@ B.ApplicationWindow {
     Binding { target: win.sidebar; property: "height"; value: sideLayer.height - 2 * win.sidebarInset; when: win.sidebarFloating }
     Binding { target: win.sidebar; property: "windowDivider"; value: plane.visible; when: win.sidebar !== null && win.sidebar.windowDivider !== undefined }
     Binding { target: win.sidebar; property: "compositorBlur"; value: win.vibrancy; when: win.sidebar !== null && win.sidebar.compositorBlur !== undefined }
+    Binding { target: win.sidebar; property: "interacting"; value: blur.interacting; when: win.sidebar !== null && win.sidebar.interacting !== undefined }
+    function hxSystemMove() { blur.interacting = true; startSystemMove(); } // title-bar drag (HxBackdropBlur.interacting)
     Binding { target: win.sidebar; property: "wallpaper"; value: win.demoWallpaper; when: win.demoDesktop && win.sidebar !== null && win.sidebar.wallpaper !== undefined }
     Binding { target: win.sidebar; property: "wallpaperRect"; value: Qt.rect(0, 0, win.width, win.height); when: win.demoDesktop && win.sidebar !== null }
     Binding { target: win.workbench; property: "x"; value: 0; when: win.workbench !== null }
@@ -284,7 +285,7 @@ B.ApplicationWindow {
         enabled: !win.maximized
         visible: enabled
         acceptedButtons: Qt.LeftButton
-        onPressed: win.startSystemResize(edges)
+        onPressed: { blur.interacting = true; win.startSystemResize(edges); }
     }
     readonly property int g: frameMargin + resizeGrip
     Edge { edges: Qt.LeftEdge; x: 0; y: win.g; width: win.g; height: parent.height - 2 * win.g; cursorShape: Qt.SizeHorCursor }

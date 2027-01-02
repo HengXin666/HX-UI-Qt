@@ -27,6 +27,10 @@ class HxBackdropBlur : public QObject {
     Q_PROPERTY(QRectF rect READ rect WRITE setRect NOTIFY changed)
     Q_PROPERTY(qreal radius READ radius WRITE setRadius NOTIFY changed)
     Q_PROPERTY(bool roundRight READ roundRight WRITE setRoundRight NOTIFY changed)
+    // true from a system move / resize the window started (AppWindow sets it) until the pointer is back in the
+    // window: KWin drops the blur of a window it transforms (wobbly windows, translucency while moving), so the glass
+    // turns opaque for the drag instead of showing the sharp desktop and popping back
+    Q_PROPERTY(bool interacting READ interacting WRITE setInteracting NOTIFY interactingChanged)
 
 public:
     explicit HxBackdropBlur(QObject *parent = nullptr);
@@ -44,6 +48,8 @@ public:
     void setRadius(qreal r);
     bool roundRight() const { return roundRight_; }
     void setRoundRight(bool r);
+    bool interacting() const { return interacting_; }
+    void setInteracting(bool on);
 
     // the region handed to the compositor: rect with its left corners (and right ones with roundRight) rounded
     static QRegion region(const QRectF &rect, qreal radius, bool roundRight);
@@ -51,6 +57,7 @@ public:
 signals:
     void changed();
     void availableChanged();
+    void interactingChanged();
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -66,6 +73,8 @@ private:
     QRectF rect_;
     qreal radius_ = 0;
     bool roundRight_ = false;
+    bool interacting_ = false;
     bool pending_ = false;
     bool cached_ = false; // last answer of available
+    bool optimistic_ = false; // KDE start: assumed available until the blur manager answers
 };

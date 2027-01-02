@@ -27,6 +27,7 @@ Item {
     property bool roundRight: true
     property bool floating: false // casts a soft shadow onto the content plane and draws the full rim
     property bool compositorBlur: false
+    property bool interacting: false // a window move / resize: KWin may drop its blur, so the blur tier turns solid
     property string wallpaper: HxWallpaper.path
     property rect wallpaperRect: Qt.rect(0, 0, 0, 0) // window coordinates; empty = the window's screen
     property real saturation: 1.15
@@ -105,7 +106,8 @@ Item {
     // tint: the material's colour over the backdrop (opaque in the opaque tier)
     Shape4 {
         anchors.fill: parent
-        color: root.tier === "opaque" ? Theme.sidebarSolid : Theme.glassTint
+        color: root.tier === "opaque" || (root.interacting && root.tier === "blur") ? Theme.sidebarSolid : Theme.glassTint
+        Behavior on color { ColorAnimation { duration: Theme.durFast } }
     }
     // liquid: luminous band along the top and the leading edge, an inner glow, and the inner shadow at the rim
     Shape4 {
