@@ -28,6 +28,7 @@ AppWindow {
         { group: 1, title: "数据可视化", icon: "chart-column", file: "charts", sub: "统计图与数值计算" },
         { group: 1, title: "交互过渡", icon: "sparkles", file: "motion", sub: "弹簧、安全三角、吸附、展开与神灯" },
         { group: 2, title: "命令面板", icon: "command", file: "palette", sub: "Ctrl+K 跳转与命令", side: "CommandPalette", sideIcon: "code" },
+        { group: 2, title: "搜索选择", icon: "search", file: "search-picker", sub: "锚定浮层, 服务端搜索与万行列表", side: "SearchPicker", sideIcon: "code" },
         { group: 2, title: "检查器", icon: "panel-right", file: "inspector", sub: "右侧检查器" },
         { group: 2, title: "设置页", icon: "settings", file: "settings", sub: "分组设置列表", side: "SettingsPage", sideIcon: "code" },
         { group: 2, title: "性能概览", icon: "gauge", file: "overview", sub: "图表与统计" },
@@ -130,7 +131,7 @@ AppWindow {
             topology: topology, viewer: viewer, player: player, island: island, audio: audioPage, notices: notices, files: filesPage,
             tasks: tasks, preview: preview, desktop: desktop, shell: shell, appearance: appearance,
             palette: palettePage, inspector: inspectorPage, settings: settingsPage, replica: replicaPage, liquid: liquidPage, charts: chartsPage, effects: effectsPage, motion: motionPage,
-            downloads: downloadsPage, "new-download": newDownloadPage
+            downloads: downloadsPage, "new-download": newDownloadPage, "search-picker": searchPickerPage
         })
     }
     // live pages sample only while shown and settled (not during a switch, not while cached)
@@ -161,6 +162,7 @@ AppWindow {
     Component { id: shell; ShellPage { window: win } }
     Component { id: appearance; AppearancePage {} }
     Component { id: palettePage; PalettePage { window: win } }
+    Component { id: searchPickerPage; SearchPickerPage {} }
     Component { id: inspectorPage; InspectorPage { window: win } }
     Component { id: settingsPage; SettingsDemoPage {} }
     Component { id: replicaPage; ReplicaPage {} }
@@ -261,6 +263,7 @@ AppWindow {
         else if (shot.extra === "search") it.search("更新");
         else if (shot.extra === "narrow") { sidebar.collapsed = true; workbenchOpen = true; it.settings.columnLayout = true; }
         else if (shot.extra === "picker") it.openPicker();
+        else if ((shot.extra || "").startsWith("searchPicker")) it.openSearchPicker(shot.extra.slice(12).toLowerCase());
         else if (shot.extra === "editOther") it.editOther();
         else if (shot.extra === "shellDemos") it.showDemos();
         else if (shot.extra === "classic") floatingSidebar = false;

@@ -2,6 +2,29 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.27.0
+
+`SearchPicker` (#68): the anchored, searchable floating list hx-pxy built for itself in its rule topology page
+(TargetPicker: Popup + PopupSurface + SearchField + LatencyPill), made generic so apps pin it instead of copying it.
+
+- Opens beside its anchor (`openAt(item)`): below when `preferredHeight` fits, else on the roomier side with a shorter
+  list (never under `minimumHeight`), left or right edges lined up (`edge`), clamped `margin` from the window; `place()`
+  is the same placement without opening, `upward` says which side it took.
+- Search line with a debounced `searchChanged(text)` (`debounce` ms, 0 = every key) for a server-side query; opening
+  clears it (and says so when it held text); `setQuery(text)` types into it.
+- Model-driven, virtualised `ListView` (QAbstractItemModel / ListModel, or a JS array without sections): `textRole`,
+  `sectionRole` section headers, the current row's check mark by `keyRole == currentKey` or a bool `currentRole`;
+  10 000 rows make only the rows in view.
+- Up / Down / PageUp / PageDown move, Enter picks the highlighted row (the first when none is), Esc closes, a click
+  picks; `picked(index, row)` with the row's roles.
+- `loadMore()` when the list reaches its end while `hasMore` (not while `loading`, also when Down runs past the last
+  row); a spinner row at the end while more is coming; `loading` with nothing yet shows a spinner, nothing found an
+  `EmptyState` (`emptyText`, or `errorText` with an alert icon).
+- Slots: `leading` / `trailing` per row (a `property var row` / `property bool current` on the slot's root is fed the
+  row, e.g. a LatencyPill), `header` / `footer` above the search line and below the list.
+- Gallery: 搜索选择 page, 10 000 rows behind a fake paged server; shots search-picker-open / -up / -empty in both themes.
+  Tests: tst_searchpicker (placement, debounce, keys over 10 000 rows, load more, empty / loading).
+
 ## 0.26.0
 
 Theme switches, the blur switch and typing in the gallery (#64, closes #63):
