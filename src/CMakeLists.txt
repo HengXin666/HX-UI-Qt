@@ -36,6 +36,7 @@ set(HXUI_QML
     qml/Genie.qml qml/MorphPill.qml qml/Keycaps.qml qml/CommandPaletteRow.qml qml/SearchPicker.qml qml/SearchPickerRow.qml
     qml/SegmentMap.qml qml/SegmentTable.qml qml/SegmentLegend.qml qml/SpeedGraph.qml qml/TransferRow.qml qml/FileTreeSelector.qml qml/DropZone.qml
     qml/TimePicker.qml qml/WeekdayPicker.qml
+    qml/Toolbar.qml qml/ToolbarButton.qml qml/ToolbarSeparator.qml qml/ToolbarSpacer.qml qml/PageHeader.qml qml/OptionSelect.qml qml/OptionSelectRow.qml
     generated/Theme.qml generated/Icons.qml
 )
 # FileIcon (VS Code file icon themes, HX-UI 2.28)

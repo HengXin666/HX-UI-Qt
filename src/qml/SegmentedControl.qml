@@ -1,6 +1,7 @@
 // SegmentedControl: pick one of a few options (quiet: borderless soft track); a lighter thumb slides to the current one (Theme easing).
 //   SegmentedControl { model: ["规则", "全局", "直连"]; currentIndex: 0; onActivated: i => mode = i }
-// model items may be strings or { text, icon } objects. Keyboard: Left / Right move the selection.
+// model items may be strings or { text, icon } objects. Keyboard: Left / Right move the selection; past the first or
+// last option the key goes on to the parent (a Toolbar moves the focus to its neighbour).
 // Theme.material "liquid" turns the track into a LiquidGlass capsule (LiquidSurface); frosted / solid keep it flat.
 // Effects (on under the liquid material, each switchable in Theme): Theme.mergeFx turns the thumb into a liquid
 // drop (MergeGroup of a fast lead and a slower trailing capsule on Theme springs, which stretch and fuse as it
@@ -29,12 +30,13 @@ FocusScope {
 
     function select(i) {
         if (i < 0 || i >= repeater.count || i === currentIndex)
-            return;
+            return false;
         currentIndex = i;
         activated(i);
+        return true;
     }
-    Keys.onLeftPressed: select(currentIndex - 1)
-    Keys.onRightPressed: select(currentIndex + 1)
+    Keys.onLeftPressed: event => event.accepted = currentIndex > 0 && select(currentIndex - 1)
+    Keys.onRightPressed: event => event.accepted = currentIndex < repeater.count - 1 && select(currentIndex + 1)
 
     // material skins (HX-UI quiet.css:102-150, multica.css:60-64): quiet sinks a capsule well with a capsule
     // thumb in the skin's thumb colour and shadow; multica lifts the chosen segment in the canvas colour
