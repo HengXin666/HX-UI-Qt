@@ -160,6 +160,9 @@ jobs:
           rm -rf AppDir/usr/plugins/xcbglintegrations
           rm -f AppDir/usr/lib/libQt6XcbQpa.so* AppDir/usr/lib/libxcb*.so* AppDir/usr/lib/libX*.so* \
             AppDir/usr/lib/libxkbcommon-x11.so* AppDir/usr/lib/libSM.so* AppDir/usr/lib/libICE.so*
+          # and their copyright dirs (linuxdeploy copies usr/share/doc/<pkg> with each library)
+          rm -rf AppDir/usr/share/doc/libxcb* AppDir/usr/share/doc/libx11* AppDir/usr/share/doc/libxkbcommon-x11* \
+            AppDir/usr/share/doc/libsm6 AppDir/usr/share/doc/libice6
           # typing: Wayland text-input needs no plugin; the fcitx5 plugin is the fallback for QT_IM_MODULE=fcitx
           mkdir -p AppDir/usr/plugins/platforminputcontexts
           cp -L "${RUNNER_TEMP}/fcitx5-qt/plugins/platforminputcontexts/libfcitx5platforminputcontextplugin.so" \
