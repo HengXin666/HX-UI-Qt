@@ -39,7 +39,7 @@ Page {
             SegmentedControl { size: "sm"; model: ["2 行", "4 行", "6 行"]; currentIndex: page.rows / 2 - 1
                                onActivated: i => page.rows = (i + 1) * 2 }
             Button { id: paletteButton; size: "sm"; variant: "soft"; iconName: "command"; text: "命令面板 (从按钮展开)"
-                     onClicked: palette.open() }
+                     onClicked: page.popup("palette").open() }
             Button { id: menuButton; size: "sm"; variant: "soft"; iconName: "ellipsis"; text: "逐层菜单"
                      onClicked: levels.visible ? levels.close() : levels.openAt(330, 0) }
         }
@@ -213,28 +213,44 @@ Page {
         name: "Genie · 对话框神灯过渡"
         RowLayout {
             spacing: Theme.space4
-            Button { id: genieButton; text: "神灯打开"; iconName: "sparkles"; variant: "default"; onClicked: genieDialog.open() }
-            Button { id: expandButton; text: "从按钮展开"; iconName: "expand"; onClicked: expandDialog.open() }
+            Button { id: genieButton; text: "神灯打开"; iconName: "sparkles"; variant: "default"; onClicked: page.popup("genie").open() }
+            Button { id: expandButton; text: "从按钮展开"; iconName: "expand"; onClicked: page.popup("expand").open() }
             Text { text: "Theme.popupMotion"; color: Theme.textSecondary; font.pixelSize: Theme.fontSmall }
             SegmentedControl { size: "sm"; model: page.motions; currentIndex: page.motions.indexOf(Theme.popupMotion)
                                onActivated: i => Theme.popupMotion = page.motions[i] }
         }
     }
 
-    Dialog { id: genieDialog; motion: "genie"; origin: genieButton; title: "神灯对话框"; iconName: "sparkles"
-             text: "从按钮倒出来, 关闭时吸回按钮里 (软件渲染下退回缩放)."
-             buttons: [ Button { text: "关闭"; variant: "default"; onClicked: genieDialog.close() } ] }
-    Dialog { id: expandDialog; motion: "expand"; origin: expandButton; title: "从原点展开"; iconName: "expand"
-             text: "ExpandTransition: 从按钮的位置与圆角长成对话框, 关闭时收回去."
-             buttons: [ Button { text: "关闭"; variant: "default"; onClicked: expandDialog.close() } ] }
-    CommandPalette {
-        id: palette
-        motion: "expand"
-        origin: paletteButton
-        model: [ { group: "页面", title: "交互过渡", icon: "sparkles" },
-                 { group: "命令", title: "主题", icon: "palette", subtitle: "进入下一级", children: [
-                     { title: "暗色", icon: "moon", action: () => Theme.mode = "dark" }, { title: "亮色", icon: "sun", action: () => Theme.mode = "light" },
-                     { title: "跟随系统", icon: "monitor", action: () => Theme.mode = "system" } ] },
-                 { group: "命令", title: "弹出动效", icon: "sparkles", children: page.motions.map(m => ({ title: m, action: () => Theme.popupMotion = m })) } ]
+    // the two dialogs and the palette are made on first open: a switch here does not build three popups nobody opened
+    property var popups: ({})
+    function popup(name) {
+        if (!popups[name])
+            popups[name] = ({ genie: genieDialogC, expand: expandDialogC, palette: paletteC })[name].createObject(page);
+        return popups[name];
+    }
+    Component {
+        id: genieDialogC
+        Dialog { id: genieDialog; motion: "genie"; origin: genieButton; title: "神灯对话框"; iconName: "sparkles"
+                 text: "从按钮倒出来, 关闭时吸回按钮里 (软件渲染下退回缩放)."
+                 buttons: [ Button { text: "关闭"; variant: "default"; onClicked: genieDialog.close() } ] }
+    }
+    Component {
+        id: expandDialogC
+        Dialog { id: expandDialog; motion: "expand"; origin: expandButton; title: "从原点展开"; iconName: "expand"
+                 text: "ExpandTransition: 从按钮的位置与圆角长成对话框, 关闭时收回去."
+                 buttons: [ Button { text: "关闭"; variant: "default"; onClicked: expandDialog.close() } ] }
+    }
+    Component {
+        id: paletteC
+        CommandPalette {
+            id: palette
+            motion: "expand"
+            origin: paletteButton
+            model: [ { group: "页面", title: "交互过渡", icon: "sparkles" },
+                     { group: "命令", title: "主题", icon: "palette", subtitle: "进入下一级", children: [
+                         { title: "暗色", icon: "moon", action: () => Theme.mode = "dark" }, { title: "亮色", icon: "sun", action: () => Theme.mode = "light" },
+                         { title: "跟随系统", icon: "monitor", action: () => Theme.mode = "system" } ] },
+                     { group: "命令", title: "弹出动效", icon: "sparkles", children: page.motions.map(m => ({ title: m, action: () => Theme.popupMotion = m })) } ]
+        }
     }
 }

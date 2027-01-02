@@ -1,5 +1,6 @@
 // 品牌图标: BrandIcon (name matching, brand wall), LatencyPill states, and long values in KeyValueRow,
-// StatTile and StatusLine that elide instead of covering their label.
+// StatTile and StatusLine that elide instead of covering their label. The wall is built in a Staged block after the
+// switch has settled.
 import QtQuick
 import QtQuick.Layouts
 import HxUi
@@ -143,38 +144,41 @@ Page {
         id: wall
         name: "品牌墙"
         note: "每个品牌: 单色 (Theme.foreground) 和品牌色; 品牌色太接近背景时 (黑色 / 近白) 改用前景色"
-        GridLayout {
-            Layout.fillWidth: true
-            columns: Math.max(1, Math.floor(width / 104))
-            columnSpacing: 4
-            rowSpacing: 4
-            Repeater {
-                model: HxBrands.slugs.filter(s => page.filter === "" || s.indexOf(page.filter) >= 0
-                                             || HxBrands.title(s).toLowerCase().indexOf(page.filter) >= 0)
-                delegate: Rectangle {
-                    id: cell
-                    required property string modelData
-                    Layout.fillWidth: true
-                    implicitHeight: 70
-                    radius: Theme.radiusMd
-                    color: hover.hovered ? Theme.hover : "transparent"
-                    HoverHandler { id: hover }
-                    ColumnLayout {
-                        anchors.centerIn: parent
-                        spacing: 8
-                        RowLayout {
-                            Layout.alignment: Qt.AlignHCenter
-                            spacing: 10
-                            BrandIcon { brand: cell.modelData; size: 22; color: Theme.foreground }
-                            BrandIcon { brand: cell.modelData; size: 22; colored: true }
-                        }
-                        Text {
-                            Layout.alignment: Qt.AlignHCenter
-                            Layout.maximumWidth: cell.width - 8
-                            text: HxBrands.title(cell.modelData)
-                            color: Theme.textFaint
-                            font.pixelSize: Theme.fontCaption - 1
-                            elide: Text.ElideRight
+        // the wall is built after the switch has settled (Staged)
+        Staged {
+            GridLayout {
+                Layout.fillWidth: true
+                columns: Math.max(1, Math.floor(width / 104))
+                columnSpacing: 4
+                rowSpacing: 4
+                Repeater {
+                    model: HxBrands.slugs.filter(s => page.filter === "" || s.indexOf(page.filter) >= 0
+                                                 || HxBrands.title(s).toLowerCase().indexOf(page.filter) >= 0)
+                    delegate: Rectangle {
+                        id: cell
+                        required property string modelData
+                        Layout.fillWidth: true
+                        implicitHeight: 70
+                        radius: Theme.radiusMd
+                        color: hover.hovered ? Theme.hover : "transparent"
+                        HoverHandler { id: hover }
+                        ColumnLayout {
+                            anchors.centerIn: parent
+                            spacing: 8
+                            RowLayout {
+                                Layout.alignment: Qt.AlignHCenter
+                                spacing: 10
+                                BrandIcon { brand: cell.modelData; size: 22; color: Theme.foreground }
+                                BrandIcon { brand: cell.modelData; size: 22; colored: true }
+                            }
+                            Text {
+                                Layout.alignment: Qt.AlignHCenter
+                                Layout.maximumWidth: cell.width - 8
+                                text: HxBrands.title(cell.modelData)
+                                color: Theme.textFaint
+                                font.pixelSize: Theme.fontCaption - 1
+                                elide: Text.ElideRight
+                            }
                         }
                     }
                 }

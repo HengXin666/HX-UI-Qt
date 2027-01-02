@@ -1,8 +1,8 @@
 // SwitchBench (hxui-gallery --bench-switch N): measures page switching on the real window. It keeps the window
 // rendering every frame (update() after each animate pass), switches page every 900 ms through N rounds of the
 // gallery's pages and prints, per switch, the longest GUI-thread frame interval in the 700 ms after the click and
-// how many frames took over 20 ms; then a summary per round (round 1 creates pages, later rounds may hit a cache)
-// and quits. With the page area's PageHost (objectName pageHost) it also prints when the new page's motion started.
+// how many frames took over 20 ms (and when the longest ended); then a summary per round (round 1 creates pages,
+// later rounds may hit a cache), the same reading over 7 s with no switch (the machine's noise floor), and quits. With the page area's PageHost (objectName pageHost) it also prints when the new page's motion started.
 // --bench-grab DIR also saves the frames of one extra switch (overview -> charts) to DIR as PNGs.
 #pragma once
 
@@ -19,8 +19,10 @@ public:
     SwitchBench(QQuickWindow *w, int rounds, QString grabDir) : QObject(w), w_(w), rounds_(rounds), grab_(std::move(grabDir)) {
         connect(w_, &QQuickWindow::afterAnimating, this, [this] {
             const qint64 now = clock_.nsecsElapsed();
-            if (inWindow_ && last_ > 0)
+            if (inWindow_ && last_ > 0) {
                 frames_.push_back((now - last_) / 1e6);
+                ends_.push_back((now - clickAt_) / 1e6);
+            }
             last_ = now;
             if (host_ && shownAt_ < 0 && host_->property("currentKey").toString() == target_)
                 shownAt_ = (now - clickAt_) / 1e6;
@@ -45,8 +47,9 @@ private:
         if (step_ > 0)
             report();
         if (step_ >= int(order_.size()))
-            return grab();
+            return idle();
         frames_.clear();
+        ends_.clear();
         inWindow_ = true;
         last_ = clock_.nsecsElapsed();
         clickAt_ = last_;
@@ -58,15 +61,34 @@ private:
         QTimer::singleShot(900, this, [this] { next(); });
     }
     void report() {
-        const double mx = frames_.empty() ? 0 : *std::max_element(frames_.begin(), frames_.end());
+        const auto it = std::max_element(frames_.begin(), frames_.end());
+        const double mx = it == frames_.end() ? 0 : *it, at = it == frames_.end() ? 0 : ends_[it - frames_.begin()];
         const int slow = int(std::count_if(frames_.begin(), frames_.end(), [](double f) { return f > 20; }));
         const int pages = int(order_.size()) / rounds_, round = (step_ - 1) / pages;
-        std::printf("switch r%d -> %-3d max %6.1f ms  >20ms %d  frames %zu  shown after %.0f ms\n", round + 1,
-                    order_[step_ - 1], mx, slow, frames_.size(), shownAt_);
+        std::printf("switch r%d -> %-3d max %6.1f ms at %4.0f ms  >20ms %d  frames %zu  shown after %.0f ms\n", round + 1,
+                    order_[step_ - 1], mx, at, slow, frames_.size(), shownAt_);
         shown_.push_back(shownAt_);
         roundMax_.resize(rounds_);
         roundMax_[round].push_back(mx);
         std::fflush(stdout);
+    }
+    // the noise floor: the same 700 ms windows with no switch, on the page the rounds ended on
+    void idle() {
+        frames_.clear();
+        ends_.clear();
+        inWindow_ = true;
+        last_ = clickAt_ = clock_.nsecsElapsed();
+        QTimer::singleShot(7000, this, [this] {
+            inWindow_ = false;
+            const double mx = frames_.empty() ? 0 : *std::max_element(frames_.begin(), frames_.end());
+            int windows = 0;
+            for (int w = 0; w < 10; ++w)
+                for (size_t i = 0; i < frames_.size(); ++i)
+                    if (ends_[i] >= w * 700 && ends_[i] < (w + 1) * 700 && frames_[i] > 20) { ++windows; break; }
+            std::printf("idle (no switch, 10 x 700 ms): worst %.1f ms  frames %zu  windows with a frame >20ms %d/10\n", mx,
+                        frames_.size(), windows);
+            grab();
+        });
     }
     void grab() {
         for (int r = 0; r < rounds_; ++r) {
@@ -120,7 +142,7 @@ private:
     bool inWindow_ = false, grabbing_ = false;
     int step_ = 0;
     std::vector<int> order_;
-    std::vector<double> frames_;
+    std::vector<double> frames_, ends_;
     std::vector<std::vector<double>> roundMax_;
     std::vector<QImage> shots_;
 };

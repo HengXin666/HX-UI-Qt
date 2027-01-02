@@ -1,5 +1,6 @@
 // 数据可视化: every chart component in a card with realistic data (system metrics, download speeds, player stats),
 // plus the HxStats numbers for one sample; ChartFxDemo shows the effect layer every chart carries (ChartEffects). The CPU / GPU line updates once a second while the page is shown.
+// Everything below the effect demo is built in Staged blocks after the switch has settled.
 import QtQuick
 import QtQuick.Layouts
 import HxUi
@@ -53,8 +54,14 @@ Page {
             page.mem = walk(page.mem, 2, 40, 90);
         }
     }
-    function pinHover() { lineChart.hoverIndex = 44; barChart.hoverIndex = 3; donut.hoverIndex = 1; fxDemo.pin(); }
-    function closeAll() { lineChart.hoverIndex = -1; barChart.hoverIndex = -1; donut.hoverIndex = -1; fxDemo.unpin(); }
+    // the cards below the effect demo are built in stages after the switch (Staged); shots build them at once,
+    // so the pins reach them through each Staged's item
+    function pinHover() { lineChart.hoverIndex = 44; barRow.item.chart.hoverIndex = 3; donutRow.item.chart.hoverIndex = 1; fxDemo.pin(); }
+    function closeAll() {
+        lineChart.hoverIndex = -1;
+        for (const s of [barRow, donutRow]) if (s.item) s.item.chart.hoverIndex = -1;
+        fxDemo.unpin();
+    }
 
     component ChartCard: Card {
         Layout.fillWidth: true
@@ -78,169 +85,197 @@ Page {
         }
     }
     ChartFxDemo { id: fxDemo }
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: Theme.space4
-        ChartCard {
-            title: "下载速度"
-            subtitle: "LineChart · 面积 · 移动平均"
-            LineChart {
-                Layout.fillWidth: true
-                readonly property var speed: Demo.series(41, 48, 6.2e6, 5e6, 2e5, 1.4e7)
-                series: [{ name: "速度", values: speed }, { name: "8 点均线", values: HxStats.movingAverage(speed, 8), color: Theme.textSecondary }]
-                unit: "bytes/s"; area: true; legend: true
-            }
-        }
-        ChartCard {
-            title: "活动连接"
-            subtitle: "LineChart · 阶梯"
-            LineChart {
-                Layout.fillWidth: true
-                series: [{ name: "连接", values: Demo.series(77, 30, 42, 30, 8, 90).map(Math.round) }]
-                curve: "step"; labels: Array.from({ length: 30 }, (_, i) => (i - 29) + "m")
-            }
-        }
-    }
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: Theme.space4
-        ChartCard {
-            title: "本周流量"
-            subtitle: "BarChart · 分组"
-            BarChart {
-                id: barChart
-                Layout.fillWidth: true
-                categories: ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
-                series: [{ name: "下载", values: [12.4, 8.1, 15.3, 9.8, 18.2, 31.5, 27.0].map(v => v * 1073741824) },
-                         { name: "上传", values: [2.1, 1.4, 3.3, 2.2, 2.8, 5.1, 4.6].map(v => v * 1073741824) }]
-                unit: "bytes"
-            }
-        }
-        ChartCard {
-            title: "磁盘占用"
-            subtitle: "BarChart · 横向堆叠"
-            BarChart {
-                Layout.fillWidth: true
-                horizontal: true; stacked: true; unit: "bytes"
-                categories: ["系统 SSD", "游戏 SSD", "仓库 HDD"]
-                series: [{ name: "游戏", values: [40, 812, 120].map(v => v * 1073741824) },
-                         { name: "视频", values: [12, 0, 1830].map(v => v * 1073741824) },
-                         { name: "系统", values: [96, 4, 0].map(v => v * 1073741824) }]
-            }
-        }
-    }
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: Theme.space4
-        ChartCard {
-            title: "存储构成"
-            subtitle: "DonutChart · 悬停外移"
-            DonutChart {
-                id: donut
-                Layout.fillWidth: true
-                unit: "bytes"; centerCaption: "已用"
-                slices: [{ name: "游戏", value: 612e9 }, { name: "视频", value: 384e9 }, { name: "照片", value: 128e9 },
-                         { name: "文档", value: 41e9 }, { name: "其他", value: 96e9 }]
-            }
-        }
-        ChartCard {
-            title: "流量去向"
-            subtitle: "DonutChart · 饼图 (hole 0)"
-            DonutChart {
-                Layout.fillWidth: true
-                hole: 0; size: 140; unit: "bytes"
-                slices: [{ name: "直连", value: 41.2e9 }, { name: "代理", value: 26.8e9 }, { name: "拦截", value: 3.1e9, color: Theme.danger }]
-            }
-        }
-    }
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: Theme.space4
-        ChartCard {
-            title: "延迟分布 · 400 次"
-            subtitle: "Histogram · Freedman–Diaconis 分箱"
-            Histogram { Layout.fillWidth: true; values: page.pings; unit: "ms" }
-        }
-        ChartCard {
-            title: "统计 (HxStats)"
-            subtitle: "同一组延迟样本"
-            Repeater {
-                model: [["平均", HxStats.mean(page.pings)], ["中位数", HxStats.median(page.pings)], ["P95", HxStats.quantile(page.pings, 0.95)],
-                        ["标准差", HxStats.stddev(page.pings)], ["最小 / 最大", NaN], ["分箱数", HxStats.binCount(page.pings)]]
-                delegate: KeyValueRow {
-                    required property var modelData
+    Staged {
+        stage: 2
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.space4
+            ChartCard {
+                title: "下载速度"
+                subtitle: "LineChart · 面积 · 移动平均"
+                LineChart {
                     Layout.fillWidth: true
-                    key: modelData[0]
-                    value: modelData[0] === "分箱数" ? String(modelData[1])
-                         : modelData[0] === "最小 / 最大" ? HxChartScale.format(HxStats.min(page.pings), "ms") + " / " + HxChartScale.format(HxStats.max(page.pings), "ms")
-                         : HxChartScale.format(modelData[1], "ms")
+                    readonly property var speed: Demo.series(41, 48, 6.2e6, 5e6, 2e5, 1.4e7)
+                    series: [{ name: "速度", values: speed }, { name: "8 点均线", values: HxStats.movingAverage(speed, 8), color: Theme.textSecondary }]
+                    unit: "bytes/s"; area: true; legend: true
+                }
+            }
+            ChartCard {
+                title: "活动连接"
+                subtitle: "LineChart · 阶梯"
+                LineChart {
+                    Layout.fillWidth: true
+                    series: [{ name: "连接", values: Demo.series(77, 30, 42, 30, 8, 90).map(Math.round) }]
+                    curve: "step"; labels: Array.from({ length: 30 }, (_, i) => (i - 29) + "m")
                 }
             }
         }
     }
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: Theme.space4
-        ChartCard {
-            title: "选手数据"
-            subtitle: "ScatterChart · 线性回归"
-            ScatterChart {
-                Layout.fillWidth: true
-                series: [{ name: "中单", points: page.players }]
-                regression: true; xName: "分均伤害"; yName: "胜率"; yUnit: "%"
-            }
-        }
-        ChartCard {
-            title: "能力对比"
-            subtitle: "RadarChart"
-            RadarChart {
-                Layout.fillWidth: true
-                size: 200; maxValue: 100
-                axes: ["输出", "生存", "发育", "视野", "团战", "推进"]
-                series: [{ name: "Faker", values: [92, 78, 85, 70, 90, 74] }, { name: "联赛平均", values: [70, 66, 68, 62, 71, 65], color: Theme.textSecondary }]
-            }
-        }
-    }
-    ChartCard {
-        title: "提交记录 · 26 周"
-        subtitle: "Heatmap · 日历"
-        Heatmap { Layout.fillWidth: true; mode: "calendar"; days: page.commits; endDate: new Date(2027, 0, 1) }
-    }
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: Theme.space4
-        ChartCard {
-            title: "一周活跃时段"
-            subtitle: "Heatmap · 矩阵"
-            Heatmap {
-                Layout.fillWidth: true
-                rows: ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
-                columns: Array.from({ length: 24 }, (_, h) => h % 6 === 0 ? h + "时" : "")
-                values: page.activity; chartHeight: 150
-            }
-        }
-        ChartCard {
-            title: "节点延迟"
-            subtitle: "BoxPlot · 四分位与离群值"
-            BoxPlot {
-                Layout.fillWidth: true
-                unit: "ms"
-                groups: [{ name: "香港", values: page.skewed(31, 80, 30, 5) }, { name: "东京", values: page.skewed(32, 80, 55, 7) },
-                         { name: "新加坡", values: page.skewed(33, 80, 70, 6) }, { name: "洛杉矶", values: page.skewed(34, 80, 150, 9) }]
-            }
-        }
-    }
-    ChartCard {
-        title: "资源"
-        subtitle: "RadialGauge · 阈值着色"
+    Staged {
+        id: barRow
+        stage: 3
         RowLayout {
-            spacing: Theme.space8
-            RadialGauge { value: page.cpu[page.cpu.length - 1]; unit: "%"; caption: "CPU"; size: 110
-                          thresholds: [{ at: 70, color: Theme.warning }, { at: 90, color: Theme.danger }] }
-            RadialGauge { value: page.mem[page.mem.length - 1]; unit: "%"; caption: "内存"; size: 110; sweep: 240
-                          thresholds: [{ at: 80, color: Theme.warning }] }
-            RadialGauge { value: 93; unit: "%"; caption: "系统盘"; size: 110; thresholds: [{ at: 90, color: Theme.danger }] }
-            RadialGauge { value: NaN; caption: "GPU 温度"; size: 110 }
+            property alias chart: barChart
+            Layout.fillWidth: true
+            spacing: Theme.space4
+            ChartCard {
+                title: "本周流量"
+                subtitle: "BarChart · 分组"
+                BarChart {
+                    id: barChart
+                    Layout.fillWidth: true
+                    categories: ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
+                    series: [{ name: "下载", values: [12.4, 8.1, 15.3, 9.8, 18.2, 31.5, 27.0].map(v => v * 1073741824) },
+                             { name: "上传", values: [2.1, 1.4, 3.3, 2.2, 2.8, 5.1, 4.6].map(v => v * 1073741824) }]
+                    unit: "bytes"
+                }
+            }
+            ChartCard {
+                title: "磁盘占用"
+                subtitle: "BarChart · 横向堆叠"
+                BarChart {
+                    Layout.fillWidth: true
+                    horizontal: true; stacked: true; unit: "bytes"
+                    categories: ["系统 SSD", "游戏 SSD", "仓库 HDD"]
+                    series: [{ name: "游戏", values: [40, 812, 120].map(v => v * 1073741824) },
+                             { name: "视频", values: [12, 0, 1830].map(v => v * 1073741824) },
+                             { name: "系统", values: [96, 4, 0].map(v => v * 1073741824) }]
+                }
+            }
+        }
+    }
+    Staged {
+        id: donutRow
+        stage: 4
+        RowLayout {
+            property alias chart: donut
+            Layout.fillWidth: true
+            spacing: Theme.space4
+            ChartCard {
+                title: "存储构成"
+                subtitle: "DonutChart · 悬停外移"
+                DonutChart {
+                    id: donut
+                    Layout.fillWidth: true
+                    unit: "bytes"; centerCaption: "已用"
+                    slices: [{ name: "游戏", value: 612e9 }, { name: "视频", value: 384e9 }, { name: "照片", value: 128e9 },
+                             { name: "文档", value: 41e9 }, { name: "其他", value: 96e9 }]
+                }
+            }
+            ChartCard {
+                title: "流量去向"
+                subtitle: "DonutChart · 饼图 (hole 0)"
+                DonutChart {
+                    Layout.fillWidth: true
+                    hole: 0; size: 140; unit: "bytes"
+                    slices: [{ name: "直连", value: 41.2e9 }, { name: "代理", value: 26.8e9 }, { name: "拦截", value: 3.1e9, color: Theme.danger }]
+                }
+            }
+        }
+    }
+    Staged {
+        stage: 5
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.space4
+            ChartCard {
+                title: "延迟分布 · 400 次"
+                subtitle: "Histogram · Freedman–Diaconis 分箱"
+                Histogram { Layout.fillWidth: true; values: page.pings; unit: "ms" }
+            }
+            ChartCard {
+                title: "统计 (HxStats)"
+                subtitle: "同一组延迟样本"
+                Repeater {
+                    model: [["平均", HxStats.mean(page.pings)], ["中位数", HxStats.median(page.pings)], ["P95", HxStats.quantile(page.pings, 0.95)],
+                            ["标准差", HxStats.stddev(page.pings)], ["最小 / 最大", NaN], ["分箱数", HxStats.binCount(page.pings)]]
+                    delegate: KeyValueRow {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        key: modelData[0]
+                        value: modelData[0] === "分箱数" ? String(modelData[1])
+                             : modelData[0] === "最小 / 最大" ? HxChartScale.format(HxStats.min(page.pings), "ms") + " / " + HxChartScale.format(HxStats.max(page.pings), "ms")
+                             : HxChartScale.format(modelData[1], "ms")
+                    }
+                }
+            }
+        }
+    }
+    Staged {
+        stage: 6
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.space4
+            ChartCard {
+                title: "选手数据"
+                subtitle: "ScatterChart · 线性回归"
+                ScatterChart {
+                    Layout.fillWidth: true
+                    series: [{ name: "中单", points: page.players }]
+                    regression: true; xName: "分均伤害"; yName: "胜率"; yUnit: "%"
+                }
+            }
+            ChartCard {
+                title: "能力对比"
+                subtitle: "RadarChart"
+                RadarChart {
+                    Layout.fillWidth: true
+                    size: 200; maxValue: 100
+                    axes: ["输出", "生存", "发育", "视野", "团战", "推进"]
+                    series: [{ name: "Faker", values: [92, 78, 85, 70, 90, 74] }, { name: "联赛平均", values: [70, 66, 68, 62, 71, 65], color: Theme.textSecondary }]
+                }
+            }
+        }
+    }
+    Staged {
+        stage: 7
+        ChartCard {
+            title: "提交记录 · 26 周"
+            subtitle: "Heatmap · 日历"
+            Heatmap { Layout.fillWidth: true; mode: "calendar"; days: page.commits; endDate: new Date(2027, 0, 1) }
+        }
+    }
+    Staged {
+        stage: 8
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.space4
+            ChartCard {
+                title: "一周活跃时段"
+                subtitle: "Heatmap · 矩阵"
+                Heatmap {
+                    Layout.fillWidth: true
+                    rows: ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
+                    columns: Array.from({ length: 24 }, (_, h) => h % 6 === 0 ? h + "时" : "")
+                    values: page.activity; chartHeight: 150
+                }
+            }
+            ChartCard {
+                title: "节点延迟"
+                subtitle: "BoxPlot · 四分位与离群值"
+                BoxPlot {
+                    Layout.fillWidth: true
+                    unit: "ms"
+                    groups: [{ name: "香港", values: page.skewed(31, 80, 30, 5) }, { name: "东京", values: page.skewed(32, 80, 55, 7) },
+                             { name: "新加坡", values: page.skewed(33, 80, 70, 6) }, { name: "洛杉矶", values: page.skewed(34, 80, 150, 9) }]
+                }
+            }
+        }
+    }
+    Staged {
+        stage: 9
+        ChartCard {
+            title: "资源"
+            subtitle: "RadialGauge · 阈值着色"
+            RowLayout {
+                spacing: Theme.space8
+                RadialGauge { value: page.cpu[page.cpu.length - 1]; unit: "%"; caption: "CPU"; size: 110
+                              thresholds: [{ at: 70, color: Theme.warning }, { at: 90, color: Theme.danger }] }
+                RadialGauge { value: page.mem[page.mem.length - 1]; unit: "%"; caption: "内存"; size: 110; sweep: 240
+                              thresholds: [{ at: 80, color: Theme.warning }] }
+                RadialGauge { value: 93; unit: "%"; caption: "系统盘"; size: 110; thresholds: [{ at: 90, color: Theme.danger }] }
+                RadialGauge { value: NaN; caption: "GPU 温度"; size: 110 }
+            }
         }
     }
 }

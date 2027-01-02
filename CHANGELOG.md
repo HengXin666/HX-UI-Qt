@@ -28,6 +28,11 @@ before and the gallery screenshots are identical; no HX-UI styling is adopted.
 - `TopologyLink`'s flowing dots run only while the link is visible and reduced motion is off (they ran on a page
   PageHost had cached and hidden when the link was used outside TopologyGraph); under reduced motion no dots.
 
+- Gallery: 数据可视化, 品牌图标 and 桌面 build everything below their first screen in `Staged` blocks after the
+  switch has settled; 交互过渡 makes its two dialogs and its command palette on first open. `--bench-switch` also
+  prints when each switch's worst frame ended and a 7 s no-switch reading (the machine's noise floor). Numbers and
+  the identical-render check: HengXin666/HX-UI-Qt#77.
+
 ## 0.30.0
 
 Scrolling, for HX-MiteMite (its pages scrolled slowly, took no middle button, and showed no bar). Existing uses
