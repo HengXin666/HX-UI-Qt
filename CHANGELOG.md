@@ -19,6 +19,15 @@ before and the gallery screenshots are identical; no HX-UI styling is adopted.
 - In-repo uses, the gallery and tests use the new words. Tests: tst_buttonapi (new words never warn, the alias
   mapping and its one warning).
 
+- Charts in a row line up: `LineChart` / `BarChart` keep the legend row when the legend is hidden (a single series),
+  so a line chart with a legend beside a one-series bar chart share their plot top and baseline (they were 13 px
+  apart in ChartEffects). New `legendSpace` (default true); `legendSpace: false` collapses the row as before.
+  `ChartLegend.rowHeight` is one line of entries.
+- `Sparkline`'s area fill closes on its baseline (minValue) instead of the item's bottom, so the padding the charts
+  outset it by is no longer tinted under the 0 axis.
+- `TopologyLink`'s flowing dots run only while the link is visible and reduced motion is off (they ran on a page
+  PageHost had cached and hidden when the link was used outside TopologyGraph); under reduced motion no dots.
+
 ## 0.30.0
 
 Scrolling, for HX-MiteMite (its pages scrolled slowly, took no middle button, and showed no bar). Existing uses

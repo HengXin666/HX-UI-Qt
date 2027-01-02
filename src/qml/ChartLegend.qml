@@ -1,7 +1,8 @@
 // ChartLegend: one swatch + name (+ optional value) per series, wrapping onto more lines when narrow. Clicking an
 // entry (or Space on a focused one) emits toggled(index) so a chart can hide that series; `hidden` dims entries.
 //   ChartLegend { items: [{ name: "下载", color: Theme.chart1, value: "1.2 MB/s" }]; shape: "line" }
-// shape: "dot" (pies, scatter, bars) or "line" (line charts).
+// shape: "dot" (pies, scatter, bars) or "line" (line charts). rowHeight: one line of entries, the height a chart keeps
+// for a hidden legend (Layout.minimumHeight: rowHeight) so its plot lines up with a neighbour that has one.
 import QtQuick
 
 Flow {
@@ -11,7 +12,10 @@ Flow {
     property var hidden: []
     property bool interactive: false
     signal toggled(int index)
+    readonly property real rowHeight: probe.implicitHeight
     spacing: Theme.space4
+
+    Text { id: probe; visible: false; text: " "; font.pixelSize: Theme.fontSmall } // an entry's line height
 
     Repeater {
         model: root.items

@@ -136,8 +136,11 @@ void Sparkline::paint(QPainter *p) {
         }
         if (fillOpacity_ > 0) {
             QPainterPath area = line;
-            area.lineTo(xs[b - 1], height());
-            area.lineTo(xs[a], height());
+            // close on the baseline (minValue's y), not the item's bottom: the charts outset the Sparkline by pad so
+            // its line can reach the plot edges, and a fill down to height() would stain the pad below the axis
+            const qreal base = height() - pad;
+            area.lineTo(xs[b - 1], base);
+            area.lineTo(xs[a], base);
             area.closeSubpath();
             if (fillBase_.alpha() > 0)
                 p->fillPath(area, fillBase_);

@@ -199,7 +199,7 @@ Page {
                 id: pill
                 iconName: "cpu"; text: "CPU"; value: page.cpu[page.cpu.length - 1] + "%"
                 panelWidth: 360; panelHeight: 220
-                panel: Component { LineChart { series: [{ name: "CPU", values: page.cpu }]; area: true; unit: "%" } }
+                panel: Component { LineChart { series: [{ name: "CPU", values: page.cpu }]; area: true; unit: "%"; legendSpace: false } }
             }
             Timer { // samples only while the panel is open: nothing redraws at rest
                 running: pill.expanded && !Theme.reducedMotion

@@ -2,8 +2,9 @@
 // goes true, then settles with the old page hidden), recently shown pages are reused from the cache and the oldest is
 // destroyed past cacheSize, a burst of clicks lands on the last one, reduced motion swaps without ever transitioning,
 // asynchronous: false sets currentItem in the same call (screenshots), and a Page inside the host skips its own
-// entry animation; a Staged block on a page builds after the switch has settled, at once when synchronous. No QML
-// warnings.
+// entry animation; a Staged block on a page builds after the switch has settled, at once when synchronous; a cached
+// (hidden) page with flowing topology links / a flowing ChainFlow runs no Animation, nor does it under reduced motion.
+// No QML warnings.
 #include <HxUi/HxUi.h>
 
 #include <QPointer>
@@ -13,6 +14,7 @@
 #include <QQmlExpression>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QSet>
 #include <QTest>
 
 static QStringList g_warnings;
@@ -61,6 +63,55 @@ class TestPageHost : public QObject {
     QString shown(QObject *w) {
         auto *it = host(w)->property("currentItem").value<QObject *>();
         return it ? it->objectName() : QString();
+    }
+
+    // every QQuickAbstractAnimation under `o` (QObject children and child items) whose running is true
+    static bool isAnimation(const QObject *o) {
+        for (const QMetaObject *m = o->metaObject(); m; m = m->superClass())
+            if (qstrcmp(m->className(), "QQuickAbstractAnimation") == 0)
+                return true;
+        return false;
+    }
+    static void runningUnder(QObject *o, QSet<QObject *> &seen, QStringList &out) {
+        if (!o || seen.contains(o))
+            return;
+        seen.insert(o);
+        if (isAnimation(o) && o->property("running").toBool())
+            out << QString::fromLatin1(o->metaObject()->className()) + QLatin1String(" in ")
+                       + (o->parent() ? QString::fromLatin1(o->parent()->metaObject()->className()) : QString());
+        for (QObject *c : o->children())
+            runningUnder(c, seen, out);
+        if (auto *it = qobject_cast<QQuickItem *>(o))
+            for (QQuickItem *c : it->childItems())
+                runningUnder(c, seen, out);
+    }
+    static QStringList running(QObject *o) {
+        QSet<QObject *> seen;
+        QStringList out;
+        runningUnder(o, seen, out);
+        return out;
+    }
+    QObject *loadFlowing() {
+        QQmlComponent c(&engine_);
+        c.setData("import QtQuick\nimport HxUi\nWindow { width: 640; height: 400; visible: true\n"
+                  "  property alias host: host\n"
+                  "  PageHost { id: host; anchors.fill: parent; order: ['flow', 'b']; current: 'flow'\n"
+                  "    pages: ({ flow: pf, b: pb }) }\n"
+                  "  Component { id: pf; Item { objectName: 'flow'\n"
+                  "    TopologyGraph { width: 600; height: 200; columns: ['a', 'b']; animated: true\n"
+                  "      nodes: [{ id: 'in', column: 0, label: 'IN' }, { id: 'out', column: 1, label: 'OUT' }]\n"
+                  "      links: [{ source: 'in', target: 'out', value: 1000 }] }\n"
+                  "    TopologyLink { y: 210; width: 300; height: 60; x0: 0; y0: 10; x1: 300; y1: 50; band: 12; flowing: true }\n"
+                  "    ChainFlow { y: 280; width: 600; flowing: true\n"
+                  "      model: [{ name: 'a', label: 'x', tone: 'success' }, { name: 'b', label: 'y', tone: 'info' }] } } }\n"
+                  "  Component { id: pb; Rectangle { objectName: 'b'; color: 'red' } }\n}",
+                  QUrl());
+        QObject *o = c.create();
+        if (!o)
+            qWarning("%s", qPrintable(c.errorString()));
+        else
+            QTest::qWaitForWindowExposed(qobject_cast<QQuickWindow *>(o));
+        return o;
     }
 
 private slots:
@@ -151,6 +202,32 @@ private slots:
         QCOMPARE(shown(w.data()), QStringLiteral("b")); // same call: the shooter reads currentItem right away
         QVERIFY(eval(w.data(), "host.currentItem.late.ready").toBool()); // Staged builds at once, synchronously
         QCOMPARE(h->property("cachedCount").toInt(), 1);
+        reduced(false);
+        QVERIFY2(g_warnings.isEmpty(), qPrintable(g_warnings.join('\n')));
+    }
+
+    void hiddenPageStopsAnimating() {
+        reduced(false);
+        QScopedPointer<QObject> w(loadFlowing());
+        QVERIFY(w);
+        auto *h = host(w.data());
+        QTRY_VERIFY(h->property("settled").toBool());
+        QPointer<QObject> flow = h->property("currentItem").value<QObject *>();
+        QVERIFY(flow);
+        // shown, motion on: the dots run (this also proves the walk finds them)
+        QTRY_VERIFY(!running(flow).isEmpty());
+        h->setProperty("current", QStringLiteral("b"));
+        QTRY_VERIFY_WITH_TIMEOUT(h->property("settled").toBool(), 3000);
+        QCOMPARE(shown(w.data()), QStringLiteral("b"));
+        QVERIFY(!flow.isNull()); // kept in the cache, hidden
+        QTRY_VERIFY2(running(flow).isEmpty(), qPrintable(running(flow).join(QLatin1String(", "))));
+        // back on it with reduced motion: shown, but nothing loops
+        reduced(true);
+        h->setProperty("current", QStringLiteral("flow"));
+        QTRY_VERIFY_WITH_TIMEOUT(h->property("settled").toBool(), 3000);
+        QCOMPARE(h->property("currentItem").value<QObject *>(), flow.data());
+        QTest::qWait(100);
+        QVERIFY2(running(flow).isEmpty(), qPrintable(running(flow).join(QLatin1String(", "))));
         reduced(false);
         QVERIFY2(g_warnings.isEmpty(), qPrintable(g_warnings.join('\n')));
     }

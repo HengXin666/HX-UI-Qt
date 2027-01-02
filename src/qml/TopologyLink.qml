@@ -1,7 +1,8 @@
 // TopologyLink: one ribbon of a TopologyGraph, a filled cubic band from the right edge of its source node to
 // the left edge of its target, width ∝ value. TopologyGraph creates these from its layout; not used alone.
 //   TopologyLink { x0: 148; y0: 40; x1: 320; y1: 90; band: 12; color0: Theme.brand; color1: Theme.info }
-// flowing: dots run along the centre line (looped PathAnimations, created only while flowing)
+// flowing: dots run along the centre line (looped PathAnimations, created only while flowing; they run only while
+// the link is visible and reduced motion is off, so a hidden or cached page never animates)
 import QtQuick
 import QtQuick.Shapes
 
@@ -71,7 +72,7 @@ Item {
 
     Loader {
         anchors.fill: parent
-        active: root.flowing
+        active: root.flowing && !Theme.reducedMotion
         sourceComponent: Item {
             opacity: Math.min(0.9, root.strength * 2)
             Path {
@@ -96,7 +97,7 @@ Item {
                     radius: width / 2
                     color: Theme.foreground
                     SequentialAnimation {
-                        running: true
+                        running: root.visible && !Theme.reducedMotion
                         PauseAnimation { duration: dot.index * Theme.durSlow * 3 / 2 }
                         PathAnimation {
                             target: dot
