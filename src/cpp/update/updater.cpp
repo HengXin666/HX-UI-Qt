@@ -37,7 +37,7 @@ QString xdgDir(const char *var, const QString &fallback) {
     const QString v = qEnvironmentVariable(var);
     return v.isEmpty() ? QDir::homePath() + fallback : v;
 }
-const QString kRateLimited = QStringLiteral("GitHub 接口达到访问次数上限 (未登录每小时 60 次)");
+qint64 now() { return QDateTime::currentSecsSinceEpoch(); }
 
 } // namespace
 
@@ -58,8 +58,8 @@ QUrl HxUpdater::effectiveReleaseUrl() const {
     if (!releaseUrl_.isEmpty())
         return releaseUrl_;
     const bool list = !tagPrefix_.isEmpty() && tagPrefix_ != QLatin1String("v");
-    return QUrl(QStringLiteral("https://api.github.com/repos/%1/%2/releases%3")
-                    .arg(owner_, repo_, list ? QStringLiteral("?per_page=30") : QStringLiteral("/latest")));
+    return QUrl(QStringLiteral("%1/repos/%2/%3/releases%4")
+                    .arg(githubApiBase(), owner_, repo_, list ? QStringLiteral("?per_page=30") : QStringLiteral("/latest")));
 }
 
 QString HxUpdater::wantedAsset() const {
@@ -173,19 +173,30 @@ void HxUpdater::check() {
     if (!supported() || state_ == State::Checking || state_ == State::Downloading || state_ == State::Ready)
         return;
     setState(State::Checking, tr("正在检查更新…"));
+    webTried_ = false;
     // The releases feed and download pages cost no API quota, so they come first; the API is used when the
     // caller pinned a release URL, when a token is set, or when the feed could not be read.
     const bool pinned = !releaseUrl_.isEmpty() ||
                         (!urlEnv_.isEmpty() && !qEnvironmentVariable(urlEnv_.toUtf8().constData()).isEmpty());
     if (pinned || !githubToken().isEmpty() || owner_.isEmpty() || repo_.isEmpty())
-        return checkApi();
+        return checkApi(false);
     checkFeed();
 }
 
-void HxUpdater::checkApi() {
-    reply_ = get(effectiveReleaseUrl());
+void HxUpdater::checkApi(bool webTried) {
+    webTried_ = webTried_ || webTried;
+    const QUrl url = effectiveReleaseUrl();
+    // another HX app behind the same exit IP used the quota up: do not ask before it comes back
+    const qint64 blocked = url.scheme().startsWith(QLatin1String("http")) ? apiBlockedUntil(now()) : 0;
+    if (blocked && githubToken().isEmpty()) {
+        if (!webTried && !webReleaseUrl(url).isEmpty())
+            return checkWeb();
+        return fail(tr("检查更新失败: ") + apiBlockedText(blocked));
+    }
+    reply_ = get(url);
     connect(reply_, &QNetworkReply::finished, this, [this, r = reply_.data()] { onRelease(r); });
 }
+
 
 void HxUpdater::checkFeed() {
     QNetworkRequest req = request(releasesFeedUrl(owner_, repo_));
@@ -193,9 +204,11 @@ void HxUpdater::checkFeed() {
     reply_ = net_->get(req);
     connect(reply_, &QNetworkReply::finished, this, [this, r = reply_.data()] {
         r->deleteLater();
+        if (isNetworkDown(r)) // the API sits behind the same network: asking it only burns the quota
+            return fail(tr("检查更新失败: ") + replyErrorText(r));
         if (r->error() != QNetworkReply::NoError) {
-            qWarning("[update] releases feed failed (%s), asking the API", qPrintable(r->errorString()));
-            return checkApi();
+            qWarning("[update] releases feed failed (%s), trying releases/latest", qPrintable(replyErrorText(r)));
+            return checkWeb();
         }
         QString tag;
         for (const QString &t : tagsFromReleasesFeed(r->readAll())) {
@@ -208,7 +221,7 @@ void HxUpdater::checkFeed() {
         }
         if (tag.isEmpty()) {
             qWarning("[update] no matching tag in the releases feed, asking the API");
-            return checkApi();
+            return checkApi(false);
         }
         if (!takeTag(tag, QStringLiteral("https://github.com/%1/%2/releases/tag/%3").arg(owner_, repo_, tag)))
             return;
@@ -237,10 +250,15 @@ QJsonObject HxUpdater::pickRelease(const QByteArray &body) const {
 
 void HxUpdater::onRelease(QNetworkReply *reply) {
     reply->deleteLater();
-    if (isRateLimited(reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt()))
-        return checkWeb();
+    if (const qint64 until = rateLimitedUntil(reply, now())) {
+        setApiBlockedUntil(until);
+        qWarning("[update] %s", qPrintable(apiBlockedText(until)));
+        if (!webTried_ && !webReleaseUrl(effectiveReleaseUrl()).isEmpty())
+            return checkWeb();
+        return fail(tr("检查更新失败: ") + apiBlockedText(until));
+    }
     if (reply->error() != QNetworkReply::NoError)
-        return fail(tr("检查更新失败: ") + reply->errorString());
+        return fail(tr("检查更新失败: ") + replyErrorText(reply));
     const QJsonObject rel = pickRelease(reply->readAll());
     if (rel.isEmpty())
         return fail(tr("没有找到可用的 Release") +
@@ -263,19 +281,25 @@ void HxUpdater::onRelease(QNetworkReply *reply) {
     offer(tag);
 }
 
-// Rate limited: the web page releases/latest redirects to releases/tag/<tag>; assets use fixed names
+// No API quota: the page releases/latest redirects to releases/tag/<tag>; assets use fixed names
 void HxUpdater::checkWeb() {
-    const QUrl web = webReleaseUrl(effectiveReleaseUrl());
+    webTried_ = true;
+    QUrl web = webReleaseUrl(effectiveReleaseUrl());
+    if (web.isEmpty() && !owner_.isEmpty() && !repo_.isEmpty() && (tagPrefix_.isEmpty() || tagPrefix_ == QLatin1String("v")))
+        web = QUrl(QStringLiteral("%1/%2/%3/releases/latest").arg(githubWebBase(), owner_, repo_));
     if (web.isEmpty())
-        return fail(kRateLimited + tr(", 请稍后再试"));
+        return checkApi(true);
     reply_ = net_->head(request(web));
     connect(reply_, &QNetworkReply::finished, this, [this, web, r = reply_.data()] {
         r->deleteLater();
         const QString tag = tagFromReleaseUrl(r->url());
-        if (r->error() != QNetworkReply::NoError || tag.isEmpty())
-            return fail(kRateLimited + tr(", 改从网页获取也失败 (%1); 请稍后再试, 或设置环境变量 GITHUB_TOKEN")
-                                           .arg(r->error() != QNetworkReply::NoError ? r->errorString()
-                                                                                     : tr("没找到版本号")));
+        if (isNetworkDown(r))
+            return fail(tr("检查更新失败: ") + replyErrorText(r));
+        if (r->error() != QNetworkReply::NoError || tag.isEmpty()) {
+            qWarning("[update] releases/latest gave no tag (%s), asking the API",
+                     qPrintable(r->error() != QNetworkReply::NoError ? replyErrorText(r) : r->url().toString()));
+            return checkApi(true);
+        }
         if (!takeTag(tag, r->url().toString()))
             return;
         assetUrl_ = assetDownloadUrl(web, tag, wantedAsset());

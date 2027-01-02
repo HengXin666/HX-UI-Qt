@@ -1,6 +1,9 @@
 // HxReleaseNotes: the release notes of a GitHub repository for an 更新日志 page and a 版本对比 view.
 // Reads /releases (up to maxPages pages of 100), keeps the answer in the XDG cache and shows the cache first, so the
 // page opens instantly and still works offline or rate limited. Pure logic lives in release_notes.h.
+// The API quota (60 an hour per exit IP without a token) is spent carefully: page 1 is asked with If-None-Match (a 304
+// costs nothing); a rate-limited answer is remembered for every HX app until X-RateLimit-Reset (github.h) and, until
+// then, the newest releases come from github.com/<o>/<r>/releases.atom, merged over the cache.
 //
 // QML:
 //   HxReleaseNotes {
@@ -77,6 +80,8 @@ private:
     QList<update::Release> shown() const;
     QVariantMap toMap(const update::Release &r) const;
     void fetch(int page);
+    void fetchFeed(const QString &why);
+    QString etagFile() const;
     void onPage(QNetworkReply *reply, int page);
     bool loadCache();
     void finish(const QString &state, const QString &message);
@@ -91,6 +96,7 @@ private:
     QString message_;
     QList<update::Release> all_;
     QJsonArray pending_; // pages read so far
+    QByteArray etag_;    // page 1's ETag, kept next to the cache for If-None-Match
     QNetworkAccessManager *net_;
     QPointer<QNetworkReply> reply_;
 };

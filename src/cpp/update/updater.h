@@ -18,8 +18,12 @@
 //   }
 //   UpdateStatus { updater: updater }
 //
-// Release lookup: tagPrefix "" or "v" reads /releases/latest; any other prefix (monorepo tags such as
-// "hx-pxy-v1.2.0") reads /releases and takes the newest non-draft release whose tag has the prefix.
+// Release lookup, cheapest first: github.com/<o>/<r>/releases.atom, then (for tagPrefix "" or "v") the redirect of
+// github.com/<o>/<r>/releases/latest; neither is the API, so neither has its 60-an-hour limit. The API
+// (/releases/latest, or /releases for a monorepo prefix such as "hx-pxy-v1.2.0") is asked only when those fail, when
+// a token is set, or when releaseUrl / urlEnv pin a URL. A rate-limited answer is remembered for every HX app
+// (github.h apiBlockedUntil) and the API is not asked again before X-RateLimit-Reset / Retry-After. Messages say
+// 网络不通 when no server answered, and the quota with the time it returns when GitHub refused.
 // A test URL may return either shape.
 //
 // Install side: $APPIMAGE is resolved through symlinks, so the versioned file is what gets replaced.
@@ -156,7 +160,7 @@ private:
     QJsonObject pickRelease(const QByteArray &body) const;
     void checkWeb();
     void checkFeed();
-    void checkApi();
+    void checkApi(bool webTried);
     bool takeTag(const QString &tag, const QString &notesUrl);
     void offer(const QString &tag);
     void onSums(QNetworkReply *reply);
@@ -198,6 +202,7 @@ private:
     QUrl assetUrl_;
     QUrl sumsUrl_;
     qint64 assetSize_ = -1;
+    bool webTried_ = false; // releases/latest was asked during this check
     QByteArray expectedSha_;
     double progress_ = 0;
     QPointer<QNetworkReply> reply_;

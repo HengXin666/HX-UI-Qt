@@ -2,6 +2,21 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.25.1
+
+"GitHub 接口达到访问次数上限" in the apps: the unauthenticated API allows 60 requests an hour per exit IP, the owner's
+proxy exit is shared (`/rate_limit` read 0 of 60 left), and `HxReleaseNotes` (更新日志) asked `/releases` on every
+refresh. Fixed in HxUpdateCore; no API change for consumers.
+
+- `HxReleaseNotes`: page 1 is asked with `If-None-Match` (a 304 costs no quota); a rate-limited answer falls back to
+  `github.com/<o>/<r>/releases.atom` (no API quota) merged over the cache, with the reset time in the message.
+- `HxUpdater`: releases.atom, then the `releases/latest` redirect, then the API; a feed that failed because nothing
+  answered stops at 网络不通 instead of spending the API quota. The API is kept for pinned URLs, tokens and monorepo
+  prefixes.
+- Both remember a rate-limited answer (`Retry-After`, else `X-RateLimit-Reset`) in `$XDG_CACHE_HOME/hxui/github-api.json`,
+  shared by every HX app behind the same exit IP, and do not ask the API again before then.
+- Messages tell 网络不通 (no server answered) from the quota ("GitHub API 额度用完 …, HH:mm 后恢复") and other HTTP errors.
+- `HXUI_GITHUB_BASE` points github.com and the API (`<base>/api`) at a mock; tests/mock_github.h is that mock.
 ## 0.25.0 (modern-ui, phase 1)
 
 - `Icon` beside text centres on half the font's unrounded cap height (`HxUtil.capHeight`) instead of FontMetrics'

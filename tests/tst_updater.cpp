@@ -3,7 +3,10 @@
 // tag prefixes resolved from a release list, the test URL variable, and the unsupported state; the stable
 // symlink and .desktop files repointed, $APPIMAGE resolved through a link, same-name replacement, missing asset;
 // the releases feed that avoids the API quota; the proxy setting; the swap record install() writes, a rollback
-// by the startup guard, and the rolled-back version not offered again.
+// by the startup guard, and the rolled-back version not offered again. Against a mock GitHub (mock_github.h): the
+// release is resolved from releases.atom, else from the releases/latest redirect, never from the API; a rate-limited
+// API answer is remembered for every app until its reset; no network is told apart from the quota.
+#include "mock_github.h"
 #include "update/github.h"
 #include "update/updater.h"
 #include "update/installer.h"
@@ -29,6 +32,7 @@ class TestUpdater : public QObject {
     Q_OBJECT
 
     QTemporaryDir tmp_;
+    QTemporaryDir cache_;
     QString app_;     // the "installed" AppImage
     QString arch_ = hxui::update::releaseArch();
 
@@ -69,6 +73,11 @@ class TestUpdater : public QObject {
     }
 
 private slots:
+    void initTestCase() {
+        QVERIFY(cache_.isValid()); // the shared API gate file lands here, not in the real cache
+        qputenv("XDG_CACHE_HOME", QFile::encodeName(cache_.path()));
+    }
+
     void init() {
         QVERIFY(tmp_.isValid());
         QDir(tmp_.path()).removeRecursively();
@@ -421,6 +430,113 @@ private slots:
         QVERIFY(seen.startsWith("GET http://release.invalid/release.json"));
         u.setProxy(QStringLiteral("not a proxy"));
         QVERIFY(u.proxy().isEmpty());
+    }
+
+    // -- the resolver against a mock GitHub --------------------------------------------------------------------------
+
+    // owner/repo set, no pinned URL: what check() asks goes to the mock
+    void mockConfigure(HxUpdater &u, MockGitHub &gh) {
+        qputenv("HXUI_GITHUB_BASE", gh.base());
+        qunsetenv("GITHUB_TOKEN");
+        qunsetenv("GH_TOKEN");
+        u.setProperty("owner", QStringLiteral("o"));
+        u.setProperty("repo", QStringLiteral("App"));
+        u.setProperty("currentVersion", QStringLiteral("1.0.0"));
+        u.setProperty("assetPattern", QStringLiteral("App-{version}-{arch}.AppImage"));
+        u.setProperty("urlEnv", QString());
+        u.setAppImage(app_);
+    }
+    static QByteArray atomWith(const QByteArray &tag) {
+        return "<?xml version=\"1.0\"?><feed xmlns=\"http://www.w3.org/2005/Atom\"><entry>"
+               "<link rel=\"alternate\" href=\"https://github.com/o/App/releases/tag/" + tag + "\"/>"
+               "<title>" + tag + "</title><updated>2027-01-02T08:00:00Z</updated>"
+               "<content type=\"html\">&lt;h3&gt;修复&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;fix: x (#7)&lt;/li&gt;&lt;/ul&gt;</content>"
+               "</entry></feed>";
+    }
+
+    void resolvedFromTheFeedWithoutTheApi() {
+        MockGitHub gh;
+        gh.routes["/o/App/releases.atom"] = {200, {{"Content-Type", "application/atom+xml"}}, atomWith("v1.4.0")};
+        HxUpdater u;
+        mockConfigure(u, gh);
+        u.check();
+        QTRY_COMPARE(u.state(), QStringLiteral("available"));
+        QCOMPARE(u.latest(), QStringLiteral("1.4.0"));
+        QCOMPARE(gh.count("GET /api/"), 0);
+        QCOMPARE(gh.count("GET /o/App/releases.atom"), 1);
+    }
+
+    // the feed fails (GitHub hiccup): releases/latest redirects to the tag page, still no API
+    void resolvedFromTheLatestRedirect() {
+        MockGitHub gh;
+        gh.routes["/o/App/releases.atom"] = {502, {}, "bad gateway"};
+        gh.routes["/o/App/releases/latest"] = {302, {{"Location", gh.base() + "/o/App/releases/tag/v1.5.0"}}, {}};
+        gh.routes["/o/App/releases/tag/v1.5.0"] = {200, {}, "<html>"};
+        HxUpdater u;
+        mockConfigure(u, gh);
+        u.check();
+        QTRY_COMPARE(u.state(), QStringLiteral("available"));
+        QCOMPARE(u.latest(), QStringLiteral("1.5.0"));
+        QCOMPARE(gh.count("HEAD /o/App/releases/latest"), 1);
+        QCOMPARE(gh.count("GET /api/"), 0);
+    }
+
+    // a rate-limited API answer: the reset is kept for every app, the web path answers, and the next check does not
+    // ask the API again before the reset
+    void rateLimitIsRememberedUntilReset() {
+        MockGitHub gh;
+        const qint64 reset = QDateTime::currentSecsSinceEpoch() + 1200;
+        gh.routes["/api/repos/o/App/releases/latest"] = {
+            403, {{"X-RateLimit-Remaining", "0"}, {"X-RateLimit-Reset", QByteArray::number(reset)}}, "{\"message\":\"API rate limit exceeded\"}"};
+        gh.routes["/o/App/releases/latest"] = {302, {{"Location", gh.base() + "/o/App/releases/tag/v1.6.0"}}, {}};
+        gh.routes["/o/App/releases/tag/v1.6.0"] = {200, {}, "<html>"};
+        QFile::remove(hxui::update::apiGateFile());
+        HxUpdater u;
+        mockConfigure(u, gh);
+        u.setReleaseUrl(QUrl(QString::fromLatin1(gh.base() + "/api/repos/o/App/releases/latest")));
+        u.check();
+        QTRY_COMPARE(u.state(), QStringLiteral("available"));
+        QCOMPARE(u.latest(), QStringLiteral("1.6.0"));
+        QCOMPARE(gh.count("GET /api/"), 1);
+        QCOMPARE(hxui::update::apiBlockedUntil(QDateTime::currentSecsSinceEpoch()), reset);
+
+        HxUpdater again; // another app behind the same exit IP
+        mockConfigure(again, gh);
+        again.setReleaseUrl(u.releaseUrl());
+        again.check();
+        QTRY_COMPARE(again.state(), QStringLiteral("available"));
+        QCOMPARE(gh.count("GET /api/"), 1); // not asked again
+        QFile::remove(hxui::update::apiGateFile());
+    }
+
+    void rateLimitHeaders() {
+        using hxui::update::rateLimitedUntil;
+        QCOMPARE(rateLimitedUntil(403, {}, "0", "1000", 100), 1000);
+        QCOMPARE(rateLimitedUntil(429, "30", {}, {}, 100), 130);
+        QCOMPARE(rateLimitedUntil(403, {}, "42", "1000", 100), 0); // quota left: a refusal, not the limit
+        QCOMPARE(rateLimitedUntil(403, {}, {}, {}, 100), 160);
+        QCOMPARE(rateLimitedUntil(200, {}, "0", "1000", 100), 0);
+        QCOMPARE(hxui::update::webReleaseUrl(QUrl("http://127.0.0.1:9/api/repos/o/r/releases/latest")),
+                 QUrl("http://127.0.0.1:9/o/r/releases/latest"));
+    }
+
+    // nothing answers: 网络不通, and the API is not tried behind the same dead network
+    void noNetworkIsNotTheQuota() {
+        quint16 port = 0;
+        {
+            QTcpServer closed;
+            QVERIFY(closed.listen(QHostAddress::LocalHost));
+            port = closed.serverPort();
+        }
+        HxUpdater u;
+        MockGitHub unused;
+        mockConfigure(u, unused);
+        qputenv("HXUI_GITHUB_BASE", "http://127.0.0.1:" + QByteArray::number(port));
+        u.check();
+        QTRY_COMPARE(u.state(), QStringLiteral("error"));
+        QVERIFY2(u.message().contains(QStringLiteral("网络不通")), qPrintable(u.message()));
+        QVERIFY2(!u.message().contains(QStringLiteral("额度")), qPrintable(u.message()));
+        qunsetenv("HXUI_GITHUB_BASE");
     }
 };
 
