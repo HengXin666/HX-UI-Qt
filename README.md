@@ -221,7 +221,8 @@ Each file starts with a short usage comment. The gallery shows every component i
 `Icon { name: "settings"; size: 18; color: Theme.mutedForeground }` draws one of the bundled
 [Lucide](https://lucide.dev) icons (ISC) as a tinted stroke shape: no SVG plugin, sharp at every size.
 `Icons.names` lists them; add one by name in `tools/gen_icons.py` and rerun it on Lucide's `icon-nodes.json`
-(`npm pack lucide-static`).
+(`npm pack lucide-static`). On the software scene graph (offscreen, no GPU) icons are drawn by a `Canvas`
+instead of a `Shape`, because Qt's software renderer lets a Shape that is wholly outside a `clip` paint anyway.
 
 Icons that are not Lucide strokes (a program's own icon in a menu) come from `ThemeIcons.source(icon)`: a
 freedesktop icon theme name becomes `image://hxui-theme/<name>` (rendered with `QIcon` on the GUI thread, "" when

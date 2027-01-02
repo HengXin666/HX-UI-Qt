@@ -199,3 +199,7 @@ hxui_link(tst_downloadviews)
 # TimePicker (steps, keys, popup chips, picked once per change) and WeekdayPicker (order, minimum, keys)
 hxui_add_test(tst_pickers tst_pickers.cpp)
 hxui_link(tst_pickers)
+
+# Icon under the software scene graph: clipped by an ancestor's clip like every other item
+hxui_add_test(tst_icon tst_icon.cpp)
+hxui_link(tst_icon)

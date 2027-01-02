@@ -348,6 +348,18 @@ For hx-pxy's listener repin dialog (per-row pick plus select-all). One addition 
   creation order. (The hx-pxy symptom of 改钉预览 showing under 一键体检 came from its screenshot run leaving the preview
   open between the dark and light passes, not from this.)
 
+Fixed
+
+- `Icon` under the software scene graph (offscreen screenshots, `QT_QUICK_BACKEND=software`, machines without a GPU)
+  painted even when it lay wholly outside an ancestor's `clip` (hover buttons of rows scrolled out of a list showed
+  through). Cause, in Qt 6.8: a Shape draws through a `QSGRenderNode`; `QSGSoftwareRenderableNode::renderNode` does
+  not skip a render node whose dirty region the clip has emptied and passes that empty region as its clip, and the
+  Shape's software renderer treats an empty clip region as no clip. A node partly inside was clipped correctly. On
+  the software backend the icon is now drawn by a `Canvas` (an image node, clipped normally; repainted only when
+  name, size, colour or stroke change); GPU backends keep the Shape. `softwareFallback` says which is used.
+  Test: tst_icon (a software-backend window: nothing drawn below the clip, the inside icon and the visible half of a
+  straddling one drawn, recolour repaints).
+
 ## 0.16.0
 
 For HX-Erabu's 100 000-file folders (HX-Erabu #19). One addition; existing uses look and behave as before.
