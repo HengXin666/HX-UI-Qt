@@ -97,7 +97,7 @@ jobs:
             ninja-build patchelf file desktop-file-utils libsqlite3-dev libgl1-mesa-dev libegl1-mesa-dev \
             libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \
             libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libwayland-cursor0 libwayland-egl1 \
-            xvfb xauth libgl1-mesa-dri fonts-noto-cjk extra-cmake-modules libxkbcommon-dev
+            xvfb xauth libgl1-mesa-dri fonts-noto-cjk extra-cmake-modules libxkbcommon-dev libwayland-dev wayland-protocols
 
       - name: Qt 6.8
         uses: jurplel/install-qt-action@v4
