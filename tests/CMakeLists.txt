@@ -44,6 +44,9 @@ hxui_link(tst_datafx)
 target_include_directories(tst_datafx PRIVATE ${PROJECT_SOURCE_DIR}/src/cpp)
 
 # pure helpers: avatar initials, byte formatting, version / checksum / asset name logic, curve tangents
+# the gallery's input method environment: Wayland text-input first, the requested module as fallback, never xcb
+hxui_add_test(tst_imenv tst_imenv.cpp ${PROJECT_SOURCE_DIR}/gallery/imenv.cpp)
+target_include_directories(tst_imenv PRIVATE ${PROJECT_SOURCE_DIR}/gallery)
 hxui_add_test(tst_util tst_util.cpp)
 target_link_libraries(tst_util PRIVATE HxUi)
 

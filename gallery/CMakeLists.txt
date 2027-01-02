@@ -1,5 +1,5 @@
 # hxui-gallery: every HxUi component in dark and light; --screenshot-dir D --screenshot-all writes PNGs.
-qt_add_executable(hxui-gallery main.cpp shooter.h shooter.cpp switchbench.h)
+qt_add_executable(hxui-gallery main.cpp shooter.h shooter.cpp switchbench.h imenv.h imenv.cpp)
 set_target_properties(hxui-gallery PROPERTIES AUTOMOC ON)
 
 qt_add_qml_module(hxui-gallery
