@@ -2,7 +2,7 @@
 //   Dialog {
 //       id: dlg; title: "添加订阅"; text: "粘贴订阅地址"
 //       TextField { Layout.fillWidth: true }
-//       buttons: [ Button { text: "取消"; onClicked: dlg.close() }, Button { kind: "primary"; text: "添加" } ]
+//       buttons: [ Button { text: "取消"; onClicked: dlg.close() }, Button { variant: "default"; text: "添加" } ]
 //   }
 //   dlg.open()
 // Opens with a short scale + fade (none under reduced motion), above any dialog already open.
@@ -60,7 +60,8 @@ B.Popup {
         }
     }
     background: PopupSurface {
-        radius: Theme.radiusXl
+        radius: Theme.skinValue("dialogRadius", Theme.radiusXl) // material skins: HX-UI quiet.css:56, multica.css:34
+        color: Theme.skinValue("dialogFill", Theme.elevated)
         elevation: 2
     }
     contentItem: ColumnLayout {

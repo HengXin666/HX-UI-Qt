@@ -59,7 +59,7 @@ private slots:
                     Text { text: "Appearance"; color: Theme.textPrimary; font.pixelSize: Theme.fontTitle; font.weight: Font.DemiBold }
                     RowLayout {
                         spacing: 8
-                        Button { objectName: "primary"; kind: "primary"; text: "Install update"; implicitWidth: 180 }
+                        Button { objectName: "primary"; variant: "default"; text: "Install update"; implicitWidth: 180 }
                         Button { objectName: "secondary"; text: "Later" }
                         IconButton { iconName: "settings"; tip: "settings" }
                     }

@@ -65,7 +65,7 @@ ColumnLayout {
                 font.pixelSize: Theme.fontSmall
             }
             Button {
-                size: "sm"; kind: "ghost"; iconName: "rotate-ccw"; text: qsTr("重置")
+                size: "sm"; variant: "ghost"; iconName: "rotate-ccw"; text: qsTr("重置")
                 enabled: Theme.engine.modified
                 onClicked: { root.restyle(() => Theme.engine.reset()); root.error = ""; }
             }

@@ -48,13 +48,14 @@ Card {
         Text { text: "合计"; color: Theme.textSecondary; font.pixelSize: Theme.fontSmall }
         DecodeText { value: "¥ " + (demo.bars.reduce((a, b) => a + b, 0) * 1337).toLocaleString(Qt.locale("en_US"), "f", 2); font.pixelSize: Theme.fontLarge }
     }
-    RowLayout {
+    RowLayout { // both charts keep a legend row (legendSpace), so their plots share top and baseline
         spacing: Theme.space5
         Layout.fillWidth: true
         LineChart {
             id: line
             Layout.fillWidth: true
             Layout.preferredWidth: 3
+            Layout.alignment: Qt.AlignTop
             series: [{ name: "上行", values: demo.up }, { name: "下行", values: demo.down }]
             labels: Array.from({ length: 24 }, (_, i) => i + "时")
             unit: "%"; yMin: 0; yMax: 100; area: true; chartHeight: 150
@@ -63,6 +64,7 @@ Card {
             id: bar
             Layout.fillWidth: true
             Layout.preferredWidth: 2
+            Layout.alignment: Qt.AlignTop
             categories: demo.days
             series: [{ name: "请求", values: demo.bars }]
             chartHeight: 150

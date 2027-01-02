@@ -32,12 +32,12 @@ Page {
         spacing: Theme.space4
         Demo {
             name: "NoticeCard"
-            note: "info / success / warning / danger; 操作按钮, 关闭, 可放输入框 (密码卡片会拿键盘焦点)"
+            note: "info / success / warning / destructive; 操作按钮, 关闭, 可放输入框 (密码卡片会拿键盘焦点)"
             Layout.preferredWidth: 1
             Layout.fillHeight: true
             NoticeCard {
                 Layout.fillWidth: true
-                title: "高风险操作需要授权"; iconName: "shield"; tone: "danger"
+                title: "高风险操作需要授权"; iconName: "shield"; tone: "destructive"
                 text: "rm · 删除 /etc 下的文件\nrm -rf /etc/pacman.d/hooks"
                 actions: [{ id: "deny", label: "拒绝", style: "danger" }, { id: "open", label: "详情", style: "plain" }]
             }
@@ -59,7 +59,7 @@ Page {
                 Layout.fillWidth: true
                 spacing: Theme.space2
                 Button {
-                    text: "授权请求"; iconName: "shield"; kind: "primary"
+                    text: "授权请求"; iconName: "shield"; variant: "default"
                     onClicked: host.post({ key: "req" + (++page.posted), title: "需要授权", icon: "shield", tone: "warning",
                         text: "pacman -S base-devel", actions: [{ id: "deny", label: "拒绝", style: "danger" }, { id: "allow", label: "允许", style: "primary" }] })
                 }

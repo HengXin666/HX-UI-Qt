@@ -38,9 +38,9 @@ Page {
             spacing: Theme.space4
             SegmentedControl { size: "sm"; model: ["2 行", "4 行", "6 行"]; currentIndex: page.rows / 2 - 1
                                onActivated: i => page.rows = (i + 1) * 2 }
-            Button { id: paletteButton; size: "sm"; kind: "soft"; iconName: "command"; text: "命令面板 (从按钮展开)"
+            Button { id: paletteButton; size: "sm"; variant: "soft"; iconName: "command"; text: "命令面板 (从按钮展开)"
                      onClicked: page.popup("palette").open() }
-            Button { id: menuButton; size: "sm"; kind: "soft"; iconName: "ellipsis"; text: "逐层菜单"
+            Button { id: menuButton; size: "sm"; variant: "soft"; iconName: "ellipsis"; text: "逐层菜单"
                      onClicked: levels.visible ? levels.close() : levels.openAt(330, 0) }
         }
         Item {
@@ -180,7 +180,7 @@ Page {
                 filters: ["组件", "命令", "设置"]
                 suggestions: ["主题预设", { text: "分栏", icon: "columns-2" }, { text: "命令面板", icon: "command" }]
             }
-            Button { size: "sm"; kind: "soft"; iconName: "bell"; text: "来一条通知"
+            Button { size: "sm"; variant: "soft"; iconName: "bell"; text: "来一条通知"
                      onClicked: toasts.show(["已复制链接", "下载完成", "同步成功", "已保存"][Math.floor(Math.random() * 4)], "success", 8000) }
         }
         Item {
@@ -199,7 +199,7 @@ Page {
                 id: pill
                 iconName: "cpu"; text: "CPU"; value: page.cpu[page.cpu.length - 1] + "%"
                 panelWidth: 360; panelHeight: 220
-                panel: Component { LineChart { series: [{ name: "CPU", values: page.cpu }]; area: true; unit: "%" } }
+                panel: Component { LineChart { series: [{ name: "CPU", values: page.cpu }]; area: true; unit: "%"; legendSpace: false } }
             }
             Timer { // samples only while the panel is open: nothing redraws at rest
                 running: pill.expanded && !Theme.reducedMotion
@@ -213,7 +213,7 @@ Page {
         name: "Genie · 对话框神灯过渡"
         RowLayout {
             spacing: Theme.space4
-            Button { id: genieButton; text: "神灯打开"; iconName: "sparkles"; kind: "primary"; onClicked: page.popup("genie").open() }
+            Button { id: genieButton; text: "神灯打开"; iconName: "sparkles"; variant: "default"; onClicked: page.popup("genie").open() }
             Button { id: expandButton; text: "从按钮展开"; iconName: "expand"; onClicked: page.popup("expand").open() }
             Text { text: "Theme.popupMotion"; color: Theme.textSecondary; font.pixelSize: Theme.fontSmall }
             SegmentedControl { size: "sm"; model: page.motions; currentIndex: page.motions.indexOf(Theme.popupMotion)
@@ -232,13 +232,13 @@ Page {
         id: genieDialogC
         Dialog { id: genieDialog; motion: "genie"; origin: genieButton; title: "神灯对话框"; iconName: "sparkles"
                  text: "从按钮倒出来, 关闭时吸回按钮里 (软件渲染下退回缩放)."
-                 buttons: [ Button { text: "关闭"; kind: "primary"; onClicked: genieDialog.close() } ] }
+                 buttons: [ Button { text: "关闭"; variant: "default"; onClicked: genieDialog.close() } ] }
     }
     Component {
         id: expandDialogC
         Dialog { id: expandDialog; motion: "expand"; origin: expandButton; title: "从原点展开"; iconName: "expand"
                  text: "ExpandTransition: 从按钮的位置与圆角长成对话框, 关闭时收回去."
-                 buttons: [ Button { text: "关闭"; kind: "primary"; onClicked: expandDialog.close() } ] }
+                 buttons: [ Button { text: "关闭"; variant: "default"; onClicked: expandDialog.close() } ] }
     }
     Component {
         id: paletteC

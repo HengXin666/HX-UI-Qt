@@ -66,7 +66,7 @@ Page {
         actions: [
             ToggleSwitch { checked: page.simulate; onToggled: page.simulate = checked },
             Text { text: "模拟"; color: Theme.mutedForeground; font.pixelSize: Theme.fontCaption },
-            Button { size: "sm"; kind: "ghost"; iconName: "refresh-cw"; text: "重置"; onClicked: page.reset() }
+            Button { size: "sm"; variant: "ghost"; iconName: "refresh-cw"; text: "重置"; onClicked: page.reset() }
         ]
         Inset { tone: "grouped"; padding: Theme.space2; Layout.fillWidth: true
         TaskPanel {

@@ -6,7 +6,7 @@ set(HXUI_QML
     qml/Histogram.qml qml/ScatterChart.qml qml/Heatmap.qml qml/RadialGauge.qml qml/RadarChart.qml qml/BoxPlot.qml
     qml/ChatMessage.qml qml/DisclosureRow.qml qml/InlineRuns.qml qml/TreeGuideList.qml
     qml/Composer.qml qml/TerminalPanel.qml qml/StatusDots.qml qml/GroupLabel.qml qml/ServiceCard.qml qml/Avatar.qml qml/Badge.qml qml/Banner.qml qml/Button.qml
-    qml/Card.qml qml/ChartTooltip.qml qml/CodeEditor.qml qml/Collapsible.qml qml/ContextMenuArea.qml qml/ConfirmDialog.qml qml/DataTable.qml qml/DetailList.qml
+    qml/Card.qml qml/ShadowLayers.qml qml/ShellSheet.qml qml/ResizeEdges.qml qml/ChartTooltip.qml qml/CodeEditor.qml qml/Collapsible.qml qml/ContextMenuArea.qml qml/ConfirmDialog.qml qml/DataTable.qml qml/DetailList.qml
     qml/Dialog.qml qml/EmptyState.qml qml/FocusRing.qml qml/Icon.qml qml/IconButton.qml
     qml/KeyValueRow.qml qml/Menu.qml qml/MenuItem.qml qml/MenuSeparator.qml qml/Page.qml qml/PathBar.qml
     qml/PopupSurface.qml qml/ProgressBar.qml qml/ScrollBar.qml qml/SearchField.qml qml/SegmentBar.qml qml/SegmentedControl.qml
@@ -36,10 +36,15 @@ set(HXUI_QML
     qml/Genie.qml qml/MorphPill.qml qml/Keycaps.qml qml/CommandPaletteRow.qml qml/SearchPicker.qml qml/SearchPickerRow.qml
     qml/SegmentMap.qml qml/SegmentTable.qml qml/SegmentLegend.qml qml/SpeedGraph.qml qml/TransferRow.qml qml/FileTreeSelector.qml qml/DropZone.qml
     qml/TimePicker.qml qml/WeekdayPicker.qml
+    qml/Toolbar.qml qml/ToolbarButton.qml qml/ToolbarSeparator.qml qml/ToolbarSpacer.qml qml/PageHeader.qml qml/OptionSelect.qml qml/OptionSelectRow.qml
     generated/Theme.qml generated/Icons.qml
 )
+# FileIcon (VS Code file icon themes, HX-UI 2.28)
+list(APPEND HXUI_QML qml/FileIcon.qml)
 # data / audio effects (ChartEffects on every chart; the X list's audio pieces)
 list(APPEND HXUI_QML qml/ChartEffects.qml qml/HarmonicWaves.qml qml/ConcentricRings.qml qml/WaveformSeekBar.qml qml/DecodeText.qml)
+# HX-UI 2.32 metric and timeline
+list(APPEND HXUI_QML qml/Metric.qml qml/MetricGroup.qml qml/Timeline.qml)
 set_source_files_properties(generated/Theme.qml generated/Icons.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(generated/Theme.qml PROPERTIES QT_RESOURCE_ALIAS Theme.qml)
 set_source_files_properties(generated/Icons.qml PROPERTIES QT_RESOURCE_ALIAS Icons.qml)
@@ -66,6 +71,7 @@ qt_add_qml_module(HxUi
         cpp/fonts.h cpp/fonts.cpp
         cpp/roundedimage.h cpp/roundedimage.cpp
         cpp/themeicons.h cpp/themeicons.cpp
+        cpp/fileicons.h cpp/fileicons.cpp
         cpp/desktop/trayindicator.h cpp/desktop/trayindicator.cpp
         cpp/backdropblur.h cpp/backdropblur.cpp
         cpp/wallpaper.h cpp/wallpaper.cpp
@@ -101,6 +107,17 @@ qt_add_qml_module(HxUi
     IMPORTS QtQuick QtQuick.Controls.Basic QtQuick.Layouts QtQuick.Shapes QtQuick.Effects QtQuick.Window QtCore
     NO_PLUGIN_OPTIONAL
     OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/qml/HxUi
+)
+
+# FileIcon's default theme: Material Icon Theme (MIT, third_party/material-icon-theme, tools/gen_file_icons.py),
+# at qrc:/hxui/file-icons/material/{material-icons.json,icons/<id>.svg}
+file(GLOB _hxui_file_icons RELATIVE ${PROJECT_SOURCE_DIR}/third_party/material-icon-theme
+     ${PROJECT_SOURCE_DIR}/third_party/material-icon-theme/icons/*.svg)
+list(TRANSFORM _hxui_file_icons PREPEND ${PROJECT_SOURCE_DIR}/third_party/material-icon-theme/)
+qt_add_resources(HxUi "hxui_file_icons"
+    PREFIX "/hxui/file-icons/material"
+    BASE ${PROJECT_SOURCE_DIR}/third_party/material-icon-theme
+    FILES ${PROJECT_SOURCE_DIR}/third_party/material-icon-theme/material-icons.json ${_hxui_file_icons}
 )
 
 # effect shaders (ThemeTransition under RHI), at qrc:/qt/qml/HxUi/shaders/<name>.frag.qsb

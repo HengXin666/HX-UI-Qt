@@ -16,28 +16,28 @@ Page {
 
     Demo {
         name: "Button"
-        note: "primary / secondary / ghost / soft / outline / danger, 三种尺寸, 可带图标与加载态"
+        note: "default / secondary / ghost / soft / outline / destructive-secondary / destructive, 三种尺寸, 可带图标与加载态"
         Flow {
             Layout.fillWidth: true
             spacing: Theme.space2
-            Button { kind: "primary"; iconName: "download"; text: "下载并安装" }
-            Button { kind: "secondary"; iconName: "refresh-cw"; text: "检查更新" }
-            Button { kind: "ghost"; text: "稍后" }
-            Button { kind: "soft"; iconName: "link"; text: "复制链接" }
-            Button { kind: "outline"; iconName: "external-link"; text: "更新说明" }
-            Button { kind: "danger"; iconName: "trash"; text: "删除订阅" }
-            Button { kind: "destructive"; text: "永久删除" }
-            Button { kind: "primary"; loading: true; text: "正在连接" }
-            Button { kind: "secondary"; enabled: false; text: "已禁用" }
+            Button { variant: "default"; iconName: "download"; text: "下载并安装" }
+            Button { variant: "secondary"; iconName: "refresh-cw"; text: "检查更新" }
+            Button { variant: "ghost"; text: "稍后" }
+            Button { variant: "soft"; iconName: "link"; text: "复制链接" }
+            Button { variant: "outline"; iconName: "external-link"; text: "更新说明" }
+            Button { variant: "destructive-secondary"; iconName: "trash"; text: "删除订阅" }
+            Button { variant: "destructive"; text: "永久删除" }
+            Button { variant: "default"; loading: true; text: "正在连接" }
+            Button { variant: "secondary"; enabled: false; text: "已禁用" }
         }
         Flow {
             Layout.fillWidth: true
             spacing: Theme.space2
-            Button { kind: "secondary"; size: "sm"; text: "小号" }
-            Button { kind: "secondary"; size: "md"; text: "中号" }
-            Button { kind: "secondary"; size: "lg"; text: "大号" }
-            Button { kind: "secondary"; size: "sm"; iconName: "plus"; text: "添加" }
-            Button { kind: "secondary"; iconName: "settings"; tip: "只有图标的按钮" }
+            Button { variant: "secondary"; size: "sm"; text: "小号" }
+            Button { variant: "secondary"; size: "default"; text: "中号" }
+            Button { variant: "secondary"; size: "lg"; text: "大号" }
+            Button { variant: "secondary"; size: "sm"; iconName: "plus"; text: "添加" }
+            Button { variant: "secondary"; iconName: "settings"; tip: "只有图标的按钮" }
         }
     }
 
@@ -62,17 +62,17 @@ Page {
         spacing: Theme.space4
         Demo {
             name: "IconButton"
-            note: "工具栏与行内操作; filled 用于播放键, danger 用于关闭"
+            note: "工具栏与行内操作; variant default 用于播放键, destructive-ghost 用于关闭"
             Layout.preferredWidth: 1
             Layout.fillHeight: true
             Row {
                 spacing: 4
                 IconButton { iconName: "skip-back"; tip: "上一首" }
-                IconButton { iconName: "pause"; kind: "filled"; size: 40; iconSize: 18; tip: "暂停" }
+                IconButton { iconName: "pause"; variant: "default"; size: 40; iconSize: 18; tip: "暂停" }
                 IconButton { iconName: "skip-forward"; tip: "下一首" }
                 IconButton { iconName: "lock"; active: true; tip: "锁定 (打开)" }
                 IconButton { iconName: "ellipsis"; tip: "更多" }
-                IconButton { iconName: "x"; kind: "danger"; tip: "关闭" }
+                IconButton { iconName: "x"; variant: "destructive-ghost"; tip: "关闭" }
                 IconButton { iconName: "zap"; busy: true; tip: "测速中 (busy)" }
             }
         }
@@ -197,9 +197,9 @@ Page {
                 Badge { text: "v0.23"; tone: "brand" }
                 Badge { text: "在线"; tone: "success"; dot: true }
                 Badge { text: "即将过期"; tone: "warning" }
-                Badge { text: "失败"; tone: "danger"; iconName: "circle-x" }
+                Badge { text: "失败"; tone: "destructive"; iconName: "circle-x" }
                 Badge { text: "UDP"; tone: "info" }
-                Badge { text: "3"; tone: "danger"; solid: true }
+                Badge { text: "3"; tone: "destructive"; solid: true }
             }
             Flow {
                 Layout.fillWidth: true

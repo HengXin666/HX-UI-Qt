@@ -32,7 +32,8 @@ if(HXUI_UPDATE_CORE_ONLY)
     return()
 endif()
 
-# charts: HxChartScale ticks / format, HxStats against known values, every chart with empty / one / NaN data, hit-testing
+# charts: HxChartScale ticks / format, HxStats against known values, every chart with empty / one / NaN data, hit-testing,
+# a line + bar chart in one row sharing plot top / baseline (pixels), the Sparkline fill stopping at its baseline
 hxui_add_test(tst_charts tst_charts.cpp)
 hxui_link(tst_charts)
 target_include_directories(tst_charts PRIVATE ${PROJECT_SOURCE_DIR}/src/cpp)
@@ -55,11 +56,14 @@ hxui_add_test(tst_theme tst_theme.cpp)
 hxui_link(tst_theme)
 target_compile_definitions(tst_theme PRIVATE HXUI_TOKENS_JSON="${PROJECT_SOURCE_DIR}/tokens/hx-ui-tokens.json")
 
-# the committed generated files are what the token / icon generators produce
+# the committed generated files are what the token / icon generators produce, the token copy is the locked HX-UI
+# export (tokens/hx-ui.lock.json) and every tokens/platform-delta.json key still matches HX-UI
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_FOUND)
     add_test(NAME theme_generated_up_to_date
              COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/gen_theme.py --check)
+    # tools/hxui_tokens.py: tables from tokens + delta, drift reporting, spring token conversion
+    add_test(NAME tst_token_lock COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/tst_token_lock.py)
 endif()
 
 # HxThemeEngine: deterministic OKLab derivation, presets, hxui-theme-v1 import / export and validation, persistence
@@ -100,10 +104,17 @@ hxui_link(tst_translucency)
 # effects: Ripple (pointer origin, cover radius, keyboard centre, cleanup, reduced motion) and ThemeTransition
 # controls: LatencyPill quiet variant, ToggleSwitch knob placement on the first frame, CheckBox states and keys
 # SearchPicker: placement beside its anchor, debounced search, keys over 10 000 rows, load more, empty / loading
-foreach(_t tst_zoompanview tst_thumbnailgrid tst_explorerviews tst_seekbar tst_segmentbar tst_autohideoverlay tst_toaster tst_playerbar tst_lyricsview tst_taskpanel tst_controls tst_effects tst_searchpicker)
+# buttonapi: HX-UI variant / size names, the deprecated kind alias and the Badge / Banner / NoticeCard tone words
+# toolbar: Toolbar's one Tab stop and arrows, PageHeader narrow mode, OptionSelect values, groups, keys, placement
+foreach(_t tst_zoompanview tst_thumbnailgrid tst_explorerviews tst_seekbar tst_segmentbar tst_autohideoverlay tst_toaster tst_playerbar tst_lyricsview tst_taskpanel tst_controls tst_effects tst_searchpicker tst_toolbar
+        tst_buttonapi)
     hxui_add_test(${_t} ${_t}.cpp)
     hxui_link(${_t})
 endforeach()
+
+# Metric / MetricGroup / Timeline (HX-UI 2.32): sparkPath and trendTone as HX-UI, columns, rails, live ring
+hxui_add_test(tst_metric tst_metric.cpp)
+hxui_link(tst_metric)
 
 # NoticeHost: placement math (screens, scales, panels on every edge, removal, stacking), the ledger (handoff states,
 # once-only resolution, keyboard, expiry), and the host + NoticeWindow on a two-screen offscreen desktop
@@ -129,6 +140,10 @@ endforeach()
 # Menu entries with theme icons, image files and urls (ThemeIcons), Lucide fallback; the menu's new Lucide names
 hxui_add_test(tst_menuicons tst_menuicons.cpp)
 hxui_link(tst_menuicons)
+
+# FileIcon: VS Code file icon theme resolution (HX-UI file-icon-theme.ts), the bundled Material Icon Theme, a theme on disk
+hxui_add_test(tst_fileicons tst_fileicons.cpp)
+hxui_link(tst_fileicons)
 
 # CommandPalette: HxFuzzy scoring and grouped ranking, filtering as you type, keyboard run / move / close
 hxui_add_test(tst_commandpalette tst_commandpalette.cpp)

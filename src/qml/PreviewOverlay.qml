@@ -118,7 +118,7 @@ B.Popup {
                 Button {
                     visible: root.showOpen
                     size: "sm"
-                    kind: "secondary"
+                    variant: "secondary"
                     iconName: "external-link"
                     text: root.openText
                     focusPolicy: Qt.TabFocus

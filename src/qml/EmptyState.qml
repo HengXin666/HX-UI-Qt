@@ -43,7 +43,7 @@ ColumnLayout {
         Layout.alignment: Qt.AlignHCenter
         Layout.topMargin: Theme.space2
         visible: root.actionText.length > 0
-        kind: "primary"
+        variant: "default"
         text: root.actionText
         iconName: root.actionIcon
         onClicked: root.action()

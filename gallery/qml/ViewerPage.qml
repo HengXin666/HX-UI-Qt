@@ -72,9 +72,9 @@ Page {
             }
             IconButton { iconName: "zoom-out"; tip: "缩小 (-)"; onClicked: zoomer.zoomOut() }
             IconButton { iconName: "zoom-in"; tip: "放大 (+)"; onClicked: zoomer.zoomIn() }
-            Button { size: "sm"; kind: "ghost"; text: "100%"; onClicked: zoomer.actualSize() }
-            Button { size: "sm"; kind: "ghost"; text: "适应"; onClicked: zoomer.fit() }
-            Button { size: "sm"; kind: "ghost"; text: "换图"; onClicked: zoomer.small = !zoomer.small }
+            Button { size: "sm"; variant: "ghost"; text: "100%"; onClicked: zoomer.actualSize() }
+            Button { size: "sm"; variant: "ghost"; text: "适应"; onClicked: zoomer.fit() }
+            Button { size: "sm"; variant: "ghost"; text: "换图"; onClicked: zoomer.small = !zoomer.small }
             ToggleSwitch { checked: zoomer.animateContentChange; onToggled: zoomer.animateContentChange = checked }
             Text { text: "换图动画"; color: Theme.mutedForeground; font.pixelSize: Theme.fontCaption }
         }
@@ -118,7 +118,7 @@ Page {
             spacing: Theme.space2
             Button {
                 size: "sm"
-                kind: checkGrid.checkMode ? "primary" : "secondary"
+                variant: checkGrid.checkMode ? "default" : "secondary"
                 iconName: "check"
                 text: checkGrid.checkMode ? "完成" : "选择"
                 onClicked: checkGrid.checkMode = !checkGrid.checkMode

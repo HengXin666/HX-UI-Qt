@@ -91,11 +91,11 @@ Page {
                     RowLayout {
                         Layout.fillWidth: true
                         Layout.topMargin: Theme.space3
-                        TitleBarButton { kind: "ghost"; iconName: "settings"; tip: "设置" }
+                        TitleBarButton { variant: "ghost"; iconName: "settings"; tip: "设置" }
                         Item { Layout.fillWidth: true }
                         SidebarSwitcher { model: ["vetta", "hx-proxy", "studio"] ; onActivated: i => currentIndex = i }
                         Item { Layout.fillWidth: true }
-                        TitleBarButton { kind: "ghost"; iconName: "filter"; tip: "筛选" }
+                        TitleBarButton { variant: "ghost"; iconName: "filter"; tip: "筛选" }
                     }
                 }
                 Inset {

@@ -74,5 +74,17 @@ var extras = [
     { on: "controls", extra: "timePicker", file: "time-picker", wait: 300 },
     // HX-UI 2.33 tokens: the seed skin with its default seeds and with a near-grey accent (chart palette)
     { on: "tokens", extra: "seed0", file: "tokens-seed" },
-    { on: "tokens", extra: "seed1", file: "tokens-seed-grey" }
+    { on: "tokens", extra: "seed1", file: "tokens-seed-grey" },
+    // HX-UI 2.33 material skins on the 皮肤 page
+    { on: "skins", extra: "skin:quiet", file: "skins-quiet" },
+    { on: "skins", extra: "skin:multica", file: "skins-multica" },
+    // HX-UI 2.31 window material: AppWindow's inset sheet (flat, relief, solid; quiet on relief)
+    { on: "skins", extra: "skin:default/flat", file: "shell-material-flat" },
+    { on: "skins", extra: "skin:default/relief", file: "shell-material-relief" },
+    { on: "skins", extra: "skin:default/solid", file: "shell-material-solid" },
+    { on: "skins", extra: "skin:quiet/relief", file: "shell-material-quiet" },
+    // OptionSelect open: groups with their labels and separator, the disabled option, the check on "" (全部邮件)
+    { on: "toolbar", extra: "optionSelectOpen", file: "toolbar-option-select", wait: 400 },
+    // Metric plain / sm, then scrolled to the Timeline with icon nodes, the time in a left column, compact
+    { on: "metric-timeline", extra: "metricAlt", file: "metric-timeline-alt", wait: 300 }
 ];

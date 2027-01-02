@@ -1,6 +1,8 @@
 // Charts: HxChartScale tick / domain / format maths, HxStats against known values (numpy / R results), every chart
 // component instantiated with empty, one-point and NaN data without a QML warning, and hit-testing that maps a
-// position to the right point / bar / slice / cell.
+// position to the right point / bar / slice / cell; a LineChart (two series, legend) beside a single-series BarChart
+// (no legend) in one RowLayout share the plot's top and baseline in pixels, and a Sparkline's area fill stops at its
+// baseline instead of staining the padding under it.
 #include "chartscale.h"
 #include "stats.h"
 
@@ -237,6 +239,65 @@ private slots:
         QMetaObject::invokeMethod(heat, "cellAt", Q_RETURN_ARG(QVariant, r), Q_ARG(QVariant, 11.0), Q_ARG(QVariant, 1.0));
         QCOMPARE(r.toMap()["row"].toInt(), -1); // in the gap
         delete heat;
+        QVERIFY2(g_warnings.isEmpty(), qPrintable(g_warnings.join(QLatin1Char('\n'))));
+    }
+    // the red rows in column x of img between y0 and y1: {first, last}, or {-1, -1}
+    static QPair<int, int> redSpan(const QImage &img, int x, int y0, int y1) {
+        int first = -1, last = -1;
+        for (int y = y0; y < y1; ++y) {
+            const QColor c = img.pixelColor(x, y);
+            if (c.red() > 150 && c.green() < 90 && c.blue() < 90) {
+                if (first < 0)
+                    first = y;
+                last = y;
+            }
+        }
+        return {first, last};
+    }
+    void plotsAlignInRow() {
+        g_warnings.clear();
+        // line: one series pinned at the top of its scale, one on the floor; bar: one bar filling its scale. Both red
+        // on black, so the red in each chart's middle column runs from its plot top to its plot baseline.
+        QQuickItem *row = make("import QtQuick.Layouts\nRectangle { width: 620; height: 300; color: 'black'\n"
+            "  property alias line: line; property alias bar: bar\n"
+            "  RowLayout { x: 10; y: 10; width: 600; spacing: 20\n"
+            "    LineChart { id: line; Layout.fillWidth: true; Layout.preferredWidth: 1; yMin: 0; yMax: 100; chartHeight: 150\n"
+            "      series: [{ name: 'top', values: [100, 100, 100, 100], color: 'red' },"
+            "               { name: 'floor', values: [0, 0, 0, 0], color: 'red' }] }\n"
+            "    BarChart { id: bar; Layout.fillWidth: true; Layout.preferredWidth: 1; chartHeight: 150; categories: ['a']\n"
+            "      series: [{ name: 'n', values: [10], color: 'red' }] } } }");
+        QVERIFY(row);
+        auto *line = row->property("line").value<QQuickItem *>();
+        auto *bar = row->property("bar").value<QQuickItem *>();
+        QVERIFY(line && bar);
+        QTRY_VERIFY(line->width() > 200 && bar->width() > 200);
+        QTest::qWait(100); // the enter animation (reduced motion: at once) and a frame
+        const QImage img = window->grabWindow();
+        const qreal dpr = img.devicePixelRatio();
+        const auto mid = [&](QQuickItem *it) { return int(it->mapToScene(QPointF(it->width() / 2, 0)).x() * dpr); };
+        const QPair<int, int> l = redSpan(img, mid(line), 0, int(300 * dpr)), b = redSpan(img, mid(bar), 0, int(300 * dpr));
+        QVERIFY2(l.first >= 0 && b.first >= 0, "no chart drawn");
+        const QByteArray why = QByteArray("line plot y ") + QByteArray::number(l.first) + ".." + QByteArray::number(l.second)
+            + ", bar plot y " + QByteArray::number(b.first) + ".." + QByteArray::number(b.second);
+        // the line's 1.5 px stroke straddles the edge by a pixel; a missing legend row moves the bar by ~13 px
+        QVERIFY2(std::abs(l.first - b.first) <= int(std::ceil(dpr)) + 1, why.constData());
+        QVERIFY2(std::abs(l.second - b.second) <= int(std::ceil(dpr)) + 1, why.constData());
+        delete row;
+
+        // a flat Sparkline at its top with an opaque fill: the rows under its baseline (the bottom pad) stay black
+        QQuickItem *spark = make("Rectangle { width: 120; height: 60; color: 'black'\n"
+            "  Sparkline { x: 10; y: 10; width: 100; height: 40; values: [10, 10, 10]; minValue: 0; maxValue: 10\n"
+            "    exactScale: true; fillOpacity: 1; color: 'red'; lineWidth: 2 } }");
+        QVERIFY(spark);
+        QTest::qWait(50);
+        const QImage s = window->grabWindow();
+        const qreal sd = s.devicePixelRatio();
+        // pad = lineWidth + 1 = 3: the baseline is at y 10 + 40 - 3 = 47; 48 .. 49 is padding
+        for (int y = int(48 * sd); y < int(50 * sd); ++y)
+            for (int x = int(20 * sd); x < int(100 * sd); x += 7)
+                QVERIFY2(s.pixelColor(x, y).red() < 8, qPrintable(QStringLiteral("fill under the baseline at %1,%2").arg(x).arg(y)));
+        QVERIFY(s.pixelColor(int(60 * sd), int(40 * sd)).red() > 20); // the fill itself is there
+        delete spark;
         QVERIFY2(g_warnings.isEmpty(), qPrintable(g_warnings.join(QLatin1Char('\n'))));
     }
 };
