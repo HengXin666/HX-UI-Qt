@@ -6,7 +6,10 @@
 //                            Runs under Xvfb or QT_QPA_PLATFORM=offscreen; motion is reduced so each shot is
 //                            the final state. HXUI_SHOT_FILTER=word,word shoots only matching files.
 //   --qml FILE               load FILE instead of the gallery (component experiments)
+//   --bench-switch N         time N rounds of page switches on the real window, print frame times, quit
+//                            (switchbench.h); --bench-grab DIR also saves the frames of one switch
 #include "shooter.h"
+#include "switchbench.h"
 
 #include <HxUi/HxUi.h>
 #include <desktop/trayindicator.h>
@@ -37,7 +40,9 @@ int main(int argc, char *argv[]) {
     const QCommandLineOption allOpt(QStringLiteral("screenshot-all"), QStringLiteral("shoot every page and quit"));
     const QCommandLineOption qmlOpt(QStringLiteral("qml"), QStringLiteral("load this QML file instead (debugging)"),
                                     QStringLiteral("file"));
-    cli.addOptions({themeOpt, pageOpt, dirOpt, allOpt, qmlOpt});
+    const QCommandLineOption benchOpt(QStringLiteral("bench-switch"), QStringLiteral("time page switches"), QStringLiteral("rounds"));
+    const QCommandLineOption grabOpt(QStringLiteral("bench-grab"), QStringLiteral("save one switch's frames"), QStringLiteral("dir"));
+    cli.addOptions({themeOpt, pageOpt, dirOpt, allOpt, qmlOpt, benchOpt, grabOpt});
     cli.process(app);
 
     const bool shooting = cli.isSet(allOpt) && cli.isSet(dirOpt);
@@ -88,6 +93,10 @@ int main(int argc, char *argv[]) {
     for (int i = 0; i < devPages.size(); ++i) {
         const int n = devPages.at(i).trimmed().toInt();
         QTimer::singleShot((i + 1) * (stepMs > 0 ? stepMs : 1500), window, [window, n] { window->setProperty("page", n); });
+    }
+    if (cli.isSet(benchOpt)) {
+        window->setTitle(QStringLiteral("HX-UI Gallery (page switch bench)"));
+        new SwitchBench(window, cli.value(benchOpt).toInt(), cli.value(grabOpt));
     }
     return app.exec();
 }
