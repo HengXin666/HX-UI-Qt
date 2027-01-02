@@ -30,6 +30,8 @@ set(HXUI_QML
     qml/ColorPicker.qml qml/ColorField.qml qml/ThemePresetCard.qml qml/ThemePreview.qml qml/ThemeShare.qml qml/ThemeEditor.qml
     qml/Ripple.qml qml/ThemeTransition.qml qml/Glass.qml qml/ContentPlane.qml qml/VibrancyPlane.qml qml/LiquidSurface.qml qml/LiquidGlass.qml
     qml/SpectrumBars.qml qml/CircularSpectrum.qml qml/Oscilloscope.qml qml/BeatPulse.qml
+    qml/SpringBehavior.qml qml/GlassLens.qml qml/PrismEdge.qml qml/MergeGroup.qml qml/Distortion.qml qml/Reactive.qml
+    qml/WaterSurface.qml qml/ButtonGroup.qml qml/HoldButton.qml
     generated/Theme.qml generated/Icons.qml
 )
 set_source_files_properties(generated/Theme.qml generated/Icons.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
@@ -66,6 +68,7 @@ qt_add_qml_module(HxUi
         cpp/chartscale.h cpp/chartscale.cpp
         cpp/stats.h cpp/stats.cpp
         cpp/spring.h cpp/spring.cpp
+        cpp/waterfield.h cpp/waterfield.cpp
         cpp/effects.h cpp/effects.cpp
         cpp/smoothscroll.h cpp/smoothscroll.cpp cpp/autoscroll.h cpp/autoscroll.cpp
         cpp/fuzzy.h cpp/fuzzy.cpp
@@ -94,7 +97,8 @@ qt_add_qml_module(HxUi
 # effect shaders (ThemeTransition under RHI), at qrc:/qt/qml/HxUi/shaders/<name>.frag.qsb
 qt_add_shaders(HxUi "hxui_shaders"
     PREFIX "/qt/qml/HxUi"
-    FILES shaders/reveal.frag shaders/liquidglass.frag
+    FILES shaders/reveal.frag shaders/liquidglass.frag shaders/lens.frag shaders/prism.frag shaders/merge.frag
+          shaders/warp.frag shaders/water.frag
 )
 
 target_compile_definitions(HxUi PRIVATE HXUI_VERSION="${PROJECT_VERSION}")
