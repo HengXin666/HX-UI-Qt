@@ -12,10 +12,6 @@ All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
   outset it by is no longer tinted under the 0 axis.
 - `TopologyLink`'s flowing dots run only while the link is visible and reduced motion is off (they ran on a page
   PageHost had cached and hidden when the link was used outside TopologyGraph); under reduced motion no dots.
-- Gallery: the screenshots wear the library default, HX (Codex's theme); Open Vetta's look is the `vetta` shot extra
-  (replica-vetta, controls-vetta, overview-vetta, charts-vetta), which replaces replica-codex / controls-codex.
-  compare_codex.py takes the replica page shot, compare_ref.py replica-vetta. The live gallery no longer switches an
-  untouched theme to Vetta.
 
 ## 0.28.0
 

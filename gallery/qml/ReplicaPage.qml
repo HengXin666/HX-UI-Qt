@@ -1,7 +1,7 @@
 // ReplicaPage (Vetta 复刻): a 1:1 replica of Open Vetta's chat window content, composed from library parts only:
 // ChatMessage + DisclosureRow + InlineRuns + TreeGuideList for the answer, Composer, TerminalPanel, and on the
 // right ReplicaPorts (WorkbenchTabs + ServiceCard list). Positions are Open Vetta's, measured from the reference
-// (tools/compare_ref.py checks them on the replica-vetta shot); the sidebar and title bar come from the gallery window.
+// (tools/compare_ref.py checks them); the sidebar and title bar come from the gallery window.
 //   Component { id: replica; ReplicaPage {} }
 import QtQuick
 import HxUi

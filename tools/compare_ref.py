@@ -2,8 +2,6 @@
 """Measure a gallery shot against the Open Vetta reference and print ref vs ours with pass / fail.
 
 Usage: tools/compare_ref.py REF.png OURS.png [--composite OUT.png] [--sidebar-only]
-  OURS: a shot in the Vetta preset, e.g. dark-NN-replica-vetta.png (the page shots wear HX, the library default;
-  the Vetta extras are replica-vetta, controls-vetta, overview-vetta (--sidebar-only) and charts-vetta).
 Renders nothing. Both images are located by their window frame (the first column / row where the window's dark
 plane starts), then matching points are sampled relative to that frame: sidebar and content backgrounds, the
 sidebar/content divider, the selected row's fill, primary and muted text peaks, the nav row pitch (icon bands) and
