@@ -5,6 +5,7 @@
 // (window and stats) and DropZone (what it accepts, Space asks for a picker).
 #include <HxUi/HxUi.h>
 
+#include <QAbstractItemModel>
 #include <QQmlComponent>
 #include <QQmlEngine>
 #include <QQuickItem>
@@ -302,6 +303,19 @@ private slots:
         QVERIFY(summary->property("text").toString().startsWith(QStringLiteral("已选 3 / 3 个文件")));
         QMetaObject::invokeMethod(child(tree, "noneButton"), "clicked");
         QCOMPARE(tree->property("selectedCount").toInt(), 0);
+
+        // largest first: the open folder stays open, the rows reorder in place
+        QAbstractItemModel *m = qobject_cast<QAbstractItemModel *>(model);
+        QVERIFY(m);
+        const QModelIndex show = m->index(0, 0);
+        QCOMPARE(m->index(0, 0, show).data().toString(), QStringLiteral("e1.mkv"));
+        tree->setProperty("sortBySize", true);
+        QCOMPARE(model->property("sortOrder").toInt(), 1);
+        QCOMPARE(m->index(0, 0, m->index(0, 0)).data().toString(), QStringLiteral("e2.mkv"));
+        QCOMPARE(view->property("rows").toInt(), 4);
+        tree->setProperty("sortBySize", false);
+        QCOMPARE(m->index(0, 0, m->index(0, 0)).data().toString(), QStringLiteral("e1.mkv"));
+        QCOMPARE(view->property("rows").toInt(), 4);
     }
 };
 

@@ -1,6 +1,8 @@
 // FileTreeModel: a checkable tree of files built from a flat list of paths with sizes (a torrent's or an archive's
-// file list), for FileTreeSelector. Folders come from the paths ("a/b/c.mkv", '/' or '\\'), are listed before files
-// and keep the input order otherwise. A file is checked or not; a folder's check state is derived from the files
+// file list), for FileTreeSelector. Folders come from the paths ("a/b/c.mkv", '/' or '\\'). sortOrder FoldersFirst
+// (default) lists folders before files and keeps the input order otherwise; LargestFirst lists each level by size,
+// largest first, folders by the total under them and mixed with files (ties keep the input order). Changing it
+// re-sorts in place (layoutChanged: persistent indexes, so a view's expanded folders and current row, survive). A file is checked or not; a folder's check state is derived from the files
 // under it (unchecked, partially checked, checked), and checking a folder checks every file under it.
 //   FileTreeModel { files: [{ path: "Show/S01E01.mkv", size: 1.4e9 }, "Show/notes.txt"] }   // all checked
 // Roles: display (name), size (bytes; a folder's is the sum under it), checkState (Qt.Unchecked /
@@ -25,9 +27,12 @@ class FileTreeModel : public QAbstractItemModel {
     Q_PROPERTY(double selectedSize READ selectedSize NOTIFY selectionChanged)
     // checked file indices (into `files`), ascending; writable so a host can restore a saved choice
     Q_PROPERTY(QList<int> checkedFiles READ checkedFiles WRITE setCheckedFiles NOTIFY selectionChanged)
+    Q_PROPERTY(SortOrder sortOrder READ sortOrder WRITE setSortOrder NOTIFY sortOrderChanged)
 public:
     enum Role { SizeRole = Qt::UserRole + 1, CheckRole, FolderRole, PathRole, FileIndexRole, FileCountRole };
     Q_ENUM(Role)
+    enum SortOrder { FoldersFirst, LargestFirst };
+    Q_ENUM(SortOrder)
 
     explicit FileTreeModel(QObject *parent = nullptr);
 
@@ -48,6 +53,8 @@ public:
     double selectedSize() const;
     QList<int> checkedFiles() const;
     void setCheckedFiles(const QList<int> &files);
+    SortOrder sortOrder() const { return sortOrder_; }
+    void setSortOrder(SortOrder order);
 
     Q_INVOKABLE Qt::CheckState checkState(const QModelIndex &index) const;
     // checks or unchecks the file, or every file under the folder
@@ -62,6 +69,7 @@ public:
 signals:
     void filesChanged();
     void selectionChanged();
+    void sortOrderChanged();
 
 private:
     struct Node {
@@ -77,12 +85,14 @@ private:
     int nodeOf(const QModelIndex &index) const { return index.isValid() ? int(index.internalId()) : 0; }
     QModelIndex indexOfNode(int node) const;
     void recount();
+    void arrange(); // orders every node's children by sortOrder_ and renumbers their rows
     void apply(const std::function<bool(int file, bool checked)> &rule);
 
     QVariantList filesIn_;
     QList<Node> nodes_;     // 0 is the invisible root
     QList<int> fileNodes_;  // file index -> node
     QList<bool> fileChecked_;
+    SortOrder sortOrder_ = FoldersFirst;
 };
 
 } // namespace hxui

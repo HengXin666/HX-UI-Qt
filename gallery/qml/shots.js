@@ -26,6 +26,7 @@ var extras = [
     { on: "update", extra: "compare", file: "update-compare", wait: 400 },
     { on: "shell", extra: "workbench", file: "shell-workbench" },
     { on: "shell", extra: "palette", file: "shell-palette", wait: 300 },
+    { on: "new-download", extra: "sizeSort", file: "new-download-largest-first", wait: 300 },
     { on: "controls", extra: "timePicker", file: "time-picker", wait: 300 },
     { on: "appearance", extra: "preset", file: "appearance-graphite" },
     { on: "appearance", extra: "compact", file: "appearance-compact" },
