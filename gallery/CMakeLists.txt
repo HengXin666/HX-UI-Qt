@@ -33,6 +33,7 @@ qt_add_qml_module(hxui-gallery
         qml/LayoutPage.qml
         qml/ShellPage.qml
         qml/AppearancePage.qml
+        qml/EffectsPage.qml
         qml/GalleryInspector.qml
         qml/GallerySidebar.qml
         qml/ReplicaPage.qml

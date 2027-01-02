@@ -4,6 +4,28 @@ All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
 ## Unreleased (modern-ui, phase 1)
 
+Effect primitives (shader / glass / motion), opt-in, on under the liquid material; HX / Frosted / Vetta stay flat:
+
+- Theme spring tokens `springSnappy / springSmooth / springBouncy / springGentle` ({ settle, ratio, spring, damping },
+  settle 0 under reduced motion; tools/gen_theme.py SPRINGS). `SpringValue` gains `dampingRatio` (underdamped,
+  overshoot + ring inside the settle envelope), `preset` and `snap()`. `SpringBehavior` (a Behavior on a Theme spring).
+- Theme switches `liquidFx` (material liquid), `rippleStyle` (ink | distort), `lensFx`, `prismFx`, `mergeFx`.
+- `GlassLens` (shaders/lens.frag: magnify + rim refraction + RGB split of any source rect): SegmentedControl thumb,
+  TabBar `lens: true`, Slider knob, Sidebar's selection (springs from row to row, refracting the rows).
+- `PrismEdge` (shaders/prism.frag: chromatic liquid-metal rim): SegmentedControl, ButtonGroup's current button.
+- `MergeGroup` (shaders/merge.frag: SDF smooth union of up to six capsules): SegmentedControl's liquid thumb (fast
+  lead + slow trailing drop), ToggleSwitch's liquid knob, ButtonGroup. New `ButtonGroup` (pressed widens and squares,
+  neighbours give room, total width kept).
+- `Distortion` (shaders/warp.frag, a layer effect only while active): press waves and a bulge. Ripple `mode`
+  "distort" (Theme.rippleStyle): a light wave on press, a stronger one on release the longer it was held (or the
+  pointer pressure).
+- `WaterSurface` on `HxWaterField` (CPU ping-pong height field, drop() / wake() / beat; stops when calm; GPU:
+  shaders/water.frag refracts a backdrop, software: sheen): Card and LiquidSurface `water: true`, `beat`.
+- `Reactive` (level -> spring -> scale, glow, bulge): Button / IconButton `level`.
+- Menu `liquid` (LiquidGlass surface, springs out of its trigger, `origin`); MenuPopup springs under liquidFx;
+  Slider's elastic track (bent under the held knob, springs back); `HoldButton` (hold to confirm, rising liquid).
+- Gallery page 特效; tests/tst_fx.cpp.
+
 Codex alignment and the thread icon:
 
 - Icon `message-circle-lines` (Lucide message-circle + two text lines, tools/gen_icons.py COMPOSED) replaces the square

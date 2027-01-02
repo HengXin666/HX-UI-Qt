@@ -165,3 +165,9 @@ hxui_link(tst_autoscroll)
 # ContextMenuArea (right click selects and opens at the pointer, Menu key, text field menu) and cursor shapes
 hxui_add_test(tst_contextmenu tst_contextmenu.cpp)
 hxui_link(tst_contextmenu)
+
+# effect primitives (GlassLens, PrismEdge, MergeGroup, Distortion, Reactive, WaterSurface, springs) and the controls
+# wired to them: flat under HX / Frosted, on under Liquid Glass; spring math; water field; no QML warnings
+hxui_add_test(tst_fx tst_fx.cpp)
+hxui_link(tst_fx)
+target_include_directories(tst_fx PRIVATE ${PROJECT_SOURCE_DIR}/src/cpp)

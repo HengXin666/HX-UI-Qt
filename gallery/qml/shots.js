@@ -55,5 +55,9 @@ var extras = [
     { on: "shell", extra: "liquidPalette", file: "shell-palette-liquid", wait: 300 },
     { on: "feedback", extra: "liquidToasts", file: "toasts-liquid", wait: 700 },
     // the HX preset (Codex's default theme) on the toolbar page and the controls: tools/compare_codex.py measures them
-    { on: "replica", extra: "codex", file: "replica-codex" }, { on: "controls", extra: "codex", file: "controls-codex" }
+    { on: "replica", extra: "codex", file: "replica-codex" }, { on: "controls", extra: "codex", file: "controls-codex" },
+    // 特效: effects off (Codex-flat), a held button group / half-full hold button / water drops, and under Liquid Glass
+    { on: "effects", extra: "fxFlat", file: "effects-flat" }, { on: "effects", extra: "fxHold", file: "effects-held" },
+    { on: "effects", extra: "fxLiquid", file: "effects-liquid" },
+    { on: "effects", extra: "scroll1", file: "effects-2" }, { on: "effects", extra: "scroll2", file: "effects-3" }
 ];
