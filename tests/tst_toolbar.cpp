@@ -27,6 +27,14 @@ class TestToolbar : public QObject {
         return {};
     }
     void key(int k) { QTest::keyClick(win, Qt::Key(k)); }
+    // QTest::keyClicks takes a QWidget; this types into the window, one press and release per character
+    void type(const QString &s) {
+        for (const QChar c : s) {
+            const bool latin = c.unicode() < 128 && c.isLetter();
+            const Qt::Key k = latin ? Qt::Key(Qt::Key_A + (c.toUpper().unicode() - 'A')) : Qt::Key_unknown;
+            QTest::sendKeyEvent(QTest::Click, win, k, QString(c), Qt::NoModifier);
+        }
+    }
     void tabTo(const char *name) {
         item(name)->forceActiveFocus(Qt::TabFocusReason);
         QTRY_COMPARE(focused(), QString::fromLatin1(name));
@@ -138,7 +146,7 @@ private slots:
     // the arrows inside the search field move its cursor; the toolbar does not take them
     void searchKeepsArrows() {
         tabTo("search");
-        QTest::keyClicks(win, QStringLiteral("abc"));
+        type(QStringLiteral("abc"));
         key(Qt::Key_Left);
         QCOMPARE(focused(), QStringLiteral("search"));
         QCOMPARE(item("search")->property("cursorPosition").toInt(), 2);
@@ -231,7 +239,7 @@ private slots:
         QCOMPARE(s->property("highlighted").toInt(), 9);
         key(Qt::Key_Home);
         QCOMPARE(s->property("highlighted").toInt(), 0);
-        QTest::keyClicks(win, QStringLiteral("s")); // textValue "si"
+        type(QStringLiteral("s")); // textValue "si"
         QCOMPARE(s->property("highlighted").toInt(), 9);
         key(Qt::Key_Return);
         QTRY_VERIFY(!s->property("opened").toBool());
@@ -243,7 +251,7 @@ private slots:
         QTRY_VERIFY(!s->property("opened").toBool());
         QCOMPARE(s->property("value").toInt(), 4);
         QTest::qWait(1100); // the type-ahead buffer empties
-        QTest::keyClicks(win, QStringLiteral("全")); // on the closed trigger: picks
+        type(QStringLiteral("全")); // on the closed trigger: picks
         QTRY_COMPARE(s->property("value").toString(), QString(""));
         QVERIFY(!s->property("opened").toBool());
     }
