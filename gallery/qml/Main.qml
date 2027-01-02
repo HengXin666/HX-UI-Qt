@@ -252,6 +252,7 @@ AppWindow {
         else if (shot.extra === "preview") it.openPreview();
         else if (shot.extra === "rename") it.openRename();
         else if (shot.extra === "openWith") it.openWith();
+        else if (shot.extra === "timePicker") it.openTime();
         else if (shot.extra === "pink") Theme.brandOverride = "#ff88ff"; // a host brand, e.g. Studio's pink
         else if (shot.extra === "workbench") workbenchOpen = true;
         else if (shot.extra === "palette") jump.open();

@@ -204,7 +204,7 @@ python3 tools/gen_theme.py
 | Downloads | `TransferRow`, `SegmentMap` (+ `SegmentCells`, C++), `SegmentTable`, `SegmentLegend`, `SpeedGraph`, `FileTreeSelector` (+ `FileTreeModel`, C++), `DropZone` |
 | Topology | `TopologyGraph` (+ `TopologyLayout`, C++), `TopologyNode`, `TopologyLink` |
 | Actions | `Button`, `IconButton`, `ToggleSwitch`, `CheckBox`, `SegmentedControl`, `TabBar`, `Tag` |
-| Input | `TextField`, `SearchField`, `PathBar`, `CodeEditor` |
+| Input | `TextField`, `SearchField`, `PathBar`, `CodeEditor`, `TimePicker`, `WeekdayPicker` |
 | Display | `Icon`, `BrandIcon` (+ `HxBrands`, C++), `LatencyPill`, `Badge`, `Avatar`, `Tooltip`, `ProgressBar`, `Spinner`, `EmptyState`, `Banner`, `StatusLine` |
 | Overlays | `Toaster`, `Dialog`, `ConfirmDialog`, `Menu`, `MenuItem`, `MenuSeparator`, `SearchPicker` (anchored search list: server-side search, sections, load more) |
 | Panels | `CommandPalette` (+ `HxFuzzy`, C++), `Inspector`, `SettingsPage`, `SettingsSection`, `SettingsGroup`, `ThemeEditor`, `ThemePreview`, `ThemePresetCard`, `ThemeShare`, `ColorField`, `ColorPicker` |
