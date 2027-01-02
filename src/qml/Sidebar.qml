@@ -5,7 +5,7 @@
 // compositor (AppWindow backdropBlur) or by sampling the wallpaper; `floating: true` makes it an inset rounded
 // glass pane with a rim and a soft shadow over the opaque content plane (macOS 26), else a full-height column.
 //   Sidebar {
-//       appName: "HX Proxy"; appVersion: "v0.4.0"; appIcon: "qrc:/icon.png"
+//       appName: "HX Proxy"; appVersion: "v0.4.0"; appIcon: "qrc:/icon.png"   // appIconRound: false keeps a square icon
 //       SidebarSection { text: "进行中"; count: 1 }
 //       SidebarItem { text: "节点"; iconName: "globe"; selected: page === 0; onClicked: page = 0 }
 //       SidebarItem { text: "会话"; subtitle: "hx-proxy"; subtitleIcon: "folder"; status: "success" }
@@ -32,6 +32,7 @@ Rectangle {
     property string appName: Qt.application.displayName || Qt.application.name
     property string appVersion: Qt.application.version ? "v" + Qt.application.version : ""
     property url appIcon: ""
+    property bool appIconRound: true // false: the icon is already a rounded square (no circle crop)
     property int expandedWidth: Theme.sidebarWidth
     property bool collapsed: false
     property bool managed: false // set by AppWindow: the window moves the sidebar, no own slide
@@ -185,6 +186,7 @@ Rectangle {
                 Avatar {
                     visible: root.showAppName
                     size: 22
+                    round: root.appIconRound
                     source: root.appIcon
                     name: root.appName
                     Ripple { id: markRip; anchors.fill: parent; anchors.margins: -3; radius: Theme.radiusMd }

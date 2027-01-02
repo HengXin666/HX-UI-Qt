@@ -73,3 +73,52 @@ var yaml = [
     "  - GEOIP,CN,DIRECT",
     "  - MATCH,自动选择"
 ].join("\n");
+
+// ---- downloads ----
+var MB = 1048576, GB = 1073741824;
+
+// n byte segments of a multi-connection download over total bytes: some done, live ones part way, one failed
+function segments(total, states, fractions) {
+    var n = states.length, out = [];
+    for (var i = 0; i < n; ++i) {
+        var b = Math.floor(total * i / n), e = Math.floor(total * (i + 1) / n);
+        out.push({ begin: b, end: e, done: Math.floor((e - b) * fractions[i]), state: states[i] });
+    }
+    return out;
+}
+
+// pieces of a torrent as 0..255: have in clumps (rarest-first leaves gaps), a few partial pieces at the edges
+function pieces(seed, n, have) {
+    var r = rng(seed), out = [], on = false;
+    for (var i = 0; i < n; ++i) {
+        if (r() < 0.08) on = r() < have;
+        out.push(on ? 255 : (r() < 0.04 ? Math.floor(r() * 254) : 0));
+    }
+    return out;
+}
+
+// bytes per second, one sample a second: a speed that ramps up, wobbles and dips once
+function speedSeries(seed, n, base, spread, dipAt) {
+    var r = rng(seed), out = [], v = base * 0.2;
+    for (var i = 0; i < n; ++i) {
+        var target = i < 6 ? base * (0.2 + i * 0.14) : base;
+        if (dipAt >= 0 && i >= dipAt && i < dipAt + 4) target = base * 0.35;
+        v += (target - v) * 0.5 + (r() - 0.5) * spread;
+        out.push(Math.max(0, v));
+    }
+    return out;
+}
+
+function torrentFiles() {
+    var show = "[Nekomoe kissaten] Sousou no Frieren [1080p]";
+    var out = [];
+    for (var e = 1; e <= 6; ++e)
+        out.push({ path: show + "/Season 1/Frieren - " + (e < 10 ? "0" : "") + e + " [1080p][HEVC].mkv", size: Math.round((1.28 + 0.07 * (e % 3)) * GB) });
+    out.push({ path: show + "/Season 1/Subs/Frieren - 01.ass", size: 48213 });
+    out.push({ path: show + "/Season 1/Subs/Frieren - 02.ass", size: 51877 });
+    out.push({ path: show + "/Extras/NCOP.mkv", size: 214 * MB });
+    out.push({ path: show + "/Extras/NCED.mkv", size: 198 * MB });
+    out.push({ path: show + "/Extras/Scans/cover.png", size: 6.4 * MB });
+    out.push({ path: show + "/README.txt", size: 2140 });
+    return out;
+}

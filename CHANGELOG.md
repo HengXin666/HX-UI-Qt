@@ -20,6 +20,17 @@ All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
   file palette on first open (CI AppImage, offscreen, 8 switches each,
   median worst frame: 图标 19.1 -> 12.5 ms, 应用外壳 21.9 -> 19.9, 命令面板 27.6 -> 24.9, 自动更新 33.7 -> 16.6).
 
+Download components on the modern UI (for HX-IDM's move onto it; ported from feat/download-components, #39, which
+was never released on top of 0.16.0):
+
+- `SegmentMap` (segments / pieces onto cells, `HxSegmentCells`), `SpeedGraph` (on AreaChart, so it carries
+  ChartEffects), `TransferRow`, `FileTreeSelector` (tri-state over `HxFileTreeModel`, smooth scroll from TreeList),
+  `DropZone`; `HxUtil.formatSpeed / formatEta / etaSeconds / fileKind`; icons file-archive, file-play, file-code,
+  file-image, magnet, disc, file-down, arrow-down-to-line.
+- `Sidebar.appIconRound` (default true): false shows an app icon that is already a rounded square without the circle
+  crop (HX-IDM reached into the header Avatar for this).
+- Gallery: 下载 and 新建下载 pages. Tests: tst_downloadmodels, tst_downloadviews, tst_util's new helpers.
+
 Effect primitives (shader / glass / motion), opt-in, on under the liquid material; HX / Frosted / Vetta stay flat:
 
 - Theme spring tokens `springSnappy / springSmooth / springBouncy / springGentle` ({ settle, ratio, spring, damping },
