@@ -66,7 +66,13 @@ Page {
                 onActivated: i => page.notesTab = i
             }
             ReleaseNotesView { visible: page.notesTab === 0; notes: demoNotes; limit: 3 }
-            ReleaseCompareView { visible: page.notesTab === 1; notes: demoNotes }
+            // made when its tab is first chosen
+            Loader {
+                Layout.fillWidth: true
+                active: page.notesTab === 1
+                visible: active
+                sourceComponent: ReleaseCompareView { notes: demoNotes }
+            }
         }
     }
     Staged {

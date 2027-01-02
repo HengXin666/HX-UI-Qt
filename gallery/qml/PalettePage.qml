@@ -12,8 +12,14 @@ Page {
     subtitle: "Ctrl+K 在任何页面打开. 输入即模糊过滤, 上下选择, 回车执行, Esc 关闭."
 
     function note(text) { log = [{ text: text, at: new Date().toLocaleTimeString(Qt.locale(), "HH:mm:ss") }].concat(log).slice(0, 6); }
-    function openFiles() { files.open(); }
-    function closeAll() { files.close(); }
+    // the file palette is made on first open: a page switch here builds only the rows below
+    property CommandPalette files: null
+    function openFiles() {
+        if (!files)
+            files = filesPalette.createObject(page);
+        files.open();
+    }
+    function closeAll() { if (files) files.close(); }
 
     Section {
         title: "打开"
@@ -32,7 +38,7 @@ Page {
             divider: true
             title: "另一个模型"
             text: "同一个组件, 换成文件列表: 分组, 副标题, 快捷键提示"
-            Button { size: "sm"; iconName: "folder-tree"; text: "跳转到文件"; onClicked: files.open() }
+            Button { size: "sm"; iconName: "folder-tree"; text: "跳转到文件"; onClicked: page.openFiles() }
         }
     }
 
@@ -55,19 +61,21 @@ Page {
         function onTriggered(item) { page.note(item.title); }
     }
 
-    CommandPalette {
-        id: files
-        placeholderText: "跳转到文件…"
-        onTriggered: item => page.note("打开 " + item.title)
-        model: [
-            { group: "最近", title: "Main.qml", subtitle: "gallery/qml", icon: "code", shortcut: "Ctrl+1" },
-            { group: "最近", title: "CommandPalette.qml", subtitle: "src/qml", icon: "code", shortcut: "Ctrl+2" },
-            { group: "最近", title: "themeengine.cpp", subtitle: "src/cpp/theme", icon: "code" },
-            { group: "文档", title: "README.md", subtitle: "仓库根目录", icon: "file-text" },
-            { group: "文档", title: "AGENTS.md", subtitle: "组件规则", icon: "file-text" },
-            { group: "文档", title: "DESIGN.md", subtitle: "改版设计规格", icon: "file-text", keywords: "设计 spec" },
-            { group: "资源", title: "photo-1.jpg", subtitle: "gallery/assets", icon: "image" },
-            { group: "资源", title: "hx-ui-tokens.json", subtitle: "tokens", icon: "hash", enabled: false }
-        ]
+    Component {
+        id: filesPalette
+        CommandPalette {
+            placeholderText: "跳转到文件…"
+            onTriggered: item => page.note("打开 " + item.title)
+            model: [
+                { group: "最近", title: "Main.qml", subtitle: "gallery/qml", icon: "code", shortcut: "Ctrl+1" },
+                { group: "最近", title: "CommandPalette.qml", subtitle: "src/qml", icon: "code", shortcut: "Ctrl+2" },
+                { group: "最近", title: "themeengine.cpp", subtitle: "src/cpp/theme", icon: "code" },
+                { group: "文档", title: "README.md", subtitle: "仓库根目录", icon: "file-text" },
+                { group: "文档", title: "AGENTS.md", subtitle: "组件规则", icon: "file-text" },
+                { group: "文档", title: "DESIGN.md", subtitle: "改版设计规格", icon: "file-text", keywords: "设计 spec" },
+                { group: "资源", title: "photo-1.jpg", subtitle: "gallery/assets", icon: "image" },
+                { group: "资源", title: "hx-ui-tokens.json", subtitle: "tokens", icon: "hash", enabled: false }
+            ]
+        }
     }
 }
