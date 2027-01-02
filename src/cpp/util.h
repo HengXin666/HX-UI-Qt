@@ -3,6 +3,7 @@
 #pragma once
 
 #include <QColor>
+#include <QFont>
 #include <QList>
 #include <QObject>
 #include <QString>
@@ -45,6 +46,9 @@ public:
     Q_INVOKABLE static QStringList fontSamples();
     Q_INVOKABLE static int missingGlyphs(const QString &text);
     Q_INVOKABLE static QString fontReport();
+    // Cap height of a font in logical px, unrounded (QFontMetricsF::capHeight): Icon centres on half of it. QML's
+    // FontMetrics has none, and its tightBoundingRect("H") is rounded out to whole pixels (up to 1.2 px too tall)
+    Q_INVOKABLE static qreal capHeight(const QFont &font);
     // Runs the engine's pending asynchronous incubation for up to msecs now (PageHost calls it once a frame while a
     // page loads: the window's own controller gives incubation ~1/3 of a frame, which at 144-240 Hz takes a big page
     // hundreds of ms). No-op without an incubation controller.

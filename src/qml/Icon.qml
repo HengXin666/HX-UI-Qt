@@ -19,9 +19,9 @@ Item {
     property Item alignText: null
     // the font of the text this icon sits beside (topFor / capCentre read its cap height)
     property font textFont: alignText ? alignText.font : Qt.application.font
-    // distance from that text's baseline up to its visual centre: half the ink height of "H" (FontMetrics has no
-    // capHeight in QML); reading fm.height makes it follow font changes
-    readonly property real capCentre: fm.height > 0 ? fm.tightBoundingRect("H").height / 2 : 0
+    // distance from that text's baseline up to its visual centre: half its cap height, unrounded (HxUtil.capHeight;
+    // FontMetrics' tightBoundingRect("H") is rounded out to whole pixels and put icons up to 0.6 px high)
+    readonly property real capCentre: HxUtil.capHeight(textFont) / 2
     // drawn size snapped to whole device pixels (crisp strokes at 1.25 / 1.6 / 1.7), centred in `size`
     readonly property real drawSize: Math.max(1, Math.round(size * Theme.pixelRatio)) / Theme.pixelRatio
     // top (parent coordinates) that puts the icon's centre on the visual centre of text whose baseline is at baselineY
@@ -30,7 +30,6 @@ Item {
     // (a text in another parent: shift: topFor(baselineYInMyParent) - y)
     property real shift: alignText === null || alignText.parent !== parent ? 0
         : topFor(alignText.y + alignText.baselineOffset) - y
-    FontMetrics { id: fm; font: root.textFont }
 
     implicitWidth: size
     implicitHeight: size

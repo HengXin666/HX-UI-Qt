@@ -5,6 +5,7 @@
 
 #include <QClipboard>
 #include <QFontDatabase>
+#include <QFontMetricsF>
 #include <QGuiApplication>
 #include <QQmlEngine>
 #include <QQmlIncubationController>
@@ -160,6 +161,7 @@ QString HxUtil::monoFamily() {
 QString HxUtil::sansFamily() { return firstInstalled(tokens::kSansStack, std::size(tokens::kSansStack)); }
 QStringList HxUtil::sansFamilies() { return fonts::sansFamilies(); }
 QStringList HxUtil::fontSamples() { return fonts::sampleTexts(); }
+qreal HxUtil::capHeight(const QFont &font) { return QFontMetricsF(font).capHeight(); }
 int HxUtil::missingGlyphs(const QString &text) { return fonts::coverage(text, QGuiApplication::font()).missing; }
 QString HxUtil::fontReport() { return fonts::report(); }
 QStringList HxUtil::monoFamilies() { return fonts::monoFamilies(); }

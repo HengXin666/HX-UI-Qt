@@ -4,6 +4,9 @@ All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
 ## Unreleased (modern-ui, phase 1)
 
+- `Icon` beside text centres on half the font's unrounded cap height (`HxUtil.capHeight`) instead of FontMetrics'
+  pixel-rounded `tightBoundingRect("H")`, which put icons up to 0.6 px high at 1.6 / 1.7 with Noto Sans / Noto
+  Sans CJK SC (tst_iconalign on CI: worst -0.61 px).
 - `PageHost`: keyed pages with a Codex-like switch (crossfade + 12 px rise, direction from `order`, render-thread
   animators, Theme.durBase / easeOut, reduced motion instant). New pages incubate asynchronously, `incubateBudget` ms a
   frame (`HxUtil.incubateFor`), and get two frames at opacity 0 before motion starts; the last `cacheSize` pages stay
