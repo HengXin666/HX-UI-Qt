@@ -64,9 +64,15 @@ B.Menu {
         safe.track(p);
     }
     readonly property SafeTriangle safe: SafeTriangle {}
-    readonly property HoverHandler tracker: HoverHandler {
-        parent: menu.contentItem
-        onPointChanged: if (hovered) menu.trackPointer(point.scenePosition)
+    // every pointer move over the popup (rows included: hover reaches a parent's handlers) feeds the triangle. The
+    // handler lives in an unplaced Item and moves onto the popup item: declared straight on the Menu it would have the
+    // Menu (a QObject, not an Item) as its parent, which QQuickPointerHandler::setParentItem casts to an Item (a
+    // segfault on Qt 6.12); an Item placed in contentItem would be taken in as a menu entry.
+    readonly property Item tracker: Item {
+        HoverHandler {
+            parent: menu.contentItem ? menu.contentItem.parent : null
+            onPointChanged: if (hovered) menu.trackPointer(point.scenePosition)
+        }
     }
     onClosed: safe.reset()
     background: PopupSurface {
