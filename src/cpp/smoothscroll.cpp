@@ -18,6 +18,7 @@ HxSmoothScroll::HxSmoothScroll(QObject *parent) : QObject(parent), view_(qobject
         return;
     }
     view_->installEventFilter(this);
+    clock_.start();
     connect(view_, SIGNAL(contentYChanged()), this, SLOT(yMoved()));
     connect(view_, SIGNAL(contentXChanged()), this, SLOT(xMoved()));
     connect(view_, SIGNAL(draggingChanged()), this, SLOT(stop()));
@@ -128,6 +129,19 @@ bool HxSmoothScroll::handleWheel(QWheelEvent *e) {
     const bool touchpad = !pd.isNull() && !(e->phase() == Qt::NoScrollPhase && wholeNotches);
     qreal dx = touchpad ? pd.x() : ad.x() / 120.0 * notchPixels();
     qreal dy = touchpad ? pd.y() : ad.y() / 120.0 * notchPixels();
+    if (!touchpad && acceleration_ && !ad.isNull()) {
+        const qreal notches = std::abs((ad.y() != 0 ? ad.y() : ad.x()) / 120.0);
+        const int dir = (ad.y() != 0 ? ad.y() : ad.x()) > 0 ? 1 : -1;
+        const qint64 now = clock_.elapsed();
+        if (lastNotchMs_ < 0 || now - lastNotchMs_ > kStreakMs || dir != lastDir_)
+            streak_ = 0;
+        const qreal boost = boostFor(streak_);
+        streak_ += notches;
+        lastNotchMs_ = now;
+        lastDir_ = dir;
+        dx *= boost;
+        dy *= boost;
+    }
     if ((e->modifiers() & Qt::ShiftModifier) && dx == 0)
         std::swap(dx, dy);
     const bool canX = maxPos(x_) > minPos(x_) + 0.5;

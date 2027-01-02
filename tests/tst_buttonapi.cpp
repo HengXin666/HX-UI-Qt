@@ -62,16 +62,16 @@ private slots:
 
     void oldWordsMapAndWarnOnce() {
         const char *warnings[] = {
-            R"(Button: kind "primary" is deprecated since 0.29, use variant: "default")",
-            R"(Button: kind "danger" is deprecated since 0.29, use variant: "destructive-secondary")",
-            R"(IconButton: kind "filled" is deprecated since 0.29, use variant: "default")",
-            R"(IconButton: kind "danger" is deprecated since 0.29, use variant: "destructive-ghost")",
-            R"(TitleBarButton: kind "filled" is deprecated since 0.29, use variant: "secondary")",
-            R"(HoldButton: kind "danger" is deprecated since 0.29, use variant: "destructive")",
-            R"(Badge: tone "neutral" is deprecated since 0.29, use tone: "muted")",
-            R"(Badge: tone "danger" is deprecated since 0.29, use tone: "destructive")",
-            R"(Banner: tone "error" is deprecated since 0.29, use tone: "destructive")",
-            R"(NoticeCard: tone "danger" is deprecated since 0.29, use tone: "destructive")",
+            R"(Button: kind "primary" is deprecated since 0.31, use variant: "default")",
+            R"(Button: kind "danger" is deprecated since 0.31, use variant: "destructive-secondary")",
+            R"(IconButton: kind "filled" is deprecated since 0.31, use variant: "default")",
+            R"(IconButton: kind "danger" is deprecated since 0.31, use variant: "destructive-ghost")",
+            R"(TitleBarButton: kind "filled" is deprecated since 0.31, use variant: "secondary")",
+            R"(HoldButton: kind "danger" is deprecated since 0.31, use variant: "destructive")",
+            R"(Badge: tone "neutral" is deprecated since 0.31, use tone: "muted")",
+            R"(Badge: tone "danger" is deprecated since 0.31, use tone: "destructive")",
+            R"(Banner: tone "error" is deprecated since 0.31, use tone: "destructive")",
+            R"(NoticeCard: tone "danger" is deprecated since 0.31, use tone: "destructive")",
         };
         for (const char *w : warnings)
             QTest::ignoreMessage(QtWarningMsg, QRegularExpression(QRegularExpression::escape(QString::fromUtf8(w)) + "$"));

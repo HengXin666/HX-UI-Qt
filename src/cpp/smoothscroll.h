@@ -5,6 +5,8 @@
 // - a mouse wheel notch (angleDelta 120) moves wheelScrollLines × lineHeight px (3 × 40 = 120 px by default),
 //   eased on a critically damped spring that settles in `duration` ms; notches arriving mid-move retarget it and
 //   keep its speed, so fast spinning accumulates without stutter. Never past the bounds, no overshoot.
+// - `acceleration` (default on): notches that follow each other within kStreakMs in one direction move farther,
+//   each up to kMaxBoost × a notch, so a fast spin crosses a long list; a slow notch is always one notch.
 // - a touchpad (pixelDelta, or a scroll phase) moves the content 1:1 at once; the system supplies the momentum.
 // - Shift+wheel scrolls sideways; a view that only scrolls sideways takes the vertical wheel sideways too.
 //   Ctrl+wheel is left alone (zoom), as is a view with interactive: false unless `wheelOnly` is set (a view
@@ -16,9 +18,11 @@
 #pragma once
 
 #include <QAbstractAnimation>
+#include <QElapsedTimer>
 #include <QObject>
 #include <QPointer>
 #include <QtQml/qqmlregistration.h>
+#include <algorithm>
 
 class QQuickItem;
 class QWheelEvent;
@@ -37,6 +41,7 @@ class HxSmoothScroll : public QObject {
     Q_PROPERTY(qreal lineHeight READ lineHeight WRITE setLineHeight NOTIFY lineHeightChanged)
     Q_PROPERTY(bool wheelOnly READ wheelOnly WRITE setWheelOnly NOTIFY wheelOnlyChanged)
     Q_PROPERTY(bool tuneFlick READ tuneFlick WRITE setTuneFlick NOTIFY tuneFlickChanged)
+    Q_PROPERTY(bool acceleration READ acceleration WRITE setAcceleration NOTIFY accelerationChanged)
     Q_PROPERTY(bool animating READ animating NOTIFY animatingChanged)
     Q_PROPERTY(bool autoScrolling READ autoScrolling)
 public:
@@ -45,6 +50,12 @@ public:
     static constexpr qreal kMaxFlickVelocity = 7000;
     static constexpr qreal kDefaultLineHeight = 40;
     static constexpr int kDefaultDuration = 200;
+    // wheel acceleration: a notch within kStreakMs of the last one (same direction) adds kBoostStep per notch of
+    // the streak before it, capped at kMaxBoost
+    static constexpr int kStreakMs = 90;
+    static constexpr qreal kBoostStep = 0.5;
+    static constexpr qreal kMaxBoost = 4;
+    static qreal boostFor(qreal streakNotches) { return std::min(kMaxBoost, 1 + kBoostStep * streakNotches); }
 
     explicit HxSmoothScroll(QObject *parent = nullptr);
     static HxSmoothScroll *qmlAttachedProperties(QObject *object) { return new HxSmoothScroll(object); }
@@ -59,6 +70,8 @@ public:
     void setWheelOnly(bool w) { if (w != wheelOnly_) { wheelOnly_ = w; emit wheelOnlyChanged(); } }
     bool tuneFlick() const { return tuneFlick_; }
     void setTuneFlick(bool t);
+    bool acceleration() const { return acceleration_; }
+    void setAcceleration(bool a) { if (a != acceleration_) { acceleration_ = a; streak_ = 0; emit accelerationChanged(); } }
     bool animating() const { return ticker_.state() == QAbstractAnimation::Running; }
     bool autoScrolling() const;
 
@@ -71,6 +84,7 @@ signals:
     void lineHeightChanged();
     void wheelOnlyChanged();
     void tuneFlickChanged();
+    void accelerationChanged();
     void animatingChanged();
 
 protected:
@@ -125,6 +139,11 @@ private:
     bool enabled_ = true;
     bool tuneFlick_ = true;
     bool wheelOnly_ = false;
+    bool acceleration_ = true;
+    QElapsedTimer clock_;
+    qint64 lastNotchMs_ = -1;
+    int lastDir_ = 0;
+    qreal streak_ = 0; // notches in the current fast run, before this one
     bool writing_ = false;
     int duration_ = kDefaultDuration;
     qreal lineHeight_ = kDefaultLineHeight;

@@ -1,5 +1,5 @@
 // Banner: inline message across a page or card. tone (HX-UI words): info | success | warning | destructive
-// ("error" warns once and still works until 0.30).
+// ("error" warns once and still works until 0.32).
 // A quiet neutral fill (no tinted box, no border); only the small leading icon carries the tone.
 //   Banner { tone: "warning"; title: "订阅即将过期"; text: "还剩 3 天"; actionText: "续费"; dismissible: true }
 // Dismissing collapses it with a fade (instant under reduced motion) and emits dismissed().
@@ -31,7 +31,7 @@ Rectangle {
             if (warned || root.resolvedTone === root.tone)
                 return;
             warned = true;
-            console.warn(`Banner: tone "${root.tone}" is deprecated since 0.29, use tone: "${root.resolvedTone}"`);
+            console.warn(`Banner: tone "${root.tone}" is deprecated since 0.31, use tone: "${root.resolvedTone}"`);
         }
     }
     onToneChanged: legacy.check()

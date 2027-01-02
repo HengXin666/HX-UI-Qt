@@ -7,7 +7,7 @@
 //         the same as "default"
 //   loading swaps the icon for a spinner (gate clicks yourself)
 //   Button { variant: "default"; iconName: "download"; text: "下载并安装"; onClicked: ... }
-// Deprecated (0.29, removed in 0.30, warns once): `kind` (primary -> default, danger -> destructive-secondary, the
+// Deprecated (0.31, removed in 0.32, warns once): `kind` (primary -> default, danger -> destructive-secondary, the
 // other words unchanged). resolvedVariant is the word in effect.
 // Keyboard: Tab focus, Space / Enter activate, focus ring on visual focus. Pressing scales it to 0.97.
 // level (0-1, default -1 = off): the button swells and glows with it (Reactive: spring-smoothed scale, a glow in
@@ -20,7 +20,7 @@ import QtQuick.Layouts
 B.AbstractButton {
     id: root
     property string variant: "secondary"
-    property string kind: "" // deprecated alias of variant (0.29), removed in 0.30
+    property string kind: "" // deprecated alias of variant (0.31), removed in 0.32
     property string size: "default"
     property string iconName: ""
     property string tip: ""
@@ -37,7 +37,7 @@ B.AbstractButton {
             if (warned || root.kind === "")
                 return;
             warned = true;
-            console.warn(`Button: kind "${root.kind}" is deprecated since 0.29, `
+            console.warn(`Button: kind "${root.kind}" is deprecated since 0.31, `
                          + `use variant: "${root.resolvedVariant}"`);
         }
     }
