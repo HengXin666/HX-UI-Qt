@@ -102,12 +102,13 @@ Item {
                 font.pixelSize: Theme.fontSmall
             }
         }
+        Ripple { anchors.fill: parent; radius: Theme.radiusLg; control: boxMouse; active: root.placeholder }
         MouseArea {
             id: boxMouse
             anchors.fill: parent
             enabled: root.placeholder
             hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
+            cursorShape: Theme.clickCursor
             onClicked: { root.forceActiveFocus(Qt.MouseFocusReason); root.browseRequested(); }
         }
         FocusRing { shown: root.activeFocus && root.placeholder; radius: Theme.radiusLg + 3 }
