@@ -109,7 +109,7 @@ Item {
             }
             IconButton {
                 iconName: root.playing ? "pause" : "play"
-                kind: "filled"
+                variant: "default"
                 size: 36
                 iconSize: 17
                 tip: root.playing ? "暂停" : "播放"
@@ -148,7 +148,7 @@ Item {
             }
             Button {
                 id: speedButton
-                kind: "ghost"
+                variant: "ghost"
                 size: "sm"
                 text: root.speedText(root.speed)
                 tip: "播放速度"

@@ -1,8 +1,9 @@
 // TitleBarButton: a round icon button for window chrome: the title bar's actions and a sidebar's footer row. Plain
-// icons as Codex's toolbar (kind "ghost", the default: no fill until hovered); "filled" is a grey circle.
+// icons as Codex's toolbar (variant "ghost", the default: no fill until hovered); "secondary" is a grey circle.
 //   titleActions: [ TitleBarButton { iconName: "pin"; tip: "固定"; onClicked: ... } ]
-//   footerBar: [ TitleBarButton { iconName: "settings"; kind: "ghost"; tip: "设置" } ]
-// kind: "ghost" (default) | "filled" (Theme.muted circle). active: a toggle that is on (selected fill, primary ink).
+//   footerBar: [ TitleBarButton { iconName: "settings"; tip: "设置" } ]
+// variant (HX-UI names): "ghost" (default) | "secondary" (Theme.muted circle). kind: deprecated alias (0.29, removed
+// in 0.30, warns once; "filled" -> "secondary"). active: a toggle that is on (selected fill, primary ink).
 // badge: a small count on the top-right ("" = none). Keyboard: Tab focus, Space activates, focus ring.
 import QtQuick
 import QtQuick.Controls.Basic as B
@@ -10,7 +11,22 @@ import QtQuick.Controls.Basic as B
 B.AbstractButton {
     id: root
     property string iconName
-    property string kind: "ghost"
+    property string variant: "ghost"
+    property string kind: "" // deprecated alias of variant (0.29), removed in 0.30
+    readonly property string resolvedVariant: kind === "" ? variant : kind === "filled" ? "secondary" : kind
+    QtObject {
+        id: legacy
+        property bool warned: false
+        function check() {
+            if (warned || root.kind === "")
+                return;
+            warned = true;
+            console.warn(`TitleBarButton: kind "${root.kind}" is deprecated since 0.29, `
+                         + `use variant: "${root.resolvedVariant}"`);
+        }
+    }
+    onKindChanged: legacy.check()
+    Component.onCompleted: legacy.check()
     property int size: Theme.controlHeightLg + Theme.space1
     property int iconSize: 17
     property bool active: false
@@ -30,11 +46,11 @@ B.AbstractButton {
     background: Rectangle {
         radius: width / 2
         color: root.active ? Theme.selected
-             : root.kind === "filled" ? Theme.muted
+             : root.resolvedVariant === "secondary" ? Theme.muted
              : root.pressed ? Theme.pressed : root.hovered ? Theme.hover : "transparent"
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
         Rectangle { // hover / press veil over the filled circle
-            visible: root.kind === "filled" || root.active
+            visible: root.resolvedVariant === "secondary" || root.active
             anchors.fill: parent
             radius: parent.radius
             color: root.pressed ? Theme.pressed : root.hovered ? Theme.hover : "transparent"

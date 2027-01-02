@@ -80,7 +80,7 @@ Requires Qt 6.8 or newer (Quick, QuickControls2, Network; Shapes and Effects shi
 include(FetchContent)
 FetchContent_Declare(HxUiQt
     GIT_REPOSITORY https://github.com/BileCig518/HX-UI-Qt.git
-    GIT_TAG        v0.27.0         # pin a tag; never track a branch
+    GIT_TAG        v0.29.0         # pin a tag; never track a branch
     GIT_SHALLOW    TRUE)
 FetchContent_MakeAvailable(HxUiQt)
 
@@ -164,6 +164,7 @@ if (!Theme.engine.importString(s)) console.warn(Theme.engine.lastError)
 Theme.engine.exportFile(path); Theme.engine.importFile(path)   // both variants, JSON
 Theme.engine.persistent = true                     // load from and save to QSettings
 Theme.skin = "emerald"         // an HX-UI skin; "default" = the theme's accent
+Theme.skin = "quiet"           // HX-UI 2.33 material skins quiet / multica: neutrals + component material, accent kept
 Theme.brandOverride = "#ff88ff" // the app's own brand (Studio pink); "transparent" follows skin / accent
 Theme.reducedMotion = true     // defaults to HXUI_REDUCED_MOTION, KDE's AnimationDurationFactor = 0 or motion: off
 ```
@@ -177,7 +178,9 @@ Every existing `Theme` name still works: the HX-UI colour tokens keep their came
 `elevated`, `selected`, `divider`, `textPrimary`, `textSecondary`, `textFaint`, `accentSoft`, `accentInk`, `link`,
 `focusRing`, `controlHeight*`, `rowHeight`, `sidebarWidth`, `maxContentWidth`, `titleBarHeight`, `fontHeading`.
 `tools/gen_theme.py` still generates `Theme.qml` from the HX-UI tokens (TOKEN_MAP) and writes the presets and the
-radius / density / motion tables to `theme_presets.h`.
+radius / density / motion tables to `theme_presets.h`. Radius, duration, type and spring steps are read from the
+tokens; the desktop's deliberate differences (Codex 14 px body, 6-16 px radii, 120/200/320 ms) are listed with a
+reason each in `tokens/platform-delta.json`.
 
 ### Layout primitives
 
@@ -186,26 +189,28 @@ radius / density / motion tables to `theme_presets.h`.
 sizes, `collapsed` with a width animation, `settingsKey` remembers it), `Workbench` (AppWindow's right panel).
 `Page` caps its column at `Theme.maxContentWidth` and centres it.
 
-Refresh from HX-UI and regenerate (ctest fails when the committed `src/generated/Theme.qml` is stale):
+Refresh from HX-UI and regenerate (ctest and CI fail when the committed `src/generated/Theme.qml` is stale, the
+copy differs from `tokens/hx-ui.lock.json`, or HX-UI changed a value `tokens/platform-delta.json` overrides):
 
 ```sh
-hxoa cat infra/HX-UI/dist/tokens.json > tokens/hx-ui-tokens.json
-python3 tools/gen_theme.py
+cp <HX-UI>/dist/tokens.json tokens/hx-ui-tokens.json   # a release tag's export, or `bun run export-tokens`
+python3 tools/gen_theme.py --lock                       # rewrites the lock (version + sha256), regenerates
+python3 tools/gen_theme.py --check                      # lists each delta key HX-UI changed: keep or drop it
 ```
 
 ## Components
 
 | Group | Components |
 | --- | --- |
-| Shell | `AppWindow`, `TitleBar`, `Sidebar`, `SidebarSection`, `SidebarItem`, `Page`, `ScrollBar` |
-| Surfaces | `Card`, `PopupSurface`, `Collapsible`, `KeyValueRow`, `SettingRow` |
-| Data | `StatTile`, `Sparkline` (C++), `AreaChart` (axes, hover tooltip), `ChartTooltip`, `DataTable` (+ `TableRowsModel`, `ListTableModel`, C++), `SelectableTile` |
+| Shell | `AppWindow` (inset `ShellSheet` under `Theme.shellMaterial`), `ResizeEdges`, `TitleBar`, `Sidebar`, `SidebarSection`, `SidebarItem`, `Page`, `PageHeader`, `ScrollBar` |
+| Surfaces | `Card`, `PopupSurface`, `ShadowLayers` (HX-UI box-shadow layers), `Collapsible`, `KeyValueRow`, `SettingRow` |
+| Data | `StatTile`, `Metric` + `MetricGroup` (figure cards with sparkline and delta), `Timeline` (nodes, rail, live ring), `Sparkline` (C++), `AreaChart` (axes, hover tooltip), `ChartTooltip`, `DataTable` (+ `TableRowsModel`, `ListTableModel`, C++), `SelectableTile` |
 | Files | `TreeList`, `DetailList` (with `PathBar` under Input) |
 | Downloads | `TransferRow`, `SegmentMap` (+ `SegmentCells`, C++), `SegmentTable`, `SegmentLegend`, `SpeedGraph`, `FileTreeSelector` (+ `FileTreeModel`, C++), `DropZone` |
 | Topology | `TopologyGraph` (+ `TopologyLayout`, C++), `TopologyNode`, `TopologyLink` |
-| Actions | `Button`, `IconButton`, `ToggleSwitch`, `CheckBox`, `SegmentedControl`, `TabBar`, `Tag` |
-| Input | `TextField`, `SearchField`, `PathBar`, `CodeEditor`, `TimePicker`, `WeekdayPicker` |
-| Display | `Icon`, `BrandIcon` (+ `HxBrands`, C++), `LatencyPill`, `Badge`, `Avatar`, `Tooltip`, `ProgressBar`, `Spinner`, `EmptyState`, `Banner`, `StatusLine` |
+| Actions | `Button`, `IconButton`, `ToggleSwitch`, `CheckBox`, `SegmentedControl`, `TabBar`, `Tag`, `Toolbar` (one Tab stop, arrow keys; `ToolbarButton`, `ToolbarSeparator`, `ToolbarSpacer`) |
+| Input | `TextField`, `SearchField`, `OptionSelect` (select over an option array: grouped, "" and number values), `PathBar`, `CodeEditor`, `TimePicker`, `WeekdayPicker` |
+| Display | `Icon`, `FileIcon` (+ `FileIcons`, C++), `BrandIcon` (+ `HxBrands`, C++), `LatencyPill`, `Badge`, `Avatar`, `Tooltip`, `ProgressBar`, `Spinner`, `EmptyState`, `Banner`, `StatusLine` |
 | Overlays | `Toaster`, `Dialog`, `ConfirmDialog`, `Menu`, `MenuItem`, `MenuSeparator`, `SearchPicker` (anchored search list: server-side search, sections, load more) |
 | Panels | `CommandPalette` (+ `HxFuzzy`, C++), `Inspector`, `SettingsPage`, `SettingsSection`, `SettingsGroup`, `ThemeEditor`, `ThemePreview`, `ThemePresetCard`, `ThemeShare`, `ColorField`, `ColorPicker` |
 | Desktop notices | `NoticeHost` (C++: screen choice, corner placement, stacking, island handoff), `NoticeWindow`, `NoticeStack`, `NoticeCard`, `NoticeHandoff` / `ScriptedHandoff` (C++) |
@@ -213,6 +218,8 @@ python3 tools/gen_theme.py
 | Update | `HxUpdater`, `HxReleaseNotes` (C++), `UpdateStatus`, `UpdateBanner`, `ReleaseNotesView`, `ReleaseCompareView`, `MarkdownLabel`; `HxUi::UpdateCore`: swap guard, `StateFile`, `migrateSqlite` |
 | Helpers | `Theme`, `Icons` (singletons), `HxUtil`, `ThemeIcons` (C++ singletons), `FocusRing` |
 | Motion | `AnimatedContainer`, `ExpandTransition`, `Genie`, `SafeTriangle`, `SnapGuides`, `SplitGrip`, `MorphPill`, `Keycaps` (gallery 交互过渡; `Theme.popupMotion`) |
+
+Variant, size and tone words match HX-UI and HX-UI-KT; [docs/api-parity.md](docs/api-parity.md) has the mapping.
 
 Each file starts with a short usage comment. The gallery shows every component in dark and light.
 
@@ -228,6 +235,13 @@ Icons that are not Lucide strokes (a program's own icon in a menu) come from `Th
 freedesktop icon theme name becomes `image://hxui-theme/<name>` (rendered with `QIcon` on the GUI thread, "" when
 the theme lacks it), an absolute path a `file://` url, any url stays as it is. `Menu` entries take it as
 `themeIcon: "firefox"` (with `icon` as the Lucide fallback) or an image in `icon`.
+
+`FileIcon { name: "package.json" }` (`folder`, `open`, `kind`, `size`) draws a file or folder icon from a VS Code
+file icon theme, resolved as VS Code does (file names, then the longest extension, then the language id, then the
+default; light variants on a light page; `kind` such as `readme` or `src` lands on the theme's own icon), a port of
+HX-UI 2.28's FileIcon. The bundled default is [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme)
+5.41.0 (MIT, the 1199 icons its theme JSON references, `tools/gen_file_icons.py`); `FileIcons.theme` takes the path
+of any other theme's JSON (an installed VS Code extension's `*-icon-theme.json`). SVGs need Qt's svg image plugin.
 
 `BrandIcon { name: "🎥 奈飞 Netflix"; size: 20 }` draws a product mark found from a free-form proxy group, rule
 or site name (keywords with Chinese aliases, longest match wins; `brand: "telegram"` names one directly; a

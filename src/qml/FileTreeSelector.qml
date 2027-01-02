@@ -40,9 +40,9 @@ ColumnLayout {
         visible: root.toolbar
         Layout.fillWidth: true
         spacing: Theme.space1
-        Button { objectName: "allButton"; size: "sm"; kind: "ghost"; text: "全选"; onClicked: fileModel.selectAll() }
-        Button { objectName: "noneButton"; size: "sm"; kind: "ghost"; text: "全不选"; onClicked: fileModel.selectNone() }
-        Button { objectName: "invertButton"; size: "sm"; kind: "ghost"; text: "反选"; onClicked: fileModel.invert() }
+        Button { objectName: "allButton"; size: "sm"; variant: "ghost"; text: "全选"; onClicked: fileModel.selectAll() }
+        Button { objectName: "noneButton"; size: "sm"; variant: "ghost"; text: "全不选"; onClicked: fileModel.selectNone() }
+        Button { objectName: "invertButton"; size: "sm"; variant: "ghost"; text: "反选"; onClicked: fileModel.invert() }
         Item { Layout.fillWidth: true }
         Text {
             objectName: "summary"

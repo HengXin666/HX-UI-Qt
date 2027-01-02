@@ -10,7 +10,7 @@
 //       SidebarItem { text: "节点"; iconName: "globe"; selected: page === 0; onClicked: page = 0 }
 //       SidebarItem { text: "会话"; subtitle: "hx-proxy"; subtitleIcon: "folder"; status: "success" }
 //       footer: [ SidebarItem { text: "设置"; iconName: "settings" } ]
-//       footerBar: [ TitleBarButton { iconName: "settings"; kind: "ghost" }, SidebarSwitcher { ... } ]
+//       footerBar: [ TitleBarButton { iconName: "settings"; variant: "ghost" }, SidebarSwitcher { ... } ]
 //   }
 // In an AppWindow the window gives it `window` (header buttons call openCommandPalette() / toggleSidebar();
 // headerButtons: false hides them) and the window's corner radius. `collapsed` hides it; its width stays

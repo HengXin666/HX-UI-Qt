@@ -182,7 +182,7 @@ Item {
                 size: 24
                 iconSize: 14
                 round: true
-                kind: "danger"
+                variant: "destructive-ghost"
                 focusPolicy: Qt.NoFocus // the grid keeps the keys; the host gives the action a key (Delete)
                 iconName: cell.view.cellActionIcon
                 tip: cell.view.cellActionTip

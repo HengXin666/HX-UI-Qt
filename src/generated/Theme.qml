@@ -13,7 +13,7 @@ import QtQuick
 QtObject {
     property string mode: "system"
     readonly property bool dark: mode === "dark" || (mode === "system" && Qt.styleHints.colorScheme !== Qt.ColorScheme.Light)
-    property string skin: "default" // default (the theme accent), seed, or one of: indigo, emerald, rose, amber, zinc
+    property string skin: "default" // default (the theme accent), seed, quiet, multica (material skins), or one of: indigo, emerald, rose, amber, zinc
     property color brandOverride: "transparent"
     // skin "seed" (HX-UI 2.32 seed skin): every colour from 14 seeds per mode; seeds is {dark: {..}, light: {..}}
     // (or one set for both), each the three inputs {bg, fg, accent} or any of the 14 seeds (HX-UI names:
@@ -24,7 +24,10 @@ QtObject {
     readonly property var engine: HxThemeEngine
     // the active variant's derived values (HxThemeEngine.darkPalette / lightPalette; seed skin: seedPalette)
     readonly property var basePalette: dark ? HxThemeEngine.darkPalette : HxThemeEngine.lightPalette
-    readonly property var derived: skin === "seed" ? HxThemeEngine.seedPalette(basePalette, dark, seeds, seedContrast) : basePalette
+    // material skins (HX-UI 2.33 quiet / multica) replace the neutrals and keep the theme's accent: skinPalette
+    readonly property var materialSkins: ["quiet", "multica"]
+    readonly property var derived: skin === "seed" ? HxThemeEngine.seedPalette(basePalette, dark, seeds, seedContrast)
+        : materialSkins.indexOf(skin) >= 0 ? HxThemeEngine.skinPalette(basePalette, dark, skin) : basePalette
     property bool reducedMotion: HxUtil.systemReducedMotion || derived.motion === "off"
     // clickable controls show the pointing hand when on (like macOS / Codex "Use pointer cursors"); off: the arrow
     property bool pointerCursors: false
@@ -203,8 +206,10 @@ QtObject {
     readonly property int blurGlass: 18
 
     // ---- HX-UI shadows, one {x, y, blur, spread, color} per layer (colours #aarrggbb) ----
-    readonly property var shadowSoft: dark ? [{"x": 0.0, "y": 1.0, "blur": 2.0, "spread": 0.0, "color": "#4c000000"}, {"x": 0.0, "y": 4.0, "blur": 16.0, "spread": -4.0, "color": "#66000000"}] : [{"x": 0.0, "y": 1.0, "blur": 2.0, "spread": 0.0, "color": "#0a000000"}, {"x": 0.0, "y": 4.0, "blur": 16.0, "spread": -4.0, "color": "#14000000"}]
-    readonly property var shadowFloat: dark ? [{"x": 0.0, "y": 2.0, "blur": 6.0, "spread": 0.0, "color": "#4c000000"}, {"x": 0.0, "y": 24.0, "blur": 48.0, "spread": -12.0, "color": "#99000000"}] : [{"x": 0.0, "y": 2.0, "blur": 6.0, "spread": 0.0, "color": "#0d000000"}, {"x": 0.0, "y": 24.0, "blur": 48.0, "spread": -12.0, "color": "#2e000000"}]
+    // the material skins' own (tokens shadow.skins)
+    readonly property var skinShadows: ({"quiet": {"dark": {"soft": [{"x": 0.0, "y": 1.0, "blur": 2.0, "spread": 0.0, "color": "#80000000"}, {"x": 0.0, "y": 8.0, "blur": 24.0, "spread": -8.0, "color": "#99000000"}], "float": [{"x": 0.0, "y": 2.0, "blur": 6.0, "spread": 0.0, "color": "#66000000"}, {"x": 0.0, "y": 24.0, "blur": 64.0, "spread": -24.0, "color": "#e6000000"}]}, "light": {"soft": [{"x": 0.0, "y": 1.0, "blur": 2.0, "spread": 0.0, "color": "#0a000000"}, {"x": 0.0, "y": 4.0, "blur": 12.0, "spread": -4.0, "color": "#0f000000"}], "float": [{"x": 0.0, "y": 1.0, "blur": 2.0, "spread": 0.0, "color": "#0d000000"}, {"x": 0.0, "y": 24.0, "blur": 56.0, "spread": -16.0, "color": "#2e000000"}]}}, "multica": {"dark": {"soft": [{"x": 0.0, "y": 1.0, "blur": 2.0, "spread": 0.0, "color": "#42000000"}], "float": [{"x": 0.0, "y": 28.0, "blur": 64.0, "spread": -10.0, "color": "#b8000000"}, {"x": 0.0, "y": 8.0, "blur": 22.0, "spread": -4.0, "color": "#70000000"}]}, "light": {"soft": [{"x": 0.0, "y": 1.0, "blur": 2.0, "spread": 0.0, "color": "#0a0f172a"}, {"x": 0.0, "y": 1.0, "blur": 1.0, "spread": 0.0, "color": "#080f172a"}], "float": [{"x": 0.0, "y": 20.0, "blur": 50.0, "spread": -12.0, "color": "#240f172a"}, {"x": 0.0, "y": 4.0, "blur": 14.0, "spread": -2.0, "color": "#0f0f172a"}]}}})
+    readonly property var shadowSoft: skinShadows[skin] !== undefined && skinShadows[skin][dark ? "dark" : "light"].soft !== undefined ? skinShadows[skin][dark ? "dark" : "light"].soft : dark ? [{"x": 0.0, "y": 1.0, "blur": 2.0, "spread": 0.0, "color": "#4c000000"}, {"x": 0.0, "y": 4.0, "blur": 16.0, "spread": -4.0, "color": "#66000000"}] : [{"x": 0.0, "y": 1.0, "blur": 2.0, "spread": 0.0, "color": "#0a000000"}, {"x": 0.0, "y": 4.0, "blur": 16.0, "spread": -4.0, "color": "#14000000"}]
+    readonly property var shadowFloat: skinShadows[skin] !== undefined && skinShadows[skin][dark ? "dark" : "light"].float !== undefined ? skinShadows[skin][dark ? "dark" : "light"].float : dark ? [{"x": 0.0, "y": 2.0, "blur": 6.0, "spread": 0.0, "color": "#4c000000"}, {"x": 0.0, "y": 24.0, "blur": 48.0, "spread": -12.0, "color": "#99000000"}] : [{"x": 0.0, "y": 2.0, "blur": 6.0, "spread": 0.0, "color": "#0d000000"}, {"x": 0.0, "y": 24.0, "blur": 48.0, "spread": -12.0, "color": "#2e000000"}]
 
     // ---- HX-UI 2.32 window material (data-material): numbers per level, px and 0..1 alphas ----
     // "" = not set: components keep their own values. flat | paper | glass | relief | solid: a host that sets
@@ -215,6 +220,18 @@ QtObject {
     readonly property var shell: shellMaterials[shellMaterial !== "" ? shellMaterial : "flat"]
     // a shadow token of `shell` (a layer list, or the name of shadowSoft / shadowFloat) as layers
     function shadowLayers(v) { return typeof v === "string" ? (v === "float" ? shadowFloat : shadowSoft) : v }
+
+    // ---- material skins (HX-UI 2.33 quiet / multica): what the colour tokens cannot carry ----
+    // (SKIN_MATERIAL in tools/gen_theme.py, from HX-UI quiet.css / multica.css). skinMaterial is null outside
+    // them, and every helper below then answers the component's own value, so nothing changes by default.
+    readonly property var skinMaterials: ({"quiet": [{"pill": true, "cardRadius": 24, "popupRadius": 16, "dialogRadius": 24, "dialogFill": "#18181b", "cardEdge": "#12ffffff", "well": "#111113", "thumb": "#2c2c31", "sheen": "#8cffffff", "tint": "#0fffffff", "placeholder": "#6b6b70", "ghost": "#46464b", "knobTop": "#ffffff", "knobBottom": "#ececef", "trackOff": "#1febebeb", "switchWidth": 44, "switchHeight": 26, "switchKnob": 20, "popupShadow": "float", "highlight": "#0fffffff", "cardShadow": [{"x": 0.0, "y": 24.0, "blur": 64.0, "spread": -24.0, "color": "#e6000000"}], "thumbShadow": [{"x": 0.0, "y": 2.0, "blur": 6.0, "spread": 0.0, "color": "#73000000"}], "knobShadow": [{"x": 0.0, "y": 1.0, "blur": 3.0, "spread": 0.0, "color": "#59000000"}, {"x": 0.0, "y": 0.0, "blur": 0.0, "spread": 0.5, "color": "#1a000000"}], "wellLine": "#80000000"}, {"pill": true, "cardRadius": 24, "popupRadius": 16, "dialogRadius": 24, "dialogFill": "#ffffff", "cardEdge": "#14000000", "well": "#f1f1f3", "thumb": "#ffffff", "sheen": "#1affffff", "tint": "#99ffffff", "placeholder": "#9a9a9f", "ghost": "#c4c4c8", "knobTop": "#ffffff", "knobBottom": "#ececef", "trackOff": "#1f111113", "switchWidth": 44, "switchHeight": 26, "switchKnob": 20, "popupShadow": "float", "highlight": "#b3ffffff", "cardShadow": [{"x": 0.0, "y": 1.0, "blur": 2.0, "spread": 0.0, "color": "#0a000000"}, {"x": 0.0, "y": 16.0, "blur": 40.0, "spread": -20.0, "color": "#24000000"}], "thumbShadow": [{"x": 0.0, "y": 1.0, "blur": 2.0, "spread": 0.0, "color": "#14000000"}, {"x": 0.0, "y": 0.0, "blur": 0.0, "spread": 0.5, "color": "#14000000"}], "knobShadow": [{"x": 0.0, "y": 1.0, "blur": 3.0, "spread": 0.0, "color": "#40000000"}, {"x": 0.0, "y": 0.0, "blur": 0.0, "spread": 0.5, "color": "#1a000000"}], "wellLine": "#0f000000"}], "multica": [{"popupRadius": 12, "dialogRadius": 12, "menuItemRadius": 8, "cardEdge": "#17ffffff", "popupEdge": "#17ffffff", "hover": "#2a2a2d", "placeholder": "#7f7f89", "tooltip": "#2d2d31", "tooltipInk": "#fafafa", "cardShadow": "soft", "thumb": "#101013", "thumbShadow": "soft", "popupShadow": [{"x": 0.0, "y": 12.0, "blur": 32.0, "spread": -4.0, "color": "#8a000000"}, {"x": 0.0, "y": 4.0, "blur": 10.0, "spread": -2.0, "color": "#52000000"}]}, {"popupRadius": 12, "dialogRadius": 12, "menuItemRadius": 8, "cardEdge": "#e4e4e7", "popupEdge": "#e4e4e7", "hover": "#f4f4f5", "placeholder": "#81818b", "tooltip": "#18181b", "tooltipInk": "#fafafa", "cardShadow": "soft", "thumb": "#fbfbfb", "thumbShadow": "soft", "popupShadow": [{"x": 0.0, "y": 8.0, "blur": 24.0, "spread": 0.0, "color": "#140f172a"}, {"x": 0.0, "y": 2.0, "blur": 6.0, "spread": 0.0, "color": "#0d0f172a"}]}]})
+    readonly property var skinMaterial: skinMaterials[skin] !== undefined ? skinMaterials[skin][dark ? 0 : 1] : null
+    // capsule controls (quiet): buttons, fields, badges, segments, switches
+    readonly property bool controlPill: skinMaterial !== null && skinMaterial.pill === true
+    // a number / colour / flag of the skin's material, or `fallback` (the component's own) when it has none
+    function skinValue(key, fallback) { return skinMaterial !== null && skinMaterial[key] !== undefined ? skinMaterial[key] : fallback }
+    // a shadow of the skin's material as layers ([] when it has none)
+    function skinShadow(key) { const v = skinValue(key, []); return typeof v === "string" ? shadowLayers(v) : v }
 
     // ---- chart effects (ChartEffects): the host may turn each off for every chart ----
     property bool chartCrosshair: true // snapping crosshair + value pill on hover (axis charts: glides along the curve)

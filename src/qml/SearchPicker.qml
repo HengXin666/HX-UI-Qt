@@ -144,7 +144,7 @@ B.Popup {
     focus: true
     closePolicy: B.Popup.CloseOnEscape | B.Popup.CloseOnPressOutside
     transformOrigin: upward ? Item.Bottom : Item.Top
-    background: PopupSurface { radius: Theme.radiusLg }
+    background: PopupSurface { radius: Theme.skinValue("popupRadius", Theme.radiusLg) }
     enter: Transition {
         NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.durFast; easing.type: Easing.OutCubic }
         NumberAnimation { property: "scale"; from: 0.97; to: 1; duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }

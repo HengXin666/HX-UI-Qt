@@ -113,7 +113,7 @@ Page {
         Button {
             id: bottomChip
             size: "sm"
-            kind: "ghost"
+            variant: "ghost"
             iconName: "search"
             text: "从底部打开"
             onClicked: { picker.edge = Qt.AlignRight; picker.openAt(bottomChip); }

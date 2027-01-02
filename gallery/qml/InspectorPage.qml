@@ -53,7 +53,7 @@ Page {
             }
             Button {
                 Layout.topMargin: Theme.space4
-                size: "sm"; kind: "ghost"; iconName: "panel-right"
+                size: "sm"; variant: "ghost"; iconName: "panel-right"
                 text: page.window.workbenchOpen ? "收起工作台" : "在工作台查看本页"
                 onClicked: page.window.toggleWorkbench()
             }

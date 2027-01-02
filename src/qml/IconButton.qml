@@ -1,11 +1,13 @@
 // IconButton: square icon-only button (toolbars, title bar, row actions).
-//   kind: ghost (default; hover fill) | filled (ink circle, e.g. play) | danger (danger fill on hover, e.g. close)
+//   variant (HX-UI names, docs/api-parity.md): ghost (default; hover fill) | default (ink circle, e.g. play)
+//            | destructive-ghost (danger fill on hover, e.g. close)
+//   kind: deprecated alias (0.29, removed in 0.30, warns once): filled -> default, danger -> destructive-ghost
 //   active: a selected fill for toggles that are on;  busy: a spinner replaces the icon (gate clicks yourself)
 //   IconButton { iconName: "trash"; tip: "清理"; onClicked: ... }
 // Keyboard: Tab focus, Space activates, focus ring on visual focus. Pressing scales it to 0.94.
 // level (0-1, default -1 = off): the button swells and glows with it (Reactive: spring-smoothed scale, a glow in
 // Theme.brand and, on GPU, a bulge of its face), e.g. a record button on a microphone or HxAudioAnalyzer level:
-//   IconButton { kind: "filled"; iconName: "audio-lines"; level: analyzer.rms * 1.6 }
+//   IconButton { variant: "default"; iconName: "audio-lines"; level: analyzer.rms * 1.6 }
 import QtQuick
 import QtQuick.Controls.Basic as B
 
@@ -14,13 +16,29 @@ B.AbstractButton {
     property string iconName
     property int size: Theme.controlHeight
     property int iconSize: 16
-    property string kind: "ghost"
+    property string variant: "ghost"
+    property string kind: "" // deprecated alias of variant (0.29), removed in 0.30
     property bool active: false
     property bool round: false
     property string tip: ""
     property real level: -1
     property bool busy: false
-    readonly property bool filled: kind === "filled"
+    readonly property string resolvedVariant: kind === "" ? variant : kind === "filled" ? "default"
+                                  : kind === "danger" ? "destructive-ghost" : kind
+    readonly property bool filled: resolvedVariant === "default"
+    QtObject {
+        id: legacy
+        property bool warned: false
+        function check() {
+            if (warned || root.kind === "")
+                return;
+            warned = true;
+            console.warn(`IconButton: kind "${root.kind}" is deprecated since 0.29, `
+                         + `use variant: "${root.resolvedVariant}"`);
+        }
+    }
+    onKindChanged: legacy.check()
+    Component.onCompleted: legacy.check()
 
     implicitWidth: size
     implicitHeight: size
@@ -42,7 +60,7 @@ B.AbstractButton {
     background: Rectangle {
         radius: root.round || root.filled ? width / 2 : Theme.radiusMd
         color: root.filled ? Theme.primary
-             : root.kind === "danger" && root.hovered ? Theme.destructive
+             : root.resolvedVariant === "destructive-ghost" && root.hovered ? Theme.destructive
              : root.pressed ? Theme.pressed
              : root.hovered ? Theme.hover
              : root.active ? Theme.selected : "transparent"
@@ -80,7 +98,7 @@ B.AbstractButton {
             name: root.iconName
             size: root.iconSize
             color: root.filled ? Theme.primaryForeground
-                 : root.kind === "danger" && root.hovered ? Theme.onSolid
+                 : root.resolvedVariant === "destructive-ghost" && root.hovered ? Theme.onSolid
                  : root.active || root.hovered ? Theme.textPrimary : Theme.textSecondary
         }
     }

@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 """Generate the HxUi Theme singleton from the HX-UI token export (dist/tokens.json, schema hx-ui-tokens/1).
 
-Usage: tools/gen_theme.py [--check] [tokens.json] [out-dir]
+Usage: tools/gen_theme.py [--check | --lock] [tokens.json] [out-dir]
 Defaults: tokens/hx-ui-tokens.json -> src/generated/{Theme.qml,theme_fonts.h,theme_presets.h}.
---check   exit 1 when the committed output differs from what the tokens produce (ctest runs this).
+--check   exit 1 when the committed output differs from what the tokens produce, or the token copy drifted from
+          tokens/hx-ui.lock.json (version + sha256), or a tokens/platform-delta.json key no longer matches HX-UI
+          (ctest and CI run this).
+--lock    rewrite tokens/hx-ui.lock.json from the token copy (after copying a new HX-UI export), then generate.
 
-Refresh the token copy from HX-UI with:  hxoa cat infra/HX-UI/dist/tokens.json > tokens/hx-ui-tokens.json
+Refresh the token copy from HX-UI (dist/tokens.json of a release tag, or `bun run export-tokens` in HX-UI):
+  cp <HX-UI>/dist/tokens.json tokens/hx-ui-tokens.json && python3 tools/gen_theme.py --lock
+Radius / duration / type / spring steps come from the tokens; Qt's deliberate differences (Codex-measured sizes)
+live in tokens/platform-delta.json with a reason each (tools/hxui_tokens.py).
 
 Rules
 - Every colour token becomes `readonly property color <camelCase>` switching on `dark`.
@@ -20,6 +26,8 @@ import json
 import re
 import sys
 from pathlib import Path
+
+import hxui_tokens
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -147,9 +155,9 @@ MEDIA = {
 ENGINE_NUMBERS = ["radiusSm", "radiusMd", "radiusLg", "radiusXl", "radius2xl", "space1", "space2", "space3",
                   "space4", "space5", "space6", "space8", "controlHeightSm", "controlHeight", "controlHeightLg",
                   "rowHeight", "sidebarWidth", "contrast", "radius3xl"]
-# Radius steps at radius = 50 (scaled linearly by radius / 50, so 0 is square and 100 doubles them)
-# radius3xl: HX-UI 2.30 --radius-3xl (2xl + 6 px there, 22 -> 28 = x1.27); here 16 x 1.27 = 20
-RADIUS = {"radiusSm": 6, "radiusMd": 8, "radiusLg": 10, "radiusXl": 12, "radius2xl": 16, "radius3xl": 20}
+# Radius steps at radius = 50 (scaled linearly by radius / 50, so 0 is square and 100 doubles them): HX-UI
+# radius.* with the desktop's Codex-measured 6/8/10/12/16/20 from tokens/platform-delta.json (see load_tables)
+RADIUS = {}
 # Density: spacing steps (4 px grid), control heights, nav row height and sidebar width
 DENSITY = {
     "compact": {"space1": 4, "space2": 6, "space3": 10, "space4": 12, "space5": 16, "space6": 20, "space8": 28,
@@ -163,21 +171,36 @@ DENSITY = {
                     "rowHeight": 36, "sidebarWidth": 256},
 }
 # Motion: fast (hover, press) / base (expand, switch) / slow (panel slide). reduced scales by 0.6; off is 0.
-# durRipple: press ripple expansion; durReveal: theme switch circular reveal (HX-UI palette switch ~500 ms)
-# spring motion tokens: settle (ms to within 1 %) and damping ratio (1 = no overshoot) for SpringValue, and the
-# matching SpringAnimation spring / damping for SpringBehavior. Under reduced motion settle is 0 (lands at once).
-SPRINGS = {
-    "springSnappy": (280, 0.72, 5.0, 0.42, "indicators, thumbs and knobs: quick with a hair of overshoot"),
-    "springSmooth": (420, 1.0, 3.2, 0.5, "panels and sizes: no overshoot"),
-    "springBouncy": (560, 0.45, 4.0, 0.22, "liquid material: a menu springing out, a lens landing, a droplet"),
-    "springGentle": (720, 0.85, 2.2, 0.38, "slow follows: a trailing blob, a water lens"),
+# durRipple: press ripple expansion; durReveal: theme switch circular reveal; durSettle: HX-UI motion.duration.settle.
+# HX-UI motion.duration.* with the desktop's 120/200/320/260 and Qt-only keys from platform-delta.json.
+MOTION = {}
+# spring motion tokens: settle (ms to within 1 %) and damping ratio (1 = no overshoot) for SpringValue, from HX-UI
+# motion.spring.* when it has them (else platform-delta.json); under reduced motion settle is 0 (lands at once).
+SPRINGS = {}
+# SpringAnimation spring / damping for SpringBehavior (Qt-only tuning that matches each settle / ratio) and its use
+SPRING_ANIM = {
+    "springSnappy": (5.0, 0.42, "indicators, thumbs and knobs: quick with a hair of overshoot"),
+    "springSmooth": (3.2, 0.5, "panels and sizes: no overshoot"),
+    "springBouncy": (4.0, 0.22, "liquid material: a menu springing out, a lens landing, a droplet"),
+    "springGentle": (2.2, 0.38, "slow follows: a trailing blob, a water lens"),
 }
-# durSettle: HX-UI tokens.json motion.duration.settle (400 ms, 0.8 x its slow 500) at the desktop's scale: 0.8 x 320 = 256 -> 260
-MOTION = {"durFast": 120, "durBase": 200, "durSlow": 320, "durRipple": 420, "durReveal": 520, "durSettle": 260,
-          "reducedScale": 0.6}
-# Type scale in px (Codex: 14 px UI base, 20/600 section titles, 22/600 page titles).
-TYPE = {"fontCaption": 12, "fontSmall": 13, "fontBody": 14, "fontLarge": 15, "fontTitle": 20, "fontHeading": 22,
-        "fontStat": 24, "fontDisplay": 28}
+# Type scale in px: HX-UI type.size.* by role with the Codex 14 px UI base (20/600 section titles, 22/600 page
+# titles) and the desktop-only steps from platform-delta.json.
+TYPE = {}
+
+
+def load_tables(src: Path) -> "hxui_tokens.Tokens":
+    """Fill RADIUS / MOTION / TYPE / SPRINGS from the tokens and the platform delta."""
+    t = hxui_tokens.load(src)
+    RADIUS.clear(); RADIUS.update(t.table(hxui_tokens.RADIUS_KEYS))
+    MOTION.clear(); MOTION.update(t.table(hxui_tokens.MOTION_KEYS))
+    TYPE.clear(); TYPE.update(t.table(hxui_tokens.TYPE_KEYS))
+    SPRINGS.clear()
+    for name, sp in t.springs().items():
+        SPRINGS[name] = (sp["settle"], sp["ratio"]) + SPRING_ANIM[name]
+    return t
+
+
 # Content column cap (px) for pages in the app shell
 LAYOUT = {"maxContentWidth": 820,
           # sidebar rows (measured on Open Vetta): 31 px rows + 2 px gap = 33 px pitch, 16 px icon 12 px from the
@@ -192,6 +215,66 @@ LAYOUT = {"maxContentWidth": 820,
 CHROME = {"codex": {"titleBarHeight": 36, "titleContentOffset": 0, "windowButtonOpacity": 100, "segmentStyle": "plain"},
           "vetta": {"titleBarHeight": 44, "titleContentOffset": 7, "windowButtonOpacity": 55, "segmentStyle": "track"}}
 # Chart effects (ChartEffects, every chart in src/qml): host-switchable defaults. Each chart also has its own switch.
+# ---- material skins (HX-UI 2.33 quiet, multica) ----
+# Skins that change the neutrals (surfaces, ink, borders, semantic colours) but not the accent: HX-UI
+# src/hooks/theme-script.ts:8 "皮肤: 与强调色正交, 换材质". Their colour tokens (tokens.json skins.<name>) go to
+# theme_presets.h and HxThemeEngine.skinPalette lays them over the theme's palette. What the tokens cannot carry
+# (capsule controls, card / popup radii, inner highlights, wells, knobs) is SKIN_MATERIAL below, taken from HX-UI
+# src/styles/quiet.css, multica.css and the skin blocks of theme.css (file:line on each value). Per mode; a value
+# "token:<name>" is that skin's colour token, a string of CSS box-shadow is converted with css_shadow.
+SKIN_MATERIAL = {
+    "quiet": {
+        "both": {
+            "pill": True,               # quiet.css:14-16 buttons, inputs, selects, toggles, segments, badges: 9999px
+            "cardRadius": 24,           # quiet.css:46
+            "popupRadius": 16,          # quiet.css:52 popover / menus / select
+            "dialogRadius": 24,         # quiet.css:56
+            "dialogFill": "token:card", # quiet.css:57
+            "cardEdge": "token:border", # quiet.css:47
+            "well": "token:quiet-well", # quiet.css:64 inputs, segment tracks, switch track (unchecked fill is ink 12 %)
+            "thumb": "token:quiet-thumb",        # quiet.css:135 the segment thumb
+            "sheen": "token:quiet-sheen",        # quiet.css:31 top of the primary button's 2-3 % gradient
+            "tint": "token:quiet-tint",          # quiet.css:36 top of the secondary / outline gradient
+            "placeholder": "token:quiet-faint",  # quiet.css:75
+            "ghost": "token:quiet-ghost",
+            "knobTop": "#ffffff", "knobBottom": "#ececef",  # theme.css:248 --quiet-knob (dark keeps it)
+            "trackOff": "ink:0.12",     # quiet.css:91 unchecked switch: foreground 12 %
+            "switchWidth": 44, "switchHeight": 26, "switchKnob": 20,  # quiet.css:87-88, 96
+            "popupShadow": "float",     # quiet.css:53 var(--shadow-float) (the skin's own, tokens shadow.skins)
+        },
+        "light": {
+            "highlight": "#b3ffffff",   # theme.css:238 --quiet-edge: inset 0 1px 0 rgb(255 255 255 / 0.7)
+            "cardShadow": "0 1px 2px rgb(0 0 0 / 0.04), 0 16px 40px -20px rgb(0 0 0 / 0.14)",  # theme.css:239
+            "thumbShadow": "0 1px 2px rgb(0 0 0 / 0.08), 0 0 0 0.5px rgb(0 0 0 / 0.08)",       # theme.css:243
+            "knobShadow": "0 1px 3px rgb(0 0 0 / 0.25), 0 0 0 0.5px rgb(0 0 0 / 0.1)",         # theme.css:249
+            "wellLine": "#0f000000",    # theme.css:241 --quiet-well-shadow: inset 0 1px 2px rgb(0 0 0 / 0.06)
+        },
+        "dark": {
+            "highlight": "#0fffffff",   # theme.css:272
+            "cardShadow": "0 24px 64px -24px rgb(0 0 0 / 0.9)",                                # theme.css:273
+            "thumbShadow": "0 2px 6px rgb(0 0 0 / 0.45)",                                      # theme.css:277
+            "knobShadow": "0 1px 3px rgb(0 0 0 / 0.35), 0 0 0 0.5px rgb(0 0 0 / 0.1)",         # theme.css:282
+            "wellLine": "#80000000",    # theme.css:275 inset 0 1px 2px rgb(0 0 0 / 0.5)
+        },
+    },
+    "multica": {
+        "both": {
+            "popupRadius": 12,          # multica.css:21 --radius-xl with --radius 0.5rem
+            "dialogRadius": 12,         # multica.css:34
+            "menuItemRadius": 8,        # multica.css:28 --radius-lg
+            "cardEdge": "token:multica-edge",    # multica.css:15
+            "popupEdge": "token:multica-edge",   # multica.css:22
+            "hover": "token:multica-hover",      # multica.css:53 outline / ghost button hover
+            "placeholder": "token:multica-faint",  # multica.css:58
+            "tooltip": "token:hx-tooltip-bg", "tooltipInk": "token:hx-tooltip-fg",  # theme.css:336-337
+            "cardShadow": "soft",       # multica.css:16 var(--shadow-soft)
+            "thumb": "token:background",  # multica.css:60-64 the active segment: canvas fill + soft shadow
+            "thumbShadow": "soft",
+        },
+        "light": {"popupShadow": "0 8px 24px rgb(15 23 42 / 0.08), 0 2px 6px rgb(15 23 42 / 0.05)"},  # theme.css:329
+        "dark": {"popupShadow": "0 12px 32px -4px rgb(0 0 0 / 0.54), 0 4px 10px -2px rgb(0 0 0 / 0.32)"},  # theme.css:371
+    },
+}
 CHART_FX = {"chartCrosshair": ("true", "snapping crosshair + value pill on hover (axis charts: glides along the curve)"),
             "chartReveal": ("true", "entry: a light band sweeps across and the marks ink in behind it (once, when shown)"),
             "chartHoverGlow": ("true", "hover: light wakes in the marks near the pointer, fades on leave"),
@@ -337,6 +420,35 @@ def shell_materials(tokens: dict) -> dict:
     return out
 
 
+def material_skins(tokens: dict) -> list:
+    """The HX-UI skins that change neutrals (SKIN_MATERIAL and present in tokens.json skins)."""
+    return [k for k in SKIN_MATERIAL if k in tokens.get("skins", {})]
+
+
+def skin_material(tokens: dict) -> dict:
+    """SKIN_MATERIAL resolved per skin: [dark, light] objects (colours #aarrggbb, shadows as layers or a name)."""
+    out = {}
+    for name in material_skins(tokens):
+        spec, pair = SKIN_MATERIAL[name], []
+        for m in ("dark", "light"):
+            colors = tokens["skins"][name][m]
+            o = {}
+            for k, v in {**spec.get("both", {}), **spec.get(m, {})}.items():
+                if isinstance(v, str) and v.startswith("token:"):
+                    v = qt_color(colors[v[6:]])
+                elif isinstance(v, str) and v.startswith("ink:"):
+                    ink = css_hex(colors["foreground"])
+                    v = "#" + f"{round(float(v[4:]) * 255):02x}" + ink[1:7]
+                elif isinstance(v, str) and k.endswith("Shadow") and v not in ("soft", "float"):
+                    v = css_shadow(v)
+                elif isinstance(v, str) and v.startswith("#"):
+                    v = v.lower()
+                o[k] = v
+            pair.append(o)
+        out[name] = pair
+    return out
+
+
 def js(v) -> str:
     return json.dumps(v, ensure_ascii=False, separators=(", ", ": "))
 
@@ -366,7 +478,9 @@ def presets(tokens: dict) -> dict:
 
 def render_presets(tokens: dict) -> str:
     tables = {"presets": presets(tokens), "order": list(PRESETS), "radius": RADIUS, "density": DENSITY,
-              "motion": MOTION, "chrome": CHROME, "seed": tokens.get("seed", {})}
+              "motion": MOTION, "chrome": CHROME, "seed": tokens.get("seed", {}),
+              "skins": {k: {m: {t: c.lower() for t, c in tokens["skins"][k][m].items()} for m in ("dark", "light")}
+                        for k in material_skins(tokens)}}
     body = json.dumps(tables, ensure_ascii=False, indent=1)
     return "\n".join([
         f"// GENERATED by tools/gen_theme.py from HX-UI tokens v{tokens.get('version', '?')}. Do not edit.",
@@ -402,7 +516,7 @@ def render_theme(tokens: dict, src_name: str) -> str:
         "QtObject {",
         '    property string mode: "system"',
         '    readonly property bool dark: mode === "dark" || (mode === "system" && Qt.styleHints.colorScheme !== Qt.ColorScheme.Light)',
-        f'    property string skin: "default" // default (the theme accent), seed, or one of: {", ".join(skins)}',
+        f'    property string skin: "default" // default (the theme accent), seed, {", ".join(material_skins(tokens))} (material skins), or one of: {", ".join(skins)}',
         '    property color brandOverride: "transparent"',
         "    // skin \"seed\" (HX-UI 2.32 seed skin): every colour from 14 seeds per mode; seeds is {dark: {..}, light: {..}}",
         "    // (or one set for both), each the three inputs {bg, fg, accent} or any of the 14 seeds (HX-UI names:",
@@ -413,7 +527,10 @@ def render_theme(tokens: dict, src_name: str) -> str:
         "    readonly property var engine: HxThemeEngine",
         "    // the active variant's derived values (HxThemeEngine.darkPalette / lightPalette; seed skin: seedPalette)",
         "    readonly property var basePalette: dark ? HxThemeEngine.darkPalette : HxThemeEngine.lightPalette",
-        '    readonly property var derived: skin === "seed" ? HxThemeEngine.seedPalette(basePalette, dark, seeds, seedContrast) : basePalette',
+        "    // material skins (HX-UI 2.33 quiet / multica) replace the neutrals and keep the theme's accent: skinPalette",
+        f"    readonly property var materialSkins: {js(material_skins(tokens))}",
+        '    readonly property var derived: skin === "seed" ? HxThemeEngine.seedPalette(basePalette, dark, seeds, seedContrast)',
+        '        : materialSkins.indexOf(skin) >= 0 ? HxThemeEngine.skinPalette(basePalette, dark, skin) : basePalette',
         '    property bool reducedMotion: HxUtil.systemReducedMotion || derived.motion === "off"',
         "    // clickable controls show the pointing hand when on (like macOS / Codex \"Use pointer cursors\"); off: the arrow",
         "    property bool pointerCursors: false",
@@ -484,8 +601,15 @@ def render_theme(tokens: dict, src_name: str) -> str:
     if "shadow" in tokens:
         sh = tokens["shadow"]
         L += ["", "    // ---- HX-UI shadows, one {x, y, blur, spread, color} per layer (colours #aarrggbb) ----"]
+        sk = {n: {m: {k: css_shadow(v) for k, v in sh["skins"][n][m].items()} for m in ("dark", "light")}
+              for n in material_skins(tokens) if n in sh.get("skins", {})}
+        if sk:
+            L.append("    // the material skins' own (tokens shadow.skins)")
+            L.append(f"    readonly property var skinShadows: ({js(sk)})")
         for k in sh["light"]:
-            L.append(f"    readonly property var {camel('shadow-' + k)}: dark ? {js(css_shadow(sh['dark'][k]))}"
+            own = (f"skinShadows[skin] !== undefined && skinShadows[skin][dark ? \"dark\" : \"light\"].{k} !== undefined"
+                   f" ? skinShadows[skin][dark ? \"dark\" : \"light\"].{k} : ") if sk else ""
+            L.append(f"    readonly property var {camel('shadow-' + k)}: {own}dark ? {js(css_shadow(sh['dark'][k]))}"
                      f" : {js(css_shadow(sh['light'][k]))}")
     if "material" in tokens:
         mats = shell_materials(tokens)
@@ -498,6 +622,18 @@ def render_theme(tokens: dict, src_name: str) -> str:
               f'    readonly property var shell: shellMaterials[shellMaterial !== "" ? shellMaterial : "{tokens["material"].get("default", "flat")}"]',
               "    // a shadow token of `shell` (a layer list, or the name of shadowSoft / shadowFloat) as layers",
               '    function shadowLayers(v) { return typeof v === "string" ? (v === "float" ? shadowFloat : shadowSoft) : v }']
+    if material_skins(tokens):
+        L += ["", "    // ---- material skins (HX-UI 2.33 quiet / multica): what the colour tokens cannot carry ----",
+              "    // (SKIN_MATERIAL in tools/gen_theme.py, from HX-UI quiet.css / multica.css). skinMaterial is null outside",
+              "    // them, and every helper below then answers the component's own value, so nothing changes by default.",
+              f"    readonly property var skinMaterials: ({js(skin_material(tokens))})",
+              "    readonly property var skinMaterial: skinMaterials[skin] !== undefined ? skinMaterials[skin][dark ? 0 : 1] : null",
+              "    // capsule controls (quiet): buttons, fields, badges, segments, switches",
+              "    readonly property bool controlPill: skinMaterial !== null && skinMaterial.pill === true",
+              "    // a number / colour / flag of the skin's material, or `fallback` (the component's own) when it has none",
+              "    function skinValue(key, fallback) { return skinMaterial !== null && skinMaterial[key] !== undefined ? skinMaterial[key] : fallback }",
+              "    // a shadow of the skin's material as layers ([] when it has none)",
+              '    function skinShadow(key) { const v = skinValue(key, []); return typeof v === "string" ? shadowLayers(v) : v }']
     L += ["", "    // ---- chart effects (ChartEffects): the host may turn each off for every chart ----"]
     L += [f"    property bool {k}: {v} // {why}" for k, (v, why) in CHART_FX.items()]
     L += ["", "    // ---- type scale in px ----",
@@ -585,7 +721,7 @@ def render_fonts(tokens: dict) -> str:
 
 
 def main() -> int:
-    args = [a for a in sys.argv[1:] if a != "--check"]
+    args = [a for a in sys.argv[1:] if a not in ("--check", "--lock")]
     check = "--check" in sys.argv
     src = Path(args[0]) if args else ROOT / "tokens" / "hx-ui-tokens.json"
     out = Path(args[1]) if len(args) > 1 else ROOT / "src" / "generated"
@@ -593,8 +729,14 @@ def main() -> int:
     if tokens.get("$schema") != "hx-ui-tokens/1":
         print(f"unexpected schema {tokens.get('$schema')!r}", file=sys.stderr)
         return 2
+    if "--lock" in sys.argv and not check:
+        print("wrote lock", hxui_tokens.write_lock(src))
+    t = load_tables(src)
     files = {"Theme.qml": render_theme(tokens, src.name), "theme_fonts.h": render_fonts(tokens),
              "theme_presets.h": render_presets(tokens)}
+    drift = hxui_tokens.problems(src, t)
+    for line in drift:
+        print("token drift: " + line, file=sys.stderr)
     stale = []
     for name, text in files.items():
         path = out / name
@@ -608,7 +750,7 @@ def main() -> int:
     if stale:
         print("stale generated files (run tools/gen_theme.py): " + ", ".join(stale), file=sys.stderr)
         return 1
-    return 0
+    return 1 if drift and check else 0
 
 
 if __name__ == "__main__":

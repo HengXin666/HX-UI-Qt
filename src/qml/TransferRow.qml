@@ -40,7 +40,7 @@ FocusScope {
     property bool selected: false
     property bool showActions: true
     property string statusText: "" // replaces the tag's words for this status
-    property string statusTone: "" // replaces the tag's tone (Badge tones: brand, info, success, warning, danger, neutral)
+    property string statusTone: "" // replaces the tag's tone (Badge tones: muted, brand, info, success, warning, destructive)
     property string sizeText: ""   // replaces the "done / total · %" line
     property bool indeterminateBar: true // false: an empty track, not a running bar, while the size is unknown
     property bool defaultActions: true   // pause / resume, open folder, more
@@ -59,11 +59,11 @@ FocusScope {
 
     readonly property var stateInfo: ({
         downloading: { text: qsTr("下载中"), tone: "brand" }, connecting: { text: qsTr("连接中"), tone: "info" },
-        queued: { text: qsTr("排队中"), tone: "neutral" }, paused: { text: qsTr("已暂停"), tone: "warning" },
+        queued: { text: qsTr("排队中"), tone: "muted" }, paused: { text: qsTr("已暂停"), tone: "warning" },
         verifying: { text: qsTr("校验中"), tone: "info" }, seeding: { text: qsTr("做种中"), tone: "success" },
-        done: { text: qsTr("已完成"), tone: "success" }, failed: { text: qsTr("失败"), tone: "danger" }
+        done: { text: qsTr("已完成"), tone: "success" }, failed: { text: qsTr("失败"), tone: "destructive" }
     })
-    readonly property var baseTag: stateInfo[status] || { text: status, tone: "neutral" }
+    readonly property var baseTag: stateInfo[status] || { text: status, tone: "muted" }
     readonly property var tag: ({ text: statusText !== "" ? statusText : baseTag.text,
                                   tone: statusTone !== "" ? statusTone : baseTag.tone })
     readonly property var kindIcon: ({ video: "file-play", audio: "file-music", image: "file-image", archive: "file-archive",

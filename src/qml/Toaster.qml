@@ -185,7 +185,7 @@ Item {
                         Button {
                             visible: toast.actionText.length > 0
                             z: 1
-                            kind: "soft"
+                            variant: "soft"
                             size: "sm"
                             text: toast.actionText
                             onClicked: {

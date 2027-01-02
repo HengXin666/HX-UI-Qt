@@ -74,7 +74,7 @@ ColumnLayout {
                     font.weight: Font.DemiBold
                 }
                 Badge { visible: block.modelData.current; text: qsTr("当前") }
-                Badge { visible: block.modelData.newer; text: qsTr("新"); tone: "neutral" }
+                Badge { visible: block.modelData.newer; text: qsTr("新"); tone: "muted" }
                 Badge { visible: block.modelData.prerelease; text: qsTr("预览"); tone: "warning" }
                 Text {
                     text: block.modelData.date

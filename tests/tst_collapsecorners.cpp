@@ -56,7 +56,7 @@ class TestCollapseCorners : public QObject {
                     divider: true
                     SidebarItem { text: "节点"; iconName: "globe"; selected: true }
                     SidebarItem { text: "会话"; iconName: "folder" }
-                    footerBar: [ TitleBarButton { iconName: "settings"; kind: "ghost" } ]
+                    footerBar: [ TitleBarButton { iconName: "settings"; variant: "ghost" } ]
                 }
                 Text { anchors.centerIn: parent; text: "content"; color: Theme.foreground }
             })",

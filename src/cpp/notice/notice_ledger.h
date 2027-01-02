@@ -44,7 +44,7 @@ public:
     void setHandoffTimeout(int ms) { handoffTimeout_ = ms; }
     int handoffTimeout() const { return handoffTimeout_; }
 
-    // notice: key (made up when missing), title, text, icon, tone (info | success | warning | danger),
+    // notice: key (made up when missing), title, text, icon, tone (info | success | warning | destructive; "danger" still works),
     // actions [{ id, label, style: primary | danger | plain }], timeoutMs (0 = stays until answered),
     // keyboard (needs text input), handoff (false: never offered), data (anything for the app's delegate).
     // Posting an existing key updates it. Returns the key.
