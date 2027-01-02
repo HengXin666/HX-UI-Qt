@@ -13,6 +13,10 @@
 
 namespace hxui {
 
+namespace {
+QPointer<HxAutoScroll> g_current; // the running session (one per app)
+}
+
 // sits under the view's content and takes the middle button nobody above it wanted
 class AutoScrollCatcher : public QQuickItem {
 public:
@@ -43,6 +47,7 @@ private:
 class AutoScrollMarker : public QQuickPaintedItem {
 public:
     AutoScrollMarker(QQuickItem *view, bool v, bool h) : QQuickPaintedItem(view), v_(v), h_(h) {
+        setObjectName(QStringLiteral("hxAutoScrollMarker"));
         setSize({28, 28});
         setZ(1e6);
         setAntialiasing(true);
@@ -79,13 +84,26 @@ private:
 HxAutoScroll::HxAutoScroll(QQuickItem *view, Hooks hooks, QObject *parent)
     : QObject(parent), view_(view), hooks_(std::move(hooks)) {
     catcher_ = new AutoScrollCatcher(view, this);
+    connect(view, &QQuickItem::visibleChanged, this, [this] {
+        if (view_ && !view_->isVisible())
+            exit();
+    });
+    connect(view, &QQuickItem::windowChanged, this, [this] { exit(); });
 }
 
-HxAutoScroll::~HxAutoScroll() { exit(); }
+HxAutoScroll::~HxAutoScroll() {
+    exit();
+    unhook();
+}
+
+HxAutoScroll *HxAutoScroll::current() { return g_current; }
 
 bool HxAutoScroll::press(QPointF pos) {
-    if (mode_ == Mode::Sticky) { // a middle click ends it, as any click does
-        exit();
+    // A press that reaches the catcher while a session runs (this one or another view's) only ends it. Without
+    // this, a press the window filter did not see (the release got lost, a nested view, another window) started a
+    // second session over the first and its marker was never deleted.
+    if (g_current) {
+        g_current->endByClick();
         return true;
     }
     if (!view_ || !view_->window() || (hooks_.enabled && !hooks_.enabled()))
@@ -95,8 +113,14 @@ bool HxAutoScroll::press(QPointF pos) {
         return false; // let an enclosing view have it
     origin_ = pointer_ = pos;
     mode_ = Mode::Pressed;
+    g_current = this;
+    swallowRelease_ = false;
     window_ = view_->window();
-    window_->installEventFilter(this);
+    if (!hooked_) { // app-wide: sees presses for every window (popups, child windows) before Qt Quick does
+        qApp->installEventFilter(this);
+        hooked_ = true;
+    }
+    delete marker_;
     marker_ = new AutoScrollMarker(view_, v, h);
     marker_->setPosition(pos - QPointF(marker_->width() / 2, marker_->height() / 2));
     lastMs_ = 0;
@@ -105,13 +129,26 @@ bool HxAutoScroll::press(QPointF pos) {
     return true;
 }
 
+void HxAutoScroll::endByClick() {
+    swallowRelease_ = hooked_; // keep the filter until this click's release went by
+    exit();
+}
+
+void HxAutoScroll::unhook() {
+    if (hooked_ && qApp)
+        qApp->removeEventFilter(this);
+    hooked_ = false;
+}
+
 void HxAutoScroll::exit() {
+    if (g_current == this)
+        g_current = nullptr;
     if (mode_ == Mode::Off)
         return;
     mode_ = Mode::Off;
     ticker_.stop();
-    if (window_)
-        window_->removeEventFilter(this);
+    if (!swallowRelease_)
+        unhook();
     delete marker_;
     marker_ = nullptr;
     if (cursorSet_) {
@@ -141,10 +178,29 @@ void HxAutoScroll::updateCursor() {
 }
 
 bool HxAutoScroll::eventFilter(QObject *watched, QEvent *event) {
-    if (watched != window_ || mode_ == Mode::Off || !view_)
-        return QObject::eventFilter(watched, event);
-    switch (event->type()) {
+    if (!watched->isWindowType()) // each input event once, at its window, before Qt Quick delivers it
+        return false;
+    const QEvent::Type t = event->type();
+    if (mode_ == Mode::Off) { // ended by a click: eat the rest of it, then let go
+        if (!swallowRelease_)
+            return false;
+        if (t == QEvent::MouseButtonDblClick || t == QEvent::MouseButtonPress)
+            return true;
+        if (t == QEvent::MouseButtonRelease) {
+            swallowRelease_ = false;
+            unhook(); // safe inside the filter: Qt skips a filter removed during dispatch
+            return true;
+        }
+        return false;
+    }
+    if (!view_) {
+        exit();
+        return false;
+    }
+    switch (t) {
     case QEvent::MouseMove: {
+        if (watched != window_)
+            return false;
         pointer_ = view_->mapFromScene(static_cast<QMouseEvent *>(event)->scenePosition());
         const QPointF d = pointer_ - origin_;
         if (mode_ == Mode::Pressed && std::hypot(d.x(), d.y()) > kDeadZone)
@@ -153,29 +209,20 @@ bool HxAutoScroll::eventFilter(QObject *watched, QEvent *event) {
         return mode_ == Mode::Sticky; // nothing under the pointer hovers meanwhile
     }
     case QEvent::MouseButtonRelease: {
-        auto *me = static_cast<QMouseEvent *>(event);
-        if (swallowRelease_) {
-            swallowRelease_ = false;
-            return true;
-        }
-        if (me->button() == Qt::MiddleButton && mode_ == Mode::Pressed) {
+        if (static_cast<QMouseEvent *>(event)->button() != Qt::MiddleButton)
+            return false;
+        if (mode_ == Mode::Pressed)
             mode_ = Mode::Sticky; // a click, not a drag: keep scrolling until the next click
-            return false;
-        }
-        if (me->button() == Qt::MiddleButton && mode_ == Mode::Dragging) {
+        else if (mode_ == Mode::Dragging)
             exit();
-            return false;
-        }
         return false;
     }
     case QEvent::MouseButtonPress:
     case QEvent::MouseButtonDblClick:
-        if (mode_ == Mode::Sticky) {
-            exit();
-            swallowRelease_ = true; // the click only ends the mode
-            return true;
-        }
-        return false;
+        // any press while the mode runs only ends it (Sticky; or Pressed/Dragging whose release got lost), in
+        // any window; the press that started the session reaches the catcher before the filter is installed
+        endByClick();
+        return true;
     case QEvent::Wheel:
         exit();
         return true;
@@ -186,8 +233,9 @@ bool HxAutoScroll::eventFilter(QObject *watched, QEvent *event) {
         }
         return false;
     case QEvent::FocusOut:
-    case QEvent::Leave:
-        if (event->type() == QEvent::FocusOut)
+    case QEvent::WindowDeactivate:
+    case QEvent::Hide:
+        if (watched == window_)
             exit();
         return false;
     default:

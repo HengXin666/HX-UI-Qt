@@ -3,7 +3,7 @@
 // mode: an origin marker (circle with arrows for the axes that scroll, Theme colours) sits at the press point and
 // the view scrolls continuously, faster the farther the pointer is from it (10 px dead zone, smooth curve,
 // capped); any click, Escape, the wheel or losing the window exits. Middle press-and-drag scrolls while held and
-// exits on release. The cursor shows the scroll directions meanwhile and comes back after. Items that use the
+// exits on release. One session per app: starting one ends any other, and a press while one runs only ends it. The cursor shows the scroll directions meanwhile and comes back after. Items that use the
 // middle button themselves (a tab closing on middle-click) still get it first: the catcher sits under the content.
 #pragma once
 
@@ -47,6 +47,7 @@ public:
 
     bool press(QPointF pos); // a middle press on the catcher, in view coordinates; false: nothing to scroll
     void exit();
+    static HxAutoScroll *current(); // the one session running in the app, if any
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -65,12 +66,15 @@ private:
     };
     void tick(int ms);
     void updateCursor();
+    void endByClick(); // a click only ends the mode: swallow the rest of that click (dbl-click, release)
+    void unhook();
 
     QPointer<QQuickItem> view_;
     QPointer<QWindow> window_;
     Hooks hooks_;
     AutoScrollCatcher *catcher_ = nullptr;
-    QQuickItem *marker_ = nullptr;
+    QPointer<QQuickItem> marker_;
+    bool hooked_ = false;
     Ticker ticker_{this};
     Mode mode_ = Mode::Off;
     QPointF origin_, pointer_;

@@ -164,7 +164,8 @@ set_tests_properties(tst_ripple PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscree
 hxui_add_test(tst_audio tst_audio.cpp)
 hxui_link(tst_audio)
 
-# middle-button autoscroll: proportional speed, click / Escape / release stop it, the cursor, items keep the middle button
+# middle-button autoscroll: proportional speed, click / Escape / release stop it, the cursor, items keep the middle button,
+# a second click removes the marker, one session per app
 hxui_add_test(tst_autoscroll tst_autoscroll.cpp)
 hxui_link(tst_autoscroll)
 # ContextMenuArea (right click selects and opens at the pointer, Menu key, text field menu) and cursor shapes
