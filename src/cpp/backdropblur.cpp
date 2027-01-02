@@ -50,9 +50,9 @@ bool HxBackdropBlur::compiledIn() {
 }
 
 static bool queryAvailable() {
-#ifdef HXUI_HAS_KWINDOWEFFECTS
     if (qEnvironmentVariableIsSet("HXUI_FORCE_BLUR")) // a compositor that blurs translucent windows anyway
         return true;
+#ifdef HXUI_HAS_KWINDOWEFFECTS
     return KWindowEffects::isEffectAvailable(KWindowEffects::BlurBehind);
 #else
     return false;
