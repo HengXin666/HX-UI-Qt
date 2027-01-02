@@ -171,3 +171,8 @@ hxui_link(tst_contextmenu)
 hxui_add_test(tst_fx tst_fx.cpp)
 hxui_link(tst_fx)
 target_include_directories(tst_fx PRIVATE ${PROJECT_SOURCE_DIR}/src/cpp)
+
+# interaction / transition primitives: SafeTriangle geometry and a Menu submenu surviving a diagonal, AnimatedContainer
+# end sizes, MenuPopup / CommandPalette levels, ExpandTransition geometry, stacked Toaster, SnapGuides, no warnings
+hxui_add_test(tst_motion tst_motion.cpp)
+hxui_link(tst_motion)

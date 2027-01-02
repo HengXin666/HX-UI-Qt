@@ -17,6 +17,8 @@
 // to where it was. settingsKey: remembers the ratio and collapsed state in QSettings under that key (for a
 // standalone pane; an owner that keeps `ratio` itself leaves it empty).
 //   SplitPane { settingsKey: "files/split"; collapsed: !showTree; TreeList {} DetailList {} }
+// snapRatios: [0.25, 0.5] makes a drag snap to those shares within Theme.space2 px, with a guide (SnapGuides);
+// the divider is a SplitGrip (hairline; a glowing bar under the pointer, the brand colour while dragged).
 import QtQuick
 import QtCore
 
@@ -34,6 +36,7 @@ Item {
     property bool collapsed: false
     property string collapseSide: "first"
     property string settingsKey: ""
+    property var snapRatios: []
     default property alias content: panes.data
     readonly property bool horizontal: orientation === Qt.Horizontal
     readonly property bool dragging: drag.active
@@ -130,14 +133,12 @@ Item {
         Accessible.role: Accessible.Separator
         Accessible.name: "分隔条"
 
-        Rectangle {
-            id: line
-            anchors.centerIn: parent
-            width: root.horizontal ? (handle.hot ? 3 : Theme.hairline) : parent.width
-            height: root.horizontal ? parent.height : (handle.hot ? 3 : Theme.hairline)
-            radius: handle.hot ? 1.5 : 0
-            color: drag.active || handle.activeFocus ? Theme.brand : hover.hovered ? Theme.borderStrong : Theme.border
-            Behavior on color { ColorAnimation { duration: Theme.durFast } }
+        SplitGrip {
+            anchors.fill: parent
+            orientation: root.orientation
+            hovered: hover.hovered
+            pressed: drag.active
+            focused: handle.activeFocus
         }
         FocusRing { anchors.margins: -1; radius: Theme.radiusSm; shown: handle.activeFocus && !drag.active }
 
@@ -164,11 +165,14 @@ Item {
                 if (!root.live && root.guide >= 0)
                     root.setSize(root.guide);
                 root.guide = -1;
+                guides.clear();
             }
             onActiveTranslationChanged: {
                 if (!active)
                     return;
-                const px = start + (root.horizontal ? activeTranslation.x : activeTranslation.y);
+                let px = start + (root.horizontal ? activeTranslation.x : activeTranslation.y);
+                if (root.snapRatios.length)
+                    px = guides.snapEdge(px, root.snapRatios.map(r => root.sizeFor(r)), root.horizontal);
                 if (root.live)
                     root.setSize(px);
                 else
@@ -204,4 +208,5 @@ Item {
         color: Theme.brand
         opacity: 0.6
     }
+    SnapGuides { id: guides; anchors.fill: parent; z: 2 }
 }

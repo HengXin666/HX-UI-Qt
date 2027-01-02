@@ -5,7 +5,10 @@
 //       buttons: [ Button { text: "取消"; onClicked: dlg.close() }, Button { kind: "primary"; text: "添加" } ]
 //   }
 //   dlg.open()
-// Opens with a short scale + fade (none under reduced motion), above any dialog already open. In an AppWindow the backdrop follows the
+// Opens with a short scale + fade (none under reduced motion), above any dialog already open.
+// motion: "scale" | "expand" (grows out of `origin` and folds back into it, ExpandTransition) | "genie" (pours out
+// of and into `origin` like a macOS minimise, Genie); "" follows Theme.popupMotion.
+//   Dialog { motion: "expand"; origin: addButton } In an AppWindow the backdrop follows the
 // window's rounded frame instead of covering its shadow.
 import QtQuick
 import QtQuick.Controls.Basic as B
@@ -18,6 +21,12 @@ B.Popup {
     property string iconName: ""
     property color iconColor: Theme.textSecondary
     property int dialogWidth: 420
+    property string motion: ""           // "" = Theme.popupMotion
+    property Item origin: null           // the trigger it grows from / pours into (expand, genie)
+    readonly property string effectiveMotion: motion !== "" ? motion : Theme.popupMotion
+    readonly property Item surfaceItem: background ? background.parent : null
+    readonly property ExpandTransition morph: ExpandTransition { origin: dlg.origin; surface: dlg.surfaceItem }
+    readonly property Genie genie: Genie { surface: dlg.surfaceItem; target: dlg.origin }
     default property alias content: body.data
     property alias buttons: buttonRow.data
 
@@ -103,11 +112,13 @@ B.Popup {
             Row { id: buttonRow; spacing: Theme.space2; layoutDirection: Qt.LeftToRight }
         }
     }
-    enter: Transition {
+    enter: effectiveMotion === "genie" ? genie.enter : effectiveMotion === "expand" ? morph.enter : scaleIn
+    exit: effectiveMotion === "genie" ? genie.exit : effectiveMotion === "expand" ? morph.exit : scaleOut
+    readonly property Transition scaleIn: Transition {
         NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.durFast }
         NumberAnimation { property: "scale"; from: 0.96; to: 1; duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }
     }
-    exit: Transition {
+    readonly property Transition scaleOut: Transition {
         NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Theme.durFast }
         NumberAnimation { property: "scale"; from: 1; to: 0.98; duration: Theme.durFast }
     }

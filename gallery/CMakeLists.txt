@@ -38,6 +38,7 @@ qt_add_qml_module(hxui-gallery
         qml/GallerySidebar.qml
         qml/ReplicaPage.qml
         qml/LiquidGlassPage.qml
+        qml/MotionPage.qml
         qml/ReplicaPorts.qml
         qml/PalettePage.qml
         qml/InspectorPage.qml

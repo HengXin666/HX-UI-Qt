@@ -11,6 +11,10 @@
 // corner and side toasts slide in horizontally from beyond their edge and leave the same way. The newest sits
 // nearest its edge (bottom or top) of the stack. Drag a toast sideways past a third of its width to throw it away
 // (a closed hand while dragging); hovering holds its timer.
+// stacked: true piles the toasts behind the newest (each older one peeks out `peek` px, a little smaller and
+// fainter, as on macOS / iOS); pointing at the pile springs it open into the list and it folds back when the
+// pointer leaves. expanded tells which; expand() / collapse() do it from code.
+//   Toaster { stacked: true; maxCount: 5 }
 import QtQuick
 import QtQuick.Layouts
 
@@ -20,6 +24,11 @@ Item {
     property int bottomMargin: 24 // distance from the edges the stack sits against
     property string position: "bottom" // legacy: bottom | top
     property string placement: ""
+    property bool stacked: false
+    property int peek: 10
+    readonly property bool expanded: !stacked || priv.open
+    function expand() { priv.open = true; }
+    function collapse() { priv.open = false; }
     readonly property string effectivePlacement: placement.length > 0 ? placement : position
     readonly property bool atTop: effectivePlacement.startsWith("top")
     readonly property bool atSide: effectivePlacement === "left" || effectivePlacement === "right"
@@ -44,7 +53,11 @@ Item {
         id: priv
         property int nextId: 1
         property var actions: ({}) // uid -> callback, kept out of the ListModel (it cannot hold functions)
+        property bool open: false
+        property int hovers: 0     // toasts under the pointer; the pile folds a moment after the last one is left
+        onHoversChanged: if (hovers > 0) { fold.stop(); open = true; } else if (root.stacked) fold.restart()
     }
+    Timer { id: fold; interval: 300; onTriggered: priv.open = false }
     ListModel { id: toasts }
 
     // a Column (not a ListView) so clear() and removals never leave orphans behind
@@ -60,6 +73,7 @@ Item {
         }
 
         Repeater {
+            id: rep
             model: toasts
             delegate: Item {
                 id: toast
@@ -76,6 +90,12 @@ Item {
                 property int leaveSign: root.edgeSign // the side a toast leaves by: its edge, or where it was thrown
                 readonly property real offEdge: view.width + root.bottomMargin + 16
                 readonly property bool dragging: drag.active
+                // stacked: how far behind the newest it is, and the y shift that tucks it there
+                readonly property int rank: root.atTop ? index : rep.count - 1 - index
+                readonly property Item newest: rep.count > 0 ? rep.itemAt(root.atTop ? 0 : rep.count - 1) : null
+                readonly property real tuck: root.expanded || !newest || rank === 0 ? 0
+                    : root.atTop ? newest.y + rank * root.peek - y : newest.y + newest.height - height - rank * root.peek - y
+                z: -rank
                 // horizontal slide: off its edge before it shows and when it leaves, under the finger while dragged
                 readonly property real slide: dragging ? drag.activeTranslation.x
                                             : leaving ? leaveSign * offEdge : shown ? 0 : root.edgeSign * offEdge
@@ -90,16 +110,20 @@ Item {
                 width: view.width
                 height: box.height
                 transformOrigin: root.atTop ? Item.Top : Item.Bottom
-                opacity: leaving && leaveSign === 0 ? 0 : shown || leaveSign !== 0 ? (dragging ? 1 - Math.min(0.6, Math.abs(slide) / width) : 1) : 0
-                scale: shown || root.edgeSign !== 0 ? 1 : 0.94
+                readonly property real pileFade: root.expanded ? 1 : rank > 2 ? 0 : 1 - rank * 0.15
+                opacity: (leaving && leaveSign === 0 ? 0 : shown || leaveSign !== 0 ? (dragging ? 1 - Math.min(0.6, Math.abs(slide) / width) : 1) : 0) * pileFade
+                scale: (shown || root.edgeSign !== 0 ? 1 : 0.94) * (root.expanded ? 1 : 1 - Math.min(rank, 3) * 0.05)
                 transform: Translate {
                     x: toast.slide
+                    y: toast.tuck
+                    Behavior on y { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeSpring } }
                     Behavior on x {
                         enabled: !toast.dragging
                         NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }
                     }
                 }
                 Component.onCompleted: shown = true
+                Component.onDestruction: if (hover.hovered) priv.hovers = Math.max(0, priv.hovers - 1)
                 Behavior on opacity { enabled: !toast.dragging; NumberAnimation { duration: Theme.durFast } }
                 Behavior on scale { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
 
@@ -115,6 +139,7 @@ Item {
                 }
                 HoverHandler {
                     id: hover
+                    onHoveredChanged: priv.hovers += hovered ? 1 : -1
                     cursorShape: toast.dragging ? Qt.ClosedHandCursor : Theme.clickCursor
                 }
                 DragHandler {

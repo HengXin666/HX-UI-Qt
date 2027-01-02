@@ -379,7 +379,10 @@ def render_theme(tokens: dict, src_name: str) -> str:
         "    property bool lensFx: liquidFx  // selection thumbs / knobs become magnifying glass lenses",
         "    property bool prismFx: liquidFx // chromatic (RGB-split) rims on selected thumbs",
         "    property bool mergeFx: liquidFx // sibling capsules blend (SDF smooth union) while they move",
-        "}", ""]
+        ]
+    L.append("    // popup enter / exit for Dialog and CommandPalette without their own `motion`: scale | expand | genie")
+    L.append('    property string popupMotion: "scale"')
+    L += ["}", ""]
     return "\n".join(L)
 
 

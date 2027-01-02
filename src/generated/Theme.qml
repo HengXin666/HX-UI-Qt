@@ -219,4 +219,6 @@ QtObject {
     property bool lensFx: liquidFx  // selection thumbs / knobs become magnifying glass lenses
     property bool prismFx: liquidFx // chromatic (RGB-split) rims on selected thumbs
     property bool mergeFx: liquidFx // sibling capsules blend (SDF smooth union) while they move
+    // popup enter / exit for Dialog and CommandPalette without their own `motion`: scale | expand | genie
+    property string popupMotion: "scale"
 }

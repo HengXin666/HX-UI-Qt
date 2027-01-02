@@ -32,6 +32,8 @@ set(HXUI_QML
     qml/SpectrumBars.qml qml/CircularSpectrum.qml qml/Oscilloscope.qml qml/BeatPulse.qml
     qml/SpringBehavior.qml qml/GlassLens.qml qml/PrismEdge.qml qml/MergeGroup.qml qml/Distortion.qml qml/Reactive.qml
     qml/WaterSurface.qml qml/ButtonGroup.qml qml/HoldButton.qml
+    qml/AnimatedContainer.qml qml/SafeTriangle.qml qml/SnapGuides.qml qml/SplitGrip.qml qml/ExpandTransition.qml
+    qml/Genie.qml qml/MorphPill.qml qml/Keycaps.qml qml/CommandPaletteRow.qml
     generated/Theme.qml generated/Icons.qml
 )
 set_source_files_properties(generated/Theme.qml generated/Icons.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
@@ -99,6 +101,12 @@ qt_add_shaders(HxUi "hxui_shaders"
     PREFIX "/qt/qml/HxUi"
     FILES shaders/reveal.frag shaders/liquidglass.frag shaders/lens.frag shaders/prism.frag shaders/merge.frag
           shaders/warp.frag shaders/water.frag
+)
+
+# Genie.qml's warp (a GridMesh vertex shader), at qrc:/qt/qml/HxUi/shaders/genie.{vert,frag}.qsb
+qt_add_shaders(HxUi "hxui_motion_shaders"
+    PREFIX "/qt/qml/HxUi"
+    FILES shaders/genie.vert shaders/genie.frag
 )
 
 target_compile_definitions(HxUi PRIVATE HXUI_VERSION="${PROJECT_VERSION}")

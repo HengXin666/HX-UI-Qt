@@ -23,6 +23,8 @@
 // a LiquidGlass surface with a specular rim, scale 0.5 -> 1 on Theme.springBouncy from `origin` (the corner at the
 // trigger: B.Popup.TopLeft for a menu opened under a button's left edge, TopRight for a right-aligned one).
 //   Menu { id: more; origin: B.Popup.TopRight }   more.popup(btn, btn.width - more.width, btn.height + 4)
+// Submenus keep a safe triangle (SafeTriangle, `safe`): heading diagonally for an open submenu, the rows crossed on
+// the way do not take the highlight, so the submenu stays open.
 import QtQuick
 import QtQuick.Controls.Basic as B
 
@@ -47,6 +49,26 @@ B.Menu {
     implicitWidth: Math.min(360, Math.max(180, widest + leftPadding + rightPadding))
 
     delegate: MenuItem {}
+    // the open submenu's surface, for the safe triangle (declared and model submenus alike)
+    function openSubmenu() {
+        for (let i = 0; i < count; ++i) {
+            const m = menuAt(i);
+            if (m && m.visible)
+                return m.background;
+        }
+        return null;
+    }
+    // every pointer move over the menu feeds the triangle; rows (MenuItem) read safe.aiming
+    function trackPointer(p) {
+        safe.target = openSubmenu();
+        safe.track(p);
+    }
+    readonly property SafeTriangle safe: SafeTriangle {}
+    readonly property HoverHandler tracker: HoverHandler {
+        parent: menu.contentItem
+        onPointChanged: if (hovered) menu.trackPointer(point.scenePosition)
+    }
+    onClosed: safe.reset()
     background: PopupSurface {
         implicitWidth: 180
         radius: Theme.radiusLg

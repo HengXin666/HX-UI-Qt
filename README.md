@@ -211,6 +211,7 @@ python3 tools/gen_theme.py
 | Media | `ZoomPanView`, `ThumbnailGrid`, `SeekBar`, `MediaControlBar`, `AutoHideOverlay`, `PlayerBar`, `MediaTopBar`, `MediaScrim`, `MediaOsd`, `MediaPopup`, `MediaOptionList`, `MediaEpisodeGrid`, `MediaTextButton`, `MediaVolumeButton`, `MediaUpNextChip`, `LyricsView` |
 | Update | `HxUpdater`, `HxReleaseNotes` (C++), `UpdateStatus`, `UpdateBanner`, `ReleaseNotesView`, `ReleaseCompareView`, `MarkdownLabel`; `HxUi::UpdateCore`: swap guard, `StateFile`, `migrateSqlite` |
 | Helpers | `Theme`, `Icons` (singletons), `HxUtil`, `ThemeIcons` (C++ singletons), `FocusRing` |
+| Motion | `AnimatedContainer`, `ExpandTransition`, `Genie`, `SafeTriangle`, `SnapGuides`, `SplitGrip`, `MorphPill`, `Keycaps` (gallery 交互过渡; `Theme.popupMotion`) |
 
 Each file starts with a short usage comment. The gallery shows every component in dark and light.
 

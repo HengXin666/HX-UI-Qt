@@ -59,5 +59,9 @@ var extras = [
     // 特效: effects off (Codex-flat), a held button group / half-full hold button / water drops, and under Liquid Glass
     { on: "effects", extra: "fxFlat", file: "effects-flat" }, { on: "effects", extra: "fxHold", file: "effects-held" },
     { on: "effects", extra: "fxLiquid", file: "effects-liquid" },
-    { on: "effects", extra: "scroll1", file: "effects-2" }, { on: "effects", extra: "scroll2", file: "effects-3" }
+    { on: "effects", extra: "scroll1", file: "effects-2" }, { on: "effects", extra: "scroll2", file: "effects-3" },
+    // 交互过渡 with everything open: a submenu level, the search panel, the pill's chart, the toast list
+    { on: "motion", extra: "motionOpen", file: "motion-open", wait: 900 },
+    { on: "motion", extra: "motionOpen1", file: "motion-open-2", wait: 900 },
+    { on: "motion", extra: "motionOpen2", file: "motion-open-3", wait: 900 }
 ];

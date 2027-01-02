@@ -13,6 +13,8 @@ B.MenuItem {
     property string shortcut: ""
     property bool danger: false
 
+    // heading for the open submenu of its Menu (SafeTriangle): the row lets the pointer pass without taking the highlight
+    hoverEnabled: !(menu && menu.safe !== undefined && menu.safe.aiming)
     implicitHeight: Theme.controlHeight - 2
     implicitWidth: row.implicitWidth + 24
     leftPadding: 8

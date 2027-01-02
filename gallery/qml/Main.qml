@@ -26,6 +26,7 @@ AppWindow {
         { group: 1, title: "品牌图标", icon: "tag", file: "brands", sub: "品牌与程序图标" },
         { group: 1, title: "检查与链路", icon: "shield-check", file: "checks", sub: "检查项与链路" },
         { group: 1, title: "数据可视化", icon: "chart-column", file: "charts", sub: "统计图与数值计算" },
+        { group: 1, title: "交互过渡", icon: "sparkles", file: "motion", sub: "弹簧、安全三角、吸附、展开与神灯" },
         { group: 2, title: "命令面板", icon: "command", file: "palette", sub: "Ctrl+K 跳转与命令", side: "CommandPalette", sideIcon: "code" },
         { group: 2, title: "检查器", icon: "panel-right", file: "inspector", sub: "右侧检查器" },
         { group: 2, title: "设置页", icon: "settings", file: "settings", sub: "分组设置列表", side: "SettingsPage", sideIcon: "code" },
@@ -120,7 +121,7 @@ AppWindow {
             editor: editor, icons: icons, brands: brands, checks: checks, overview: overview, update: update,
             topology: topology, viewer: viewer, player: player, island: island, audio: audioPage, notices: notices, files: filesPage,
             tasks: tasks, preview: preview, desktop: desktop, shell: shell, appearance: appearance,
-            palette: palettePage, inspector: inspectorPage, settings: settingsPage, replica: replicaPage, liquid: liquidPage, charts: chartsPage, effects: effectsPage
+            palette: palettePage, inspector: inspectorPage, settings: settingsPage, replica: replicaPage, liquid: liquidPage, charts: chartsPage, effects: effectsPage, motion: motionPage
         })[win.pages[win.page].file]
     }
     Component { id: layoutPage; LayoutPage {} }
@@ -154,6 +155,7 @@ AppWindow {
     Component { id: replicaPage; ReplicaPage {} }
     Component { id: liquidPage; LiquidGlassPage {} }
     Component { id: effectsPage; EffectsPage {} }
+    Component { id: motionPage; MotionPage {} }
 
     ThemeTransition { id: themeFx }
     // x / y: where the wave starts, in window coordinates; none = the window centre (shortcut, command palette)
@@ -258,6 +260,7 @@ AppWindow {
         else if (shot.extra === "fxFlat") it.showFlat();
         else if (shot.extra === "fxHold") it.holdHalf();
         else if (shot.extra === "fxLiquid") { Theme.engine.applyPreset("Liquid Glass"); it.holdHalf(); }
+        else if ((shot.extra || "").startsWith("motionOpen")) it.showAll(Number(shot.extra.slice(10) || 0));
     }
     function finishShot(shot) {
         if (pageLoader.item && pageLoader.item.closeAll) pageLoader.item.closeAll();

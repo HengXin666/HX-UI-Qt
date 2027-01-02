@@ -13,6 +13,8 @@
 // Signals: triggered(entry), submenuOpened(entry) (load or refresh its children, e.g. dbusmenu AboutToShow),
 // closed(). Keys: Up / Down, Return, Left or Escape (back, then close), Right (open submenu).
 // Under Theme.liquidFx it springs out of the point it opened at (scale 0.5 -> 1 on Theme.springBouncy).
+// A submenu unfolds level by level: the menu's height springs to the new level (AnimatedContainer) while the rows
+// slide in from the side they came from.
 // Black and white in both themes, like IslandShape (`fill` #000000, a 10 % white hairline `edge`, white text); the hover tint is 12 % white.
 import QtQuick
 
@@ -33,7 +35,7 @@ Item {
 
     visible: false
     width: Math.min(maxWidth, Math.max(minWidth, column.implicitWidth))
-    height: column.implicitHeight + 12
+    height: box.implicitHeight + 12
     transformOrigin: Item.TopLeft
 
     // the model was replaced (a submenu's children arrived): follow the open submenus into it by id
@@ -50,7 +52,13 @@ Item {
         stack = next
         sync()
     }
-    onStackChanged: sync()
+    property int depth: 0
+    onStackChanged: {
+        sync()
+        if (visible && stack.length !== depth)
+            box.slide(stack.length - depth)
+        depth = stack.length
+    }
     function sync() { entries = stack.length ? (stack[stack.length - 1].children || []) : (model || []) }
     function clean(label) { return (label || "").replace(/_([^_])/g, "$1").replace(/__/g, "_") }
     function selectable(e) { return !!e && !e.separator && e.enabled !== false }
@@ -146,37 +154,42 @@ Item {
         border.color: root.edge
     }
 
-    Column {
-        id: column
+    AnimatedContainer {
+        id: box
         x: 6
         y: 6
         width: root.width - 12
-        MenuPopupRow {
-            visible: root.stack.length > 0
-            width: column.width
-            label: root.stack.length ? root.clean(root.stack[root.stack.length - 1].label) : ""
-            icon: "chevron-left"
-            header: true
-            onClicked: root.back()
-        }
-        Repeater {
-            model: root.entries
+        animateWidth: false
+        Column {
+            id: column
+            width: box.width
             MenuPopupRow {
-                required property var modelData
-                required property int index
+                visible: root.stack.length > 0
                 width: column.width
-                separator: !!modelData.separator
-                label: root.clean(modelData.label)
-                icon: modelData.icon || ""
-                iconSource: modelData.iconSource || ""
-                enabled: modelData.enabled !== false
-                toggle: modelData.toggle || ""
-                checked: !!modelData.checked
-                shortcut: modelData.shortcut || ""
-                submenu: !!modelData.children && modelData.children.length !== undefined
-                highlighted: root.current === index
-                onHoveredChanged: if (hovered) root.current = index
-                onClicked: root.activate(index)
+                label: root.stack.length ? root.clean(root.stack[root.stack.length - 1].label) : ""
+                icon: "chevron-left"
+                header: true
+                onClicked: root.back()
+            }
+            Repeater {
+                model: root.entries
+                MenuPopupRow {
+                    required property var modelData
+                    required property int index
+                    width: column.width
+                    separator: !!modelData.separator
+                    label: root.clean(modelData.label)
+                    icon: modelData.icon || ""
+                    iconSource: modelData.iconSource || ""
+                    enabled: modelData.enabled !== false
+                    toggle: modelData.toggle || ""
+                    checked: !!modelData.checked
+                    shortcut: modelData.shortcut || ""
+                    submenu: !!modelData.children && modelData.children.length !== undefined
+                    highlighted: root.current === index
+                    onHoveredChanged: if (hovered) root.current = index
+                    onClicked: root.activate(index)
+                }
             }
         }
     }

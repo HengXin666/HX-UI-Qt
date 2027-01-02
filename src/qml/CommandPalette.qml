@@ -13,7 +13,11 @@
 //   }
 //   AppWindow { commandPalette: palette }   // Ctrl+K opens it; or palette.open() / palette.open("主题")
 // Item fields: title (required), group, icon, subtitle, shortcut ("Ctrl+K" shows as keycaps), keywords (matched
-// but not shown), action (called on Enter / click), enabled (false = shown dimmed, not runnable).
+// but not shown), action (called on Enter / click), enabled (false = shown dimmed, not runnable), children (a
+// sub-level with the same fields: Enter drills into it in the same panel, whose height springs to the new list
+// (AnimatedContainer) as the rows slide in; Backspace on an empty line or Esc goes back up).
+// motion: "scale" (default) | "expand" (grows out of `origin`, e.g. a toolbar search button) | "genie"; "" follows
+// Theme.popupMotion, as on Dialog.
 import QtQuick
 import QtQuick.Controls.Basic as B
 import QtQuick.Layouts
@@ -26,13 +30,28 @@ B.Popup {
     property bool showHints: true
     property int maxListHeight: 360
     property alias query: input.text
+    property string motion: ""
+    property Item origin: null
+    property var stack: []                    // the sub-levels drilled into, deepest last
+    readonly property var level: stack.length ? (stack[stack.length - 1].children || []) : (model || [])
+    readonly property string effectiveMotion: motion !== "" ? motion : Theme.popupMotion
+    readonly property ExpandTransition morph: ExpandTransition { origin: root.origin; surface: root.background ? root.background.parent : null }
+    readonly property Genie genie: Genie { surface: root.background ? root.background.parent : null; target: root.origin }
     readonly property int currentIndex: list.currentIndex
-    readonly property var results: HxFuzzy.rank((model || []).map((m, i) => { const c = Object.assign({ _i: i }, m); delete c.action; return c; }),
+    readonly property var results: HxFuzzy.rank(level.map((m, i) => { const c = Object.assign({ _i: i, hasChildren: !!m.children }, m);
+                                                                  delete c.action; delete c.children; return c; }),
                                                 input.text, ["title", "keywords", "subtitle", "group"], "group")
     signal triggered(var item)
     onResultsChanged: first()
 
+    function back() {
+        stack = stack.slice(0, -1);
+        input.text = "";
+        first();
+        box.slide(-1);
+    }
     function open(text) {
+        stack = [];
         input.text = text || "";
         first();
         visible = true;
@@ -54,9 +73,16 @@ B.Popup {
     function trigger(i) {
         if (i < 0 || i >= results.length)
             return;
-        const item = model[results[i]._i];
+        const item = level[results[i]._i];
         if (item.enabled === false)
             return;
+        if (item.children && item.children.length !== undefined) { // drill in, in place
+            stack = stack.concat([item]);
+            input.text = "";
+            first();
+            box.slide(1);
+            return;
+        }
         close();
         if (typeof item.action === "function")
             item.action();
@@ -81,214 +107,159 @@ B.Popup {
     x: parent ? Math.round((parent.width - width) / 2) : 0
     y: parent ? Math.round(parent.height * 0.14) : 0
     padding: 0
-    closePolicy: B.Popup.CloseOnEscape | B.Popup.CloseOnPressOutside
+    closePolicy: stack.length ? B.Popup.CloseOnPressOutside : B.Popup.CloseOnEscape | B.Popup.CloseOnPressOutside
     onOpened: input.forceActiveFocus()
-    onClosed: input.text = ""
+    onClosed: { input.text = ""; stack = []; }
 
     B.Overlay.modal: Rectangle { color: Theme.scrim }
     background: PopupSurface { radius: Theme.radiusXl; elevation: 2; liquid: true }
-    enter: Transition {
+    enter: effectiveMotion === "genie" ? genie.enter : effectiveMotion === "expand" ? morph.enter : scaleIn
+    exit: effectiveMotion === "genie" ? genie.exit : effectiveMotion === "expand" ? morph.exit : fadeOut
+    readonly property Transition scaleIn: Transition {
         ParallelAnimation {
             NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.durFast; easing.type: Easing.OutCubic }
             NumberAnimation { property: "scale"; from: 0.98; to: 1; duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut }
         }
     }
-    exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.durFast } }
+    readonly property Transition fadeOut: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.durFast } }
 
-    contentItem: ColumnLayout {
-        spacing: 0
-        // ---- search line ----
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.preferredHeight: Theme.controlHeightLg + Theme.space3
-            Layout.leftMargin: Theme.space4
-            Layout.rightMargin: Theme.space4
-            spacing: Theme.space3
-            Icon { name: "search"; size: 16; color: Theme.textFaint }
-            TextInput {
-                id: input
+    contentItem: AnimatedContainer {
+        id: box
+        animateWidth: false
+        ColumnLayout {
+            width: box.width
+            spacing: 0
+            // ---- search line ----
+            RowLayout {
                 Layout.fillWidth: true
-                color: Theme.textPrimary
-                selectionColor: Theme.accentSoft
-                selectedTextColor: Theme.textPrimary
-                font.family: Theme.fontSans
-                font.pixelSize: Theme.fontLarge
-                clip: true
-                Accessible.role: Accessible.EditableText
-                Accessible.name: root.placeholderText
-                Keys.onUpPressed: root.move(-1)
-                Keys.onDownPressed: root.move(1)
-                Keys.onReturnPressed: root.trigger(list.currentIndex)
-                Keys.onEnterPressed: root.trigger(list.currentIndex)
-                Keys.onPressed: event => {
-                    if (event.modifiers & Qt.ControlModifier && (event.key === Qt.Key_N || event.key === Qt.Key_P)) {
-                        root.move(event.key === Qt.Key_N ? 1 : -1);
-                        event.accepted = true;
-                    } else if (event.key === Qt.Key_PageDown || event.key === Qt.Key_PageUp) {
-                        const step = Math.max(1, Math.floor(list.height / Theme.controlHeightLg));
-                        list.currentIndex = Math.max(0, Math.min(list.count - 1, list.currentIndex + (event.key === Qt.Key_PageDown ? step : -step)));
-                        if (!root.runnable(list.currentIndex))
-                            root.move(event.key === Qt.Key_PageDown ? 1 : -1);
-                        event.accepted = true;
-                    }
+                Layout.preferredHeight: Theme.controlHeightLg + Theme.space3
+                Layout.leftMargin: Theme.space4
+                Layout.rightMargin: Theme.space4
+                spacing: Theme.space3
+                Icon { name: root.stack.length ? "chevron-left" : "search"; size: 16; color: Theme.textFaint
+                       TapHandler { enabled: root.stack.length > 0; onTapped: root.back() } }
+                Rectangle { // the level drilled into, as a chip (Raycast)
+                    visible: root.stack.length > 0
+                    implicitWidth: crumb.implicitWidth + 2 * Theme.space2
+                    implicitHeight: crumb.implicitHeight + 6
+                    radius: Theme.radiusSm
+                    color: Theme.muted
+                    Text { id: crumb; anchors.centerIn: parent; text: parent.visible ? root.stack.map(e => e.title).join(" / ") : ""
+                           color: Theme.textSecondary; font.pixelSize: Theme.fontSmall }
                 }
-                Text {
-                    anchors.fill: parent
-                    visible: input.text.length === 0
-                    text: root.placeholderText
-                    color: Theme.textFaint
-                    font: input.font
-                    verticalAlignment: Text.AlignVCenter
-                    elide: Text.ElideRight
-                }
-            }
-        }
-        Divider {}
-        // ---- results ----
-        ListView {
-            id: list
-            Layout.fillWidth: true
-            Layout.preferredHeight: count === 0 ? 0 : Math.min(contentHeight + 2 * Theme.space2, root.maxListHeight)
-            topMargin: Theme.space2
-            bottomMargin: Theme.space2
-            leftMargin: Theme.space2
-            rightMargin: Theme.space2
-            clip: true
-            model: root.results
-            boundsBehavior: Flickable.StopAtBounds
-            HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
-            keyNavigationEnabled: false
-            highlightFollowsCurrentItem: true
-            highlightMoveDuration: Theme.durFast
-            highlightMoveVelocity: -1
-            highlightResizeDuration: 0
-            layer.enabled: GraphicsInfo.api === GraphicsInfo.Software && contentHeight > height // software: clip icons
-            B.ScrollBar.vertical: ScrollBar {}
-            highlight: Rectangle { radius: Theme.radiusMd; color: Theme.popoverHover }
-            section.property: "group"
-            section.delegate: Text {
-                required property string section
-                width: ListView.view.width - 2 * Theme.space2
-                height: section.length ? implicitHeight : 0
-                leftPadding: Theme.space3
-                topPadding: Theme.space2
-                bottomPadding: 6
-                visible: section.length > 0
-                text: section
-                color: Theme.textFaint
-                font.pixelSize: Theme.fontCaption
-                font.weight: Font.Medium
-            }
-            delegate: Item {
-                id: row
-                required property var modelData
-                required property int index
-                readonly property bool current: ListView.isCurrentItem
-                readonly property bool runnable: modelData.enabled !== false
-                width: ListView.view.width - 2 * Theme.space2
-                height: Theme.controlHeightLg
-                opacity: runnable ? 1 : 0.45
-                Accessible.role: Accessible.MenuItem
-                Accessible.name: modelData.title
-                MouseArea {
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: row.runnable ? Theme.clickCursor : Qt.ArrowCursor
-                    // only a real pointer move selects: the list scrolling under a resting pointer must not
-                    onPositionChanged: if (!row.current && row.runnable) list.currentIndex = row.index
-                    onClicked: root.trigger(row.index)
-                }
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: Theme.space3
-                    anchors.rightMargin: Theme.space3
-                    spacing: Theme.space3
-                    Icon {
-                        visible: (row.modelData.icon || "") !== ""
-                        name: row.modelData.icon || ""
-                        size: 16
-                        color: row.current ? Theme.textPrimary : Theme.textSecondary
+                TextInput {
+                    id: input
+                    Layout.fillWidth: true
+                    color: Theme.textPrimary
+                    selectionColor: Theme.accentSoft
+                    selectedTextColor: Theme.textPrimary
+                    font.family: Theme.fontSans
+                    font.pixelSize: Theme.fontLarge
+                    clip: true
+                    Accessible.role: Accessible.EditableText
+                    Accessible.name: root.placeholderText
+                    Keys.onEscapePressed: event => { if (root.stack.length) root.back(); else event.accepted = false; }
+                    Keys.onUpPressed: root.move(-1)
+                    Keys.onDownPressed: root.move(1)
+                    Keys.onReturnPressed: root.trigger(list.currentIndex)
+                    Keys.onEnterPressed: root.trigger(list.currentIndex)
+                    Keys.onPressed: event => {
+                        if (event.modifiers & Qt.ControlModifier && (event.key === Qt.Key_N || event.key === Qt.Key_P)) {
+                            root.move(event.key === Qt.Key_N ? 1 : -1);
+                            event.accepted = true;
+                        } else if (event.key === Qt.Key_Backspace && input.text.length === 0 && root.stack.length) {
+                            root.back();
+                            event.accepted = true;
+                        } else if (event.key === Qt.Key_PageDown || event.key === Qt.Key_PageUp) {
+                            const step = Math.max(1, Math.floor(list.height / Theme.controlHeightLg));
+                            list.currentIndex = Math.max(0, Math.min(list.count - 1, list.currentIndex + (event.key === Qt.Key_PageDown ? step : -step)));
+                            if (!root.runnable(list.currentIndex))
+                                root.move(event.key === Qt.Key_PageDown ? 1 : -1);
+                            event.accepted = true;
+                        }
                     }
                     Text {
-                        text: root.marked(row.modelData.title, row.modelData.matches)
-                        textFormat: Text.StyledText
-                        color: Theme.textPrimary
-                        font.pixelSize: Theme.fontBody
-                        elide: Text.ElideRight
-                        Layout.maximumWidth: row.width * 0.6
-                    }
-                    Text {
-                        Layout.fillWidth: true
-                        visible: text.length > 0
-                        text: row.modelData.subtitle || ""
+                        anchors.fill: parent
+                        visible: input.text.length === 0
+                        text: root.placeholderText
                         color: Theme.textFaint
-                        font.pixelSize: Theme.fontSmall
+                        font: input.font
+                        verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
                     }
-                    Item { Layout.fillWidth: true; visible: !(row.modelData.subtitle) }
-                    Keycaps { keys: row.modelData.shortcut || "" }
                 }
             }
-        }
-        Text {
-            visible: list.count === 0
-            Layout.fillWidth: true
-            Layout.preferredHeight: Theme.controlHeightLg * 2
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-            text: root.emptyText
-            color: Theme.textFaint
-            font.pixelSize: Theme.fontBody
-        }
-        // ---- key hints ----
-        Divider { visible: root.showHints }
-        RowLayout {
-            visible: root.showHints
-            Layout.fillWidth: true
-            Layout.preferredHeight: Theme.controlHeight
-            Layout.leftMargin: Theme.space4
-            Layout.rightMargin: Theme.space4
-            spacing: Theme.space4
-            Text {
+            Divider {}
+            // ---- results ----
+            ListView {
+                id: list
                 Layout.fillWidth: true
-                text: list.count > 0 ? qsTr("%1 项").arg(list.count) : ""
-                color: Theme.textFaint
-                font.pixelSize: Theme.fontCaption
-            }
-            Repeater {
-                model: [["↑↓", qsTr("选择")], ["↵", qsTr("执行")], ["Esc", qsTr("关闭")]]
-                delegate: RowLayout {
-                    required property var modelData
-                    spacing: 6
-                    Keycaps { keys: parent.modelData[0] }
-                    Text { text: parent.modelData[1]; color: Theme.textFaint; font.pixelSize: Theme.fontCaption }
-                }
-            }
-        }
-    }
-
-    // a shortcut as small keycaps: "Ctrl+Shift+K" -> [Ctrl] [Shift] [K]
-    component Keycaps: Row {
-        property string keys
-        visible: keys.length > 0
-        spacing: 3
-        Repeater {
-            model: parent.keys.length ? parent.keys.split("+") : []
-            delegate: Rectangle {
-                required property string modelData
-                width: Math.max(18, cap.implicitWidth + 10)
-                height: 18
-                radius: Theme.radiusSm
-                color: "transparent"
-                border.width: Theme.hairline
-                border.color: Theme.border
-                Text {
-                    id: cap
-                    anchors.centerIn: parent
-                    text: parent.modelData
+                Layout.preferredHeight: count === 0 ? 0 : Math.min(contentHeight + 2 * Theme.space2, root.maxListHeight)
+                topMargin: Theme.space2
+                bottomMargin: Theme.space2
+                leftMargin: Theme.space2
+                rightMargin: Theme.space2
+                clip: true
+                model: root.results
+                boundsBehavior: Flickable.StopAtBounds
+                HxSmoothScroll.duration: Theme.durBase // smooth wheel, 1:1 touchpad
+                keyNavigationEnabled: false
+                highlightFollowsCurrentItem: true
+                highlightMoveDuration: Theme.durFast
+                highlightMoveVelocity: -1
+                highlightResizeDuration: 0
+                layer.enabled: GraphicsInfo.api === GraphicsInfo.Software && contentHeight > height // software: clip icons
+                B.ScrollBar.vertical: ScrollBar {}
+                highlight: Rectangle { radius: Theme.radiusMd; color: Theme.popoverHover }
+                section.property: "group"
+                section.delegate: Text {
+                    required property string section
+                    width: ListView.view.width - 2 * Theme.space2
+                    height: section.length ? implicitHeight : 0
+                    leftPadding: Theme.space3
+                    topPadding: Theme.space2
+                    bottomPadding: 6
+                    visible: section.length > 0
+                    text: section
                     color: Theme.textFaint
                     font.pixelSize: Theme.fontCaption
-                    font.family: Theme.fontSans
+                    font.weight: Font.Medium
+                }
+                delegate: CommandPaletteRow { palette: root }
+            }
+            Text {
+                visible: list.count === 0
+                Layout.fillWidth: true
+                Layout.preferredHeight: Theme.controlHeightLg * 2
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                text: root.emptyText
+                color: Theme.textFaint
+                font.pixelSize: Theme.fontBody
+            }
+            // ---- key hints ----
+            Divider { visible: root.showHints }
+            RowLayout {
+                visible: root.showHints
+                Layout.fillWidth: true
+                Layout.preferredHeight: Theme.controlHeight
+                Layout.leftMargin: Theme.space4
+                Layout.rightMargin: Theme.space4
+                spacing: Theme.space4
+                Text {
+                    Layout.fillWidth: true
+                    text: list.count > 0 ? qsTr("%1 项").arg(list.count) : ""
+                    color: Theme.textFaint
+                    font.pixelSize: Theme.fontCaption
+                }
+                Repeater {
+                    model: [["↑↓", qsTr("选择")], ["↵", qsTr("执行")], ["Esc", qsTr("关闭")]]
+                    delegate: RowLayout {
+                        required property var modelData
+                        spacing: 6
+                        Keycaps { keys: parent.modelData[0] }
+                        Text { text: parent.modelData[1]; color: Theme.textFaint; font.pixelSize: Theme.fontCaption }
+                    }
                 }
             }
         }

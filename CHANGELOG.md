@@ -26,6 +26,24 @@ Effect primitives (shader / glass / motion), opt-in, on under the liquid materia
   Slider's elastic track (bent under the held knob, springs back); `HoldButton` (hold to confirm, rising liquid).
 - Gallery page 特效; tests/tst_fx.cpp.
 
+Interaction / transition primitives (gallery 交互过渡):
+
+- AnimatedContainer: any content; its size springs to the content's implicit size (Theme.easeSpring, durBase) and
+  slide(±1) plays a level change. MenuPopup unfolds submenus level by level with it; CommandPalette items take
+  `children` (drill in with Enter, back with Backspace / Esc, a breadcrumb chip) and the panel's height follows.
+- SafeTriangle: a submenu stays open while the pointer heads for it diagonally; built into Menu (so ContextMenuArea),
+  MenuItem ignores hover while aiming.
+- SnapGuides (magnetic edges / centres with accent guides; SplitPane `snapRatios`) and SplitGrip (the divider look:
+  hairline, glowing bar on hover, brand while dragged; SplitPane draws with it, any SplitView takes it as `handle`).
+- ExpandTransition: anchor-origin morph, as a Popup enter / exit or an in-place geometry morph. Dialog and
+  CommandPalette take `motion: "expand"` + `origin`; SearchField's new `expandedWidth` / `filters` / `suggestions`
+  panel grows out of the field; MorphPill is a glass capsule that morphs into a panel (a live chart) and back.
+- Genie: the macOS minimise as a popup enter / exit (ShaderEffect + GridMesh vertex shader, shaders/genie.vert);
+  Dialog / CommandPalette `motion: "genie"`, or Theme.popupMotion for all of them. Software renderer: scale fallback.
+  tools/genie_emu.py renders its frames in numpy.
+- Toaster `stacked: true`: toasts pile behind the newest and spring open into the list under the pointer.
+- Keycaps and CommandPaletteRow split out of CommandPalette. tests/tst_motion.
+
 Codex alignment and the thread icon:
 
 - Icon `message-circle-lines` (Lucide message-circle + two text lines, tools/gen_icons.py COMPOSED) replaces the square
