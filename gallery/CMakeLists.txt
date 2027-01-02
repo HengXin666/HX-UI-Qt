@@ -46,6 +46,7 @@ qt_add_qml_module(hxui-gallery
         qml/ReplicaPorts.qml
         qml/PalettePage.qml
         qml/SearchPickerPage.qml
+        qml/ToolbarPage.qml
         qml/InspectorPage.qml
         qml/SettingsDemoPage.qml
         qml/DownloadsPage.qml

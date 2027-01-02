@@ -198,14 +198,14 @@ python3 tools/gen_theme.py
 
 | Group | Components |
 | --- | --- |
-| Shell | `AppWindow` (inset `ShellSheet` under `Theme.shellMaterial`), `ResizeEdges`, `TitleBar`, `Sidebar`, `SidebarSection`, `SidebarItem`, `Page`, `ScrollBar` |
+| Shell | `AppWindow` (inset `ShellSheet` under `Theme.shellMaterial`), `ResizeEdges`, `TitleBar`, `Sidebar`, `SidebarSection`, `SidebarItem`, `Page`, `PageHeader`, `ScrollBar` |
 | Surfaces | `Card`, `PopupSurface`, `ShadowLayers` (HX-UI box-shadow layers), `Collapsible`, `KeyValueRow`, `SettingRow` |
 | Data | `StatTile`, `Sparkline` (C++), `AreaChart` (axes, hover tooltip), `ChartTooltip`, `DataTable` (+ `TableRowsModel`, `ListTableModel`, C++), `SelectableTile` |
 | Files | `TreeList`, `DetailList` (with `PathBar` under Input) |
 | Downloads | `TransferRow`, `SegmentMap` (+ `SegmentCells`, C++), `SegmentTable`, `SegmentLegend`, `SpeedGraph`, `FileTreeSelector` (+ `FileTreeModel`, C++), `DropZone` |
 | Topology | `TopologyGraph` (+ `TopologyLayout`, C++), `TopologyNode`, `TopologyLink` |
-| Actions | `Button`, `IconButton`, `ToggleSwitch`, `CheckBox`, `SegmentedControl`, `TabBar`, `Tag` |
-| Input | `TextField`, `SearchField`, `PathBar`, `CodeEditor`, `TimePicker`, `WeekdayPicker` |
+| Actions | `Button`, `IconButton`, `ToggleSwitch`, `CheckBox`, `SegmentedControl`, `TabBar`, `Tag`, `Toolbar` (one Tab stop, arrow keys; `ToolbarButton`, `ToolbarSeparator`, `ToolbarSpacer`) |
+| Input | `TextField`, `SearchField`, `OptionSelect` (select over an option array: grouped, "" and number values), `PathBar`, `CodeEditor`, `TimePicker`, `WeekdayPicker` |
 | Display | `Icon`, `FileIcon` (+ `FileIcons`, C++), `BrandIcon` (+ `HxBrands`, C++), `LatencyPill`, `Badge`, `Avatar`, `Tooltip`, `ProgressBar`, `Spinner`, `EmptyState`, `Banner`, `StatusLine` |
 | Overlays | `Toaster`, `Dialog`, `ConfirmDialog`, `Menu`, `MenuItem`, `MenuSeparator`, `SearchPicker` (anchored search list: server-side search, sections, load more) |
 | Panels | `CommandPalette` (+ `HxFuzzy`, C++), `Inspector`, `SettingsPage`, `SettingsSection`, `SettingsGroup`, `ThemeEditor`, `ThemePreview`, `ThemePresetCard`, `ThemeShare`, `ColorField`, `ColorPicker` |

@@ -82,5 +82,7 @@ var extras = [
     { on: "skins", extra: "skin:default/flat", file: "shell-material-flat" },
     { on: "skins", extra: "skin:default/relief", file: "shell-material-relief" },
     { on: "skins", extra: "skin:default/solid", file: "shell-material-solid" },
-    { on: "skins", extra: "skin:quiet/relief", file: "shell-material-quiet" }
+    { on: "skins", extra: "skin:quiet/relief", file: "shell-material-quiet" },
+    // OptionSelect open: groups with their labels and separator, the disabled option, the check on "" (全部邮件)
+    { on: "toolbar", extra: "optionSelectOpen", file: "toolbar-option-select", wait: 400 }
 ];
