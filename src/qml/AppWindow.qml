@@ -13,14 +13,14 @@
 //   window.toast("已保存", "success")   window.toast("已删除", "info", 6000, "撤销", () => undo())
 // sidebarMotion: "reflow" (default: the sidebar column's width animates and the content follows it) | "overlay"
 // (the content resizes once, the sidebar slides over it on render-thread animators; for heavy content).
-// Vibrancy: Theme.translucentSidebar with backdropBlur leaves the sidebar's part of the window unpainted under its
-// translucent fill and asks the compositor (KWin, through KF6 KWindowEffects when HxUi was built with it) to blur
-// the desktop behind that rounded region, following collapse and resize. backdropBlur (default on): on = blurred
-// translucent (compositor blur when HxBackdropBlur.available, HXUI_FORCE_BLUR=1 for one that blurs anyway; else the
-// Glass samples the wallpaper), off = opaque tint. The window is never left unpainted without a real blur.
-// How see-through the sidebar is comes from the theme (glassOpacity, material): Vetta is faithful and ~96 % opaque,
-// the Frosted and Liquid Glass presets let the blur show. Call hxui::prepareTranslucency() in main() too. The joint
-// between the glass and the content (VibrancyPlane + divider) is opaque and snapped to device pixels.
+// Vibrancy: Theme.translucentSidebar with backdropBlur leaves the sidebar's region unpainted and asks the compositor
+// (KWin, KF6 KWindowEffects) to blur the desktop behind it, following collapse and resize. backdropBlur (default on):
+// blurred translucent (HxBackdropBlur.available, HXUI_FORCE_BLUR=1 to force; else the Glass samples the wallpaper),
+// off = opaque tint. How see-through comes from the theme (glassOpacity, material). Call hxui::prepareTranslucency()
+// in main() too. The joint between glass and content (VibrancyPlane + divider) is opaque and device-pixel snapped.
+// Window material (Theme.shellMaterial set; HX-UI data-material, material.css:102-135): the sidebar sits on the shell floor
+// (Theme.canvas) and the title bar, content and workbench float in a ShellSheet with the material's gap, radius,
+// edge and shadow (HX-UI's inset sidebar). sheetGap: 0 gives HX-UI's 平面 look. Unset: the layout is unchanged.
 // Sidebar.floating: the sidebar is an inset rounded glass pane over the opaque content plane (macOS 26); with
 // vibrancy only the pane is left unpainted for the compositor. Without compositor blur the sidebar's Glass samples
 // the desktop wallpaper (HxWallpaper). demoWallpaper: an image painted as the desktop around a non-maximized window
@@ -44,6 +44,8 @@ B.ApplicationWindow {
     readonly property bool sidebarFloating: sidebar !== null && sidebar.floating === true
     readonly property int sidebarInset: sidebarFloating ? sidebar.inset : 0
     readonly property bool vibrancy: Theme.translucentSidebar && backdropBlur && blur.available
+    readonly property bool sheeted: Theme.shellMaterial !== ""
+    property real sheetGap: sheeted ? Theme.shell.sheetGap : 0
     property alias titleSubtitle: titleBar.subtitle
     property alias titleSize: titleBar.titleSize // e.g. Theme.fontSmall for a compact 13 px title
     property alias titleChip: titleBar.chip
@@ -141,7 +143,7 @@ B.ApplicationWindow {
         anchors.margins: win.frameMargin
         radius: win.cornerRadius
         // translucent sidebar: only the main area is painted (mainFill), the sidebar's own fill is translucent
-        color: win.vibrancy ? "transparent" : Theme.background
+        color: win.vibrancy ? "transparent" : win.sheeted ? Theme.canvas : Theme.background
         // vibrancy with a floating pane: the content plane everywhere but the pane (an even-odd hole)
         ContentPlane {
             anchors.fill: parent
@@ -163,8 +165,15 @@ B.ApplicationWindow {
             seam: row.x + sideColumn.width
             radius: win.cornerRadius
             origin: Qt.point(frame.x, frame.y)
-            divider: win.sidebar !== null && win.sidebar.divider === true
+            divider: win.sidebar !== null && win.sidebar.divider === true && !win.sheeted
             outline: !win.maximized
+            fill: win.sheeted ? Theme.canvas : Theme.background
+        }
+        ShellSheet { // the window material's content sheet under the title bar, content and workbench (the Rim over them)
+            id: sheet
+            visible: win.sheeted && win.sheetGap > 0 // gap 0 (平面): the content lies on the floor itself
+            x: row.x + mainCol.x; y: row.y + mainCol.y; width: mainCol.width; height: mainCol.height
+            edge: false
         }
         RowLayout {
             id: row
@@ -184,8 +193,11 @@ B.ApplicationWindow {
             }
             // the title bar spans the content and the workbench, so the window buttons stay at the window's edge
             ColumnLayout {
+                id: mainCol
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                Layout.margins: win.sheeted ? win.sheetGap : 0 // HX-UI: beside the sidebar the sheet's left gap is 0
+                Layout.leftMargin: win.sheeted && !win.sidebarShown ? win.sheetGap : 0
                 spacing: 0
                 TitleBar {
                     id: titleBar
@@ -221,6 +233,7 @@ B.ApplicationWindow {
                 }
             }
         }
+        ShellSheet.Rim { visible: sheet.visible; x: sheet.x; y: sheet.y; width: sheet.width; height: sheet.height }
         // over the content, clipped to the frame so the slide never paints into the shadow margin
         Item {
             id: sideLayer
@@ -265,6 +278,7 @@ B.ApplicationWindow {
     Binding { target: win.sidebar; property: "x"; value: sideColumn.width - (win.sidebar ? win.sidebar.width : 0) - win.sidebarInset; when: win.reflow && win.sidebar !== null }
     Binding { target: win.sidebar; property: "y"; value: win.sidebarInset; when: win.sidebarFloating }
     Binding { target: win.sidebar; property: "height"; value: sideLayer.height - 2 * win.sidebarInset; when: win.sidebarFloating }
+    Binding { target: win.sidebar; property: "divider"; value: false; when: win.sheeted && win.sidebar !== null && win.sidebar.divider !== undefined }
     Binding { target: win.sidebar; property: "windowDivider"; value: plane.visible; when: win.sidebar !== null && win.sidebar.windowDivider !== undefined }
     Binding { target: win.sidebar; property: "compositorBlur"; value: win.vibrancy; when: win.sidebar !== null && win.sidebar.compositorBlur !== undefined }
     Binding { target: win.sidebar; property: "interacting"; value: blur.interacting; when: win.sidebar !== null && win.sidebar.interacting !== undefined }
@@ -280,20 +294,6 @@ B.ApplicationWindow {
     Connections { target: win.workbench; ignoreUnknownSignals: true; function onCloseRequested() { win.workbenchOpen = false; } }
 
     // ---- edge resize (only when not maximized) ----
-    component Edge: MouseArea {
-        property int edges
-        enabled: !win.maximized
-        visible: enabled
-        acceptedButtons: Qt.LeftButton
-        onPressed: { blur.interacting = true; win.startSystemResize(edges); }
-    }
     readonly property int g: frameMargin + resizeGrip
-    Edge { edges: Qt.LeftEdge; x: 0; y: win.g; width: win.g; height: parent.height - 2 * win.g; cursorShape: Qt.SizeHorCursor }
-    Edge { edges: Qt.RightEdge; x: parent.width - win.g; y: win.g; width: win.g; height: parent.height - 2 * win.g; cursorShape: Qt.SizeHorCursor }
-    Edge { edges: Qt.TopEdge; x: win.g; y: 0; width: parent.width - 2 * win.g; height: win.frameMargin + 4; cursorShape: Qt.SizeVerCursor }
-    Edge { edges: Qt.BottomEdge; x: win.g; y: parent.height - win.g; width: parent.width - 2 * win.g; height: win.g; cursorShape: Qt.SizeVerCursor }
-    Edge { edges: Qt.LeftEdge | Qt.TopEdge; width: win.g; height: win.g; cursorShape: Qt.SizeFDiagCursor }
-    Edge { edges: Qt.RightEdge | Qt.BottomEdge; x: parent.width - win.g; y: parent.height - win.g; width: win.g; height: win.g; cursorShape: Qt.SizeFDiagCursor }
-    Edge { edges: Qt.RightEdge | Qt.TopEdge; x: parent.width - win.g; width: win.g; height: win.g; cursorShape: Qt.SizeBDiagCursor }
-    Edge { edges: Qt.LeftEdge | Qt.BottomEdge; y: parent.height - win.g; width: win.g; height: win.g; cursorShape: Qt.SizeBDiagCursor }
+    ResizeEdges { anchors.fill: parent; window: win; enabled: !win.maximized; grip: win.g; topGrip: win.frameMargin + 4; onResizeStarted: blur.interacting = true }
 }

@@ -198,7 +198,7 @@ python3 tools/gen_theme.py
 
 | Group | Components |
 | --- | --- |
-| Shell | `AppWindow`, `TitleBar`, `Sidebar`, `SidebarSection`, `SidebarItem`, `Page`, `ScrollBar` |
+| Shell | `AppWindow` (inset `ShellSheet` under `Theme.shellMaterial`), `ResizeEdges`, `TitleBar`, `Sidebar`, `SidebarSection`, `SidebarItem`, `Page`, `ScrollBar` |
 | Surfaces | `Card`, `PopupSurface`, `ShadowLayers` (HX-UI box-shadow layers), `Collapsible`, `KeyValueRow`, `SettingRow` |
 | Data | `StatTile`, `Sparkline` (C++), `AreaChart` (axes, hover tooltip), `ChartTooltip`, `DataTable` (+ `TableRowsModel`, `ListTableModel`, C++), `SelectableTile` |
 | Files | `TreeList`, `DetailList` (with `PathBar` under Input) |

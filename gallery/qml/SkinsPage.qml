@@ -14,9 +14,11 @@ Page {
     property int seg: 0
     property bool sw1: true
 
-    // screenshot hooks
-    function showSkin(name) { Theme.skin = name; }
-    function closeAll() { Theme.skin = "default"; }
+    readonly property var materials: ["", "flat", "paper", "glass", "relief", "solid"]
+
+    // screenshot hooks: "quiet", or a skin and a window material "quiet/relief"
+    function showSkin(look) { const p = look.split("/"); Theme.skin = p[0]; Theme.shellMaterial = p.length > 1 ? p[1] : ""; }
+    function closeAll() { Theme.skin = "default"; Theme.shellMaterial = ""; }
 
     Demo {
         name: "皮肤"
@@ -29,6 +31,18 @@ Page {
                 model: ["默认", "quiet", "multica"]
                 currentIndex: Math.max(0, page.skinNames.indexOf(Theme.skin))
                 onActivated: i => Theme.skin = page.skinNames[i]
+            }
+        }
+        SettingRow {
+            title: "窗口材质"
+            text: "Theme.shellMaterial: 设了以后 AppWindow 把标题栏和内容放进浮起的嵌板 (ShellSheet), 侧栏落在外壳底色上"
+            divider: true
+            SegmentedControl {
+                objectName: "materialPicker"
+                size: "sm"
+                model: ["不设", "flat", "paper", "glass", "relief", "solid"]
+                currentIndex: Math.max(0, page.materials.indexOf(Theme.shellMaterial))
+                onActivated: i => Theme.shellMaterial = page.materials[i]
             }
         }
     }

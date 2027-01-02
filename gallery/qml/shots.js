@@ -77,5 +77,10 @@ var extras = [
     { on: "tokens", extra: "seed1", file: "tokens-seed-grey" },
     // HX-UI 2.33 material skins on the 皮肤 page
     { on: "skins", extra: "skin:quiet", file: "skins-quiet" },
-    { on: "skins", extra: "skin:multica", file: "skins-multica" }
+    { on: "skins", extra: "skin:multica", file: "skins-multica" },
+    // HX-UI 2.31 window material: AppWindow's inset sheet (flat, relief, solid; quiet on relief)
+    { on: "skins", extra: "skin:default/flat", file: "shell-material-flat" },
+    { on: "skins", extra: "skin:default/relief", file: "shell-material-relief" },
+    { on: "skins", extra: "skin:default/solid", file: "shell-material-solid" },
+    { on: "skins", extra: "skin:quiet/relief", file: "shell-material-quiet" }
 ];
