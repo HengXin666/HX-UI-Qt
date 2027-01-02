@@ -14,7 +14,12 @@ Page {
                           { title: "浏览器", icon: "globe" }, { title: "终端", icon: "terminal" }]
 
     function closeAll() { window.workbenchOpen = false; }
-    function showDemos() { scrollTo(items); }
+    // a Staged block lands (and the column lays out) after the call: follow it until the user scrolls
+    property Item scrollTarget: null
+    function showDemos() { scrollTarget = items; scrollTo(items); }
+    onContentHeightChanged: if (scrollTarget) scrollTo(scrollTarget)
+    onMovementStarted: scrollTarget = null
+    Connections { target: page.scrollTarget; function onYChanged() { page.scrollTo(page.scrollTarget); } }
     // below the first screen: built in stages after the switch (Staged)
     HxBackdropBlur { id: probe }
 
