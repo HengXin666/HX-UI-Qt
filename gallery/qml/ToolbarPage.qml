@@ -40,7 +40,7 @@ Page {
         ToolbarButton { iconName: "arrow-down-wide-narrow"; tip: "排序" }
         SearchField { size: "sm"; implicitWidth: 180; placeholderText: "搜索待办" }
         ToolbarSpacer {}
-        ToolbarButton { kind: "primary"; iconName: "plus"; text: "新建" }
+        ToolbarButton { variant: "default"; iconName: "plus"; text: "新建" }
     }
 
     Demo {
@@ -88,7 +88,7 @@ Page {
                 subtitle: "12 封未读 · 最后同步 2 分钟前"
                 leading: IconButton { iconName: "panel-left"; tip: "侧栏" }
                 Button { size: "sm"; iconName: "refresh-cw"; text: "刷新" }
-                Button { size: "sm"; kind: "primary"; iconName: "pencil"; text: "写邮件" }
+                Button { size: "sm"; variant: "default"; iconName: "pencil"; text: "写邮件" }
             }
         }
         RowLayout {
@@ -152,7 +152,7 @@ Page {
                     level: 2
                     title: "吸顶页头"
                     subtitle: "72 % 底色 + Theme.blurGlass 模糊"
-                    Button { size: "sm"; kind: "ghost"; iconName: "filter"; text: "筛选" }
+                    Button { size: "sm"; variant: "ghost"; iconName: "filter"; text: "筛选" }
                 }
             }
         }

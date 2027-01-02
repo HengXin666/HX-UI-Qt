@@ -91,7 +91,7 @@ Page {
             SpeedBarContent { up: 300; down: 2.6e6; tintedText: true; upColor: Theme.warning; downColor: Theme.chart2 }
             SpeedBarContent { offline: true }
             Button {
-                kind: "secondary"
+                variant: "secondary"
                 size: "sm"
                 iconName: "picture-in-picture-2"
                 text: floating.visible ? "关闭悬浮窗" : "打开悬浮窗"
@@ -123,7 +123,7 @@ Page {
                 Badge {
                     readonly property int missing: HxUtil.missingGlyphs(modelData)
                     text: missing === 0 ? "无缺字" : missing + " 个缺字"
-                    tone: missing === 0 ? "success" : "danger"
+                    tone: missing === 0 ? "success" : "destructive"
                 }
             }
         }

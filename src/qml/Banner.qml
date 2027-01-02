@@ -1,4 +1,5 @@
-// Banner: inline message across a page or card. tone: info | success | warning | error.
+// Banner: inline message across a page or card. tone (HX-UI words): info | success | warning | destructive
+// ("error" warns once and still works until 0.32).
 // A quiet neutral fill (no tinted box, no border); only the small leading icon carries the tone.
 //   Banner { tone: "warning"; title: "订阅即将过期"; text: "还剩 3 天"; actionText: "续费"; dismissible: true }
 // Dismissing collapses it with a fade (instant under reduced motion) and emits dismissed().
@@ -16,10 +17,25 @@ Rectangle {
     signal action()
     signal dismissed()
 
-    readonly property color toneColor: tone === "success" ? Theme.success : tone === "warning" ? Theme.warning
-                                     : tone === "error" ? Theme.destructive : Theme.textSecondary
-    readonly property string toneIcon: tone === "success" ? "circle-check" : tone === "warning" ? "triangle-alert"
-                                     : tone === "error" ? "circle-x" : "info"
+    readonly property string resolvedTone: tone === "error" ? "destructive" : tone
+    readonly property color toneColor: resolvedTone === "success" ? Theme.success
+                                     : resolvedTone === "warning" ? Theme.warning
+                                     : resolvedTone === "destructive" ? Theme.destructive : Theme.textSecondary
+    readonly property string toneIcon: resolvedTone === "success" ? "circle-check"
+                                     : resolvedTone === "warning" ? "triangle-alert"
+                                     : resolvedTone === "destructive" ? "circle-x" : "info"
+    QtObject {
+        id: legacy
+        property bool warned: false
+        function check() {
+            if (warned || root.resolvedTone === root.tone)
+                return;
+            warned = true;
+            console.warn(`Banner: tone "${root.tone}" is deprecated since 0.31, use tone: "${root.resolvedTone}"`);
+        }
+    }
+    onToneChanged: legacy.check()
+    Component.onCompleted: legacy.check()
 
     Layout.fillWidth: true
     implicitWidth: 360
@@ -65,7 +81,7 @@ Rectangle {
         Button {
             visible: root.actionText.length > 0
             size: "sm"
-            kind: "secondary"
+            variant: "secondary"
             text: root.actionText
             onClicked: root.action()
         }

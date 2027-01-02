@@ -110,7 +110,7 @@ SettingsGroup {
                 Accessible.name: qsTr("主题文件路径")
             }
             Button { size: "sm"; iconName: "upload"; text: qsTr("导出"); onClicked: root.reportFile(Theme.engine.exportFile(pathField.text), qsTr("已写入 %1").arg(pathField.text)) }
-            Button { size: "sm"; kind: "ghost"; text: qsTr("从文件导入"); onClicked: root.reportFile(Theme.engine.importFile(pathField.text), qsTr("已从文件导入 %1").arg(Theme.engine.name)) }
+            Button { size: "sm"; variant: "ghost"; text: qsTr("从文件导入"); onClicked: root.reportFile(Theme.engine.importFile(pathField.text), qsTr("已从文件导入 %1").arg(Theme.engine.name)) }
         }
         Text {
             visible: root.fileStatus.length > 0

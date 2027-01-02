@@ -9,7 +9,7 @@
 //       ToolbarSeparator {}
 //       SearchField { size: "sm"; placeholderText: "搜索" }       // ToolbarSearch
 //       ToolbarSpacer {}
-//       ToolbarButton { kind: "primary"; text: "新建" }
+//       ToolbarButton { variant: "default"; text: "新建" }
 //   }
 // variant: default (bare) | outline (hairline, rounded, Theme.background) | muted (rounded, Theme.muted)
 // (toolbar.tsx:23-32; `fill` stands for --hx-toolbar-bg). orientation: Qt.Horizontal | Qt.Vertical. A child that

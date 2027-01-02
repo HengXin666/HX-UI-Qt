@@ -26,7 +26,7 @@ Page {
         SettingRow {
             title: "全局命令"
             text: "跳到任意页面, 切换明暗, 换预设, 收起侧栏或检查器"
-            Button { size: "sm"; kind: "primary"; iconName: "command"; text: "Ctrl K"; onClicked: page.window.openCommandPalette() }
+            Button { size: "sm"; variant: "default"; iconName: "command"; text: "Ctrl K"; onClicked: page.window.openCommandPalette() }
         }
         SettingRow {
             divider: true

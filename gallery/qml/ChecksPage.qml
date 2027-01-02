@@ -14,7 +14,7 @@ Page {
     Demo {
         name: "ChainFlow"
         note: "从左到右的跳, 每跳一个状态; danger 跳带红框与顶部标记, 进它的连线变红虚线; flowing 时连线上有流动的点"
-        actions: [ Button { size: "sm"; kind: "ghost"; iconName: page.running ? "pause" : "play"; text: page.running ? "停止" : "流动"; onClicked: page.running = !page.running } ]
+        actions: [ Button { size: "sm"; variant: "ghost"; iconName: page.running ? "pause" : "play"; text: page.running ? "停止" : "流动"; onClicked: page.running = !page.running } ]
         ChainFlow {
             Layout.fillWidth: true
             flowing: page.running

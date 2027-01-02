@@ -65,7 +65,7 @@ Page {
             columns: [
                 { key: "host", title: "主机", flex: 2 },
                 { key: "rule", title: "规则", flex: 1.4, mono: true },
-                { key: "chain", title: "出口", width: 120, badge: v => v === "REJECT" ? "danger" : "neutral" },
+                { key: "chain", title: "出口", width: 120, badge: v => v === "REJECT" ? "destructive" : "muted" },
                 { key: "down", title: "下载", width: 100, align: "right", format: v => HxUtil.formatBytes(v) },
                 { key: "up", title: "上传", width: 96, align: "right", format: v => HxUtil.formatBytes(v) },
                 { key: "time", title: "时长", width: 80, align: "right", format: v => Math.floor(v / 60) + ":" + String(v % 60).padStart(2, "0") }

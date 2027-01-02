@@ -74,7 +74,7 @@ Item {
             SettingsGroup {
                 SettingRow { title: "发送匿名使用统计"; ToggleSwitch {} }
                 SettingRow { title: "崩溃报告"; text: "只含堆栈, 不含文件内容"; ToggleSwitch { checked: true } }
-                SettingRow { title: "清除本地缓存"; Button { size: "sm"; kind: "ghost"; text: "清除" } }
+                SettingRow { title: "清除本地缓存"; Button { size: "sm"; variant: "ghost"; text: "清除" } }
             }
         }
         SettingsSection {

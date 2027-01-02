@@ -5,7 +5,7 @@
 //       title: "收件箱"; subtitle: "12 封未读"
 //       leading: IconButton { iconName: "panel-left"; tip: "侧栏" }
 //       Button { size: "sm"; iconName: "refresh-cw"; text: "刷新" }    // children are the actions
-//       Button { size: "sm"; kind: "primary"; text: "写邮件" }
+//       Button { size: "sm"; variant: "default"; text: "写邮件" }
 //   }
 // The actions never wrap or shrink; the title and subtitle elide. Under `narrowWidth` (HX-UI's sm, 640 px) the side
 // padding drops from space6 to space3 and subtitleNarrow "hide" hides the subtitle ("truncate" keeps one line).

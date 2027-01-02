@@ -3,7 +3,9 @@
 // full until released. The label is drawn twice, the copy over the liquid in its contrasting ink. Keyboard: hold
 // Space. Reduced motion: the liquid still rises (it is the hold's progress) but with a flat, still surface.
 //   HoldButton { text: "按住解锁"; iconName: "lock"; onConfirmed: unlock() }
-//   HoldButton { kind: "danger"; text: "按住删除"; holdTime: 1500 }
+//   HoldButton { variant: "destructive"; text: "按住删除"; holdTime: 1500 }
+// variant (HX-UI names): default (ink liquid) | destructive. kind: deprecated alias (0.31, removed in 0.32, warns once;
+// primary -> default, danger -> destructive).
 // The wave runs only while the liquid moves or shows (held, filling or draining); idle, nothing animates.
 import QtQuick
 import QtQuick.Controls.Basic as B
@@ -13,14 +15,30 @@ import QtQuick.Shapes
 B.AbstractButton {
     id: root
     property string iconName: ""
-    property string kind: "primary" // primary | danger
+    property string variant: "default" // default | destructive
+    property string kind: "" // deprecated alias of variant (0.31), removed in 0.32
+    readonly property string resolvedVariant: kind === "" ? variant : kind === "danger" ? "destructive"
+                                  : kind === "primary" ? "default" : kind
     property int holdTime: Theme.derived.durSlow * 4
     property real level: 0           // 0-1: how full (read it; set by the hold)
     readonly property bool full: level >= 1
     signal confirmed()
 
-    readonly property color liquid: kind === "danger" ? Theme.destructive : Theme.primary
-    readonly property color liquidInk: kind === "danger" ? Theme.onSolid : Theme.primaryForeground
+    readonly property color liquid: resolvedVariant === "destructive" ? Theme.destructive : Theme.primary
+    readonly property color liquidInk: resolvedVariant === "destructive" ? Theme.onSolid : Theme.primaryForeground
+    QtObject {
+        id: legacy
+        property bool warned: false
+        function check() {
+            if (warned || root.kind === "")
+                return;
+            warned = true;
+            console.warn(`HoldButton: kind "${root.kind}" is deprecated since 0.31, `
+                         + `use variant: "${root.resolvedVariant}"`);
+        }
+    }
+    onKindChanged: legacy.check()
+    Component.onCompleted: legacy.check()
     implicitHeight: Theme.controlHeightLg
     implicitWidth: Math.max(160, row.implicitWidth + 40)
     focusPolicy: Qt.StrongFocus

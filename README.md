@@ -219,6 +219,8 @@ python3 tools/gen_theme.py --check                      # lists each delta key H
 | Helpers | `Theme`, `Icons` (singletons), `HxUtil`, `ThemeIcons` (C++ singletons), `FocusRing` |
 | Motion | `AnimatedContainer`, `ExpandTransition`, `Genie`, `SafeTriangle`, `SnapGuides`, `SplitGrip`, `MorphPill`, `Keycaps` (gallery 交互过渡; `Theme.popupMotion`) |
 
+Variant, size and tone words match HX-UI and HX-UI-KT; [docs/api-parity.md](docs/api-parity.md) has the mapping.
+
 Each file starts with a short usage comment. The gallery shows every component in dark and light.
 
 ### Icons

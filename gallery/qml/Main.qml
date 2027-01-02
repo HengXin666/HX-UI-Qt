@@ -89,20 +89,20 @@ AppWindow {
 
     // the Vetta 复刻 page wears Open Vetta's own title actions (share, pin, layout, panel) instead of the gallery's
     titleActions: [
-        TitleBarButton { visible: win.replica; kind: "ghost"; size: Theme.controlHeightSm; iconSize: 15; iconName: "external-link"; tip: "分享" },
-        TitleBarButton { visible: win.replica; kind: "ghost"; size: Theme.controlHeightSm; iconSize: 15; iconName: "pin"; tip: "置顶" },
-        TitleBarButton { visible: win.replica; kind: "ghost"; size: Theme.controlHeightSm; iconSize: 15; iconName: "layout-dashboard"; tip: "布局" },
-        TitleBarButton { visible: win.replica; kind: "ghost"; size: Theme.controlHeightSm; iconSize: 15; iconName: "panel-right"; tip: "面板"; active: true },
+        TitleBarButton { visible: win.replica; variant: "ghost"; size: Theme.controlHeightSm; iconSize: 15; iconName: "external-link"; tip: "分享" },
+        TitleBarButton { visible: win.replica; variant: "ghost"; size: Theme.controlHeightSm; iconSize: 15; iconName: "pin"; tip: "置顶" },
+        TitleBarButton { visible: win.replica; variant: "ghost"; size: Theme.controlHeightSm; iconSize: 15; iconName: "layout-dashboard"; tip: "布局" },
+        TitleBarButton { visible: win.replica; variant: "ghost"; size: Theme.controlHeightSm; iconSize: 15; iconName: "panel-right"; tip: "面板"; active: true },
         TitleBarButton {
             visible: !win.replica
-            kind: "ghost"; size: Theme.controlHeightSm; iconSize: Theme.sidebarIconSize
+            variant: "ghost"; size: Theme.controlHeightSm; iconSize: Theme.sidebarIconSize
             iconName: "search"
             tip: "跳转 (Ctrl+K)"
             onClicked: win.openCommandPalette()
         },
         TitleBarButton {
             visible: !win.replica
-            kind: "ghost"; size: Theme.controlHeightSm; iconSize: Theme.sidebarIconSize
+            variant: "ghost"; size: Theme.controlHeightSm; iconSize: Theme.sidebarIconSize
             iconName: Theme.dark ? "sun" : "moon"
             tip: Theme.dark ? "亮色" : "暗色"
             // the theme changes as a circular wave from this button (ThemeTransition)
@@ -110,7 +110,7 @@ AppWindow {
         },
         TitleBarButton {
             visible: !win.replica
-            kind: "ghost"; size: Theme.controlHeightSm; iconSize: Theme.sidebarIconSize
+            variant: "ghost"; size: Theme.controlHeightSm; iconSize: Theme.sidebarIconSize
             iconName: "panel-right"
             active: win.workbenchOpen
             tip: win.workbenchOpen ? "收起检查器" : "打开检查器"
@@ -223,7 +223,7 @@ AppWindow {
         KeyValueRow { key: "HX-UI 令牌"; value: HxUtil.tokensVersion; mono: true }
         KeyValueRow { key: "主题"; value: Theme.engine.name }
         KeyValueRow { key: "图标"; value: "Lucide (ISC) · Simple Icons (CC0) · lobe-icons (MIT)" }
-        buttons: [ Button { text: "好的"; kind: "primary"; onClicked: about.close() } ]
+        buttons: [ Button { text: "好的"; variant: "default"; onClicked: about.close() } ]
     }
 
     // ---- screenshot script ----

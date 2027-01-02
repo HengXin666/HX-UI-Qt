@@ -103,8 +103,10 @@ hxui_link(tst_translucency)
 # effects: Ripple (pointer origin, cover radius, keyboard centre, cleanup, reduced motion) and ThemeTransition
 # controls: LatencyPill quiet variant, ToggleSwitch knob placement on the first frame, CheckBox states and keys
 # SearchPicker: placement beside its anchor, debounced search, keys over 10 000 rows, load more, empty / loading
+# buttonapi: HX-UI variant / size names, the deprecated kind alias and the Badge / Banner / NoticeCard tone words
 # toolbar: Toolbar's one Tab stop and arrows, PageHeader narrow mode, OptionSelect values, groups, keys, placement
-foreach(_t tst_zoompanview tst_thumbnailgrid tst_explorerviews tst_seekbar tst_segmentbar tst_autohideoverlay tst_toaster tst_playerbar tst_lyricsview tst_taskpanel tst_controls tst_effects tst_searchpicker tst_toolbar)
+foreach(_t tst_zoompanview tst_thumbnailgrid tst_explorerviews tst_seekbar tst_segmentbar tst_autohideoverlay tst_toaster tst_playerbar tst_lyricsview tst_taskpanel tst_controls tst_effects tst_searchpicker tst_toolbar
+        tst_buttonapi)
     hxui_add_test(${_t} ${_t}.cpp)
     hxui_link(${_t})
 endforeach()
