@@ -63,5 +63,10 @@ var extras = [
     // 交互过渡 with everything open: a submenu level, the search panel, the pill's chart, the toast list
     { on: "motion", extra: "motionOpen", file: "motion-open", wait: 900 },
     { on: "motion", extra: "motionOpen1", file: "motion-open-2", wait: 900 },
-    { on: "motion", extra: "motionOpen2", file: "motion-open-3", wait: 900 }
+    { on: "motion", extra: "motionOpen2", file: "motion-open-3", wait: 900 },
+    // SearchPicker: open below its chip (check on the current target, latency pills), upward from the window's bottom
+    // with a query, and no match
+    { on: "search-picker", extra: "searchPickerOpen", file: "search-picker-open", wait: 600 },
+    { on: "search-picker", extra: "searchPickerUp", file: "search-picker-up", wait: 800 },
+    { on: "search-picker", extra: "searchPickerEmpty", file: "search-picker-empty", wait: 800 }
 ];

@@ -99,7 +99,8 @@ hxui_link(tst_translucency)
 # parts) and TaskPanel + PreviewOverlay
 # effects: Ripple (pointer origin, cover radius, keyboard centre, cleanup, reduced motion) and ThemeTransition
 # controls: LatencyPill quiet variant, ToggleSwitch knob placement on the first frame, CheckBox states and keys
-foreach(_t tst_zoompanview tst_thumbnailgrid tst_explorerviews tst_seekbar tst_segmentbar tst_autohideoverlay tst_toaster tst_playerbar tst_lyricsview tst_taskpanel tst_controls tst_effects)
+# SearchPicker: placement beside its anchor, debounced search, keys over 10 000 rows, load more, empty / loading
+foreach(_t tst_zoompanview tst_thumbnailgrid tst_explorerviews tst_seekbar tst_segmentbar tst_autohideoverlay tst_toaster tst_playerbar tst_lyricsview tst_taskpanel tst_controls tst_effects tst_searchpicker)
     hxui_add_test(${_t} ${_t}.cpp)
     hxui_link(${_t})
 endforeach()

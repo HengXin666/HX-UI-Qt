@@ -42,6 +42,7 @@ qt_add_qml_module(hxui-gallery
         qml/MotionPage.qml
         qml/ReplicaPorts.qml
         qml/PalettePage.qml
+        qml/SearchPickerPage.qml
         qml/InspectorPage.qml
         qml/SettingsDemoPage.qml
         qml/DownloadsPage.qml

@@ -33,7 +33,7 @@ set(HXUI_QML
     qml/SpringBehavior.qml qml/GlassLens.qml qml/PrismEdge.qml qml/MergeGroup.qml qml/Distortion.qml qml/Reactive.qml
     qml/WaterSurface.qml qml/ButtonGroup.qml qml/HoldButton.qml
     qml/AnimatedContainer.qml qml/PageHost.qml qml/Staged.qml qml/SafeTriangle.qml qml/SnapGuides.qml qml/SplitGrip.qml qml/ExpandTransition.qml
-    qml/Genie.qml qml/MorphPill.qml qml/Keycaps.qml qml/CommandPaletteRow.qml
+    qml/Genie.qml qml/MorphPill.qml qml/Keycaps.qml qml/CommandPaletteRow.qml qml/SearchPicker.qml qml/SearchPickerRow.qml
     qml/SegmentMap.qml qml/SpeedGraph.qml qml/TransferRow.qml qml/FileTreeSelector.qml qml/DropZone.qml
     generated/Theme.qml generated/Icons.qml
 )
