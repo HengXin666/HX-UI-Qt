@@ -2,7 +2,7 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
-## Unreleased (modern-ui, phase 1)
+## 0.25.0 (modern-ui, phase 1)
 
 - `Icon` beside text centres on half the font's unrounded cap height (`HxUtil.capHeight`) instead of FontMetrics'
   pixel-rounded `tightBoundingRect("H")`, which put icons up to 0.6 px high at 1.6 / 1.7 with Noto Sans / Noto
