@@ -1,4 +1,5 @@
-// 下载: TransferRow in a task list, SegmentMap (a download's segments, a torrent's pieces), SpeedGraph.
+// 下载: TransferRow in a task list, SegmentMap (a download's segments, a torrent's pieces), SpeedGraph,
+// SegmentTable linked with its SegmentMap (hover either side), SegmentLegend.
 import QtQuick
 import QtQuick.Layouts
 import HxUi
@@ -10,13 +11,19 @@ Page {
     readonly property real isoSize: 5.8 * Demo.GB
     readonly property var isoSegments: Demo.segments(isoSize,
         ["done", "done", "active", "active", "slow", "active", "failed", "pending"],
-        [1, 1, 0.82, 0.64, 0.31, 0.55, 0.12, 0])
+        [1, 1, 0.82, 0.64, 0.31, 0.55, 0.12, 0]).map((sg, i) => Object.assign(sg,
+        { speed: [0, 0, 3.1, 2.8, 0.4, 2.6, 0, 0][i] * Demo.MB }))
     readonly property var torrentPieces: Demo.pieces(7, 1400, 0.55)
     readonly property var down: Demo.speedSeries(11, 61, 12.6 * Demo.MB, 3 * Demo.MB, 38)
     readonly property var up: Demo.speedSeries(23, 61, 420 * 1024, 160 * 1024, -1)
 
-    function pin() { graph.hoverIndex = 44; page.current = 1; }
-    function closeAll() { graph.hoverIndex = -1; page.current = 0; }
+    function pin() { graph.hoverIndex = 44; page.current = 1; segMap.highlight = 3; segTable.highlight = 3; }
+    function closeAll() {
+        graph.hoverIndex = -1;
+        page.current = 0;
+        segMap.highlight = Qt.binding(() => segTable.hoverRow);
+        segTable.highlight = Qt.binding(() => segMap.hoverIndex);
+    }
 
     title: "下载"
     subtitle: "下载管理器的部件: 任务行, 分片 / 分块图, 速度曲线. 宿主拥有任务, 组件只显示并通过信号请求 暂停 / 继续 / 打开."
@@ -103,6 +110,32 @@ Page {
                     chartHeight: 120
                 }
             }
+        }
+    }
+
+    Section {
+        Layout.fillWidth: true
+        name: "SegmentTable · SegmentLegend"
+        note: "每个连接一行; 悬停行框出图上的分片, 悬停图点亮对应行 (highlight / hoverRow / hoverIndex). 图例只在有分片较慢或失败时列出这两项"
+        SegmentMap {
+            id: segMap
+            Layout.fillWidth: true
+            segments: page.isoSegments
+            total: page.isoSize
+            thickness: 10
+            cellSize: 2
+            highlight: segTable.hoverRow
+        }
+        SegmentLegend {
+            Layout.fillWidth: true
+            segments: page.isoSegments
+        }
+        SegmentTable {
+            id: segTable
+            Layout.fillWidth: true
+            Layout.topMargin: Theme.space2
+            segments: page.isoSegments
+            highlight: segMap.hoverIndex
         }
     }
 

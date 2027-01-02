@@ -1,7 +1,8 @@
 // Download components in a window: TransferRow (keys and buttons ask with the right signal for the status, eta
 // from speed, actions only on hover / focus / selection), FileTreeSelector (opens the tree, Space toggles the
-// current row, Ctrl+A / Ctrl+I, the summary follows), SegmentMap (cells and progress, highlight box at byte offsets, hoverIndex), SpeedGraph (window and
-// stats) and DropZone (what it accepts, Space asks for a picker).
+// current row, Ctrl+A / Ctrl+I, the summary follows), SegmentMap (cells and progress, highlight box at byte
+// offsets, hoverIndex), SegmentTable linked with a map both ways, SegmentLegend (states shown), SpeedGraph
+// (window and stats) and DropZone (what it accepts, Space asks for a picker).
 #include <HxUi/HxUi.h>
 
 #include <QQmlComponent>
@@ -23,6 +24,19 @@ class TestDownloadViews : public QObject {
             if (c->objectName() == QLatin1String(name)) return c;
         return nullptr;
     }
+    // by the visual tree (Repeater delegates are not QObject children of the view)
+    static QQuickItem *visual(QQuickItem *root, const char *name) {
+        for (QQuickItem *c : root->childItems()) {
+            if (c->objectName() == QLatin1String(name)) return c;
+            if (QQuickItem *d = visual(c, name)) return d;
+        }
+        return nullptr;
+    }
+    static QList<QQuickItem *> visualAll(QQuickItem *root) {
+        QList<QQuickItem *> out;
+        for (QQuickItem *c : root->childItems()) out << c << visualAll(c);
+        return out;
+    }
 
 private slots:
     void initTestCase() {
@@ -32,7 +46,7 @@ private slots:
             import QtQuick.Layouts
             import HxUi
             Window {
-                width: 700; height: 800; visible: true
+                width: 1400; height: 800; visible: true
                 Component.onCompleted: Theme.reducedMotion = true
                 Column {
                     width: 640; spacing: 8
@@ -47,6 +61,15 @@ private slots:
                         objectName: "tree"; width: 640; height: 300
                         files: [{ path: "Show/e1.mkv", size: 100 }, { path: "Show/e2.mkv", size: 200 }, { path: "notes.txt", size: 5 }]
                     }
+                }
+                Column {
+                    x: 710; width: 640; spacing: 8
+                    readonly property var segs: [{ begin: 0, end: 100, done: 100, state: "done" },
+                                                 { begin: 100, end: 300, done: 50, state: "active", speed: 2048 },
+                                                 { begin: 300, end: -1, done: 0, state: "pending" }]
+                    SegmentMap { id: linkedMap; objectName: "linkedMap"; width: 640; total: 400; segments: parent.segs; highlight: table.hoverRow }
+                    SegmentTable { id: table; objectName: "table"; width: 640; segments: parent.segs; highlight: linkedMap.hoverIndex }
+                    SegmentLegend { objectName: "legend"; width: 640; segments: parent.segs }
                 }
             })",
                   QUrl());
@@ -129,6 +152,52 @@ private slots:
         QTRY_COMPARE(map->property("hoverIndex").toInt(), 1);
         QTest::mouseMove(window_, QPoint(690, 790));
         QTRY_COMPARE(map->property("hoverIndex").toInt(), -1);
+    }
+
+    void segmentTable() {
+        QQuickItem *table = item("table");
+        QQuickItem *map = item("linkedMap");
+        QVERIFY(table && map);
+        QQuickItem *row1 = visual(table, "segmentRow1");
+        QQuickItem *row2 = visual(table, "segmentRow2");
+        QVERIFY(row1 && row2 && !visual(table, "segmentRow3"));
+        QCOMPARE(visual(row1, "stateCell")->property("text").toString(), QStringLiteral("下载中"));
+        bool unknown = false, speed = false;
+        for (QQuickItem *c : visualAll(row2))
+            unknown |= c->property("text").toString() == QStringLiteral("未知"); // end < 0: length unknown
+        for (QQuickItem *c : visualAll(row1))
+            speed |= c->property("text").toString() == QStringLiteral("2.0 KB/s");
+        QVERIFY(unknown);
+        QVERIFY(speed);
+
+        // hovering a row boxes its segment on the map
+        QCOMPARE(table->property("hoverRow").toInt(), -1);
+        QTest::mouseMove(window_, row1->mapToScene(QPointF(row1->width() / 2, row1->height() / 2)).toPoint());
+        QTRY_COMPARE(table->property("hoverRow").toInt(), 1);
+        QCOMPARE(map->property("highlight").toInt(), 1);
+        QVERIFY(child(map, "highlightBox")->isVisible());
+        // hovering the map lights the segment's row
+        QTest::mouseMove(window_, map->mapToScene(QPointF(32, 4)).toPoint()); // byte 20: segment 0
+        QTRY_COMPARE(table->property("hoverRow").toInt(), -1);
+        QTRY_COMPARE(table->property("highlight").toInt(), 0);
+        QTest::mouseMove(window_, QPoint(690, 790));
+        QTRY_COMPARE(table->property("highlight").toInt(), -1);
+        QVERIFY(!child(map, "highlightBox")->isVisible());
+    }
+
+    void segmentLegend() {
+        QQuickItem *legend = item("legend");
+        QCOMPARE(legend->property("items").toList().size(), 4); // 已下载, 正在写入, 未下载, 部分写入
+        legend->setProperty("segments", QVariantList{QVariantMap{{"begin", 0}, {"end", 1}, {"state", "failed"}}});
+        QCOMPARE(legend->property("items").toList().size(), 5); // + 失败, only while a segment failed
+        legend->setProperty("adaptive", false);
+        QCOMPARE(legend->property("items").toList().size(), 6); // every state
+        legend->setProperty("partial", false);
+        QCOMPARE(legend->property("items").toList().size(), 5);
+        legend->setProperty("pieces", true);
+        const QVariantList items = legend->property("items").toList();
+        QCOMPARE(items.size(), 2); // 已有, 缺少
+        QCOMPARE(items.first().toMap().value("text").toString(), QStringLiteral("已有"));
     }
 
     void speedGraph() {

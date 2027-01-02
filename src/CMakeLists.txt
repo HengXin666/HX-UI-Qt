@@ -34,7 +34,7 @@ set(HXUI_QML
     qml/WaterSurface.qml qml/ButtonGroup.qml qml/HoldButton.qml
     qml/AnimatedContainer.qml qml/PageHost.qml qml/Staged.qml qml/SafeTriangle.qml qml/SnapGuides.qml qml/SplitGrip.qml qml/ExpandTransition.qml
     qml/Genie.qml qml/MorphPill.qml qml/Keycaps.qml qml/CommandPaletteRow.qml qml/SearchPicker.qml qml/SearchPickerRow.qml
-    qml/SegmentMap.qml qml/SpeedGraph.qml qml/TransferRow.qml qml/FileTreeSelector.qml qml/DropZone.qml
+    qml/SegmentMap.qml qml/SegmentTable.qml qml/SegmentLegend.qml qml/SpeedGraph.qml qml/TransferRow.qml qml/FileTreeSelector.qml qml/DropZone.qml
     generated/Theme.qml generated/Icons.qml
 )
 # data / audio effects (ChartEffects on every chart; the X list's audio pieces)
