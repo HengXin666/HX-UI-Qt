@@ -28,7 +28,7 @@ def tables(tk, dl):
 t, radius, motion, type_, springs = tables(tokens, delta)
 check(ht.problems(ht.TOKENS, t) == [], f"committed tokens drift: {ht.problems(ht.TOKENS, t)}")
 check(radius["radiusSm"] == 6 and motion["durFast"] == 120 and type_["fontBody"] == 14, "delta values not applied")
-check(type_["fontCaption"] == 12 and type_["fontTitle"] == 20, "token type steps (micro 12, heading 20) not read")
+check(type_["fontCaption"] == 12 and type_["fontTitle"] == 20, "pinned type steps (micro 12, heading 20) wrong")
 # removing a delta key follows HX-UI
 d2 = copy.deepcopy(delta)
 del d2["delta"]["radius.sm"], d2["delta"]["type.size.body"]

@@ -1,6 +1,6 @@
 {
   "$schema": "hx-ui-qt-platform-delta/1",
-  "about": "Where HX-UI-Qt deliberately differs from HX-UI's tokens (tokens/hx-ui-tokens.json). tools/gen_theme.py takes every radius / duration / type step / spring from the tokens unless a key here overrides it. `token` is the HX-UI value the delta was written against (null: HX-UI has no such key yet); --check fails when the token file no longer says that, so an upstream change is looked at, never silently masked. Remove a key to follow HX-UI.",
+  "about": "Where HX-UI-Qt deliberately differs from HX-UI's tokens (tokens/hx-ui-tokens.json). Qt wins: every desktop radius / duration / type step / spring is set here, so nothing from the web look reaches Qt; tools/gen_theme.py falls back to the token only for a key not listed. `token` is the HX-UI value the delta was written against (null: HX-UI has no such key yet); --check fails when the token file no longer says that, so an upstream change is looked at, never silently masked. Remove a key to follow HX-UI.",
   "delta": {
     "radius.sm": {"token": 8, "qt": 6, "reason": "Codex desktop (DESIGN.md): menu rows, chips and small controls measure 6 px at 1x; HX-UI's 8 reads soft next to 28-32 px desktop controls"},
     "radius.md": {"token": 10, "qt": 8, "reason": "Codex: buttons and inputs 8 px"},
@@ -15,6 +15,9 @@
     "motion.duration.ripple": {"token": null, "qt": 420, "reason": "Qt-only: press ripple expansion (Ripple)"},
     "motion.duration.reveal": {"token": null, "qt": 520, "reason": "Qt-only: theme switch circular reveal (HX-UI palette switch is ~500 ms)"},
     "motion.duration.reducedScale": {"token": null, "qt": 0.6, "reason": "Qt-only: the motion primitive `reduced` scales every duration by 0.6"},
+    "type.size.micro": {"token": "0.75rem", "qt": 12, "reason": "pinned: equals HX-UI today (Codex caption 12 px); pinned so a web-side type change never moves the desktop"},
+    "type.size.small": {"token": "0.8125rem", "qt": 13, "reason": "pinned: equals HX-UI today (Codex secondary text 13 px); pinned so a web-side type change never moves the desktop"},
+    "type.size.heading": {"token": "1.25rem", "qt": 20, "reason": "pinned: equals HX-UI today (Codex 20/600 section titles); pinned so a web-side type change never moves the desktop"},
     "type.size.body": {"token": "0.9375rem", "qt": 14, "reason": "Codex-measured 14 px UI base; HX-UI's 15 px is a web reading size"},
     "type.size.large": {"token": null, "qt": 15, "reason": "Qt-only: one step over body (emphasised rows, dialog titles)"},
     "type.size.pageHeading": {"token": null, "qt": 22, "reason": "Qt-only: Codex 22/600 page titles (Theme.fontHeading)"},
