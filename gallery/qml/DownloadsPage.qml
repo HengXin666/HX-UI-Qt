@@ -126,7 +126,7 @@ Page {
         }
     }
 
-    Section {
+    Demo {
         Layout.fillWidth: true
         name: "SegmentTable · SegmentLegend"
         note: "每个连接一行; 悬停行框出图上的分片, 悬停图点亮对应行 (highlight / hoverRow / hoverIndex). 图例只在有分片较慢或失败时列出这两项"
