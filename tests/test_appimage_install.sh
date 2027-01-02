@@ -159,5 +159,61 @@ printf '{\n    "schema": 2,\n    "state": "pending"\n}\n' > "${A}/.old/App.swap.
 check "newer record not touched" bash -c "! APPS_DIR='${A}' bash '${SCRIPT}' rollback --app App >/dev/null 2>&1"
 check "newer record unchanged" grep -q '"schema": 2' "${A}/.old/App.swap.json"
 
+# --extract: builds unpacked under .App/<version>/ and started by the launcher .App/run, which follows the symlink.
+# The fakes are scripts with the type 2 magic at offset 8 (run by the shell): --appimage-extract writes a
+# squashfs-root whose AppRun says which unpacked build ran and the APPIMAGE it was given
+xrelease() {
+    local v="$1" dir="${d}/xrel/$1" f
+    mkdir -p "${dir}"
+    f="${dir}/App-${v}-${ARCH}.AppImage"
+    printf ": 'xxxxxAI\002'\n" > "${f}"
+    cat >> "${f}" <<EOF
+case "\$1" in
+--appimage-extract)
+    mkdir -p squashfs-root/usr/share/applications
+    printf '#!/bin/sh\n[ "\$1" = --self-test ] && exit %s\necho "unpacked-${v} \$APPIMAGE"\n' > squashfs-root/AppRun
+    chmod +x squashfs-root/AppRun
+    printf '[Desktop Entry]\nName=App\nExec=app %%%%f\n' > squashfs-root/usr/share/applications/app.desktop ;;
+*) echo "appimage-${v}" ;;
+esac
+EOF
+    sed -i "s/exit %s/exit ${2:-0}/" "${f}"
+    (cd "${dir}" && sha256sum "${f##*/}" > SHA256SUMS)
+}
+xinst() { local v="$1"; shift; run install --base "file://${d}/xrel/${v}" --extract "$@"; }
+X="${A}/.App"
+launch() { "${X}/run" 2>/dev/null; }
+for v in 3.0.0 3.1.0 3.2.0; do xrelease "${v}"; done
+xrelease 3.9.0 1
+rm -rf "${A}" "${XDG_DATA_HOME}"; mkdir -p "${A}"
+check "extract: fresh install" xinst 3.0.0 --self-test --desktop
+check "extract: unpacked" [ -x "${X}/3.0.0/AppRun" ]
+check "extract: launcher starts the unpacked build" [ "$(launch)" = "unpacked-3.0.0 ${A}/App-3.0.0-${ARCH}.AppImage" ]
+check "extract: menu entry starts the launcher" grep -qx "Exec=${X}/run %f" "${XDG_DATA_HOME}/applications/app.desktop"
+check "extract: the symlink is still the AppImage" [ "$("${A}/App.AppImage")" = appimage-3.0.0 ]
+check "extract: no temp dir left" bash -c "! ls -d '${X}'/.unpack.* >/dev/null 2>&1"
+check "extract: upgrade" xinst 3.1.0 --self-test
+check "extract: launcher follows the upgrade" [ "$(launch)" = "unpacked-3.1.0 ${A}/App-3.1.0-${ARCH}.AppImage" ]
+check "extract: previous build stays unpacked" [ -x "${X}/3.0.0/AppRun" ]
+check "extract: failing self test refused" bash -c "! APPS_DIR='${A}' bash '${SCRIPT}' install --app App --base 'file://${d}/xrel/3.9.0' --extract --self-test >/dev/null 2>&1"
+check "extract: failed build not left unpacked" [ ! -e "${X}/3.9.0" ]
+check "extract: still 3.1.0" [ "$(launch)" = "unpacked-3.1.0 ${A}/App-3.1.0-${ARCH}.AppImage" ]
+check "extract: second upgrade" xinst 3.2.0
+check "extract: builds older than previous pruned" [ ! -e "${X}/3.0.0" ]
+check "extract: previous kept" [ -x "${X}/3.1.0/AppRun" ]
+check "extract: status names the unpacked build" bash -c "APPS_DIR='${A}' bash '${SCRIPT}' status --app App | grep -qF '${X}/3.2.0 (unpacked)'"
+check "extract: rollback" run rollback
+check "extract: launcher starts the previous build unpacked" [ "$(launch)" = "unpacked-3.1.0 ${A}/App-3.1.0-${ARCH}.AppImage" ]
+rm -rf "${X}/3.1.0"
+check "extract: no copy starts the AppImage" [ "$(launch)" = appimage-3.1.0 ]
+for _ in $(seq 50); do [ -x "${X}/3.1.0/AppRun" ] && break; sleep 0.1; done
+check "extract: and unpacks it for the next start" [ "$(launch)" = "unpacked-3.1.0 ${A}/App-3.1.0-${ARCH}.AppImage" ]
+check "extract: a build that does not unpack is installed" run install --base "file://${d}/rel/1.0.0" --extract
+check "extract: and started as AppImage" "${X}/run"
+check "extract: nothing left unpacked for it" [ ! -e "${X}/1.0.0" ]
+check "extract: an install without --extract leaves the launcher" inst 1.1.0 --force
+check "extract: launcher starts a build without a copy as AppImage" "${X}/run"
+sleep 0.5
+
 echo "${fails} failed"
 [[ ${fails} == 0 ]]
