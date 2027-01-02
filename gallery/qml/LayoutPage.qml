@@ -19,7 +19,7 @@ Page {
     Section {
         title: "Section · surface"
         surface: true
-        actions: [ Button { size: "sm"; kind: "ghost"; text: "重置" } ]
+        actions: [ Button { size: "sm"; variant: "ghost"; text: "重置" } ]
         SettingRow { title: "界面语言"; SegmentedControl { size: "sm"; model: ["中文", "English"] } }
         SettingRow { title: "字号"; divider: true; Slider { implicitWidth: 180; from: 12; to: 16; value: 13; showValue: true; suffix: " px" } }
     }
@@ -81,7 +81,7 @@ Page {
         description: "拖动分隔条调宽度, 双击还原; 折叠有宽度动画. settingsKey 记住宽度与折叠状态."
         actions: [
             Button {
-                size: "sm"; kind: "ghost"
+                size: "sm"; variant: "ghost"
                 iconName: "panel-left"
                 text: split.collapsed ? "展开左栏" : "折叠左栏"
                 onClicked: split.collapsed = !split.collapsed

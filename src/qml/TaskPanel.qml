@@ -184,7 +184,7 @@ ColumnLayout {
                         Button {
                             objectName: "undoButton"
                             visible: row.st === "done" && !!row.model.canUndo
-                            size: "sm"; kind: "ghost"; iconName: "rotate-ccw"; text: "撤销"
+                            size: "sm"; variant: "ghost"; iconName: "rotate-ccw"; text: "撤销"
                             onClicked: root.undoRequested(row.index)
                         }
                         IconButton {
@@ -199,7 +199,7 @@ ColumnLayout {
                             objectName: "cancelButton"
                             size: 28
                             iconName: "x"
-                            kind: row.live ? "danger" : "ghost"
+                            variant: row.live ? "destructive-ghost" : "ghost"
                             tip: row.live ? "取消" : "移除"
                             onClicked: root.cancelRequested(row.index)
                         }

@@ -392,7 +392,7 @@ private slots:
             "  { group: '命令', title: '主题', icon: 'palette', children: [ { title: '暗色', icon: 'moon' }, { title: '亮色', icon: 'sun' },\n"
             "  { title: '跟随系统', icon: 'monitor' }, { title: 'Graphite' }, { title: 'Liquid Glass' } ] } ] }\n"
             "Dialog { id: d; motion: 'expand'; origin: origin; title: '从原点展开'; iconName: 'expand'; text: '从按钮长成对话框, 关闭时收回去.'\n"
-            "  buttons: [ Button { text: '关闭'; kind: 'primary' } ] }\n"
+            "  buttons: [ Button { text: '关闭'; variant: 'default' } ] }\n"
             "SplitPane { id: sp; x: 24; y: 380; width: 672; height: 110; snapRatios: [0.25, 0.5, 0.75]\n"
             "  Rectangle { color: Theme.muted; radius: Theme.radiusSm } Rectangle { color: Theme.muted; radius: Theme.radiusSm } }", 720, 520));
         QVERIFY(w);
@@ -432,7 +432,7 @@ private slots:
         QScopedPointer<QObject> w(load(
             "Button { id: dock; x: 40; y: 420; text: '神灯'; iconName: 'sparkles' }\n"
             "Dialog { id: d; motion: 'genie'; origin: dock; title: '神灯对话框'; iconName: 'sparkles'\n"
-            "  text: '从按钮倒出来, 关闭时吸回按钮里.'; buttons: [ Button { text: '关闭'; kind: 'primary' } ] }", 720, 480));
+            "  text: '从按钮倒出来, 关闭时吸回按钮里.'; buttons: [ Button { text: '关闭'; variant: 'default' } ] }", 720, 480));
         QVERIFY(w);
         auto *win = qobject_cast<QQuickWindow *>(w.get());
         QVERIFY(!eval(w.get(), "d.genie.supported").toBool()); // software: falls back to scale

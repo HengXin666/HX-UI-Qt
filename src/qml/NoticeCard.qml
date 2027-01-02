@@ -1,11 +1,12 @@
 // NoticeCard: one desktop notification card: an elevated surface, a small tone icon, title, text, action buttons, close. NoticeStack
 // makes one per shown notice of a NoticeHost; use it alone for a notice inside a window.
 //   NoticeCard { title: "需要授权"; text: "pacman -Syu"; tone: "warning"; iconName: "shield"
-//                actions: [{ id: "deny", label: "拒绝", style: "danger" }, { id: "allow", label: "允许", style: "primary" }]
+//                actions: [{ id: "deny", label: "拒绝", style: "danger" }, { id: "allow", label: "允许", style: "default" }]
 //                onActivated: id => host.resolve(key, id); onClosed: host.hide(key) }
-// tone: info | success | warning | danger. style: primary | danger | plain. Hover reports `hovered` (the host holds
-// a timed notice while the pointer is on it). Arrival fades and slides in by Theme.durBase; reduced motion lands at
-// once. Tab reaches the actions and close, each with its focus ring.
+// tone (HX-UI words): info | success | warning | destructive ("danger" warns once, works until 0.30).
+// style: a Button variant (default, secondary, destructive, ...) or the older primary | danger | plain.
+// Hover reports `hovered` (the host holds a timed notice while the pointer is on it). Arrival fades and slides in by
+// Theme.durBase; reduced motion lands at once. Tab reaches the actions and close, each with its focus ring.
 import QtQuick
 import QtQuick.Layouts
 
@@ -21,8 +22,10 @@ Item {
     property string closeTip: "关闭"
     default property alias extra: extraBox.data // anything under the text (an input, details)
     readonly property bool hovered: hover.hovered
-    readonly property color toneColor: tone === "success" ? Theme.success : tone === "warning" ? Theme.warning
-                                      : tone === "danger" ? Theme.destructive : Theme.info
+    readonly property string resolvedTone: tone === "danger" ? "destructive" : tone
+    readonly property color toneColor: resolvedTone === "success" ? Theme.success
+                                      : resolvedTone === "warning" ? Theme.warning
+                                      : resolvedTone === "destructive" ? Theme.destructive : Theme.info
     signal activated(string actionId)
     signal closed()
 
@@ -33,6 +36,8 @@ Item {
     Accessible.description: text
 
     HoverHandler { id: hover }
+    onToneChanged: legacy.check()
+    Component.onCompleted: legacy.check()
 
     Item {
         id: body
@@ -44,6 +49,16 @@ Item {
         Behavior on opacity { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
         Behavior on y { NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
         Component.onCompleted: arrived = true
+        QtObject { // default property is extraBox, so this lives in body
+            id: legacy
+            property bool warned: false
+            function check() {
+                if (warned || root.resolvedTone === root.tone)
+                    return;
+                warned = true;
+                console.warn(`NoticeCard: tone "${root.tone}" is deprecated since 0.29, use tone: "${root.resolvedTone}"`);
+            }
+        }
 
         PopupSurface {
             anchors.fill: parent
@@ -105,7 +120,9 @@ Item {
                         text: modelData.label || modelData.id
                         iconName: modelData.icon || ""
                         size: "sm"
-                        kind: modelData.style === "primary" ? "primary" : modelData.style === "danger" ? "danger" : "secondary"
+                        variant: modelData.style === "primary" ? "default"
+                               : modelData.style === "danger" ? "destructive-secondary"
+                               : !modelData.style || modelData.style === "plain" ? "secondary" : modelData.style
                         onClicked: root.activated(modelData.id)
                     }
                 }

@@ -110,7 +110,7 @@ Page {
         note: "轻点弱、长按强; Theme.rippleStyle 全局切换, 或单个控件 Ripple { mode: \"distort\" }"
         RowLayout {
             spacing: Theme.space3
-            Button { kind: "primary"; text: "轻点或长按"; implicitWidth: 160 }
+            Button { variant: "default"; text: "轻点或长按"; implicitWidth: 160 }
             Button { text: "次要按钮" }
             IconButton { iconName: "settings"; tip: "设置" }
             Rectangle {
@@ -148,8 +148,8 @@ Page {
         note: "Button / IconButton { level: analyzer.rms }: 随音量鼓起、发光 (GPU 上按钮面凸起)"
         RowLayout {
             spacing: Theme.space6
-            Button { kind: "primary"; iconName: "audio-lines"; text: "录音"; level: page.demoLevel }
-            IconButton { kind: "filled"; iconName: "audio-lines"; level: page.demoLevel }
+            Button { variant: "default"; iconName: "audio-lines"; text: "录音"; level: page.demoLevel }
+            IconButton { variant: "default"; iconName: "audio-lines"; level: page.demoLevel }
             Slider { implicitWidth: 200; from: 0; to: 100; value: page.demoLevel * 100; onMoved: page.demoLevel = value / 100 }
             Text { text: "level " + page.demoLevel.toFixed(2); color: Theme.textSecondary; font.pixelSize: Theme.fontSmall }
         }

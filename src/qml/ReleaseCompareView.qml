@@ -33,7 +33,7 @@ ColumnLayout {
         id: picker
         property string value
         signal picked(string version)
-        kind: "secondary"
+        variant: "secondary"
         size: "sm"
         iconName: "chevron-down"
         text: value === "" ? qsTr("选择版本") : value + (value === root.currentVersion ? qsTr(" (当前)") : "")
@@ -63,7 +63,7 @@ ColumnLayout {
         Item { Layout.fillWidth: true }
         Button {
             visible: root.from !== "" || root.to !== ""
-            kind: "ghost"
+            variant: "ghost"
             size: "sm"
             text: qsTr("当前 → 最新")
             onClicked: root.reset()

@@ -38,11 +38,11 @@ Page {
         note: "quiet: 胶囊, 主按钮 2-3% 竖向渐变, 输入是凹槽, 开关 44 x 26; multica: 描边款用表面描边, 悬停一层浅灰"
         RowLayout {
             spacing: Theme.space2
-            Button { kind: "primary"; text: "主要操作" }
-            Button { kind: "secondary"; text: "次要" }
-            Button { kind: "outline"; text: "描边"; iconName: "download" }
-            Button { kind: "ghost"; text: "幽灵" }
-            Button { kind: "danger"; text: "删除" }
+            Button { variant: "default"; text: "主要操作" }
+            Button { variant: "secondary"; text: "次要" }
+            Button { variant: "outline"; text: "描边"; iconName: "download" }
+            Button { variant: "ghost"; text: "幽灵" }
+            Button { variant: "destructive-secondary"; text: "删除" }
         }
         RowLayout {
             spacing: Theme.space3
@@ -56,7 +56,7 @@ Page {
             Badge { text: "中性" }
             Badge { text: "Beta"; tone: "brand" }
             Badge { text: "在线"; tone: "success"; dot: true }
-            Badge { text: "3"; tone: "danger"; solid: true }
+            Badge { text: "3"; tone: "destructive"; solid: true }
         }
     }
 

@@ -162,7 +162,7 @@ Item {
             visible: bar.showClose
             iconName: "x"
             iconSize: 15
-            kind: "danger"
+            variant: "destructive-ghost"
             tip: qsTr("关闭")
             onClicked: { bar.closeRequested(); bar.window.close(); }
         }

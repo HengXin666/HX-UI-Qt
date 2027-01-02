@@ -36,7 +36,7 @@ Button {
     function close() { pop.close(); }
 
     size: "sm"
-    kind: "outline"
+    variant: "outline"
     iconName: "clock"
     text: pad(hour) + ":" + pad(minute)
     font.features: { "tnum": 1 }

@@ -2,7 +2,7 @@
 // from a frame: stack Sections in a Page and they read as groups without a single border.
 //   Section {
 //       title: "外观"; description: "主题和密度"            // description is optional, keep it rare
-//       actions: [ Button { text: "重置"; kind: "ghost"; size: "sm" } ]
+//       actions: [ Button { text: "重置"; variant: "ghost"; size: "sm" } ]
 //       SettingRow { title: "紧凑模式"; ToggleSwitch {} }
 //       SettingRow { title: "动效"; divider: true; SegmentedControl { ... } }
 //   }

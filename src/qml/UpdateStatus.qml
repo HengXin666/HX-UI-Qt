@@ -59,7 +59,7 @@ ColumnLayout {
         Button {
             visible: root.action !== null
             size: "sm"
-            kind: root.st === "available" || root.st === "ready" ? "primary" : "secondary"
+            variant: root.st === "available" || root.st === "ready" ? "default" : "secondary"
             iconName: root.action ? root.action.i : ""
             text: root.action ? root.action.t : ""
             onClicked: root.action.f()

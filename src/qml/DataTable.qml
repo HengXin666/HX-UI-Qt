@@ -187,7 +187,7 @@ Rectangle {
                 iconSize: 14
                 iconName: cell.col.icon || ""
                 tip: cell.col.tip || ""
-                kind: cell.col.danger ? "danger" : "ghost"
+                variant: cell.col.danger ? "destructive-ghost" : "ghost"
                 opacity: cell.row === root.hoveredRow || hovered ? 1 : 0.45
                 onClicked: root.cellAction(cell.row, cell.col.key, cell.rowData)
             }
@@ -198,7 +198,7 @@ Rectangle {
                 width: Math.min(implicitWidth, parent.width - 24)
                 clip: true
                 text: cell.tone !== "" ? cell.cellText() : ""
-                tone: cell.tone || "neutral"
+                tone: cell.tone || "muted"
             }
             Text {
                 visible: !cell.col.icon && cell.tone === ""

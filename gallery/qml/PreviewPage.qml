@@ -31,7 +31,7 @@ Page {
         name: "PreviewOverlay"
         note: "网格 spaceSelects: false 时空格交给宿主打开预览; ← → 发 previousRequested / nextRequested (宿主换内容, 面板不动), Esc 或 Space 关闭, 点背景关闭; 打开 / 关闭用 Theme.dur* 淡入缩放, 减少动效时直接到终态"
         actions: [
-            Button { size: "sm"; kind: "primary"; iconName: "eye"; text: "预览"; onClicked: peek.open() }
+            Button { size: "sm"; variant: "default"; iconName: "eye"; text: "预览"; onClicked: peek.open() }
         ]
         ThumbnailGrid {
             id: grid

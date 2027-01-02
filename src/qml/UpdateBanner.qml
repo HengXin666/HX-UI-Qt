@@ -89,7 +89,7 @@ Rectangle {
         }
         Button {
             visible: root.showNotes && root.st !== "downloading"
-            kind: "ghost"
+            variant: "ghost"
             size: "sm"
             iconName: "file-text"
             text: qsTr("更新日志")
@@ -97,7 +97,7 @@ Rectangle {
         }
         Button {
             visible: root.st === "available" || root.st === "error" || root.st === "ready"
-            kind: root.st === "error" ? "secondary" : "primary"
+            variant: root.st === "error" ? "secondary" : "default"
             size: "sm"
             iconName: root.st === "ready" ? "rotate-ccw" : root.st === "error" ? "refresh-cw" : "download"
             text: root.st === "ready" ? qsTr("立即重启") : root.st === "error" ? qsTr("重试") : qsTr("下载更新")

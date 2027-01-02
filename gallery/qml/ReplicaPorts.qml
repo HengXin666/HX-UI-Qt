@@ -39,7 +39,7 @@ Item {
         IconButton { x: 222; y: 15; size: 22; iconSize: 14; iconName: "refresh-cw"; tip: "刷新" }
         Button {
             x: 252; y: 13
-            kind: "ghost"; size: "sm"; iconName: "circle-plus"; text: "手动映射"
+            variant: "ghost"; size: "sm"; iconName: "circle-plus"; text: "手动映射"
         }
         StatusDots {
             x: 22; y: 41

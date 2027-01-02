@@ -21,13 +21,13 @@ Dialog {
     buttons: [
         Button {
             text: root.cancelText
-            kind: "ghost"
+            variant: "ghost"
             onClicked: { root.close(); root.rejected(); }
         },
         Button {
             id: okButton
             text: root.confirmText
-            kind: root.danger ? "destructive" : "primary"
+            variant: root.danger ? "destructive" : "default"
             onClicked: { root.close(); root.accepted(); }
             Keys.onReturnPressed: clicked()
             Keys.onEnterPressed: clicked()

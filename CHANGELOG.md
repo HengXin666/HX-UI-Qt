@@ -2,6 +2,23 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## Unreleased
+
+Button and tone words renamed to HX-UI / HX-UI-KT's names (`docs/api-parity.md`). Rename only: every word draws as
+before and the gallery screenshots are identical; no HX-UI styling is adopted.
+
+- `Button`, `IconButton`, `TitleBarButton`, `HoldButton`: `kind` is renamed `variant`. Renamed words: `primary` ->
+  `default`; Button `danger` -> `destructive-secondary`; IconButton `filled` -> `default`, `danger` ->
+  `destructive-ghost`; TitleBarButton `filled` -> `secondary`; HoldButton `primary` / `danger` -> `default` /
+  `destructive`. Button's default stays `secondary`. `Button.size` takes `default` (same as `md`).
+- Tones: `Badge` `muted | brand | info | success | warning | destructive` (default `muted`), `Banner` and `NoticeCard`
+  `info | success | warning | destructive`. Old words: `neutral` -> `muted`, `danger` / `error` -> `destructive`.
+  `NoticeCard` action `style` also takes a Button variant.
+- Deprecated, removed in 0.30: `kind` and the old tone words still work, with one `console.warn` per instance
+  naming the new word. The word in effect: `resolvedVariant` / `resolvedTone`.
+- In-repo uses, the gallery and tests use the new words. Tests: tst_buttonapi (new words never warn, the alias
+  mapping and its one warning).
+
 ## 0.28.0
 
 Parts HX-IDM had to build or patch locally, upstreamed (HengXin666/HX-IDM#1, #57). `Sidebar.appIconRound` from the
