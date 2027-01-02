@@ -29,6 +29,7 @@ jobs:
         uses: jurplel/install-qt-action@v4
         with:
           version: "6.8.3"
+          modules: qtshadertools qtmultimedia
           cache: true
 
       - name: Configure
@@ -102,6 +103,7 @@ jobs:
         uses: jurplel/install-qt-action@v4
         with:
           version: "6.8.3"
+          modules: qtshadertools qtmultimedia
           cache: true
 
       - name: Build the gallery
