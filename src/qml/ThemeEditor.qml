@@ -21,6 +21,8 @@ ColumnLayout {
     function set(key, value) {
         error = Theme.engine.setPrimitive(variant, key, value) ? "" : Theme.engine.lastError;
     }
+    // a discrete restyle (preset, material, density, ...): one cross-fade of the frozen window, no per-item animations
+    function restyle(change) { modeFx.crossFade(change); }
     function valueOf(key) {
         const parts = key.split(".");
         return parts.length > 1 ? (prim[parts[0]] || {})[parts[1]] : prim[key];
@@ -65,7 +67,7 @@ ColumnLayout {
             Button {
                 size: "sm"; kind: "ghost"; iconName: "rotate-ccw"; text: qsTr("重置")
                 enabled: Theme.engine.modified
-                onClicked: { Theme.engine.reset(); root.error = ""; }
+                onClicked: { root.restyle(() => Theme.engine.reset()); root.error = ""; }
             }
         }
         Flow {
@@ -78,7 +80,7 @@ ColumnLayout {
                     name: modelData
                     primitives: Theme.engine.presetPrimitives(modelData, root.variant)
                     selected: Theme.engine.presetName === modelData
-                    onClicked: Theme.engine.applyPreset(modelData)
+                    onClicked: root.restyle(() => Theme.engine.applyPreset(modelData))
                 }
             }
         }
@@ -156,7 +158,7 @@ ColumnLayout {
             SegmentedControl {
                 size: "sm"; model: [qsTr("紧凑"), qsTr("标准"), qsTr("宽松")]
                 currentIndex: ["compact", "standard", "comfortable"].indexOf(root.prim.density)
-                onActivated: i => root.set("density", ["compact", "standard", "comfortable"][i])
+                onActivated: i => root.restyle(() => root.set("density", ["compact", "standard", "comfortable"][i]))
             }
         }
         SettingRow {
@@ -164,19 +166,19 @@ ColumnLayout {
             SegmentedControl {
                 size: "sm"; model: [qsTr("关闭"), qsTr("减弱"), qsTr("标准")]
                 currentIndex: ["off", "reduced", "standard"].indexOf(root.prim.motion)
-                onActivated: i => root.set("motion", ["off", "reduced", "standard"][i])
+                onActivated: i => root.restyle(() => root.set("motion", ["off", "reduced", "standard"][i]))
             }
         }
         SettingRow {
             title: qsTr("半透明侧栏"); text: qsTr("合成器支持时透出桌面的模糊")
-            ToggleSwitch { checked: root.prim.translucentSidebar === true; onToggled: root.set("translucentSidebar", checked) }
+            ToggleSwitch { checked: root.prim.translucentSidebar === true; onToggled: { const on = checked; root.restyle(() => root.set("translucentSidebar", on)); } }
         }
         SettingRow {
             title: qsTr("侧栏材质"); text: qsTr("磨砂: 着色 + 模糊; 液态玻璃: 边缘折射与高光 (LiquidGlass)")
             SegmentedControl {
                 size: "sm"; model: [qsTr("不透明"), qsTr("磨砂"), qsTr("液态玻璃")]
                 currentIndex: Math.max(0, ["solid", "frosted", "liquid"].indexOf(root.prim.material))
-                onActivated: i => root.set("material", ["solid", "frosted", "liquid"][i])
+                onActivated: i => root.restyle(() => root.set("material", ["solid", "frosted", "liquid"][i]))
             }
         }
         SettingRow {

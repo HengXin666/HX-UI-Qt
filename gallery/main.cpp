@@ -8,6 +8,7 @@
 //   --qml FILE               load FILE instead of the gallery (component experiments)
 //   --bench-switch N         time N rounds of page switches on the real window, print frame times, quit
 //                            (switchbench.h); --bench-grab DIR also saves the frames of one switch
+#include "imenv.h"
 #include "shooter.h"
 #include "switchbench.h"
 
@@ -23,7 +24,12 @@
 #include <QTimer>
 
 int main(int argc, char *argv[]) {
+    // text fields get the compositor's input method over Wayland text-input (fcitx5 plugin as fallback), never X11
+    const hxgallery::ImEnvDecision ime = hxgallery::applyImEnvironment();
     QGuiApplication app(argc, argv);
+    for (const auto &[name, value] : ime.set) // the platform is chosen; processes the gallery starts pick their own
+        if (name == "QT_QPA_PLATFORM")
+            qunsetenv(name.constData());
     QGuiApplication::setApplicationName(QStringLiteral("hxui-gallery"));
     QGuiApplication::setApplicationDisplayName(QStringLiteral("HX-UI Qt"));
     QGuiApplication::setApplicationVersion(hxui::version());

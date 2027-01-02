@@ -63,7 +63,8 @@ private slots:
         QCOMPARE(resized.count(), 1);
     }
 
-    // the blur region: left corners rounded, right edge square; without KWindowEffects the window keeps it off
+    // the blur region: left corners rounded, right edge square; without a compositor blur the window is never left
+    // see-through (backdropBlur stays on and means the sampled-wallpaper or opaque tint instead)
     void backdropBlurRegion() {
         const QRegion r = HxBackdropBlur::region(QRectF(0, 0, 100, 200), 16, false);
         QVERIFY(!r.contains(QPoint(0, 0)));
@@ -72,8 +73,8 @@ private slots:
         QVERIFY(r.contains(QPoint(50, 100)));
         QVERIFY(!HxBackdropBlur::region(QRectF(0, 0, 100, 200), 16, true).contains(QPoint(99, 0)));
         QVERIFY(HxBackdropBlur::region(QRectF(), 16, false).isEmpty());
-        if (!HxBackdropBlur::compiledIn())
-            QVERIFY(!win_->property("backdropBlur").toBool());
+        if (!HxBackdropBlur::compiledIn() && !qEnvironmentVariableIsSet("HXUI_FORCE_BLUR"))
+            QVERIFY(!win_->property("vibrancy").toBool());
     }
 
     void reducedMotionLandsAtOnce() {

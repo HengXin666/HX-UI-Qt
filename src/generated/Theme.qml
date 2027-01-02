@@ -22,6 +22,9 @@ QtObject {
     // clickable controls show the pointing hand when on (like macOS / Codex "Use pointer cursors"); off: the arrow
     property bool pointerCursors: false
     readonly property int clickCursor: pointerCursors ? Qt.PointingHandCursor : Qt.ArrowCursor
+    // true while ThemeTransition applies a theme change under its frozen frame: every Behavior lands at once,
+    // so hundreds of per-item colour animations never run (one snapshot cross-fade / wave carries the change)
+    property bool restyling: false
     readonly property string presetName: HxThemeEngine.presetName
     readonly property string motion: derived.motion // off | reduced | standard
     readonly property string density: derived.density // compact | standard | comfortable
@@ -203,12 +206,12 @@ QtObject {
     // snap a logical coordinate to the device pixel grid (x: Theme.snap(...)), so a hairline lands on one row
     function snap(v) { return Math.round(v * pixelRatio) / pixelRatio }
 
-    // ---- motion (motion primitive); 0 under reduced motion so every Behavior lands on its end state ----
-    readonly property int durFast: reducedMotion ? 0 : derived.durFast
-    readonly property int durBase: reducedMotion ? 0 : derived.durBase
-    readonly property int durSlow: reducedMotion ? 0 : derived.durSlow
-    readonly property int durRipple: reducedMotion ? 0 : derived.durRipple
-    readonly property int durReveal: reducedMotion ? 0 : derived.durReveal
+    // ---- motion (motion primitive); 0 under reduced motion (and while restyling) so every Behavior lands on its end state ----
+    readonly property int durFast: reducedMotion || restyling ? 0 : derived.durFast
+    readonly property int durBase: reducedMotion || restyling ? 0 : derived.durBase
+    readonly property int durSlow: reducedMotion || restyling ? 0 : derived.durSlow
+    readonly property int durRipple: reducedMotion || restyling ? 0 : derived.durRipple
+    readonly property int durReveal: reducedMotion || restyling ? 0 : derived.durReveal
     // indicators, thumbs and knobs: quick with a hair of overshoot
     readonly property var springSnappy: ({ settle: reducedMotion ? 0 : 280, ratio: 0.72, spring: 5.0, damping: 0.42 })
     // panels and sizes: no overshoot

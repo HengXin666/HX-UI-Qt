@@ -173,6 +173,8 @@ AppWindow {
     ThemeTransition { id: themeFx }
     // x / y: where the wave starts, in window coordinates; none = the window centre (shortcut, command palette)
     function toggleTheme(x, y) { themeFx.toggle(x, y); }
+    // a preset / material / primitive change as one cross-fade of the frozen window (ThemeTransition.crossFade)
+    function restyle(change) { if (win.shooting) change(); else themeFx.crossFade(change); }
     Shortcut { sequences: ["Ctrl+B"]; onActivated: win.toggleSidebar() }
     Shortcut { sequences: ["Ctrl+I"]; onActivated: win.toggleWorkbench() }
     Shortcut { sequences: ["Ctrl+Shift+L"]; onActivated: win.toggleTheme() }
@@ -190,11 +192,11 @@ AppWindow {
             out.push({ group: "命令", title: win.workbenchOpen ? "收起检查器" : "打开检查器", icon: "panel-right",
                        keywords: "workbench inspector 工作台", shortcut: "Ctrl+I", action: win.toggleWorkbench });
             out.push({ group: "命令", title: "重置主题", icon: "rotate-ccw", keywords: "reset theme", enabled: Theme.engine.modified,
-                       action: () => Theme.engine.reset() });
+                       action: () => win.restyle(() => Theme.engine.reset()) });
             out.push({ group: "命令", title: "关于 HX-UI Qt", icon: "info", keywords: "about version", action: () => about.open() });
             for (const name of Theme.engine.presets)
                 out.push({ group: "主题预设", title: name, subtitle: Theme.engine.presetName === name ? "当前" : "",
-                           icon: "palette", keywords: "preset theme 主题 预设", action: () => Theme.engine.applyPreset(name) });
+                           icon: "palette", keywords: "preset theme 主题 预设", action: () => win.restyle(() => Theme.engine.applyPreset(name)) });
             return out;
         }
     }

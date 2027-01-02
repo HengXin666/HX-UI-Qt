@@ -23,6 +23,8 @@ class TestTranslucency : public QObject {
     }
 
 private slots:
+    // vibrancy needs a compositor that blurs; offscreen has none, so the test stands in for one
+    void initTestCase() { qputenv("HXUI_FORCE_BLUR", "1"); }
     void helperOff() {
         qputenv("HXUI_TRANSLUCENCY", "0");
         QVERIFY(!hxui::prepareTranslucency());

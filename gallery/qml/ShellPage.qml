@@ -55,14 +55,15 @@ Page {
             text: "主题原语 translucentSidebar; 合成器支持模糊时透出桌面"
             ToggleSwitch {
                 checked: Theme.translucentSidebar
-                onToggled: Theme.engine.setPrimitive(Theme.dark ? "dark" : "light", "translucentSidebar", checked)
+                onToggled: { const on = checked; page.window.restyle(() => Theme.engine.setPrimitive(Theme.dark ? "dark" : "light", "translucentSidebar", on)); }
             }
         }
         SettingRow {
             divider: true
             title: "背景模糊 (backdropBlur)"
-            text: probe.available ? "KWin 模糊可用: 侧栏区域透出模糊后的桌面, 跟着收起与缩放更新"
-                                  : "本构建或合成器没有 KWindowEffects 模糊, 侧栏保持不透明的浅色调"
+            text: !page.window.backdropBlur ? "关: 侧栏是不透明的浅色调"
+                  : probe.available ? "开: KWin 模糊侧栏后面的桌面, 跟着收起与缩放更新"
+                  : "开: 本构建或合成器没有 KWin 模糊, 侧栏取样桌面壁纸做模糊 (不会全透明)"
             ToggleSwitch { checked: page.window.backdropBlur; onToggled: page.window.backdropBlur = checked }
         }
     }

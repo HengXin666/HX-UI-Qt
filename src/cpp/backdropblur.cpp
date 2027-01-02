@@ -16,8 +16,10 @@ static bool queryAvailable();
 Q_LOGGING_CATEGORY(lcBlur, "hxui.blur", QtWarningMsg)
 
 HxBackdropBlur::HxBackdropBlur(QObject *parent) : QObject(parent) {
-    if (!compiledIn())
+    if (!compiledIn()) { // no KWindowEffects in this build: only a compositor that blurs translucent windows anyway
+        cached_ = qEnvironmentVariableIsSet("HXUI_FORCE_BLUR");
         return;
+    }
     cached_ = queryAvailable();
     // KDE Plasma: KWin's blur manager is bound a roundtrip later; start as available so the window does not show the
     // wallpaper fallback for a few frames and then pop to the compositor blur. The last check below decides.
@@ -48,9 +50,9 @@ bool HxBackdropBlur::compiledIn() {
 }
 
 static bool queryAvailable() {
-#ifdef HXUI_HAS_KWINDOWEFFECTS
     if (qEnvironmentVariableIsSet("HXUI_FORCE_BLUR")) // a compositor that blurs translucent windows anyway
         return true;
+#ifdef HXUI_HAS_KWINDOWEFFECTS
     return KWindowEffects::isEffectAvailable(KWindowEffects::BlurBehind);
 #else
     return false;

@@ -97,7 +97,7 @@ jobs:
             ninja-build patchelf file desktop-file-utils libsqlite3-dev libgl1-mesa-dev libegl1-mesa-dev \
             libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \
             libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libwayland-cursor0 libwayland-egl1 \
-            xvfb xauth libgl1-mesa-dri fonts-noto-cjk
+            xvfb xauth libgl1-mesa-dri fonts-noto-cjk extra-cmake-modules libxkbcommon-dev libwayland-dev wayland-protocols
 
       - name: Qt 6.8
         uses: jurplel/install-qt-action@v4
@@ -110,6 +110,14 @@ jobs:
         run: |
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DHXUI_BUILD_TESTS=OFF
           cmake --build build --target hxui-gallery
+
+      # the input method fallback: fcitx5-qt's plugin built against this Qt without X11 (gallery/imenv.h puts Wayland
+      # text-input first, this plugin second)
+      - name: fcitx5 input context plugin (no X11)
+        env:
+          QMAKE: ${{ env.QT_ROOT_DIR }}/bin/qmake
+          FCITX_WORK: ${{ runner.temp }}/fcitx-work
+        run: packaging/build-fcitx5-qt.sh "${RUNNER_TEMP}/fcitx5-qt"
 
       - name: linuxdeploy
         run: |
@@ -145,7 +153,29 @@ jobs:
             --executable build/gallery/hxui-gallery \
             --desktop-file packaging/hxui-gallery.desktop \
             --icon-file hxui-gallery.png \
-            --plugin qt --output appimage
+            --plugin qt
+          # no X11 in the AppImage: linuxdeploy-plugin-qt always deploys the xcb platform plugin, drop it and what only
+          # it needs (Wayland and offscreen stay)
+          rm -f AppDir/usr/plugins/platforms/libqxcb*.so
+          rm -rf AppDir/usr/plugins/xcbglintegrations
+          rm -f AppDir/usr/lib/libQt6XcbQpa.so* AppDir/usr/lib/libxcb*.so* AppDir/usr/lib/libX*.so* \
+            AppDir/usr/lib/libxkbcommon-x11.so* AppDir/usr/lib/libSM.so* AppDir/usr/lib/libICE.so*
+          # and their copyright dirs (linuxdeploy copies usr/share/doc/<pkg> with each library)
+          rm -rf AppDir/usr/share/doc/libxcb* AppDir/usr/share/doc/libx11* AppDir/usr/share/doc/libxkbcommon-x11* \
+            AppDir/usr/share/doc/libsm6 AppDir/usr/share/doc/libice6
+          # typing: Wayland text-input needs no plugin; the fcitx5 plugin is the fallback for QT_IM_MODULE=fcitx
+          mkdir -p AppDir/usr/plugins/platforminputcontexts
+          cp -L "${RUNNER_TEMP}/fcitx5-qt/plugins/platforminputcontexts/libfcitx5platforminputcontextplugin.so" \
+            AppDir/usr/plugins/platforminputcontexts/
+          patchelf --set-rpath '$ORIGIN/../../lib' AppDir/usr/plugins/platforminputcontexts/libfcitx5platforminputcontextplugin.so
+          [ -e AppDir/usr/lib/libQt6Widgets.so.6 ] || { cp -L "$QT_ROOT_DIR/lib/libQt6Widgets.so.6" AppDir/usr/lib/; \
+            patchelf --set-rpath '$ORIGIN' AppDir/usr/lib/libQt6Widgets.so.6; }
+          ./linuxdeploy-x86_64.AppImage --appdir AppDir \
+            --deploy-deps-only AppDir/usr/plugins/platforminputcontexts --deploy-deps-only AppDir/usr/lib/libQt6Widgets.so.6 \
+            --output appimage
+          bad="$(find AppDir/usr \( -name 'libqxcb*' -o -name 'libQt6XcbQpa*' -o -name 'libxcb*' -o -name 'libX11*' \) -print)"
+          [ -z "$bad" ] || { echo "::error::X11 left in the AppDir: $bad"; exit 1; }
+          ls AppDir/usr/plugins/platforms AppDir/usr/plugins/platforminputcontexts
           ls -l hxui-gallery-x86_64.AppImage
 
       - uses: actions/upload-artifact@v4
@@ -160,6 +190,13 @@ jobs:
           APPIMAGE_EXTRACT_AND_RUN: "1"
         run: |
           chmod +x hxui-gallery-x86_64.AppImage
-          timeout 900 xvfb-run -a -s "-screen 0 1600x1000x24" \
-            ./hxui-gallery-x86_64.AppImage --screenshot-dir appimage-shots --screenshot-all
+          unset QT_PLUGIN_PATH QML2_IMPORT_PATH QML_IMPORT_PATH LD_LIBRARY_PATH
+          # a Plasma Wayland session with QT_IM_MODULE=fcitx: Wayland text-input first, fcitx as fallback, never xcb
+          # (no compositor here: only the [ime] line printed before QGuiApplication counts)
+          ime="$(env -u QT_QPA_PLATFORM WAYLAND_DISPLAY=hx-ci-none XDG_SESSION_TYPE=wayland QT_IM_MODULE=fcitx \
+            timeout 30 ./hxui-gallery-x86_64.AppImage 2>&1 | grep -m1 '\[ime\]' || true)"
+          echo "$ime"
+          case "$ime" in *"[ime] wayland;fcitx"*) ;; *) echo "::error::Wayland input method path not selected"; exit 1 ;; esac
+          # no xcb in the AppImage any more: the smoke run renders offscreen
+          QT_QPA_PLATFORM=offscreen timeout 900 ./hxui-gallery-x86_64.AppImage --screenshot-dir appimage-shots --screenshot-all
           ls appimage-shots | wc -l
