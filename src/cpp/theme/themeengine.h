@@ -109,6 +109,12 @@ public:
     Q_INVOKABLE static QVariantMap seedTokens(bool dark, const QVariantMap &seeds, double contrast = -1);
     Q_INVOKABLE static QVariantMap seedsFrom3(const QString &bg, const QString &fg, const QString &accent, double contrast = -1);
     Q_INVOKABLE static QVariantMap seedPalette(const QVariantMap &base, bool dark, const QVariantMap &seeds, double contrast = -1);
+    // HX-UI 2.33 material skins (quiet, multica; tokens.json skins): their colour tokens for a variant, and `base`
+    // with its neutrals, borders, ink and semantic colours replaced by them; the accent, link and charts stay the
+    // theme's (the skins are orthogonal to the accent). An unknown skin returns `base`.
+    Q_INVOKABLE static QStringList materialSkins();
+    Q_INVOKABLE static QVariantMap skinTokens(bool dark, const QString &skin);
+    Q_INVOKABLE static QVariantMap skinPalette(const QVariantMap &base, bool dark, const QString &skin);
 
     // Pure derivation (deterministic): every palette key Theme.qml reads
     static QVariantMap derive(const ThemeVariant &v);

@@ -36,12 +36,24 @@ FocusScope {
     Keys.onLeftPressed: select(currentIndex - 1)
     Keys.onRightPressed: select(currentIndex + 1)
 
+    // material skins (HX-UI quiet.css:102-150, multica.css:60-64): quiet sinks a capsule well with a capsule
+    // thumb in the skin's thumb colour and shadow; multica lifts the chosen segment in the canvas colour
+    readonly property color well: Theme.skinValue("well", "transparent")
+    readonly property real corner: Theme.controlPill ? h / 2 : Theme.radiusMd
     LiquidSurface {
         id: track
         anchors.fill: parent
         visible: !root.plain
-        radius: Theme.radiusMd
-        color: Theme.hover // a barely-there track
+        radius: root.corner
+        color: root.well.a > 0 ? root.well : Theme.hover // a barely-there track
+        Rectangle { // quiet: the well's 6 % ink edge
+            anchors.fill: parent
+            visible: root.well.a > 0
+            radius: parent.radius
+            color: "transparent"
+            border.width: 1
+            border.color: Qt.rgba(Theme.textPrimary.r, Theme.textPrimary.g, Theme.textPrimary.b, 0.06)
+        }
     }
     readonly property bool fx: Theme.mergeFx || Theme.lensFx || Theme.prismFx
     SpringValue { id: leadX; target: thumb.tx; preset: Theme.springSnappy }
@@ -66,7 +78,7 @@ FocusScope {
         shapes: [ { x: leadX.value, y: 3, w: leadW.value, h: thumb.height, r: thumb.height / 2 },
                   { x: trailX.value, y: 3 + thumb.height * 0.12, w: trailW.value, h: thumb.height * 0.76, r: thumb.height * 0.38 } ]
     }
-    FocusRing { shown: root.activeFocus; radius: (root.plain ? root.h / 2 : track.liquid ? track.liquidRadius : Theme.radiusMd) + 3 }
+    FocusRing { shown: root.activeFocus; radius: (root.plain ? root.h / 2 : track.liquid ? track.liquidRadius : root.corner) + 3 }
     Rectangle {
         id: thumb
         readonly property Item cur: repeater.count > root.currentIndex ? repeater.itemAt(root.currentIndex) : null
@@ -79,8 +91,9 @@ FocusScope {
         y: 3
         width: cur ? cur.width : 0
         height: root.h - 6
-        radius: track.liquid ? height / 2 : Math.max(2, Theme.radiusMd - 3)
-        color: Theme.pressed // Codex: the selected block is one quiet tonal step, no border, no shadow
+        radius: track.liquid || Theme.controlPill ? height / 2 : Math.max(2, Theme.radiusMd - 3)
+        color: Theme.skinValue("thumb", Theme.pressed) // Codex: the selected block is one quiet tonal step, no border, no shadow
+        ShadowLayers { anchors.fill: parent; radius: parent.radius; layers: Theme.skinShadow("thumbShadow") }
         // a short spring: the block overshoots a hair and settles (HX-UI-KT Motion.snappy; springs only on indicators)
         Behavior on x { NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeSpring } }
         Behavior on width { NumberAnimation { duration: Theme.durSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeSpring } }

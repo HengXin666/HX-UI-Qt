@@ -9,8 +9,12 @@ import QtQuick.Controls.Basic as B
 B.AbstractButton {
     id: sw
     checkable: true
-    implicitWidth: 36
-    implicitHeight: 22
+    // quiet skin (HX-UI quiet.css:84-100): a 44 x 26 well, ink 12 % when off, a 20 px white knob with a soft
+    // shadow; the other skins keep 36 x 22 and 16 px
+    readonly property int knobSize: Theme.skinValue("switchKnob", 16)
+    readonly property color knobTop: Theme.skinValue("knobTop", "transparent")
+    implicitWidth: Theme.skinValue("switchWidth", 36)
+    implicitHeight: Theme.skinValue("switchHeight", 22)
     focusPolicy: Qt.StrongFocus
     hoverEnabled: true
     opacity: enabled ? 1 : 0.4
@@ -20,7 +24,8 @@ B.AbstractButton {
 
     background: Rectangle {
         radius: height / 2
-        color: sw.checked ? (sw.hovered ? Theme.brandHover : Theme.brand) : (sw.hovered ? Theme.borderStrong : Theme.input)
+        color: sw.checked ? (sw.hovered ? Theme.brandHover : Theme.brand)
+               : Theme.skinValue("trackOff", sw.hovered ? Theme.borderStrong : Theme.input)
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
         FocusRing { shown: sw.visualFocus; radius: height / 2 + 3 }
     }
@@ -41,9 +46,9 @@ B.AbstractButton {
             id: knob
             objectName: "knob"
             // squish: held, the knob stretches 4 px toward its travel (the on knob grows leftwards)
-            width: sw.pressed && !Theme.reducedMotion ? 20 : 16
-            height: 16
-            radius: 8
+            width: sw.knobSize + (sw.pressed && !Theme.reducedMotion ? 4 : 0)
+            height: sw.knobSize
+            radius: sw.knobSize / 2
             y: (parent.height - height) / 2
             x: sw.checked ? (sw.width > 0 ? sw.width : sw.implicitWidth) - width - 3 : 3
             Behavior on width { NumberAnimation { duration: Theme.durFast; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOutCubic } }
@@ -56,7 +61,14 @@ B.AbstractButton {
                 strength: 0.16
             }
             color: Theme.mergeFx ? "transparent" : Theme.onSolid
-            border.width: Theme.dark || sw.checked || Theme.mergeFx ? 0 : 1
+            gradient: sw.knobTop.a > 0 && !Theme.mergeFx ? knobGradient : null
+            Gradient {
+                id: knobGradient
+                GradientStop { position: 0; color: sw.knobTop }
+                GradientStop { position: 1; color: Theme.skinValue("knobBottom", Theme.onSolid) }
+            }
+            ShadowLayers { anchors.fill: parent; radius: parent.radius; layers: Theme.skinShadow("knobShadow") }
+            border.width: Theme.dark || sw.checked || Theme.mergeFx || sw.knobTop.a > 0 ? 0 : 1
             border.color: Theme.divider
             Behavior on x { enabled: sw.ready && !Theme.mergeFx; NumberAnimation { duration: Theme.durBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOut } }
         }

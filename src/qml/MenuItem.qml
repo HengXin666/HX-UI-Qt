@@ -22,7 +22,7 @@ B.MenuItem {
     readonly property color ink: !enabled ? Theme.textFaint : danger ? Theme.destructive : Theme.textPrimary
 
     background: Rectangle {
-        radius: Math.max(3, Theme.radiusMd - 2)
+        radius: Theme.skinValue("menuItemRadius", Math.max(3, Theme.radiusMd - 2)) // multica: HX-UI multica.css:27-29
         color: item.highlighted ? (item.danger ? Theme.destructiveSoft : Theme.popoverHover) : "transparent"
         Ripple { anchors.fill: parent; radius: parent.radius; control: item; color: item.ink }
     }

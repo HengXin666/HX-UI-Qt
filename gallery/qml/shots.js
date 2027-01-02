@@ -74,5 +74,8 @@ var extras = [
     { on: "controls", extra: "timePicker", file: "time-picker", wait: 300 },
     // HX-UI 2.33 tokens: the seed skin with its default seeds and with a near-grey accent (chart palette)
     { on: "tokens", extra: "seed0", file: "tokens-seed" },
-    { on: "tokens", extra: "seed1", file: "tokens-seed-grey" }
+    { on: "tokens", extra: "seed1", file: "tokens-seed-grey" },
+    // HX-UI 2.33 material skins on the 皮肤 page
+    { on: "skins", extra: "skin:quiet", file: "skins-quiet" },
+    { on: "skins", extra: "skin:multica", file: "skins-multica" }
 ];

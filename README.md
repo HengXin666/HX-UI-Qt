@@ -164,6 +164,7 @@ if (!Theme.engine.importString(s)) console.warn(Theme.engine.lastError)
 Theme.engine.exportFile(path); Theme.engine.importFile(path)   // both variants, JSON
 Theme.engine.persistent = true                     // load from and save to QSettings
 Theme.skin = "emerald"         // an HX-UI skin; "default" = the theme's accent
+Theme.skin = "quiet"           // HX-UI 2.33 material skins quiet / multica: neutrals + component material, accent kept
 Theme.brandOverride = "#ff88ff" // the app's own brand (Studio pink); "transparent" follows skin / accent
 Theme.reducedMotion = true     // defaults to HXUI_REDUCED_MOTION, KDE's AnimationDurationFactor = 0 or motion: off
 ```
@@ -198,7 +199,7 @@ python3 tools/gen_theme.py
 | Group | Components |
 | --- | --- |
 | Shell | `AppWindow`, `TitleBar`, `Sidebar`, `SidebarSection`, `SidebarItem`, `Page`, `ScrollBar` |
-| Surfaces | `Card`, `PopupSurface`, `Collapsible`, `KeyValueRow`, `SettingRow` |
+| Surfaces | `Card`, `PopupSurface`, `ShadowLayers` (HX-UI box-shadow layers), `Collapsible`, `KeyValueRow`, `SettingRow` |
 | Data | `StatTile`, `Sparkline` (C++), `AreaChart` (axes, hover tooltip), `ChartTooltip`, `DataTable` (+ `TableRowsModel`, `ListTableModel`, C++), `SelectableTile` |
 | Files | `TreeList`, `DetailList` (with `PathBar` under Input) |
 | Downloads | `TransferRow`, `SegmentMap` (+ `SegmentCells`, C++), `SegmentTable`, `SegmentLegend`, `SpeedGraph`, `FileTreeSelector` (+ `FileTreeModel`, C++), `DropZone` |
