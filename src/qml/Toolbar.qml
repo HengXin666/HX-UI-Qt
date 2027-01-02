@@ -88,9 +88,9 @@ FocusScope {
         if (i < 0 || i >= stops.length)
             return;
         current = i;
+        stops[i].forceActiveFocus(Qt.TabFocusReason); // first: an item cannot drop its Tab stop while it has the focus
         for (let k = 0; k < stops.length; ++k)
             _give(stops[k], k === i);
-        stops[i].forceActiveFocus(Qt.TabFocusReason);
     }
 
     Component.onCompleted: Qt.callLater(rescan)

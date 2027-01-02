@@ -135,7 +135,8 @@ private slots:
         QTRY_COMPARE(focused(), QStringLiteral("b3"));
         key(Qt::Key_Home);
         QTRY_COMPARE(focused(), QStringLiteral("seg"));
-        key(Qt::Key_Left); // at A already: the toolbar wraps to the end
+        seg->setProperty("currentIndex", 0);
+        key(Qt::Key_Left); // at A: the toolbar wraps to the end
         QTRY_COMPARE(focused(), QStringLiteral("b3"));
         // the item moved to is the Tab stop now: Tab from before lands on it
         tabTo("before");

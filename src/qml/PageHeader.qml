@@ -35,7 +35,7 @@ Item {
     readonly property bool narrow: width > 0 && width < narrowWidth
     readonly property bool blurring: blur.active
 
-    implicitWidth: row.implicitWidth + row.anchors.leftMargin + row.anchors.rightMargin
+    implicitWidth: row.implicitWidth + 2 * Theme.space6
     implicitHeight: Math.max(minHeight, row.implicitHeight + 2 * Theme.space2) // py-2
     z: sticky ? 30 : 0 // --hx-page-header-z
 

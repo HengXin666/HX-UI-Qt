@@ -179,6 +179,7 @@ B.AbstractButton {
         border.color: root.visualFocus || popup.opened ? Theme.focusRing : Theme.input
         Behavior on color { ColorAnimation { duration: Theme.durFast } }
         Behavior on border.color { ColorAnimation { duration: Theme.durFast } }
+        Ripple { anchors.fill: parent; radius: parent.radius; control: root }
         FocusRing { shown: root.visualFocus; radius: Theme.radiusMd + 3 }
     }
     contentItem: RowLayout {
