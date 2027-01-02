@@ -74,6 +74,7 @@ void HxBackdropBlur::setInteracting(bool on) {
     if (interacting_ == on)
         return;
     interacting_ = on;
+    qCDebug(lcBlur) << "interacting (system move / resize):" << on;
     emit interactingChanged();
 }
 
