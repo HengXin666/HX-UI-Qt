@@ -219,8 +219,9 @@ QVariantMap HxThemeEngine::derive(const ThemeVariant &v) {
     p[QStringLiteral("glassLabelFaint")] = withAlpha(I, 0.4);
     p[QStringLiteral("glassHover")] = withAlpha(I, D ? 0.05 : 0.045);
     p[QStringLiteral("glassSelected")] = withAlpha(I, D ? 0.08 : 0.07); // measured: Vetta's selected row (ink ~8%)
-    // the 1 px line between the sidebar and the content plane (opaque: it never doubles over the glass)
-    p[QStringLiteral("sidebarDivider")] = mix(mix(S, sidebar, 0.5), I, std::clamp((D ? 0.055 : 0.07) * k, 0.0, 1.0));
+    // the 1 px line between the sidebar and the content plane (opaque: it never doubles over the glass). Codex / Vetta
+    // keep it visible on both sides of the seam: at 7 % ink the light glass ran into the white plane with no edge
+    p[QStringLiteral("sidebarDivider")] = mix(mix(S, sidebar, 0.5), I, std::clamp((D ? 0.08 : 0.12) * k, 0.0, 1.0));
     // grouped panels: a tiny tonal step above the page (Codex: #181818 -> ~#212121, #ffffff -> ~#fafafa)
     p[QStringLiteral("card")] = step(D ? (sL < 0.08 ? 0.06 : 0.032) : 0.02); // near-black needs a bigger step
     const QColor elevated = D ? step(0.075) : S;
