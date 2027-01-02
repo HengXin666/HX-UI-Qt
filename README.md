@@ -200,7 +200,7 @@ python3 tools/gen_theme.py
 | --- | --- |
 | Shell | `AppWindow` (inset `ShellSheet` under `Theme.shellMaterial`), `ResizeEdges`, `TitleBar`, `Sidebar`, `SidebarSection`, `SidebarItem`, `Page`, `PageHeader`, `ScrollBar` |
 | Surfaces | `Card`, `PopupSurface`, `ShadowLayers` (HX-UI box-shadow layers), `Collapsible`, `KeyValueRow`, `SettingRow` |
-| Data | `StatTile`, `Sparkline` (C++), `AreaChart` (axes, hover tooltip), `ChartTooltip`, `DataTable` (+ `TableRowsModel`, `ListTableModel`, C++), `SelectableTile` |
+| Data | `StatTile`, `Metric` + `MetricGroup` (figure cards with sparkline and delta), `Timeline` (nodes, rail, live ring), `Sparkline` (C++), `AreaChart` (axes, hover tooltip), `ChartTooltip`, `DataTable` (+ `TableRowsModel`, `ListTableModel`, C++), `SelectableTile` |
 | Files | `TreeList`, `DetailList` (with `PathBar` under Input) |
 | Downloads | `TransferRow`, `SegmentMap` (+ `SegmentCells`, C++), `SegmentTable`, `SegmentLegend`, `SpeedGraph`, `FileTreeSelector` (+ `FileTreeModel`, C++), `DropZone` |
 | Topology | `TopologyGraph` (+ `TopologyLayout`, C++), `TopologyNode`, `TopologyLink` |
