@@ -1,6 +1,6 @@
 // SearchPickerRow: one row of a SearchPicker (its delegate, not used on its own): the picker's leading slot, the
 // row's text, the trailing slot and a check mark on the current row. Hover or the keyboard highlight fills it; a
-// click picks it. The slots' roots get `row` (the row's roles) and `current` when they declare those properties.
+// click picks it (with a Ripple). The slots' roots get `row` (the row's roles) and `current` when they declare those properties.
 //   delegate: SearchPickerRow { picker: root }
 import QtQuick
 import QtQuick.Layouts
@@ -28,7 +28,11 @@ Rectangle {
     Accessible.selected: current
 
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-    TapHandler { onTapped: if (root.picker) root.picker.pick(root.index) }
+    Ripple { id: rip; anchors.fill: parent; radius: root.radius }
+    TapHandler {
+        onPressedChanged: pressed ? rip.press(point.position.x, point.position.y) : rip.release()
+        onTapped: if (root.picker) root.picker.pick(root.index)
+    }
 
     // hands the row to a slot's root, when it asks for it
     function feed(item) {

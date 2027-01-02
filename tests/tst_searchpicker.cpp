@@ -27,9 +27,9 @@ class TestSearchPicker : public QObject {
     }
     QQuickItem *list() { return picker->property("listView").value<QQuickItem *>(); }
     QQuickItem *rowItem(int i) {
-        QVariant it;
-        QMetaObject::invokeMethod(list(), "itemAtIndex", Q_RETURN_ARG(QVariant, it), Q_ARG(QVariant, i));
-        return it.value<QQuickItem *>();
+        QQuickItem *it = nullptr;
+        QMetaObject::invokeMethod(list(), "itemAtIndex", Q_RETURN_ARG(QQuickItem *, it), Q_ARG(int, i));
+        return it;
     }
     void openAtTop() {
         QMetaObject::invokeMethod(picker, "openAt", Q_ARG(QVariant, QVariant::fromValue(root->property("anchor").value<QObject *>())));
