@@ -138,6 +138,7 @@ FocusScope {
         // squash: the lens flattens a little while it travels fast, and rounds again as it lands
         scale: 1 + Math.min(0.08, Math.abs(lensX.velocity) / 9000)
         magnification: 1.15
+        moving: root._sliding // 1:1 and no colour split at rest: the current label stays crisp
         tint: Theme.elevated
     }
     FocusRing { shown: root.activeFocus; radius: Theme.radiusSm }

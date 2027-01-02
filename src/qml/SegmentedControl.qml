@@ -150,6 +150,7 @@ FocusScope {
         x: leadX.value; y: 3
         width: leadW.value; height: thumb.height
         magnification: 1.12
+        moving: root._sliding // 1:1 and no colour split at rest: the current label stays crisp
         tint: Theme.elevated
     }
     PrismEdge {

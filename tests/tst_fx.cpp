@@ -224,6 +224,13 @@ private slots:
         QCOMPARE(lens->width(), b->width());
         QCOMPARE(lens->height(), b->height());
         QTRY_VERIFY_WITH_TIMEOUT(!lens->isVisible(), 2000); // and gone at rest
+        // the segmented lens magnifies / splits colour only while it slides; at rest its label is one crisp copy
+        QObject *segLens = inside("seg", "segmentedLens");
+        QVERIFY(!segLens->property("moving").toBool());
+        item("seg")->setProperty("currentIndex", 2);
+        QVERIFY(segLens->property("moving").toBool());
+        QTRY_VERIFY_WITH_TIMEOUT(!segLens->property("moving").toBool(), 3000);
+        item("seg")->setProperty("currentIndex", 0);
         // without Theme.lensFx the rows switch their fills, no lens at all
         preset("HX");
         b->setProperty("selected", false);
