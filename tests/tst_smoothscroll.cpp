@@ -2,7 +2,8 @@
 // wheelScrollLines × lineHeight px (not there at once, exactly there after the animation), rapid notches
 // accumulate, the target clamps at the bounds, a touchpad pixelDelta applies 1:1 at once, Shift scrolls sideways,
 // an inner view at its edge hands the wheel to the outer one, code moving the view stops the animation, and
-// duration 0 (reduced motion) jumps.
+// duration 0 (reduced motion) jumps. Fast notches accelerate; slow ones stay one notch each. ScrollArea wraps a
+// column in a Flickable that scrolls this way and shows its bar while the content overflows.
 #include <HxUi/HxUi.h>
 
 #include <QGuiApplication>
@@ -49,6 +50,7 @@ private slots:
     // a Page (the library's scrolling page) 3000 px tall
     void pageNotchEasesToTarget() {
         QQuickItem *page = load(R"(Page { objectName: "view"; anchors.fill: parent; padding: 0
+                                           HxSmoothScroll.acceleration: false
                                            Rectangle { Layout.preferredHeight: 3000; Layout.fillWidth: true } })");
         QVERIFY(page);
         QTRY_COMPARE(page->property("contentHeight").toReal(), 3000.0);
@@ -138,12 +140,77 @@ private slots:
 
     void reducedMotionJumps() {
         QQuickItem *v = load(R"(Flickable { objectName: "view"; anchors.fill: parent; contentHeight: 3000
-                                            HxSmoothScroll.duration: 0 })");
+                                            HxSmoothScroll.duration: 0; HxSmoothScroll.acceleration: false })");
         QVERIFY(v);
         wheel({200, 150}, {0, -120});
         QCOMPARE(y(v), notch());
         wheel({200, 150}, {0, -60}); // a high-resolution wheel's half notch
         QCOMPARE(y(v), 1.5 * notch());
+    }
+
+    void fastNotchesAccelerate() {
+        QQuickItem *v = load(R"(Flickable { objectName: "view"; anchors.fill: parent; contentHeight: 100000
+                                            HxSmoothScroll.duration: 0 })");
+        QVERIFY(v);
+        // six notches in one quick spin: 1 + 1.5 + 2 + 2.5 + 3 + 3.5 notches
+        for (int i = 0; i < 6; ++i)
+            wheel({200, 150}, {0, -120});
+        QCOMPARE(y(v), 13.5 * notch());
+        // capped at kMaxBoost per notch
+        for (int i = 0; i < 10; ++i)
+            wheel({200, 150}, {0, -120});
+        QCOMPARE(y(v), (13.5 + 10 * 4) * notch());
+        // a pause ends the streak; so does a turn
+        QTest::qWait(150);
+        const qreal at = y(v);
+        wheel({200, 150}, {0, -120});
+        QCOMPARE(y(v), at + notch());
+        wheel({200, 150}, {0, 120});
+        QCOMPARE(y(v), at);
+        // a high-resolution wheel's eighths add up to the same streak as whole notches
+        QTest::qWait(150);
+        const qreal at2 = y(v);
+        for (int i = 0; i < 16; ++i)
+            wheel({200, 150}, {0, -15});
+        QVERIFY2(y(v) > at2 + 2 * notch(), "two notches of fine steps accelerate a little");
+        QVERIFY(y(v) < at2 + 3 * notch());
+    }
+
+    void slowNotchesStayOneNotch() {
+        QQuickItem *v = load(R"(Flickable { objectName: "view"; anchors.fill: parent; contentHeight: 10000
+                                            HxSmoothScroll.duration: 0 })");
+        QVERIFY(v);
+        for (int i = 1; i <= 3; ++i) {
+            wheel({200, 150}, {0, -120});
+            QCOMPARE(y(v), i * notch());
+            QTest::qWait(150);
+        }
+    }
+
+    void scrollAreaScrollsAndShowsItsBar() {
+        QQuickItem *v = load(R"(ScrollArea { objectName: "view"; anchors.fill: parent
+                                             Column { width: parent.width
+                                                      Repeater { model: 30; Rectangle { width: parent.width; height: 50 } } } })");
+        QVERIFY(v);
+        QTRY_COMPARE(v->property("contentHeight").toReal(), 1500.0);
+        auto *bar = qvariant_cast<QQuickItem *>(v->property("verticalBar"));
+        QVERIFY(bar);
+        auto *thumb = qvariant_cast<QQuickItem *>(bar->property("contentItem"));
+        QVERIFY(thumb);
+        QTRY_VERIFY2(thumb->opacity() > 0.3, "the bar shows at rest while the content overflows");
+        wheel({200, 150}, {0, -120});
+        QTRY_COMPARE(y(v), notch());
+    }
+
+    void scrollAreaThatFitsHidesItsBar() {
+        QQuickItem *v = load(R"(ScrollArea { objectName: "view"; anchors.fill: parent
+                                             Rectangle { width: parent.width; height: 100 } })");
+        QVERIFY(v);
+        auto *bar = qvariant_cast<QQuickItem *>(v->property("verticalBar"));
+        QVERIFY(bar);
+        auto *thumb = qvariant_cast<QQuickItem *>(bar->property("contentItem"));
+        QTest::qWait(200);
+        QCOMPARE(thumb->opacity(), 0.0);
     }
 };
 

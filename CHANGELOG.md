@@ -2,6 +2,23 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.30.0
+
+Scrolling, for HX-MiteMite (its pages scrolled slowly, took no middle button, and showed no bar). Existing uses
+keep their behaviour except the two defaults noted.
+
+- `ScrollArea`: a Flickable for any content (children go into a body as wide as the area) with `HxSmoothScroll`,
+  middle-button autoscroll and vertical / horizontal `ScrollBar`s in one item; `horizontal` also scrolls sideways,
+  `autoHideBars` brings back bars that show only while scrolling. Gallery: 布局原语 has a ScrollArea demo. Test:
+  tst_smoothscroll scrollArea*.
+- `HxSmoothScroll.acceleration` (default on): a notch within 90 ms of the last one in the same direction moves
+  farther, 0.5 notch more per notch of the streak, up to 4 notches; high-resolution wheels count in fractions of a
+  notch, a pause or a turn ends the streak, the touchpad stays 1:1. Default change: fast spins go farther than
+  before. Tests: fastNotchesAccelerate, slowNotchesStayOneNotch.
+- `ScrollBar` stays shown (quieter, 0.6 opacity) while the content overflows, and brightens while the view moves
+  or the bar is hovered. Default change: bars used to hide at rest; `autoHide: true` keeps that.
+- `SettingsPage`'s section list has a scroll bar.
+
 ## 0.29.0
 
 HX-UI 2.33.0 tokens and components (#70). 0.27.0 and 0.28.0 were never tagged; their changes ship in this release
