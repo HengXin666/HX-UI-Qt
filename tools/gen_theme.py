@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 """Generate the HxUi Theme singleton from the HX-UI token export (dist/tokens.json, schema hx-ui-tokens/1).
 
-Usage: tools/gen_theme.py [--check] [tokens.json] [out-dir]
+Usage: tools/gen_theme.py [--check | --lock] [tokens.json] [out-dir]
 Defaults: tokens/hx-ui-tokens.json -> src/generated/{Theme.qml,theme_fonts.h,theme_presets.h}.
---check   exit 1 when the committed output differs from what the tokens produce (ctest runs this).
+--check   exit 1 when the committed output differs from what the tokens produce, or the token copy drifted from
+          tokens/hx-ui.lock.json (version + sha256), or a tokens/platform-delta.json key no longer matches HX-UI
+          (ctest and CI run this).
+--lock    rewrite tokens/hx-ui.lock.json from the token copy (after copying a new HX-UI export), then generate.
 
-Refresh the token copy from HX-UI with:  hxoa cat infra/HX-UI/dist/tokens.json > tokens/hx-ui-tokens.json
+Refresh the token copy from HX-UI (dist/tokens.json of a release tag, or `bun run export-tokens` in HX-UI):
+  cp <HX-UI>/dist/tokens.json tokens/hx-ui-tokens.json && python3 tools/gen_theme.py --lock
+Radius / duration / type / spring steps come from the tokens; Qt's deliberate differences (Codex-measured sizes)
+live in tokens/platform-delta.json with a reason each (tools/hxui_tokens.py).
 
 Rules
 - Every colour token becomes `readonly property color <camelCase>` switching on `dark`.
@@ -20,6 +26,8 @@ import json
 import re
 import sys
 from pathlib import Path
+
+import hxui_tokens
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -147,9 +155,9 @@ MEDIA = {
 ENGINE_NUMBERS = ["radiusSm", "radiusMd", "radiusLg", "radiusXl", "radius2xl", "space1", "space2", "space3",
                   "space4", "space5", "space6", "space8", "controlHeightSm", "controlHeight", "controlHeightLg",
                   "rowHeight", "sidebarWidth", "contrast", "radius3xl"]
-# Radius steps at radius = 50 (scaled linearly by radius / 50, so 0 is square and 100 doubles them)
-# radius3xl: HX-UI 2.30 --radius-3xl (2xl + 6 px there, 22 -> 28 = x1.27); here 16 x 1.27 = 20
-RADIUS = {"radiusSm": 6, "radiusMd": 8, "radiusLg": 10, "radiusXl": 12, "radius2xl": 16, "radius3xl": 20}
+# Radius steps at radius = 50 (scaled linearly by radius / 50, so 0 is square and 100 doubles them): HX-UI
+# radius.* with the desktop's Codex-measured 6/8/10/12/16/20 from tokens/platform-delta.json (see load_tables)
+RADIUS = {}
 # Density: spacing steps (4 px grid), control heights, nav row height and sidebar width
 DENSITY = {
     "compact": {"space1": 4, "space2": 6, "space3": 10, "space4": 12, "space5": 16, "space6": 20, "space8": 28,
@@ -163,21 +171,36 @@ DENSITY = {
                     "rowHeight": 36, "sidebarWidth": 256},
 }
 # Motion: fast (hover, press) / base (expand, switch) / slow (panel slide). reduced scales by 0.6; off is 0.
-# durRipple: press ripple expansion; durReveal: theme switch circular reveal (HX-UI palette switch ~500 ms)
-# spring motion tokens: settle (ms to within 1 %) and damping ratio (1 = no overshoot) for SpringValue, and the
-# matching SpringAnimation spring / damping for SpringBehavior. Under reduced motion settle is 0 (lands at once).
-SPRINGS = {
-    "springSnappy": (280, 0.72, 5.0, 0.42, "indicators, thumbs and knobs: quick with a hair of overshoot"),
-    "springSmooth": (420, 1.0, 3.2, 0.5, "panels and sizes: no overshoot"),
-    "springBouncy": (560, 0.45, 4.0, 0.22, "liquid material: a menu springing out, a lens landing, a droplet"),
-    "springGentle": (720, 0.85, 2.2, 0.38, "slow follows: a trailing blob, a water lens"),
+# durRipple: press ripple expansion; durReveal: theme switch circular reveal; durSettle: HX-UI motion.duration.settle.
+# HX-UI motion.duration.* with the desktop's 120/200/320/260 and Qt-only keys from platform-delta.json.
+MOTION = {}
+# spring motion tokens: settle (ms to within 1 %) and damping ratio (1 = no overshoot) for SpringValue, from HX-UI
+# motion.spring.* when it has them (else platform-delta.json); under reduced motion settle is 0 (lands at once).
+SPRINGS = {}
+# SpringAnimation spring / damping for SpringBehavior (Qt-only tuning that matches each settle / ratio) and its use
+SPRING_ANIM = {
+    "springSnappy": (5.0, 0.42, "indicators, thumbs and knobs: quick with a hair of overshoot"),
+    "springSmooth": (3.2, 0.5, "panels and sizes: no overshoot"),
+    "springBouncy": (4.0, 0.22, "liquid material: a menu springing out, a lens landing, a droplet"),
+    "springGentle": (2.2, 0.38, "slow follows: a trailing blob, a water lens"),
 }
-# durSettle: HX-UI tokens.json motion.duration.settle (400 ms, 0.8 x its slow 500) at the desktop's scale: 0.8 x 320 = 256 -> 260
-MOTION = {"durFast": 120, "durBase": 200, "durSlow": 320, "durRipple": 420, "durReveal": 520, "durSettle": 260,
-          "reducedScale": 0.6}
-# Type scale in px (Codex: 14 px UI base, 20/600 section titles, 22/600 page titles).
-TYPE = {"fontCaption": 12, "fontSmall": 13, "fontBody": 14, "fontLarge": 15, "fontTitle": 20, "fontHeading": 22,
-        "fontStat": 24, "fontDisplay": 28}
+# Type scale in px: HX-UI type.size.* by role with the Codex 14 px UI base (20/600 section titles, 22/600 page
+# titles) and the desktop-only steps from platform-delta.json.
+TYPE = {}
+
+
+def load_tables(src: Path) -> "hxui_tokens.Tokens":
+    """Fill RADIUS / MOTION / TYPE / SPRINGS from the tokens and the platform delta."""
+    t = hxui_tokens.load(src)
+    RADIUS.clear(); RADIUS.update(t.table(hxui_tokens.RADIUS_KEYS))
+    MOTION.clear(); MOTION.update(t.table(hxui_tokens.MOTION_KEYS))
+    TYPE.clear(); TYPE.update(t.table(hxui_tokens.TYPE_KEYS))
+    SPRINGS.clear()
+    for name, sp in t.springs().items():
+        SPRINGS[name] = (sp["settle"], sp["ratio"]) + SPRING_ANIM[name]
+    return t
+
+
 # Content column cap (px) for pages in the app shell
 LAYOUT = {"maxContentWidth": 820,
           # sidebar rows (measured on Open Vetta): 31 px rows + 2 px gap = 33 px pitch, 16 px icon 12 px from the
@@ -698,7 +721,7 @@ def render_fonts(tokens: dict) -> str:
 
 
 def main() -> int:
-    args = [a for a in sys.argv[1:] if a != "--check"]
+    args = [a for a in sys.argv[1:] if a not in ("--check", "--lock")]
     check = "--check" in sys.argv
     src = Path(args[0]) if args else ROOT / "tokens" / "hx-ui-tokens.json"
     out = Path(args[1]) if len(args) > 1 else ROOT / "src" / "generated"
@@ -706,8 +729,14 @@ def main() -> int:
     if tokens.get("$schema") != "hx-ui-tokens/1":
         print(f"unexpected schema {tokens.get('$schema')!r}", file=sys.stderr)
         return 2
+    if "--lock" in sys.argv and not check:
+        print("wrote lock", hxui_tokens.write_lock(src))
+    t = load_tables(src)
     files = {"Theme.qml": render_theme(tokens, src.name), "theme_fonts.h": render_fonts(tokens),
              "theme_presets.h": render_presets(tokens)}
+    drift = hxui_tokens.problems(src, t)
+    for line in drift:
+        print("token drift: " + line, file=sys.stderr)
     stale = []
     for name, text in files.items():
         path = out / name
@@ -721,7 +750,7 @@ def main() -> int:
     if stale:
         print("stale generated files (run tools/gen_theme.py): " + ", ".join(stale), file=sys.stderr)
         return 1
-    return 0
+    return 1 if drift and check else 0
 
 
 if __name__ == "__main__":

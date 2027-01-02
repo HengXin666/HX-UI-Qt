@@ -55,11 +55,14 @@ hxui_add_test(tst_theme tst_theme.cpp)
 hxui_link(tst_theme)
 target_compile_definitions(tst_theme PRIVATE HXUI_TOKENS_JSON="${PROJECT_SOURCE_DIR}/tokens/hx-ui-tokens.json")
 
-# the committed generated files are what the token / icon generators produce
+# the committed generated files are what the token / icon generators produce, the token copy is the locked HX-UI
+# export (tokens/hx-ui.lock.json) and every tokens/platform-delta.json key still matches HX-UI
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_FOUND)
     add_test(NAME theme_generated_up_to_date
              COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/gen_theme.py --check)
+    # tools/hxui_tokens.py: tables from tokens + delta, drift reporting, spring token conversion
+    add_test(NAME tst_token_lock COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/tst_token_lock.py)
 endif()
 
 # HxThemeEngine: deterministic OKLab derivation, presets, hxui-theme-v1 import / export and validation, persistence

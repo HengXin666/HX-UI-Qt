@@ -178,7 +178,9 @@ Every existing `Theme` name still works: the HX-UI colour tokens keep their came
 `elevated`, `selected`, `divider`, `textPrimary`, `textSecondary`, `textFaint`, `accentSoft`, `accentInk`, `link`,
 `focusRing`, `controlHeight*`, `rowHeight`, `sidebarWidth`, `maxContentWidth`, `titleBarHeight`, `fontHeading`.
 `tools/gen_theme.py` still generates `Theme.qml` from the HX-UI tokens (TOKEN_MAP) and writes the presets and the
-radius / density / motion tables to `theme_presets.h`.
+radius / density / motion tables to `theme_presets.h`. Radius, duration, type and spring steps are read from the
+tokens; the desktop's deliberate differences (Codex 14 px body, 6-16 px radii, 120/200/320 ms) are listed with a
+reason each in `tokens/platform-delta.json`.
 
 ### Layout primitives
 
@@ -187,11 +189,13 @@ radius / density / motion tables to `theme_presets.h`.
 sizes, `collapsed` with a width animation, `settingsKey` remembers it), `Workbench` (AppWindow's right panel).
 `Page` caps its column at `Theme.maxContentWidth` and centres it.
 
-Refresh from HX-UI and regenerate (ctest fails when the committed `src/generated/Theme.qml` is stale):
+Refresh from HX-UI and regenerate (ctest and CI fail when the committed `src/generated/Theme.qml` is stale, the
+copy differs from `tokens/hx-ui.lock.json`, or HX-UI changed a value `tokens/platform-delta.json` overrides):
 
 ```sh
-hxoa cat infra/HX-UI/dist/tokens.json > tokens/hx-ui-tokens.json
-python3 tools/gen_theme.py
+cp <HX-UI>/dist/tokens.json tokens/hx-ui-tokens.json   # a release tag's export, or `bun run export-tokens`
+python3 tools/gen_theme.py --lock                       # rewrites the lock (version + sha256), regenerates
+python3 tools/gen_theme.py --check                      # lists each delta key HX-UI changed: keep or drop it
 ```
 
 ## Components
