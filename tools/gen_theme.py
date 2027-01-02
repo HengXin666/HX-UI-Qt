@@ -309,6 +309,9 @@ def render_theme(tokens: dict, src_name: str) -> str:
         "    // clickable controls show the pointing hand when on (like macOS / Codex \"Use pointer cursors\"); off: the arrow",
         "    property bool pointerCursors: false",
         "    readonly property int clickCursor: pointerCursors ? Qt.PointingHandCursor : Qt.ArrowCursor",
+        "    // true while ThemeTransition applies a theme change under its frozen frame: every Behavior lands at once,",
+        "    // so hundreds of per-item colour animations never run (one snapshot cross-fade / wave carries the change)",
+        "    property bool restyling: false",
         "    readonly property string presetName: HxThemeEngine.presetName",
         "    readonly property string motion: derived.motion // off | reduced | standard",
         "    readonly property string density: derived.density // compact | standard | comfortable",
@@ -378,10 +381,10 @@ def render_theme(tokens: dict, src_name: str) -> str:
         "    // snap a logical coordinate to the device pixel grid (x: Theme.snap(...)), so a hairline lands on one row",
         "    function snap(v) { return Math.round(v * pixelRatio) / pixelRatio }",
         "",
-        "    // ---- motion (motion primitive); 0 under reduced motion so every Behavior lands on its end state ----",
+        "    // ---- motion (motion primitive); 0 under reduced motion (and while restyling) so every Behavior lands on its end state ----",
     ]
     for key in ("durFast", "durBase", "durSlow", "durRipple", "durReveal"):
-        L.append(f"    readonly property int {key}: reducedMotion ? 0 : derived.{key}")
+        L.append(f"    readonly property int {key}: reducedMotion || restyling ? 0 : derived.{key}")
     for key, (settle, ratio, spr, damp, why) in SPRINGS.items():
         L.append(f"    // {why}")
         L.append(f"    readonly property var {key}: ({{ settle: reducedMotion ? 0 : {settle}, ratio: {ratio}, "

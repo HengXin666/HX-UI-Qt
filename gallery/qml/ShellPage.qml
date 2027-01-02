@@ -55,7 +55,7 @@ Page {
             text: "主题原语 translucentSidebar; 合成器支持模糊时透出桌面"
             ToggleSwitch {
                 checked: Theme.translucentSidebar
-                onToggled: Theme.engine.setPrimitive(Theme.dark ? "dark" : "light", "translucentSidebar", checked)
+                onToggled: { const on = checked; page.window.restyle(() => Theme.engine.setPrimitive(Theme.dark ? "dark" : "light", "translucentSidebar", on)); }
             }
         }
         SettingRow {
