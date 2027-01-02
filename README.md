@@ -364,7 +364,10 @@ AppImage apps; ship it as a release asset next to the AppImage. It downloads a r
 `SHA256SUMS` and the type 2 magic, optionally runs `--self-test` before touching anything, switches the
 `<App>.AppImage` symlink with one rename, keeps 3 builds per app in `.old/`, writes the same swap record, and with
 `--unit` restarts the systemd user unit and rolls back when it does not stay up (or, with `--wait-confirm`, does not
-confirm). `rollback` and `status` subcommands; the header lists every option.
+confirm). `--extract` (opt-in per app) also unpacks the build to `.<App>/<ver>/` and points the menu entry at the
+launcher `.<App>/run`, which starts the unpacked copy of whatever the symlink points at, so a start skips the
+squashfs mount (about 200 ms for a Qt app); rollback, the swap record and `--self-test` (run on the unpacked copy)
+work as before. `rollback` and `status` subcommands; the header lists every option.
 
 ## Gallery and screenshots
 

@@ -2,6 +2,21 @@
 
 All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
+## 0.24.0
+
+For HX-MiteMite's start time (HX-MiteMite #83): mounting the AppImage's squashfs took about 200 ms of every start.
+Additions only; an install without the new option behaves as before.
+
+- `packaging/hx-appimage-install.sh --extract`: unpacks the verified build to `APPS_DIR/.<App>/<ver>/` before the
+  self test (which then runs the unpacked copy) and writes the launcher `APPS_DIR/.<App>/run`; `--desktop` points
+  `Exec=` at the launcher. The launcher starts the unpacked copy of the build the symlink points at with `APPIMAGE`,
+  `APPDIR`, `ARGV0` and `OWD` set as the AppImage runtime does, so the swap guard and HxUpdater see the AppImage;
+  with no copy (after an in-app update) it starts the AppImage and unpacks it in the background. Unpacked builds
+  other than the live one and the swap record's previous one are removed unless a process runs from them.
+  `status` says whether the live build is unpacked.
+- Tests: test_appimage_install.sh covers install, upgrade, prune, a failed self test, rollback and the launcher's
+  fallback with fake AppImages that unpack.
+
 ## 0.23.0
 
 For HX-MiteMite's 倍速 menu (HX-MiteMite #71): a speed set by a key (1.2x) was in no row and nothing was lit.

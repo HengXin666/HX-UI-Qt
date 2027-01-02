@@ -5,6 +5,7 @@
 #   APPS_DIR/.old/<App>-<ver>-<arch>.AppImage  the builds it replaced, the newest 3 per app kept
 #   APPS_DIR/.old/<App>.swap.json            swap record (HX-UI-Qt src/cpp/update/swap_guard.h): the new build confirms
 #                                            itself, or it is rolled back and its version is not installed again
+#   APPS_DIR/.<App>/run, APPS_DIR/.<App>/<ver>/  with --extract: the launcher and the extracted builds it starts
 # A running instance keeps its file open and is not disturbed unless --unit names its systemd --user unit.
 # Usage:
 #   hx-appimage-install.sh install  --app NAME (--repo OWNER/REPO [--tag TAG] | --base URL) [options]
@@ -17,13 +18,19 @@
 #   --self-test     run "<new> --self-test" offscreen first; a failure changes nothing
 #   --unit UNIT     restart that unit after switching and wait --timeout seconds (default 60) for it to stay active,
 #                   with --wait-confirm also for the app to confirm the swap; else roll back and restart it again
-#   --desktop       install the AppImage's .desktop entry and icons, Exec= the symlink
+#   --desktop       install the AppImage's .desktop entry and icons, Exec= the symlink (the launcher with --extract)
+#   --extract       also unpack the build to APPS_DIR/.<App>/<ver>/ and start it from there through the launcher
+#                   APPS_DIR/.<App>/run, with no squashfs mount per start (a build that does not unpack is
+#                   installed and started as an AppImage); the launcher follows the symlink, so a
+#                   rollback needs nothing more, and starts the AppImage itself (unpacking it in the background)
+#                   when the build it points at has no unpacked copy. Unpacked builds other than the live one and
+#                   the swap record's previous one are removed unless a process runs from them
 #   --force         install even when that version is installed already or was rolled back before
 # Environment: APPS_DIR (default ~/Apps), HX_SYSTEMCTL (default systemctl)
 set -euo pipefail
 
 cmd="${1:-}"; [[ $# -gt 0 ]] && shift
-APP="" REPO="" TAG="" BASE="" UNIT="" TIMEOUT=60 SELFTEST=0 CONFIRM=0 DESKTOP=0 FORCE=0
+APP="" REPO="" TAG="" BASE="" UNIT="" TIMEOUT=60 SELFTEST=0 CONFIRM=0 DESKTOP=0 FORCE=0 EXTRACT=0
 ARCH="$(uname -m)"
 APPS_DIR="${APPS_DIR:-${HOME}/Apps}"
 SYSTEMCTL="${HX_SYSTEMCTL:-systemctl}"
@@ -45,6 +52,7 @@ while (($#)); do
         --self-test) SELFTEST=1 ;;
         --wait-confirm) CONFIRM=1 ;;
         --desktop) DESKTOP=1 ;;
+        --extract) EXTRACT=1 ;;
         --force) FORCE=1 ;;
         *) die "unknown argument $1 (see the header of $0)" ;;
     esac
@@ -54,6 +62,8 @@ done
 LINK="${APPS_DIR}/${APP}.AppImage"
 OLD="${APPS_DIR}/.old"
 REC="${OLD}/${APP}.swap.json"
+XDIR="${APPS_DIR}/.${APP}"
+RUN="${XDIR}/run"
 
 # --- swap record: the indented JSON QJsonDocument writes, one key per line ---
 jesc() { local s="${1//\\/\\\\}"; printf '%s' "${s//\"/\\\"}"; }
@@ -154,22 +164,83 @@ watch_unit() {
     die "${UNIT} failed on the new build; rolled back and restarted"
 }
 
+# The launcher of --extract. HX_APPIMAGE_PREPARE=<AppImage> makes it unpack that build (when not unpacked yet) and
+# remove the unpacked builds nothing needs, instead of starting the app
+write_launcher() {
+    mkdir -p "${XDIR}"
+    {
+        printf '#!/usr/bin/env bash\n'
+        printf '# Written by hx-appimage-install.sh --extract: starts the %s build %s points at from its\n' "${APP}" "${LINK}"
+        printf '# unpacked copy in %s/<version>/, with the variables the AppImage runtime sets, so the app (swap\n' "${XDIR}"
+        printf '# guard, updater) sees its AppImage. With no copy it starts the AppImage and unpacks it in the background\n'
+        printf 'app=%q arch=%q link=%q xdir=%q\n' "${APP}" "${ARCH}" "${LINK}" "${XDIR}"
+        cat <<'EOF'
+rec="${link%/*}/.old/${app}.swap.json"
+version_of() { local n="${1##*/}"; n="${n#"${app}"-}"; n="${n%-"${arch}".AppImage}"; [[ "${n}" != "${1##*/}" ]] && printf '%s' "${n}"; }
+# unpack <AppImage>: to xdir/<version> through a temporary directory, so a copy there is always whole
+unpack() {
+    local v t s=0
+    v="$(version_of "$1")" || return 1
+    [[ -x "${xdir}/${v}/AppRun" ]] && return 0
+    t="$(mktemp -d "${xdir}/.unpack.XXXXXX")" || return 1
+    if (cd "${t}" && nice -n 19 "$1" --appimage-extract >/dev/null 2>&1) && [[ -x "${t}/squashfs-root/AppRun" ]]; then
+        [[ -e "${xdir}/${v}" && ! -x "${xdir}/${v}/AppRun" ]] && rm -rf -- "${xdir:?}/${v}"
+        mv -T -- "${t}/squashfs-root" "${xdir}/${v}" 2>/dev/null || [[ -x "${xdir}/${v}/AppRun" ]] || s=1
+    else
+        s=1
+    fi
+    rm -rf -- "${t}"
+    return "${s}"
+}
+# prune <version>: unpacked builds other than it, the live one and the swap record's previous one, not in use
+prune() {
+    local keep used d
+    keep=" $1 $(version_of "$(readlink -f -- "${link}")") "
+    [[ -f "${rec}" ]] && keep+="$(version_of "$(sed -n 's/^ *"previous": "\(.*\)",\{0,1\}$/\1/p' "${rec}" | head -n1)") "
+    used="$(ls -l /proc/[0-9]*/exe 2>/dev/null | sed -n 's/.* -> //p')"
+    for d in "${xdir}"/*/; do
+        d="${d%/}"
+        [[ -d "${d}" && "${keep}" != *" ${d##*/} "* ]] || continue
+        grep -qF -- "${d}/" <<<"${used}" || rm -rf -- "${d}"
+    done
+    find "${xdir}" -maxdepth 1 -name '.unpack.*' -mmin +60 -exec rm -rf -- {} + 2>/dev/null || true
+}
+if [[ -n "${HX_APPIMAGE_PREPARE:-}" ]]; then
+    unpack "${HX_APPIMAGE_PREPARE}" || exit 1
+    prune "$(version_of "${HX_APPIMAGE_PREPARE}")"
+    exit 0
+fi
+img="$(readlink -f -- "${link}")"
+v="$(version_of "${img}")" || exec "${link}" "$@"
+if [[ -x "${xdir}/${v}/AppRun" ]]; then
+    export APPIMAGE="${img}" APPDIR="${xdir}/${v}" ARGV0="${link}" OWD="${PWD}"
+    exec "${xdir}/${v}/AppRun" "$@"
+fi
+(HX_APPIMAGE_PREPARE="${img}" exec setsid "$0" </dev/null >/dev/null 2>&1 &)
+exec "${link}" "$@"
+EOF
+    } > "${RUN}.new"
+    chmod 0755 "${RUN}.new"
+    mv -f -- "${RUN}.new" "${RUN}"
+}
+
 install_desktop() {
-    local tmp="$1" target="$2" entry apps data="${XDG_DATA_HOME:-${HOME}/.local/share}"
+    local tmp="$1" target="$2" entry apps data="${XDG_DATA_HOME:-${HOME}/.local/share}" exe="${LINK}"
+    ((EXTRACT)) && exe="${RUN}"
     (cd "${tmp}" && "${target}" --appimage-extract 'usr/share/applications/*' >/dev/null 2>&1 &&
         "${target}" --appimage-extract 'usr/share/icons/*' >/dev/null 2>&1) || true
     entry="$(ls -1 "${tmp}"/squashfs-root/usr/share/applications/*.desktop 2>/dev/null | head -n1 || true)"
     [[ -n "${entry}" ]] || { echo "warning: no desktop entry inside ${target##*/}" >&2; return 0; }
     apps="${data}/applications"
     mkdir -p "${apps}"
-    awk -v dest="${LINK}" '/^Exec=/ { print "Exec=" dest " %f"; next } /^TryExec=/ { print "TryExec=" dest; next }
+    awk -v dest="${exe}" '/^Exec=/ { print "Exec=" dest " %f"; next } /^TryExec=/ { print "TryExec=" dest; next }
         /^X-AppImage-/ { next } { print }' "${entry}" > "${apps}/${entry##*/}.new"
     mv -f -- "${apps}/${entry##*/}.new" "${apps}/${entry##*/}"
     if [[ -d "${tmp}/squashfs-root/usr/share/icons" ]]; then
         mkdir -p "${data}/icons" && cp -Rf -- "${tmp}/squashfs-root/usr/share/icons/." "${data}/icons/"
     fi
     if command -v update-desktop-database >/dev/null; then update-desktop-database -q "${apps}" || true; fi
-    log "menu entry ${apps}/${entry##*/} -> Exec=${LINK}"
+    log "menu entry ${apps}/${entry##*/} -> Exec=${exe}"
 }
 
 prune_old() {
@@ -189,6 +260,11 @@ case "${cmd}" in
         exit 0 ;;
     status)
         echo "installed: $(installed_version)"
+        if [[ -x "${RUN}" ]]; then
+            v="$(installed_version)"
+            [[ -x "${XDIR}/${v}/AppRun" ]] && echo "starts:    ${XDIR}/${v} (unpacked)" ||
+                echo "starts:    ${LINK} (not unpacked yet)"
+        fi
         [[ -f "${REC}" ]] && echo "last swap: $(rec_get from) -> $(rec_get to), $(rec_get state) $(rec_get reason)" &&
             echo "rejected:  $(rec_list rejected | tr '\n' ' ')"
         exit 0 ;;
@@ -235,9 +311,22 @@ grep -E " \*?${name//./\\.}\$" <<<"${sums}" > "${tmp}/expected" || die "SHA256SU
 (cd "${tmp}" && sha256sum -c --quiet expected) || die "${name} does not match SHA256SUMS; nothing changed"
 is_appimage "${tmp}/${name}" || die "${name} is not a type 2 AppImage; nothing changed"
 chmod 0755 "${tmp}/${name}"
+# --extract: unpack before the self test, which then runs the copy the launcher starts
+exe="${tmp}/${name}"
+if ((EXTRACT)); then
+    write_launcher
+    if HX_APPIMAGE_PREPARE="${tmp}/${name}" "${RUN}"; then
+        exe="${XDIR}/${version}/AppRun"
+        log "unpacked to ${XDIR}/${version}"
+    else
+        echo "warning: could not unpack ${name}; it starts as an AppImage" >&2
+    fi
+fi
 if ((SELFTEST)); then
-    QT_QPA_PLATFORM=offscreen timeout 120 "${tmp}/${name}" --self-test >/dev/null 2>&1 ||
+    if ! QT_QPA_PLATFORM=offscreen timeout 120 "${exe}" --self-test >/dev/null 2>&1; then
+        ((EXTRACT)) && [[ "${version}" != "${installed}" ]] && rm -rf -- "${XDIR:?}/${version}"
         die "${name} failed its self test; nothing changed"
+    fi
     log "self test ok"
 fi
 
@@ -268,6 +357,7 @@ for f in "${APPS_DIR}/${APP}"-*-"${ARCH}".AppImage; do
     if [[ -f "${f}" && "${f}" != "${target}" ]]; then mv -f -- "${f}" "${OLD}/"; fi
 done
 prune_old "${previous}"
+if ((EXTRACT)); then HX_APPIMAGE_PREPARE="${target}" "${RUN}" || true; fi
 if ((DESKTOP)); then install_desktop "${tmp}" "${target}"; fi
 if [[ -n "${UNIT}" ]]; then watch_unit; fi
 echo "installed ${APP} ${version}${installed:+ (was ${installed}; back with: $0 rollback --app ${APP})}"
