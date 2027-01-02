@@ -53,5 +53,7 @@ var extras = [
     { on: "replica", extra: "frosted", file: "replica-frosted" }, { on: "replica", extra: "liquid", file: "replica-liquid" },
     { on: "controls", extra: "frosted", file: "controls-frosted" }, { on: "controls", extra: "liquid", file: "controls-liquid" },
     { on: "shell", extra: "liquidPalette", file: "shell-palette-liquid", wait: 300 },
-    { on: "feedback", extra: "liquidToasts", file: "toasts-liquid", wait: 700 }
+    { on: "feedback", extra: "liquidToasts", file: "toasts-liquid", wait: 700 },
+    // the HX preset (Codex's default theme) on the toolbar page and the controls: tools/compare_codex.py measures them
+    { on: "replica", extra: "codex", file: "replica-codex" }, { on: "controls", extra: "codex", file: "controls-codex" }
 ];

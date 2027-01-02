@@ -4,6 +4,17 @@ All notable changes to HX-UI-Qt. Versions follow semver; consumers pin a tag.
 
 ## Unreleased (modern-ui, phase 1)
 
+Codex alignment and the thread icon:
+
+- Icon `message-circle-lines` (Lucide message-circle + two text lines, tools/gen_icons.py COMPOSED) replaces the square
+  bubble on thread / chat rows. Chrome icons use Lucide's stroke 2 (the 1.5 / 1.6 overrides in SidebarItem,
+  SidebarSection, SidebarSwitcher, TitleBar, TitleBarButton, WorkbenchTabs are gone; measured against Open Vetta).
+  Tree-child icons are quieter (glassLabelFaint, glassLabelSecondary when selected). tools/audit_icons.py.
+- TitleBar is flat under every material (no LiquidSurface capsules; this also brings back title actions, which the
+  capsule wrapper hid); TabBar / WorkbenchTabs lose their liquid strip; LiquidSurface drops its glow band and inner
+  shadow. TitleBarButton defaults to kind "ghost" (plain icon). HX light sidebar 96 % (Codex's is neutral).
+  tools/compare_codex.py + gallery shots replica-codex / controls-codex.
+
 Sidebar vibrancy on KDE Plasma (Wayland) and Liquid Glass:
 
 - `HxBackdropBlur.available` is no longer CONSTANT: on Wayland KWin's blur manager global binds after a roundtrip,

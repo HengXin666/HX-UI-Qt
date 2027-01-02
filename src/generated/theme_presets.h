@@ -37,7 +37,7 @@ inline constexpr const char *kThemeTables = R"json({
     "motion": "standard",
     "translucentSidebar": true,
     "sidebarTint": null,
-    "glassOpacity": null,
+    "glassOpacity": 96,
     "material": "frosted",
     "fonts": {
      "ui": null,

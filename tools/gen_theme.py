@@ -31,9 +31,11 @@ BASE_PRIMITIVES = {"contrast": 50, "radius": 50, "density": "standard", "motion"
                    "translucentSidebar": True, "sidebarTint": None, "glassOpacity": None, "material": "frosted",
                    "fonts": {"ui": None, "mono": None}}
 PRESETS = {
-    # HX follows the Codex desktop default theme (DESIGN.md, 2027-01-01 revision)
+    # HX follows the Codex desktop default theme (DESIGN.md, 2027-01-01 revision). Codex's light sidebar is a
+    # neutral plane (measured: #f3f3f3 on Windows, white in the macOS press shot, chroma 0), so light keeps only a
+    # trace of the backdrop (96 %); dark keeps the default see-through tint (Codex's dark mica shows the wallpaper).
     "HX": {"dark": {"surface": "#181818", "ink": "#ffffff", "accent": "#339cff", "contrast": 60},
-           "light": {"surface": "#ffffff", "ink": "#0d0d0d", "accent": "#0285ff", "contrast": 45}},
+           "light": {"surface": "#ffffff", "ink": "#0d0d0d", "accent": "#0285ff", "contrast": 45, "glassOpacity": 96}},
     "Paper": {"dark": {"surface": "#1c1a17", "ink": "#ede7dc", "accent": "#e08a5c", "contrast": 45},
               "light": {"surface": "#fbf9f5", "ink": "#2a2622", "accent": "#b5562b", "contrast": 45}},
     "Graphite": {"dark": {"surface": "#1b1d20", "ink": "#e4e7eb", "accent": "#6aaee6", "radius": 35},

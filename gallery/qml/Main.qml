@@ -43,7 +43,7 @@ AppWindow {
         { group: 2, title: "桌面", icon: "monitor", file: "desktop", sub: "托盘与桌面集成" },
         { group: 3, title: "应用外壳", icon: "app-window", file: "shell", sub: "窗口、侧栏、标题栏", side: "AppWindow · Sidebar", sideIcon: "app-window" },
         { group: 3, title: "外观", icon: "palette", file: "appearance", sub: "主题原语与预设", side: "ThemeEditor", sideIcon: "code" },
-        { group: 3, title: "Vetta 复刻", icon: "message-square", file: "replica", sub: "Open Vetta 对话窗口 1:1",
+        { group: 3, title: "Vetta 复刻", icon: "message-circle-lines", file: "replica", sub: "Open Vetta 对话窗口 1:1",
           windowTitle: "React鹈鹕骑车小游戏开发", chip: "ubuntu", chipIcon: "server" },
         { group: 3, title: "液态玻璃", icon: "sparkles", file: "liquid", sub: "Liquid Glass 材质", side: "LiquidGlass", sideIcon: "code" }
     ]
@@ -249,6 +249,7 @@ AppWindow {
         else if (shot.extra === "translucent") Theme.engine.setPrimitive(shot.theme, "translucentSidebar", true);
         else if (shot.extra === "frosted") Theme.engine.applyPreset("Frosted");
         else if (shot.extra === "liquid") Theme.engine.applyPreset("Liquid Glass");
+        else if (shot.extra === "codex") Theme.engine.applyPreset("HX");
         else if (shot.extra === "liquidPalette") { Theme.engine.applyPreset("Liquid Glass"); jump.open(); }
         else if (shot.extra === "liquidToasts") { Theme.engine.applyPreset("Liquid Glass"); it.burst(); }
         else if (shot.extra === "lens") it.placeLens();

@@ -1,8 +1,8 @@
-// TitleBarButton: a round icon button for window chrome: the title bar's actions (36 px grey circles, like a macOS
-// toolbar) and a sidebar's footer row (kind "ghost": no fill until hovered).
+// TitleBarButton: a round icon button for window chrome: the title bar's actions and a sidebar's footer row. Plain
+// icons as Codex's toolbar (kind "ghost", the default: no fill until hovered); "filled" is a grey circle.
 //   titleActions: [ TitleBarButton { iconName: "pin"; tip: "固定"; onClicked: ... } ]
 //   footerBar: [ TitleBarButton { iconName: "settings"; kind: "ghost"; tip: "设置" } ]
-// kind: "filled" (default; Theme.muted circle) | "ghost". active: a toggle that is on (selected fill, primary ink).
+// kind: "ghost" (default) | "filled" (Theme.muted circle). active: a toggle that is on (selected fill, primary ink).
 // badge: a small count on the top-right ("" = none). Keyboard: Tab focus, Space activates, focus ring.
 import QtQuick
 import QtQuick.Controls.Basic as B
@@ -10,7 +10,7 @@ import QtQuick.Controls.Basic as B
 B.AbstractButton {
     id: root
     property string iconName
-    property string kind: "filled"
+    property string kind: "ghost"
     property int size: Theme.controlHeightLg + Theme.space1
     property int iconSize: 17
     property bool active: false
@@ -48,7 +48,6 @@ B.AbstractButton {
             anchors.centerIn: parent
             name: root.iconName
             size: root.iconSize
-            strokeWidth: 1.6
             color: root.active || root.hovered ? Theme.textPrimary : Theme.textSecondary
             Behavior on color { ColorAnimation { duration: Theme.durFast } }
         }
