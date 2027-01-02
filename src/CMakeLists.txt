@@ -43,6 +43,8 @@ set(HXUI_QML
 list(APPEND HXUI_QML qml/FileIcon.qml)
 # data / audio effects (ChartEffects on every chart; the X list's audio pieces)
 list(APPEND HXUI_QML qml/ChartEffects.qml qml/HarmonicWaves.qml qml/ConcentricRings.qml qml/WaveformSeekBar.qml qml/DecodeText.qml)
+# HX-UI 2.32 metric and timeline
+list(APPEND HXUI_QML qml/Metric.qml qml/MetricGroup.qml qml/Timeline.qml)
 set_source_files_properties(generated/Theme.qml generated/Icons.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(generated/Theme.qml PROPERTIES QT_RESOURCE_ALIAS Theme.qml)
 set_source_files_properties(generated/Icons.qml PROPERTIES QT_RESOURCE_ALIAS Icons.qml)

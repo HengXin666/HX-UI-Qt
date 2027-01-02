@@ -47,6 +47,7 @@ qt_add_qml_module(hxui-gallery
         qml/PalettePage.qml
         qml/SearchPickerPage.qml
         qml/ToolbarPage.qml
+        qml/MetricTimelinePage.qml
         qml/InspectorPage.qml
         qml/SettingsDemoPage.qml
         qml/DownloadsPage.qml

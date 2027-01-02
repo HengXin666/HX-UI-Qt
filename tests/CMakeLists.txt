@@ -106,6 +106,10 @@ foreach(_t tst_zoompanview tst_thumbnailgrid tst_explorerviews tst_seekbar tst_s
     hxui_link(${_t})
 endforeach()
 
+# Metric / MetricGroup / Timeline (HX-UI 2.32): sparkPath and trendTone as HX-UI, columns, rails, live ring
+hxui_add_test(tst_metric tst_metric.cpp)
+hxui_link(tst_metric)
+
 # NoticeHost: placement math (screens, scales, panels on every edge, removal, stacking), the ledger (handoff states,
 # once-only resolution, keyboard, expiry), and the host + NoticeWindow on a two-screen offscreen desktop
 foreach(_t tst_notice_placement tst_notice_ledger)

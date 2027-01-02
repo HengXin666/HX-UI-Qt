@@ -84,5 +84,7 @@ var extras = [
     { on: "skins", extra: "skin:default/solid", file: "shell-material-solid" },
     { on: "skins", extra: "skin:quiet/relief", file: "shell-material-quiet" },
     // OptionSelect open: groups with their labels and separator, the disabled option, the check on "" (全部邮件)
-    { on: "toolbar", extra: "optionSelectOpen", file: "toolbar-option-select", wait: 400 }
+    { on: "toolbar", extra: "optionSelectOpen", file: "toolbar-option-select", wait: 400 },
+    // Metric plain / sm, then scrolled to the Timeline with icon nodes, the time in a left column, compact
+    { on: "metric-timeline", extra: "metricAlt", file: "metric-timeline-alt", wait: 300 }
 ];
