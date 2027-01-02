@@ -70,6 +70,11 @@ private slots:
                     SegmentMap { id: linkedMap; objectName: "linkedMap"; width: 640; total: 400; segments: parent.segs; highlight: table.hoverRow }
                     SegmentTable { id: table; objectName: "table"; width: 640; segments: parent.segs; highlight: linkedMap.hoverIndex }
                     SegmentLegend { objectName: "legend"; width: 640; segments: parent.segs }
+                    TransferRow {
+                        objectName: "honestRow"; width: 640; name: "b.iso"; status: "connecting"
+                        statusText: "解析中"; statusTone: "warning"; indeterminateBar: false; sizeText: "等待服务器"
+                        extraActions: [ IconButton { objectName: "copyButton"; size: 28; iconName: "link"; focusPolicy: Qt.NoFocus } ]
+                    }
                 }
             })",
                   QUrl());
@@ -117,6 +122,49 @@ private slots:
         row->setProperty("status", QStringLiteral("downloading"));
         QCOMPARE(row->property("progress").toReal(), -1.0); // unknown size
         QCOMPARE(row->property("eta").toReal(), -1.0);
+    }
+
+    void transferRowHonest() {
+        QQuickItem *row = item("honestRow");
+        QVERIFY(row);
+        QQuickItem *badge = visual(row, "statusBadge");
+        QQuickItem *bar = visual(row, "progressBar");
+        QQuickItem *size = visual(row, "sizeLabel");
+        QVERIFY(badge && bar && size);
+        QCOMPARE(badge->property("text").toString(), QStringLiteral("解析中")); // not the built-in 连接中
+        QCOMPARE(badge->property("tone").toString(), QStringLiteral("warning"));
+        QCOMPARE(size->property("text").toString(), QStringLiteral("等待服务器"));
+        QCOMPARE(row->property("progress").toReal(), -1.0);
+        QVERIFY(!bar->property("indeterminate").toBool()); // no running bar for an unknown size
+        QCOMPARE(bar->property("value").toReal(), 0.0);
+        row->setProperty("indeterminateBar", true); // the default, as before
+        QVERIFY(bar->property("indeterminate").toBool());
+        row->setProperty("indeterminateBar", false);
+
+        row->setProperty("statusText", QString());
+        row->setProperty("statusTone", QString());
+        QCOMPARE(badge->property("text").toString(), QStringLiteral("连接中"));
+        QCOMPARE(badge->property("tone").toString(), QStringLiteral("info"));
+        row->setProperty("sizeText", QString());
+        QVERIFY(size->property("text").toString().endsWith(QStringLiteral("未知大小")));
+
+        // the host's own action sits with the built-in ones and fades with them
+        QQuickItem *copy = visual(row, "copyButton");
+        QQuickItem *more = visual(row, "moreButton");
+        QVERIFY(copy && more);
+        QCOMPARE(copy->parentItem()->parentItem(), more->parentItem());
+        QTest::mouseMove(window_, QPoint(690, 790));
+        QTRY_VERIFY(!row->property("hovered").toBool());
+        QCOMPARE(more->parentItem()->opacity(), 0.0);
+        QSignalSpy copied(copy, SIGNAL(clicked()));
+        row->forceActiveFocus();
+        QTRY_COMPARE(more->parentItem()->opacity(), 1.0);
+        QTest::mouseClick(window_, Qt::LeftButton, {}, copy->mapToScene(QPointF(14, 14)).toPoint());
+        QCOMPARE(copied.size(), 1);
+        row->setProperty("defaultActions", false);
+        QVERIFY(!more->isVisible());
+        QVERIFY(!visual(row, "primaryButton")->isVisible());
+        QVERIFY(copy->isVisible());
     }
 
     void segmentMap() {

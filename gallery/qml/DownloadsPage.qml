@@ -36,6 +36,7 @@ Page {
         ListElement { name: "HXLoLi_Studio-0.9.0-x86_64.AppImage"; total: 98566144; done: 98566144; speed: 0; up: 0; status: "done"; err: ""; seg: false }
         ListElement { name: "dataset-2026-12-full.zip"; total: 3758096384; done: 118489088; speed: 0; up: 0; status: "failed"; err: "服务器返回 403 Forbidden, 链接可能已过期"; seg: false }
         ListElement { name: "archlinux-2026.12.01-x86_64.iso"; total: 0; done: 0; speed: 0; up: 0; status: "queued"; err: ""; seg: false }
+        ListElement { name: "get?id=42"; total: 0; done: 0; speed: 0; up: 0; status: "connecting"; err: ""; seg: false }
     }
 
     RowLayout {
@@ -45,7 +46,7 @@ Page {
             Layout.preferredWidth: 3
             Layout.alignment: Qt.AlignTop
             name: "TransferRow"
-            note: "悬停, 聚焦或选中时出现 暂停 / 继续, 打开文件夹, 更多; Space 暂停 / 继续, Enter 打开, 右键更多"
+            note: "悬停, 聚焦或选中时出现 复制链接 (extraActions), 暂停 / 继续, 打开文件夹, 更多; Space 暂停 / 继续, Enter 打开, 右键更多. 大小未知时不放假动画 (indeterminateBar: false), 状态词由宿主给 (statusText)"
             actions: [ Badge { text: "2 个下载中"; tone: "brand"; dot: true } ]
             ColumnLayout {
                 Layout.fillWidth: true
@@ -66,6 +67,18 @@ Page {
                         error: model.err
                         segments: model.seg ? page.isoSegments : undefined
                         selected: page.current === index
+                        statusText: model.status === "connecting" ? "解析链接" : ""
+                        sizeText: model.status === "connecting" ? "等待服务器返回文件名与大小" : ""
+                        indeterminateBar: false
+                        extraActions: [
+                            IconButton {
+                                size: 28
+                                focusPolicy: Qt.NoFocus
+                                iconName: "link"
+                                tip: "复制链接"
+                                onClicked: win.toast("已复制链接: " + trow.model.name, "success")
+                            }
+                        ]
                         onClicked: page.current = index
                         onPauseRequested: tasks.setProperty(index, "status", "paused")
                         onResumeRequested: tasks.setProperty(index, "status", "downloading")
