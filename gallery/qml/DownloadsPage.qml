@@ -74,9 +74,11 @@ Page {
             spacing: Theme.space4
             Demo {
                 name: "SegmentMap"
-                note: "8 个连接的分片 (segments); 1400 块的种子 (levels, 0..255), 多于格子时取平均"
+                note: "8 个连接的分片 (segments), 悬停框出所在分片 (highlight / hoverIndex); 1400 块的种子 (levels, 0..255), 多于格子时取平均"
                 SegmentMap {
+                    id: isoMap
                     Layout.fillWidth: true
+                    highlight: hoverIndex
                     segments: page.isoSegments
                     total: page.isoSize
                     thickness: 10

@@ -1,6 +1,6 @@
 // Download components in a window: TransferRow (keys and buttons ask with the right signal for the status, eta
 // from speed, actions only on hover / focus / selection), FileTreeSelector (opens the tree, Space toggles the
-// current row, Ctrl+A / Ctrl+I, the summary follows), SegmentMap (cells and progress), SpeedGraph (window and
+// current row, Ctrl+A / Ctrl+I, the summary follows), SegmentMap (cells and progress, highlight box at byte offsets, hoverIndex), SpeedGraph (window and
 // stats) and DropZone (what it accepts, Space asks for a picker).
 #include <HxUi/HxUi.h>
 
@@ -100,6 +100,35 @@ private slots:
         QQuickItem *map = item("map");
         QTRY_VERIFY(map->property("cellCount").toInt() > 10);
         QCOMPARE(map->property("progress").toReal(), 0.75);
+    }
+
+    void segmentMapHighlightAndHover() {
+        QQuickItem *map = item("map");
+        QQuickItem *box = child(map, "highlightBox");
+        QVERIFY(box);
+        QCOMPARE(map->property("highlight").toInt(), -1);
+        QVERIFY(!box->isVisible());
+        map->setProperty("highlight", 1); // bytes 200..400 of 400 on a 640 px bar: x 320, width 320
+        QVERIFY(box->isVisible());
+        QTRY_COMPARE(box->x(), 318.0);                 // 2 px outside the segment's first byte
+        QTRY_COMPARE(box->width(), 322.0);             // up to the map's right edge, not past it
+        QCOMPARE(box->height(), map->property("thickness").toReal() + 6);
+        map->setProperty("highlight", 0);
+        QTRY_COMPARE(box->x(), 0.0);                   // clamped inside the map
+        QTRY_COMPARE(box->width(), 324.0);
+        map->setProperty("highlight", 7);              // out of range: no box
+        QVERIFY(!box->isVisible());
+        map->setProperty("highlight", -1);
+
+        // hoverIndex is the segment under the pointer, at its true byte offset
+        const QPointF a = map->mapToScene(QPointF(100, 4));  // byte 62: segment 0
+        const QPointF b = map->mapToScene(QPointF(500, 4));  // byte 312: segment 1
+        QTest::mouseMove(window_, a.toPoint());
+        QTRY_COMPARE(map->property("hoverIndex").toInt(), 0);
+        QTest::mouseMove(window_, b.toPoint());
+        QTRY_COMPARE(map->property("hoverIndex").toInt(), 1);
+        QTest::mouseMove(window_, QPoint(690, 790));
+        QTRY_COMPARE(map->property("hoverIndex").toInt(), -1);
     }
 
     void speedGraph() {

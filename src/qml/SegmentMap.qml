@@ -7,6 +7,11 @@
 // one repaint per change, nothing per frame, so thousands of pieces are cheap. Bar: cells of about `cellSize` wide
 // stretched to the width, `thickness` tall, seamless (gap 0; set a gap for separate cells); grid: `rows` rows of
 // `cellSize` squares (stretched to the width).
+// Linking with a segment list (bar of segments only): `highlight` (a segment index, -1 none) boxes that segment at
+// its true byte offsets (begin / total of the width, the same scale the cells are stretched to; the box overhangs the
+// bar by 3 px above and below), and `hoverIndex` (read-only) is the segment under the pointer, -1 for none:
+//   SegmentMap { id: map; segments: segs; total: size; highlight: table.hoverRow }
+//   SegmentTable { segments: segs; highlight: map.hoverIndex }
 // Hover names the cell under the pointer (its range via `label`, default bytes; pieces for levels). The colours
 // default to Theme (done brand, active success, slow warning, failed destructive, pending border).
 import QtQuick
@@ -33,11 +38,27 @@ ColumnLayout {
     readonly property int cellCount: cells.cellCount
     readonly property int columns: cells.columns
     readonly property bool byPieces: levels !== undefined && levels !== null
+    // the segment to box at its byte offsets (bar of segments), -1 for none
+    property int highlight: -1
+    // the segment under the pointer (bar of segments), -1 for none
+    readonly property int hoverIndex: byPieces || rows !== 1 || !hover.hovered || !(total > 0) || cells.width <= 0 ? -1
+        : segmentAt(total * Math.max(0, Math.min(1, hover.point.position.x / cells.width)))
+    readonly property var highlightSegment: !byPieces && segments && highlight >= 0 && highlight < segments.length
+        ? segments[highlight] : null
     // the cell under the pointer: { index, state, level, begin, end }, index -1 for none
     readonly property var hoverCell: hover.hovered ? cells.cellAt(hover.point.position.x, hover.point.position.y) : ({ index: -1 })
     spacing: Theme.space2
 
     readonly property var stateNames: ({ done: "已完成", active: "下载中", slow: "较慢", failed: "失败", pending: "未下载" })
+    // the index of the segment holding byte `offset` (end < 0: open-ended), -1 for none
+    function segmentAt(offset) {
+        const list = segments || [];
+        for (let i = 0; i < list.length; ++i) {
+            const sg = list[i];
+            if (offset >= sg.begin && (sg.end < 0 || offset < sg.end)) return i;
+        }
+        return -1;
+    }
     function stateColor(s) {
         return s === "done" ? doneColor : s === "active" ? activeColor : s === "slow" ? slowColor
              : s === "failed" ? failedColor : pendingColor;
@@ -81,6 +102,25 @@ ColumnLayout {
             color: "transparent"
             border.width: 1
             border.color: Theme.foreground
+        }
+        // the highlighted segment, at its byte offsets; kept inside the map's width
+        Rectangle {
+            id: box
+            objectName: "highlightBox"
+            readonly property var seg: root.highlightSegment
+            readonly property real b: seg ? Math.max(0, Math.min(seg.begin, root.total)) : 0
+            readonly property real e: seg ? (seg.end >= 0 ? Math.min(seg.end, root.total) : root.total) : 0
+            visible: seg !== null && root.total > 0 && root.rows === 1
+            x: Math.max(0, cells.width * b / Math.max(1, root.total) - 2)
+            y: -3
+            width: Math.min(cells.width - x, Math.max(4, cells.width * (e - b) / Math.max(1, root.total)) + 4)
+            height: cells.height + 6
+            radius: 3
+            color: Theme.brandSoft
+            border.width: 2
+            border.color: Theme.foreground
+            Behavior on x { NumberAnimation { duration: Theme.durFast; easing.type: Easing.OutCubic } }
+            Behavior on width { NumberAnimation { duration: Theme.durFast; easing.type: Easing.OutCubic } }
         }
         Tooltip {
             shown: root.hoverCell.index >= 0
