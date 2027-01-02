@@ -7,6 +7,7 @@
 //   }
 // Points with a non-finite x or y are skipped. hovered is { series, index } (series -1: none); pointAt(x, y)
 // returns the same for a plot-local position.
+// effects (ChartEffects): crosshair snapping to the nearest point, sweep, hover glow, particle morph on new points.
 import QtQuick
 import QtQuick.Layouts
 
@@ -23,6 +24,7 @@ ColumnLayout {
     property int chartHeight: 200
     property real pointSize: 7
     property var hovered: ({ series: -1, index: -1 })
+    property alias effects: fx
     spacing: Theme.space2
     activeFocusOnTab: true
     z: hovered.series >= 0 ? 1 : 0
@@ -110,7 +112,7 @@ ColumnLayout {
                 }
             }
         }
-        Repeater {
+        Item { id: dots; anchors.fill: parent; Repeater {
             model: root.series.length
             delegate: Repeater {
                 id: pts
@@ -133,6 +135,17 @@ ColumnLayout {
                     border.color: Theme.card
                 }
             }
+        } }
+        ChartEffects {
+            id: fx
+            anchors.fill: parent
+            source: dots
+            dataKey: root.series
+            snap: "nearest"
+            valueText: root.yLabel
+            marks: root.series.reduce((out, s, si) => out.concat((s.points || []).filter(root.ok).map(p => ({
+                x: frame.xPos(p.x) - root.pointSize / 2, y: frame.pos(p.y) - root.pointSize / 2, w: root.pointSize, h: root.pointSize,
+                ay: frame.pos(p.y), v: p.y, color: root.colorOf(si), s: si }))), [])
         }
         ChartTooltip {
             readonly property real cx: root.hp ? frame.xPos(root.hp.x) : 0

@@ -3,6 +3,7 @@
 // (HxStats.boxStats). Hover or Left / Right (when focused) show a group's five numbers. Boxes grow once when shown.
 //   BoxPlot { groups: [{ name: "香港", values: pingsHk }, { name: "东京", values: pingsTyo }]; unit: "ms" }
 // NaN values are skipped; a group with none shows nothing. hoverIndex is the group; indexAt(x) maps x to one.
+// effects (ChartEffects): crosshair on the nearest median, sweep, hover glow, particle morph when the groups change.
 import QtQuick
 import QtQuick.Layouts
 
@@ -14,6 +15,7 @@ ColumnLayout {
     property color color: Theme.chart1
     property int chartHeight: 180
     property int hoverIndex: -1
+    property alias effects: fx
     spacing: Theme.space2
     activeFocusOnTab: true
     z: hoverIndex >= 0 ? 1 : 0
@@ -47,7 +49,7 @@ ColumnLayout {
 
         FocusRing { parent: frame; shown: root.activeFocus; radius: Theme.radiusSm }
 
-        Repeater {
+        Item { id: boxes; anchors.fill: parent; Repeater {
             model: root.groups.length
             delegate: Item {
                 id: g
@@ -94,6 +96,21 @@ ColumnLayout {
                     }
                 }
             }
+        } }
+        ChartEffects { // the box (Q1..Q3) and the whiskers as marks; the crosshair snaps to the median
+            id: fx
+            anchors.fill: parent
+            source: boxes
+            dataKey: root.groups
+            snap: "x"
+            valueText: root.label
+            marks: root.stats.reduce((out, s, i) => {
+                if (s.q1 === undefined) return out;
+                const b = frame.band(i), bw = Math.min(44, b.size * 0.5), cx = b.start + b.size / 2;
+                return out.concat([{ x: cx - bw / 2, y: frame.pos(s.q3), w: bw, h: Math.max(1, frame.pos(s.q1) - frame.pos(s.q3)), ay: frame.pos(s.median), v: s.median, color: root.color },
+                                   { x: cx, y: frame.pos(s.hi), w: 0, h: frame.pos(s.q3) - frame.pos(s.hi), v: s.hi, color: root.color, skip: true },
+                                   { x: cx, y: frame.pos(s.q1), w: 0, h: frame.pos(s.lo) - frame.pos(s.q1), v: s.lo, color: root.color, skip: true }]);
+            }, [])
         }
         ChartTooltip {
             readonly property var b: frame.band(Math.max(0, root.hoverIndex))

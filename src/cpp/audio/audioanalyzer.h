@@ -96,6 +96,9 @@ public:
     qreal bpm() const { return core_.bpm(); }
 
     Q_INVOKABLE QList<float> bandsFor(int n) const;
+    // the loaded track's loudness in n buckets (RMS, 0..1, the loudest bucket = 1): WaveformSeekBar's bars;
+    // empty until a track is loaded
+    Q_INVOKABLE QList<float> trackPeaks(int n) const;
     Q_INVOKABLE void loadDemo();
     Q_INVOKABLE void clear();
     // push API, thread-safe (single producer): interleaved float frames

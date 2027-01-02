@@ -4,6 +4,7 @@
 //   Heatmap { mode: "matrix"; rows: ["周一", ...]; columns: ["0时", ...]; values: [[3, 0, 5, ...], ...]; unit: "" }
 //   Heatmap { mode: "calendar"; days: counts; endDate: new Date(); unit: "" }   // days: oldest first, one per day
 // NaN / null cells are empty (drawn as the faint track). maxValue 0 = the data max. cellAt(x, y) → { row, col }.
+// effects (ChartEffects): a dot + value pill snapping to the nearest cell, sweep, hover glow, particle morph.
 import QtQuick
 import QtQuick.Layouts
 
@@ -23,6 +24,7 @@ ColumnLayout {
     property int gap: mode === "calendar" ? 3 : 2
     property int chartHeight: 180
     property var hovered: ({ row: -1, col: -1 })
+    property alias effects: fx
     spacing: Theme.space2
     activeFocusOnTab: true
     z: hovered.row >= 0 ? 1 : 0
@@ -102,7 +104,7 @@ ColumnLayout {
             x: root.gutter
             width: parent.width - x
             height: (root.cellSize + root.gap) * root.nRows
-            Repeater {
+            Item { id: cells; anchors.fill: parent; Repeater {
                 model: root.nRows * root.nCols
                 delegate: Rectangle {
                     required property int index
@@ -118,6 +120,24 @@ ColumnLayout {
                     color: root.shade(root.at(r, c))
                     border.width: on ? 1.5 : 0
                     border.color: Theme.textPrimary
+                }
+            } }
+            ChartEffects { // each cell a mark; the crosshair snaps to the nearest cell's centre
+                id: fx
+                anchors.fill: parent
+                source: cells
+                dataKey: root.cal ? root.days : root.values
+                snap: "nearest"
+                lines: false
+                valueText: root.label
+                marks: {
+                    const out = [], s = root.cellSize + root.gap;
+                    for (let c = 0; c < root.nCols; ++c) for (let r = 0; r < root.nRows; ++r) {
+                        if (!root.inRange(r, c)) continue;
+                        const v = root.at(r, c);
+                        out.push({ x: c * s, y: r * s, w: root.cellSize, h: root.cellSize, ay: r * s + root.cellSize / 2, v: v, color: root.shade(v) });
+                    }
+                    return out;
                 }
             }
             Repeater {

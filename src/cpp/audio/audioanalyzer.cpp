@@ -362,3 +362,26 @@ bool AudioAnalyzer::attachPlayer(QObject *mediaPlayer) {
 }
 
 } // namespace hxui
+
+QList<float> hxui::AudioAnalyzer::trackPeaks(int n) const {
+    QList<float> out;
+    if (track_.empty() || n <= 0)
+        return out;
+    out.resize(n);
+    const size_t len = track_.size();
+    float top = 0;
+    for (int i = 0; i < n; ++i) {
+        const size_t a = len * size_t(i) / size_t(n), b = std::max(a + 1, len * size_t(i + 1) / size_t(n));
+        double sum = 0;
+        const size_t stride = std::max<size_t>(1, (b - a) / 2048); // a few thousand samples per bucket is plenty
+        size_t k = 0;
+        for (size_t j = a; j < b && j < len; j += stride, ++k)
+            sum += double(track_[j]) * track_[j];
+        out[i] = float(std::sqrt(sum / std::max<size_t>(1, k)));
+        top = std::max(top, out[i]);
+    }
+    if (top > 0)
+        for (float &v : out)
+            v /= top;
+    return out;
+}

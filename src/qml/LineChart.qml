@@ -9,6 +9,8 @@
 //   }
 // Values of different lengths are aligned at their newest sample; NaN / null is a gap. yMin / yMax pin the scale
 // (NaN = from the data: 0 when every value is >= 0, else a nice lower bound). hoverIndex pins the tooltip.
+// effects (ChartEffects): the crosshair glides along the nearest line with a value pill, a light sweep inks the
+// lines in, hover glow, a particle morph when the series change; e.g. effects.particles: false.
 import QtQuick
 import QtQuick.Layouts
 
@@ -29,6 +31,7 @@ ColumnLayout {
     property bool axes: true
     property int hoverIndex: -1
     property var hidden: []
+    property alias effects: fx
     spacing: Theme.space2
     activeFocusOnTab: true
     z: hoverIndex >= 0 ? 1 : 0
@@ -130,15 +133,27 @@ ColumnLayout {
                 }
             }
         }
-        Rectangle {
-            visible: root.hovering
+        ChartEffects {
+            id: fx
+            anchors.fill: parent
+            source: lines
+            dataKey: root.series
+            valueText: root.label
+            // each sample; with an area also a hairline down to the baseline (the fill, for the particles only)
+            marks: root.drawn.reduce((out, v, i) => root.hidden.indexOf(i) >= 0 ? out : out.concat(v.map((x, k) => ({
+                x: root.slotX(root.slots - v.length + k), y: frame.pos(x), v: x, color: root.colorOf(i), s: i })).filter(m => isFinite(m.v))
+                .reduce((o, m) => root.area ? o.concat([m, { x: m.x, y: m.y, w: 0, h: frame.plot.height - m.y, s: i, skip: true,
+                    color: Qt.alpha(m.color, 0.3) }]) : o.concat([m]), [])), [])
+        }
+        Rectangle { // the slot crosshair (keyboard, or when the effects' crosshair is off)
+            visible: root.hovering && !(fx.crosshair && fx.active)
             x: Theme.snap(root.slotX(root.hoverIndex))
             width: Theme.hairline
             height: parent.height
             color: Theme.borderStrong
         }
         Repeater {
-            model: root.hovering ? root.series : []
+            model: root.hovering && !(fx.crosshair && fx.active) ? root.series : []
             delegate: Rectangle {
                 required property int index
                 readonly property var v: root.valueAt(index, root.hoverIndex)

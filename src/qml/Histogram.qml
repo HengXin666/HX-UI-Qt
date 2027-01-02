@@ -3,6 +3,7 @@
 // Left / Right when focused). Bars grow from the baseline once when shown.
 //   Histogram { values: pings; unit: "ms"; bins: 0; markers: true }
 // NaN values are skipped. hoverIndex is the hovered bin; indexAt(x) maps a plot-local x to a bin.
+// effects (ChartEffects): crosshair on the nearest bin's top with its count, sweep, hover glow, particle morph.
 import QtQuick
 import QtQuick.Layouts
 
@@ -16,6 +17,7 @@ ColumnLayout {
     property bool markers: true
     property int chartHeight: 160
     property int hoverIndex: -1
+    property alias effects: fx
     spacing: Theme.space2
     activeFocusOnTab: true
     z: hoverIndex >= 0 ? 1 : 0
@@ -60,7 +62,7 @@ ColumnLayout {
 
         FocusRing { parent: frame; shown: root.activeFocus; radius: Theme.radiusSm }
 
-        Repeater {
+        Item { id: binsItem; anchors.fill: parent; Repeater {
             model: root.hist
             delegate: Rectangle {
                 required property var modelData
@@ -77,6 +79,18 @@ ColumnLayout {
                 opacity: !root.hovering || root.hoverIndex === index ? 0.9 : 0.45
                 Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
             }
+        } }
+        ChartEffects {
+            id: fx
+            anchors.fill: parent
+            source: binsItem
+            dataKey: root.values
+            snap: "x"
+            valueText: v => String(v)
+            marks: root.hist.map((b, i) => {
+                const w = frame.plot.width / root.hist.length, y = frame.pos(b.count);
+                return { x: i * w + 0.5, y: y, w: Math.max(1, w - 1), h: frame.plot.height - y, v: b.count, color: root.color };
+            }).filter(m => m.v > 0)
         }
         Repeater {
             model: root.markers && isFinite(root.mean) ? [{ v: root.mean, c: Theme.textPrimary }, { v: root.median, c: Theme.textSecondary }] : []

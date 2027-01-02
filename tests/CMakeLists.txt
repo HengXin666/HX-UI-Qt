@@ -38,6 +38,11 @@ hxui_link(tst_charts)
 target_include_directories(tst_charts PRIVATE ${PROJECT_SOURCE_DIR}/src/cpp)
 set_tests_properties(tst_charts PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HXUI_REDUCED_MOTION=1")
 
+# data / audio effects: HxParticleField, ChartEffects on every chart, the audio pieces, the chrome tokens
+hxui_add_test(tst_datafx tst_datafx.cpp)
+hxui_link(tst_datafx)
+target_include_directories(tst_datafx PRIVATE ${PROJECT_SOURCE_DIR}/src/cpp)
+
 # pure helpers: avatar initials, byte formatting, version / checksum / asset name logic, curve tangents
 hxui_add_test(tst_util tst_util.cpp)
 target_link_libraries(tst_util PRIVATE HxUi)

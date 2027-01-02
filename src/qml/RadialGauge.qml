@@ -4,6 +4,7 @@
 //   RadialGauge { value: 72; unit: "%"; caption: "CPU"; size: 120 }
 //   RadialGauge { value: 61; maxValue: 100; sweep: 240; thresholds: [{ at: 70, color: Theme.warning }, { at: 90, color: Theme.danger }] }
 // A NaN value shows an empty track and "—".
+// effects (ChartEffects): a dot + value pill on the ring, sweep, hover glow, a particle morph when the value changes.
 import QtQuick
 import QtQuick.Shapes
 
@@ -20,6 +21,7 @@ Item {
     property real sweep: 360
     property color color: Theme.chart1
     property var thresholds: []
+    property alias effects: fx
     implicitWidth: size
     implicitHeight: size
 
@@ -37,6 +39,7 @@ Item {
     Accessible.name: caption + " " + (valid ? label(value) : "—")
 
     Shape {
+        id: gauge
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
         readonly property real r: (root.size - root.thickness) / 2
@@ -64,6 +67,17 @@ Item {
                 sweepAngle: Math.max(0.01, root.sweep * root.shown)
             }
         }
+    }
+    ChartEffects { // the value arc as marks
+        id: fx
+        anchors.fill: parent
+        source: gauge
+        dataKey: root.value
+        snap: "nearest"
+        valueText: root.label
+        marks: root.valid && root.fraction > 0 ? fx.arcMarks(root.size / 2, root.size / 2, (root.size - root.thickness) / 2 - root.thickness / 2,
+            (root.size + root.thickness) / 2 - root.thickness / 2, -90 - root.sweep / 2 + (root.sweep < 360 ? 0 : 180), root.sweep * root.fraction,
+            root.value, root.ringColor) : []
     }
     Column {
         anchors.centerIn: parent

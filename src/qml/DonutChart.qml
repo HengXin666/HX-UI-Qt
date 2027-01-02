@@ -7,6 +7,7 @@
 //   }
 // Zero, negative and NaN values take no space (the legend still lists them). hoverIndex is the highlighted slice;
 // indexAt(x, y) maps a point in the chart to a slice (-1 in the hole or outside).
+// effects (ChartEffects): a dot + value pill snapping onto the ring, sweep, hover glow, particle morph on new slices.
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Shapes
@@ -23,6 +24,7 @@ RowLayout {
     property bool legend: true
     property int hoverIndex: -1
     property real progress: 0
+    property alias effects: fx
     spacing: Theme.space5
     activeFocusOnTab: true
 
@@ -74,7 +76,7 @@ RowLayout {
             border.width: root.size / 2 * (1 - root.hole)
             border.color: Theme.divider
         }
-        Repeater {
+        Item { id: ring; anchors.fill: parent; Repeater {
             model: root.slices.length
             delegate: Shape {
                 id: slice
@@ -105,6 +107,19 @@ RowLayout {
                     }
                 }
             }
+        } }
+        ChartEffects {
+            id: fx
+            anchors.fill: parent
+            source: ring
+            dataKey: root.slices
+            snap: "nearest"
+            valueText: root.label
+            marks: root.slices.reduce((out, s, i) => {
+                const a = root.angles[i], outer = root.size / 2 - 4;
+                return a && a.sweep > 0 ? out.concat(fx.arcMarks(root.size / 2, root.size / 2, outer * root.hole, outer, a.start - 90, a.sweep,
+                                                                 root.valueOf(i), root.colorOf(i), i)) : out;
+            }, [])
         }
         Column {
             anchors.centerIn: parent

@@ -14,6 +14,8 @@
 // hoverIndex is the hovered slot (-1 none); set it to pin the tooltip. When focused, Left / Right move it.
 // Gaps: a value that is NaN, null or undefined was not recorded. The line and area break there, the tooltip
 // shows "—" for it, and the legend shows the latest recorded value (stacked: a gap in any band is a gap above it).
+// effects (ChartEffects): the crosshair (hairline, dot gliding along the nearest line, value pill; it also shows the
+// keyboard's slot), sweep, hover glow, a particle morph when the data is swapped (a live series ticking never morphs).
 import QtQuick
 import QtQuick.Layouts
 
@@ -46,6 +48,7 @@ ColumnLayout {
         return s === 0 ? "现在" : s < 120 ? s + "s" : s < 7200 ? Math.round(s / 60) + "m" : Math.round(s / 3600) + "h";
     }
     property int hoverIndex: -1
+    property alias effects: fx
     spacing: Theme.space2
     activeFocusOnTab: hoverEnabled
     z: hoverIndex >= 0 ? 1 : 0
@@ -203,7 +206,7 @@ ColumnLayout {
                 anchors.right: parent.right
                 y: 3
             }
-            Repeater {
+            Item { id: lines; anchors.fill: parent; Repeater {
                 model: root.series
                 delegate: Sparkline {
                     required property var modelData
@@ -224,33 +227,19 @@ ColumnLayout {
                     fillBase: root.stacked ? root.stackBase : "transparent"
                     showLastPoint: !root.hovering
                 }
-            }
-
-            Rectangle {
-                visible: root.hovering
+            } }
+            ChartEffects {
+                id: fx
                 z: 10
-                x: Theme.snap(plot.xOfAge(root.hoverAge))
-                width: Theme.hairline
-                height: plot.height
-                color: Theme.borderStrong
-            }
-            Repeater {
-                model: root.hovering ? root.series : []
-                delegate: Rectangle {
-                    required property var modelData
-                    required property int index
-                    readonly property var v: root.at(root.drawn[index], root.hoverAge)
-                    visible: v !== undefined
-                    z: 11
-                    width: 9
-                    height: 9
-                    radius: 4.5
-                    x: plot.xOfAge(root.hoverAge) - width / 2
-                    y: plot.yOf(v || 0) - height / 2
-                    color: root.colorOf(index)
-                    border.width: 2
-                    border.color: root.stackBase
-                }
+                anchors.fill: parent
+                source: lines
+                dataKey: root.series
+                valueText: root.label
+                // the keyboard's slot (no pointer): the crosshair sits on the first series there
+                pin: root.hovering && !mouse.containsMouse ? Qt.point(plot.xOfAge(root.hoverAge), plot.yOf(root.at(root.drawn[0], root.hoverAge) || 0)) : Qt.point(-1, -1)
+                marks: root.drawn.reduce((out, v, i) => out.concat(v.map((x, k) => ({ x: plot.xOfAge(v.length - 1 - k), y: plot.yOf(x), v: x,
+                    color: root.colorOf(i), s: i })).filter(m => isFinite(m.v)).reduce((o, m) => root.stacked || i === 0 ? o.concat([m, { x: m.x, y: m.y,
+                    w: 0, h: plot.height - m.y, s: i, skip: true, color: Qt.alpha(m.color, 0.3) }]) : o.concat([m]), [])), [])
             }
             ChartTooltip {
                 id: tip

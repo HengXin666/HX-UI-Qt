@@ -8,6 +8,8 @@
 //   }
 // A missing or NaN value draws no bar and reads "—". Negative values grow down (vertical) / left (horizontal).
 // hoverIndex is the hovered category (-1 none); indexAt(x, y) maps a plot-local point to a category.
+// effects (ChartEffects): crosshair snapping to the nearest bar's end with a value pill, light sweep, hover glow,
+// particle morph when the data changes (effects.crosshair: false ... to turn one off).
 import QtQuick
 import QtQuick.Layouts
 
@@ -25,6 +27,7 @@ ColumnLayout {
     // fraction of each category band left empty between groups
     property real gap: 0.3
     property int hoverIndex: -1
+    property alias effects: fx
     spacing: Theme.space2
     activeFocusOnTab: true
     z: hoverIndex >= 0 ? 1 : 0
@@ -106,7 +109,7 @@ ColumnLayout {
             color: Theme.hover
             radius: Theme.radiusSm
         }
-        Repeater {
+        Item { id: bars; anchors.fill: parent; Repeater {
             model: root.categories.length * root.series.length
             delegate: Rectangle {
                 required property int index
@@ -137,6 +140,26 @@ ColumnLayout {
                 bottomLeftRadius: root.horizontal ? (neg ? r : 0) : (neg ? r : 0)
                 bottomRightRadius: root.horizontal ? (neg ? 0 : r) : (neg ? r : 0)
                 Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
+            }
+        } }
+        ChartEffects {
+            id: fx
+            anchors.fill: parent
+            source: bars
+            dataKey: [root.series, root.categories]
+            snap: root.horizontal ? "nearest" : "x"
+            valueText: root.label
+            marks: {
+                const out = [], n = Math.max(1, root.series.length);
+                root.categories.forEach((_, c) => root.series.forEach((_, s) => {
+                    const sp = root.span(s, c), b = frame.band(c), inner = b.size * (1 - root.gap);
+                    const thick = root.stacked ? inner : inner / n, along = b.start + b.size * root.gap / 2 + (root.stacked ? 0 : thick * s);
+                    const p0 = frame.pos(sp[0]), p1 = frame.pos(sp[1]);
+                    if (!isFinite(root.val(s, c)) || Math.abs(p1 - p0) < 0.5) return;
+                    out.push(root.horizontal ? { x: Math.min(p0, p1), y: along, w: Math.abs(p1 - p0), h: thick, ax: Math.max(p0, p1), ay: along + thick / 2, v: root.val(s, c), color: root.colorOf(s) }
+                                             : { x: along, y: Math.min(p0, p1), w: thick, h: Math.abs(p1 - p0), v: root.val(s, c), color: root.colorOf(s) });
+                }));
+                return out;
             }
         }
         ChartTooltip {

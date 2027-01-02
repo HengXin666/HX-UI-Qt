@@ -36,6 +36,8 @@ set(HXUI_QML
     qml/Genie.qml qml/MorphPill.qml qml/Keycaps.qml qml/CommandPaletteRow.qml
     generated/Theme.qml generated/Icons.qml
 )
+# data / audio effects (ChartEffects on every chart; the X list's audio pieces)
+list(APPEND HXUI_QML qml/ChartEffects.qml qml/HarmonicWaves.qml qml/ConcentricRings.qml qml/WaveformSeekBar.qml qml/DecodeText.qml)
 set_source_files_properties(generated/Theme.qml generated/Icons.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(generated/Theme.qml PROPERTIES QT_RESOURCE_ALIAS Theme.qml)
 set_source_files_properties(generated/Icons.qml PROPERTIES QT_RESOURCE_ALIAS Icons.qml)
@@ -67,6 +69,7 @@ qt_add_qml_module(HxUi
         cpp/wallpaper.h cpp/wallpaper.cpp
         cpp/glassbackdrop.h cpp/glassbackdrop.cpp
         cpp/sparkline.h cpp/sparkline.cpp
+        cpp/particlefield.h cpp/particlefield.cpp cpp/wavelayers.h cpp/wavelayers.cpp
         cpp/chartscale.h cpp/chartscale.cpp
         cpp/stats.h cpp/stats.cpp
         cpp/spring.h cpp/spring.cpp
@@ -107,6 +110,12 @@ qt_add_shaders(HxUi "hxui_shaders"
 qt_add_shaders(HxUi "hxui_motion_shaders"
     PREFIX "/qt/qml/HxUi"
     FILES shaders/genie.vert shaders/genie.frag
+)
+
+# ChartEffects' light (reveal sweep + hover glow)
+qt_add_shaders(HxUi "hxui_datafx_shaders"
+    PREFIX "/qt/qml/HxUi"
+    FILES shaders/chartfx.frag
 )
 
 target_compile_definitions(HxUi PRIVATE HXUI_VERSION="${PROJECT_VERSION}")

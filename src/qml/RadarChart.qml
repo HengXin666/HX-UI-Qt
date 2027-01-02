@@ -7,6 +7,7 @@
 //       maxValue: 100; size: 220
 //   }
 // maxValue 0 = a nice max from the data. A NaN value sits at the centre and reads "—". hoverIndex is the axis.
+// effects (ChartEffects): a dot + value pill snapping to the nearest vertex, sweep, hover glow, particle morph.
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Shapes
@@ -22,6 +23,7 @@ ColumnLayout {
     property int rings: 4
     property int hoverIndex: -1
     property real progress: 0
+    property alias effects: fx
     spacing: Theme.space2
     activeFocusOnTab: true
     z: hoverIndex >= 0 ? 1 : 0
@@ -104,7 +106,7 @@ ColumnLayout {
                     color: root.hoverIndex === index ? Theme.borderStrong : Theme.divider
                 }
             }
-            Repeater {
+            Item { id: polys; anchors.fill: parent; Repeater {
                 model: root.series.length
                 delegate: Shape {
                     id: sh
@@ -120,6 +122,25 @@ ColumnLayout {
                         PathPolyline { path: root.poly(sh.index) }
                     }
                 }
+            } }
+            ChartEffects { // each series' vertices (snap targets) and points along its edges (particles)
+                id: fx
+                anchors.fill: parent
+                source: polys
+                dataKey: root.series
+                snap: "nearest"
+                lines: false
+                valueText: root.label
+                marks: root.series.reduce((out, _, s) => {
+                    const n = root.axes.length, c = root.colorOf(s);
+                    const t = a => { const v = root.val(s, a); return isFinite(v) ? Math.max(0, Math.min(1, v / root.scaleTop)) : 0; };
+                    for (let a = 0; a < n; ++a) {
+                        const p = root.pt(a, t(a)), q = root.pt((a + 1) % n, t((a + 1) % n));
+                        out.push({ x: p.x, y: p.y, v: root.val(s, a), color: c, s: s });
+                        for (let k = 1; k < 6; ++k) out.push({ x: p.x + (q.x - p.x) * k / 6, y: p.y + (q.y - p.y) * k / 6, color: c, s: s, skip: true });
+                    }
+                    return out;
+                }, [])
             }
             Repeater {
                 model: root.axes
